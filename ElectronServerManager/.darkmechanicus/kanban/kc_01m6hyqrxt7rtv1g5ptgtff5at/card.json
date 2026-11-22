@@ -1,0 +1,124 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Root cause identified and documented in the ticket/PR, reproduced by a failing unit test before the fix"
+    },
+    {
+      "id": "c2",
+      "text": "When remote buildid differs from local: server process is stopped and confirmed exited (no longer running / PID gone) before steamcmd app_update runs"
+    },
+    {
+      "id": "c3",
+      "text": "steamcmd update runs against the managed installPath and the manifest buildid is verified to match remote"
+    },
+    {
+      "id": "c4",
+      "text": "Server is restarted after a successful stop (both on update success and on update/verify failure) and confirmed running"
+    },
+    {
+      "id": "c5",
+      "text": "When remote buildid equals local: server is never stopped or restarted (no regression of the every-interval reboot bug) — covered by a test"
+    },
+    {
+      "id": "c6",
+      "text": "Works when the server was started outside the app (no tracked PID)"
+    },
+    {
+      "id": "c7",
+      "text": "Auto-restart logic in the renderer does not race or double-start the server during an auto-update"
+    },
+    {
+      "id": "c8",
+      "text": "Palworld REST announce/warn window and Enshrouded player-deferral behaviour still work"
+    },
+    {
+      "id": "c9",
+      "text": "Lint, unit tests, diff-coverage gate and build pass"
+    }
+  ],
+  "body": "## Problem\n\nSteam game-server auto-update (`autoUpdateServer`, src/main/autoUpdate.ts) does not complete the update cycle. When a new build is available and downloaded, the server is **not** actually closed, updated and rebooted.\n\nHistory: before the last fix (Epic 035 non-disruptive check / Epic 038 reliable updates / Epic 042), auto-update stopped the server on **every** interval tick regardless of whether an update existed. That regression is fixed (remote buildid is now compared first and the server is left running when builds match), but the real-update path is now broken.\n\nThe fix must keep the no-update path non-disruptive: no stop/restart when local buildid == remote buildid.\n\n## Leads (unverified — confirm with a failing test first)\n\n- `stopServer` (src/main/serverProcess.ts:292) is synchronous: `taskkill /T /F` or `SIGTERM` (on POSIX it does not wait for exit) and returns success without waiting for the process to exit / release file locks. steamcmd may then run against a live/locked install, and `startServer` may race the dying process.\n- Name-based fallback kill (`killServerProcessByName`) when no PID is tracked (server started outside the app / after app restart) — check whether it actually kills the server.\n- Renderer loop (src/renderer/hooks/useSteamServers.ts ~L171) only triggers when `newServer.isRunning`, gated by `AUTO_UPDATE_COOLDOWN_MS`; the next detection poll after the stop may trigger the auto-restart path concurrently with the main-process restart. Check for interference between auto-restart and auto-update.\n- Remote buildid check (`fetchRemoteAppBuildId`) or local `getServerBuildId` might be returning values that make every comparison `no-update` (e.g. wrong branch, cached app_info) so the update branch is never reached. Check logs from a real run.\n- Query-protocol games (Enshrouded) return `deferred` while players are online, and fail closed on `unknown` query results — make sure that isn't what's silently happening.\n\n## Scope\n\nMain-process auto-update state machine and the stop/start helpers it uses; renderer trigger only if it is part of the root cause. Follow repo delivery standards (TDD-first, lint/test/build, red-team review).",
+  "createdAt": "2026-11-04T00:18:27.898Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "Fix in src/main/autoUpdate.ts and/or src/main/serverProcess.ts",
+    "New/updated tests in src/__tests__/main/autoUpdate.test.ts (and serverProcess tests if stop semantics change)"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m6hyqrxt7rtv1g5ptgtff5at",
+  "key": "ESM-1",
+  "priority": "high",
+  "references": [
+    {
+      "hash": "7e897ab376f84a09b7b6544dd286de21cf8bd5f1b0671c07f9d6098b7d75c919",
+      "kind": "file",
+      "label": "autoUpdate.ts",
+      "location": "src/main/autoUpdate.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "8d77bd91799c57cea730d4d8df4d20bdb83b3eae8ebb74ebeafc05134788c102",
+      "kind": "file",
+      "label": "serverProcess.ts",
+      "location": "src/main/serverProcess.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "cadd93fcdec526819f1526d15ec7967bfc9324b7dcaead6baaa65e7c4fbf4089",
+      "kind": "file",
+      "label": "steamCmd.ts",
+      "location": "src/main/steamCmd.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "8f429e113e21c8ffeaaafe29e81cbabb3993c236df8096789ec5716301178ac3",
+      "kind": "file",
+      "label": "useSteamServers.ts",
+      "location": "src/renderer/hooks/useSteamServers.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "19ab7ed6826e08d2a6fe42c375b999cf6b8aeec22bf17b33d8e866211a027751",
+      "kind": "file",
+      "label": "autoUpdate.test.ts",
+      "location": "src/__tests__/main/autoUpdate.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "dbc316f33a22a870bd0ed2d9f4a609fcbbc5d24c94908f1cf9838e454c3e6ffd",
+      "kind": "file",
+      "label": "030-fix-steam-auto-update.md",
+      "location": "board/done/030-fix-steam-auto-update.md",
+      "remoteOnly": false
+    },
+    {
+      "hash": "49e0fe9dfe55e684d93cdd1a779127f3dd432028ed81986cc1e380ca6f88497e",
+      "kind": "file",
+      "label": "035-non-disruptive-steam-update-check.md",
+      "location": "board/done/035-non-disruptive-steam-update-check.md",
+      "remoteOnly": false
+    },
+    {
+      "hash": "61109e9e0325d5102b5c7f21def985668944c9b64510ce809263e93fcc4eeb71",
+      "kind": "file",
+      "label": "036-warn-before-auto-update-reboot.md",
+      "location": "board/done/036-warn-before-auto-update-reboot.md",
+      "remoteOnly": false
+    },
+    {
+      "hash": "447203ec70ee76f976147b0abe23230b069fae9078903e01e12c4be497c5430d",
+      "kind": "file",
+      "label": "038-game-updates-and-host-metrics.md",
+      "location": "board/done/038-game-updates-and-host-metrics.md",
+      "remoteOnly": false
+    }
+  ],
+  "size": "medium",
+  "title": "Fix game auto-update: stop server, apply update, restart when a new build is available",
+  "updatedAt": "2026-11-04T00:18:27.898Z"
+}
