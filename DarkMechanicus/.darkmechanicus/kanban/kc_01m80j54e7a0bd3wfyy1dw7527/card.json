@@ -1,0 +1,77 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "a1",
+      "text": "Forge migration of a paused run with no other blockers preserves identity, revision, pause reason, sprint/ticket progress and history."
+    },
+    {
+      "id": "a2",
+      "text": "Reopened destination resumes the preserved run via supported API and can continue remaining work."
+    },
+    {
+      "id": "a3",
+      "text": "Live/uncertain attempts, non-paused active runs and existing session/write/conflict/hold blockers still prevent migration without data loss."
+    },
+    {
+      "id": "a4",
+      "text": "Regression fails before fix and passes afterward; required isolated-card verification and independent review pass."
+    }
+  ],
+  "body": "User confirmed Forge World migration must preserve paused epics so they can resume afterward. ForgeService.checkSource calls assertStorageIdle, which rejects paused runs. Fix without cancelling/finishing runs or weakening live-worker, uncertain-attempt, tooling-hold, session, outbox, or conflict safeguards. Do not migrate the user's actual repository. Existing failed outbox record is independent; do not discard it.\n\nVerified source: src/core/repo/storageMigration.ts assertStorageIdle/prepareDestination/exportForgeDestination/switchStorage; src/main/desktop/forgeService.ts checkSource/exportSource/retireSource/restore. Tests: src/core/workspace.forge.test.ts bound destination; src/core/workspace.storageMigration.test.ts migration fixtures; src/main/desktop/forgeService.test.ts conversion. Preserve run ID, revision, pause reason, sprint/ticket progress, attempt/checkpoint history and resume via supported APIs after reopening. Inspect ownership/root references. Minimal fix, no UI redesign.\n\nTests\nTDD regression for paused run migrated and resumed with progress/history intact. Cover repo and database source pathways including source retirement. Retain refusal for queued/running/awaiting-checkpoint runs and live/uncertain attempts on paused runs. Extend existing tests or adjacent focused file. Required full lint, typecheck, unit suite, deadcode, build and Fireguard. No rerun-to-green, retries, timeout increases or skipped failures. Independent review required.",
+  "createdAt": "2026-11-22T02:42:52.509Z",
+  "createdBy": {
+    "label": "Codex Orchestrator",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "Minimal migration fix",
+    "Paused migration/resumption and guard tests",
+    "Verification evidence and independent review"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m80j54e7a0bd3wfyy1dw7527",
+  "key": "DM-899",
+  "priority": "high",
+  "references": [
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/repo/storageMigration.ts",
+      "location": "src/core/repo/storageMigration.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/main/desktop/forgeService.ts",
+      "location": "src/main/desktop/forgeService.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/workspace.forge.test.ts",
+      "location": "src/core/workspace.forge.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/workspace.storageMigration.test.ts",
+      "location": "src/core/workspace.storageMigration.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/main/desktop/forgeService.test.ts",
+      "location": "src/main/desktop/forgeService.test.ts",
+      "remoteOnly": false
+    }
+  ],
+  "size": "small",
+  "title": "Preserve paused runs through Forge World migration",
+  "updatedAt": "2026-11-22T02:42:52.509Z"
+}

@@ -1,0 +1,130 @@
+{
+  "actor": {
+    "label": "Codex Orchestrator",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m80j6tcbep89kmfr0te72qz9",
+  "cardId": "kc_01m80j6ng0ps1rn4yry97k6c7j",
+  "createdAt": "2026-11-22T03:11:41.983Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m80ksxcz2at7s6m9kcjae920",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 19834,
+          "height": 720,
+          "id": "im_01m80ksqa5wpp9yxbvtsqss13x",
+          "label": "DM-900 final sidebar-world-collapsed",
+          "mime": "image/jpeg",
+          "purpose": "evidence",
+          "sha256": "78cceb3ad533e590f9269d0d84506cff17cdb8392b43967f747d7aa5a6785468",
+          "width": 1280
+        },
+        {
+          "bytes": 16669,
+          "height": 720,
+          "id": "im_01m80ksqc478sbtanss029jz7s",
+          "label": "DM-900 final sidebar-world-expanded",
+          "mime": "image/jpeg",
+          "purpose": "evidence",
+          "sha256": "3300bcb584ef832107e081b717f45ecfd2272767e7f19f4eade6c765aee0eba5",
+          "width": 1280
+        },
+        {
+          "bytes": 14930,
+          "height": 700,
+          "id": "im_01m80ksqdsa6j859shtmgqkppw",
+          "label": "DM-900 final sidebar-section-collapsed-narrow",
+          "mime": "image/jpeg",
+          "purpose": "evidence",
+          "sha256": "99ddc632e3d15716038d71399c70db572a008a24743e8fbb7d3fca4d6402b8b6",
+          "width": 760
+        }
+      ],
+      "checks": [
+        {
+          "detail": "npm run lint; final combined source8cedc6b0, no errors.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck; strict main/preload, renderer and Fireguard projects.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm test first full run:824 files/14,136 tests pass; existing2 files/61 tests skipped; Fireguard tool suite25 files/178 pass,existing1 skipped. No new skips/retries.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run coverage first run passed:97.98% lines,95.14% branches,96.85% functions,97.51% statements.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: no new dead exports.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build: main/preload/renderer production build passed.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "First grading A100; base763c0ad48dde309cc3e2e38b7a2e78a08cd7c149,head8cedc6b0f766dc3c8ee68f6cd410c73aefd01ef2;100/100 isolation runs,0failures,2/2 mutants killed.",
+          "name": "fireguard",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "a1",
+          "met": true,
+          "note": "DOM order regression and independently inspected sidebar-world-collapsed screenshot show Forge Worlds / Forge World Davgor before Folders; expanded screenshot shows nested project."
+        },
+        {
+          "criterionId": "a2",
+          "met": true,
+          "note": "Sidebar tests and actual component fixture interactions verify independent section/world collapse, world selection and nested project rendering; no-world case unchanged."
+        },
+        {
+          "criterionId": "a3",
+          "met": true,
+          "note": "Order regression failed before fix, 20 targeted Sidebar/App.forge tests passed; combined full gate verified at8cedc6b0. Three attached screenshots independently inspected at1280x720 and760x700."
+        }
+      ],
+      "notes": "Actual Sidebar.tsx and production styles rendered via isolated Vite/browser fixture, not substitute markup. Electron fixture startup failed before app code; actual component browser fallback verified requested UI. No native wiring changes. Packaged app not deployed/verified. Final combined source8cedc6b0 all local gates pass incl Fireguard A100; CI tests synthetic merge1969177d. No human approval/merge performed."
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Pull request",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/68",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Visual evidence summary",
+          "location": "out/dm900-visual/evidence.json",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        "src/renderer/src/sidebar/Sidebar.tsx",
+        "src/renderer/src/sidebar/Sidebar.test.tsx"
+      ],
+      "commits": [
+        "3a45ff4f52a2344c9e46a8ed5d1fb89158e8aaa5"
+      ],
+      "summary": "Forge Worlds now appears above Folders with existing world/member hierarchy and independent collapse/navigation retained. Actual component visual proof and independent review passed. PR68 open; CI coverage pending, all other CI checks green."
+    }
+  }
+}

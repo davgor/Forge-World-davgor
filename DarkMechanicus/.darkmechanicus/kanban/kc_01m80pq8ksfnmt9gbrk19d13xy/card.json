@@ -1,0 +1,144 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "a1",
+      "text": "Explicit Force migrate confirmation is available in Forge conversion UI and explains unfinished epic restart including accepted tickets; cancel does nothing and normal migration remains unchanged."
+    },
+    {
+      "id": "a2",
+      "text": "Force transfers plans/tickets/data and audit history; unfinished epics restart at first ticket/sprint, unfinished Kanban can restart, completed epics remain unchanged; no automatic execution."
+    },
+    {
+      "id": "a3",
+      "text": "Stale/live claims and reconstructable failed exports no longer block force; old workers are fenced and new canonical store retains all records."
+    },
+    {
+      "id": "a4",
+      "text": "Failed/interrupted migration safely preserves source and resumes idempotently; data-integrity/path/auth/conflict/hold safeguards remain."
+    },
+    {
+      "id": "a5",
+      "text": "Targeted regressions, full gate, independent review and actual runtime/UI proof pass."
+    }
+  ],
+  "body": "User explicitly requests a Force migrate option for stale/odd ticket execution states and chose: restart unfinished epics from the first ticket, including previously accepted tickets; preserve completed epics and audit history. Do not automatically force-migrate the user's actual repository. Implement desktop-only explicit confirmation, alongside unchanged normal migration.\n\nConcrete existing blockers: stale running Kanban DM-820 whose lease expired2026-11-20; failed outbox event for missing canonical DM-618 record, while full card/history remains in SQLite. Force should preserve database-owned plans/tickets/history and regenerate complete canonical destination, rather than discard records. Reset unfinished execution so future Play starts from scratch, not resume accepted progress; preserve historical runs/attempts as terminal audit records and completed epics. Return unfinished Kanban work to actionable backlog with old attempts fenced, keeping history. Do not auto-start execution or confer checkpoint/retry approvals. Require explicit desktop confirmation for reset; don't expose agent bypass.\n\nVerified sources: src/renderer/src/folder/TicketSource.tsx conversion controls; src/shared/desktop/api.ts and src/preload/index.ts typed forge convert; src/main/desktop/forgeService.ts checkSource/exportSource/retireSource + journal phases; src/core/workspace.ts exportForge/assertCurrentStorage; src/core/repo/storageMigration.ts checkpoint/guards/retirement; src/core/repo/forgeBinding.ts cross-process move journal and pointer fence; src/core/repo/migrationExport.ts complete canonical export; src/core/services/runs.ts run cancellation/history; src/core/services/kanban/attempts.ts attempt fencing. Tests extend src/core/workspace.forgePaused.test.ts, src/core/workspace.forge.test.ts, src/main/desktop/forgeService.test.ts, src/renderer/src/App.forge.test.tsx or adjacent focused files.\n\nSafety: never hand-edit live .darkmechanicus DB/files. Product implementation may add properly scoped services. Preserve source backup and data until verified destination+push; failed/resumed force migration is idempotent. Journal must bind force mode across retries. Normal migration stays safe. Force can handle stale executions and reconstructable failed writes, but never bypass malformed records, missing bytes, real unresolved data conflicts, filesystem containment, remote/auth failures or tooling hold authority. Old claim/session attempts must fail after switch; test concurrent existing handles. Maintain first-run-at-first-sprint semantics without deleting historical records or saving unsaved drafts. Inspect semantics and escalate genuine gaps to orchestrator only.\n\nTests\nTDD: both repo/db sources, active/paused/stale claims, accepted progress restarted, completed epic untouched, complete history retained, expired worker fenced, failed export regenerated, failure before publish leaves source usable, interrupted force resume preserves intent. UI confirmation cancel=no mutation, confirm=typed force request; normal path unchanged. Full required lint/typecheck/test/coverage/deadcode/build/Fireguard; independent review and actual Electron path + UI screenshot inspection. Work in coordinator-provided isolated clone to avoid invalidating DM-901 checks.",
+  "createdAt": "2026-11-22T04:02:40.917Z",
+  "createdBy": {
+    "label": "Codex Orchestrator",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "Force conversion backend and typed IPC",
+    "Explicit UI confirmation",
+    "Regression and native/UI evidence"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m80pq8ksfnmt9gbrk19d13xy",
+  "key": "DM-902",
+  "priority": "high",
+  "references": [
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/renderer/src/folder/TicketSource.tsx",
+      "location": "src/renderer/src/folder/TicketSource.tsx",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/shared/desktop/api.ts",
+      "location": "src/shared/desktop/api.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/preload/index.ts",
+      "location": "src/preload/index.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/main/desktop/forgeService.ts",
+      "location": "src/main/desktop/forgeService.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/workspace.ts",
+      "location": "src/core/workspace.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/repo/storageMigration.ts",
+      "location": "src/core/repo/storageMigration.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/repo/forgeBinding.ts",
+      "location": "src/core/repo/forgeBinding.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/repo/migrationExport.ts",
+      "location": "src/core/repo/migrationExport.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/services/runs.ts",
+      "location": "src/core/services/runs.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/services/kanban/attempts.ts",
+      "location": "src/core/services/kanban/attempts.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/workspace.forgePaused.test.ts",
+      "location": "src/core/workspace.forgePaused.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/core/workspace.forge.test.ts",
+      "location": "src/core/workspace.forge.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/main/desktop/forgeService.test.ts",
+      "location": "src/main/desktop/forgeService.test.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": null,
+      "kind": "file",
+      "label": "src/renderer/src/App.forge.test.tsx",
+      "location": "src/renderer/src/App.forge.test.tsx",
+      "remoteOnly": false
+    }
+  ],
+  "size": "medium",
+  "title": "Add explicit Force migrate recovery for Forge World storage",
+  "updatedAt": "2026-11-22T04:02:40.917Z"
+}
