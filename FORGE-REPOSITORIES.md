@@ -16,6 +16,4 @@ If no matching checkout exists, choose a new code directory outside the Forge Wo
 After cloning, keep code edits and code tests in the code checkout, and use the ticket folder for Dark Mechanicus commands. Follow the code repository’s own setup instructions. Record the checkout only in the machine-local source-checkout.json, never in the portable manifest.
 
 Opening this Forge World does not download every code repository. The agent clones only the repositories needed for the current task.
-
-Keep this Forge World repository on main. Do not create or switch ticket-world branches. Feature branches and worktrees belong in the code checkout; the desktop commits, pulls and pushes this world on main.
 <!-- darkmechanicus:forge-repositories:end -->
