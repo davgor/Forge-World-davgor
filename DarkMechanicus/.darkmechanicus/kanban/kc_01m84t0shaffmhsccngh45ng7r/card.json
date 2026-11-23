@@ -1,0 +1,58 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Coverage job and report removed from workflows without removing unrelated checks."
+    },
+    {
+      "id": "c2",
+      "text": "Unit and Fireguard CI matrices scale from measured workload toward a 120-second execution target, with documented bootstrap and unavoidable limits."
+    },
+    {
+      "id": "c3",
+      "text": "No unit tests, configured Fireguard flake repetitions, mutation scope, thresholds, or fail-closed aggregation guarantees are reduced."
+    },
+    {
+      "id": "c4",
+      "text": "Deterministic edge-case tests and live PR CI provide evidence; PR merged to main and merged SHA recorded; card Ready for human review."
+    }
+  ],
+  "body": "User-authorized standalone delivery through PR merge. Remove the coverage job/report from GitHub workflows, retaining local coverage tooling unless required otherwise. Replace fixed two-shard unit-test and Fireguard matrices with runtime-driven shard planning targeting approximately 120 seconds of test/grading execution per shard. Preserve all test files, all 100 configured Fireguard flake runs, mutation work, unchanged grading thresholds, fail-closed aggregate checks, and sticky PR reporting. Use measured CI execution history with an explicit cold-start policy and bounded GitHub matrix size; log chosen counts and limits. Do not count runner queue or npm installation in the execution target, and document indivisible-task limits. Deployable deliverable: merged workflow used by subsequent PRs/main runs; person verifies coverage check absent and adaptive counts/timing in CI.\n\nTest cases:\n1. Starting condition: known measured execution costs for both unit configurations and Fireguard. Action: plan shards against 120s. Expected: counts scale up/down with work, stay legal, and preserve independent suites. Verification: deterministic planner regression tests and emitted CLI matrices.\n2. Starting condition: no usable history or invalid/partial timing data. Action: plan. Expected: explicit documented bootstrap/fail-safe behavior; no test/flake work omitted or fabricated passing result. Verification: isolated edge-case tests.\n3. Starting condition: dynamically sized matrices. Action: run PR CI and aggregate reports. Expected: every unit suite and all Fireguard budgets/partitions execute, missing/failed shards cannot pass, and one combined report/comment remains. Verification: shard regression tests plus successful first-run PR checks and inspected timing/plan artifacts.\n4. Starting condition: existing workflow coverage job. Action: apply change. Expected: workflow coverage execution/upload removed without dropping other required checks. Verification: inspect workflow and actual PR check list.\n\nVerification: targeted planner and Fireguard sharding tests, lint/typecheck/build as applicable, full unit/Fireguard CI checks. Independent review before merge. Keep card Ready for human review after merge, never self-approve.",
+  "createdAt": "2026-11-23T18:17:16.614Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "PR and merged main revision",
+    "Dynamic planner and regression tests",
+    "Workflow/runtime evidence and documentation"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m84t0shaffmhsccngh45ng7r",
+  "key": "DM-914",
+  "priority": "normal",
+  "references": [],
+  "size": null,
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes"
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m84t0shaffmhsccngh45ng7r",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 1,
+        "source": "creation",
+        "workflow": "default"
+      }
+    ]
+  },
+  "title": "Remove CI coverage and adapt test sharding to a two-minute target",
+  "updatedAt": "2026-11-23T18:17:16.614Z"
+}
