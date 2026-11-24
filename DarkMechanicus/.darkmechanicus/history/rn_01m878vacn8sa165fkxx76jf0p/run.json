@@ -48,7 +48,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:edca3e0927151d8a06749948a097e775f6d0ab2d4c03663c85ed3dbc66b39852",
       "ticketId": "tk_01m877tsc0603jmex85g46fx6c",
-      "updatedAt": "2026-11-24T17:43:29.497Z",
+      "updatedAt": "2026-11-24T17:57:31.861Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -63,21 +63,84 @@
       "createdAt": "2026-11-24T17:32:40.800Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "28/28 passed in one run; ten-day test 31 ms, new post-ten-day folder edge 21 ms.",
+            "name": "npx vitest run src/main/terminals/terminalSessions.lifecycle.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "15/15 passed (real-disk folder-loss behavior).",
+            "name": "Directly affected regressions: terminalSessions.folder.test.ts + agents/launchFolder.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Unstubbed: 14,409 realpath + 14,409 stat; advance 717 ms alone, 1,224 ms within a 360-file parallel run (6,295 tests passed). Stubbed: 1.9-2.9 ms.",
+            "name": "Cause measurement (temporary harness, deleted)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "Changed-file lint (npx oxlint lifecycle test)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (node, web, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full suite/coverage/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Measured: real-disk folder checks are >99% of the ten-day advance (717 ms alone, 1,224 ms under load, versus 2-3 ms with the in-memory fs). Current source's lifecycle fixture removes that cost. 10 days, 240 renewals and no kill/revoke are still asserted. Production folder safety is unchanged; the new edge test plus folder.test.ts on the real disk show it. Gap: the original 15 s timeout itself was not reproduced; the log is gone (see notes)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Lifecycle 28/28, folder+launchFolder 15/15, oxlint exit 0, typecheck exit 0. No timeout, retry or skip changes, no reduced assertions, no sleeps."
+          }
+        ],
+        "notes": "Measured cause (current source, Windows, 24 CPUs). The ten-day scenario runs one folder check per minute through resolveLaunchFolder (watchLive -> folderStillValid -> launchFolder) plus 240 hourly renewals. Without a folder fs stub, the rig's default LaunchFolderDeps uses the real disk. A temporary counting harness (deleted, not committed) measured 14,409 realpathSync.native + 14,409 statSync calls during clock.advance(10 days). Results: about 619 ms realpath + 83 ms stat = about 717 ms advance when run alone. Under a 360-file parallel vitest run (src/main, src/core/services, src/core/repo) the unstubbed advance was 1,224 ms. With an in-memory fs it was 1.9 ms alone and 2.9 ms under load. Real filesystem calls are more than 99% of the scenario's cost. FakeClock scheduling (the sort-per-tick advance loop) and settle() are negligible: about 2 ms in total.\nHow this relates to DM-719: the DM-719-era test (aa292db1) used plain terminalRig() with the real fs. Merge 16434c36 (from main 8eeaf0a1) later added an in-memory folder fs (realpath identity, isDirectory true) to the lifecycle suite's beforeEach. Its comment names the same cause: 14,400 checks of the same scratch path under Windows filesystem contention. Current source therefore already holds the fixture correction. On current source the ten-day test takes 30 ms.\nLimitation: the original log is gone, and I did not reproduce a 15 s timeout. I measured the real-fs cost and saw it grow under parallel load (0.7 s to 1.2 s). That a fuller combined npm test on a contended Windows disk pushed this past 15 s is [INFERENCE], although the cost is the one the existing fix removes. Per the run decision I did not rerun the unchanged old test as a flake check.\nWhat I changed: production code is unchanged, so the folder-safety and renewal code is not touched. The fs stub is test-only, and terminalSessions.folder.test.ts still exercises moved/deleted/untracked folders on the real disk. One new edge test confirms the stub does not hide a dropped watch: after 10 idle days (240 renewals, no kill or revoke), untracking the folder stops the PTY at exactly the next minute and revokes gr_1. It uses no sleeps, retries, timeout changes or skips, and assertions were only added."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m879vvf0yr0xdwzamys9hvab",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Ten-day folder-safety edge test",
+            "location": "src/main/terminals/terminalSessions.lifecycle.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM929",
+        "changedFiles": [
+          "src/main/terminals/terminalSessions.lifecycle.test.ts"
+        ],
+        "commits": [
+          "5a86dec3d769a84ae0ad7b2396832623a59df35b"
+        ],
+        "summary": "Measured the ten-day idle PTY cost. Of the 14,409 per-minute folder checks, the real-disk realpath.native and stat calls take ~0.7 s alone and ~1.2 s under parallel load, versus ~2 ms with an in-memory fs. That real-disk cost is the measured cause of the scenario's cost. Current source already keeps that check off the disk in the lifecycle suite (merge 16434c36). Added a deterministic edge test showing the per-minute folder check still stops the PTY after 10 idle days."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T17:57:46.267Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7c9584f1af96ae8282b92abf1a279c467c3ab265c353be86f4df05e60e8cd2f7",
       "ticketId": "tk_01m877tsc04zrz7ep62f7cpz7n",
-      "updatedAt": "2026-11-24T17:52:38.204Z",
+      "updatedAt": "2026-11-24T17:57:46.267Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
