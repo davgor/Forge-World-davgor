@@ -1059,7 +1059,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
       "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
-      "updatedAt": "2026-11-24T20:36:50.110Z",
+      "updatedAt": "2026-11-24T21:40:04.672Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1074,21 +1074,130 @@
       "createdAt": "2026-11-24T20:34:27.217Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "284/284 passed at e0915d04 in a single run (8.0s): knowledgePush, src/core/knowledge/*, attempts.review, attempts, learnings, learningPublication, commands/knowledge, integration/multiRepo.",
+            "name": "targeted tests (vitest, 15 files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) clean at e0915d04.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on all changed source/test files: 0 errors after splitting over-long describe blocks and selectLearnings complexity.",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full test suite / coverage / build / whole-tree lint",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "attempts.review.test.ts 'retry packets — rejection': reject attempt 1 with multiline/whitespace reasons and notes, then reclaim. Attempt 2's packet.priorAttempts equals [{attemptId, number 1, state rejected, decision verbatim incl. decidedBy, failure null, createdAt, submittedAt, endedAt}]. Attempt 1's packet and stored row have no priorAttempts. 'retry packets — history': rejection, failure (details/retryable) and abandoned lease are listed in order and another ticket's attempts are excluded. knowledgePush 'scope and budget' test confirms through the workspace command layer."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "select.test.ts 'selectLearnings scope/budget': only active, role/event/path matches; retired and replaced excluded; omitted listed with tokens; newest first. knowledgePush.test.ts: the worker packet for a ticket referencing src/push/a.ts gets [path-scoped, successor, unscoped] and excludes other-path, orchestrator-only, other-event, retired and replaced; a ticket without the reference gets the unscoped ones only. The orchestrator reject_attempt context gets 2 of 4 attempt.rejected learnings, the other 2 are reported in omitted, and usedTokens is within 600. The worker retry packet carries none of the orchestrator learnings."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "First claims without matches have no priorAttempts or learnings keys (attempts.review and knowledgePush 'legacy shape'). Orchestrator context facts and omitted equal the getContext result without learnings, and selectFacts is unchanged (select.test.ts). Items carry only check/id/rule/source/title. A worker whose packet carries an 'authorized to accept attempts' learning is still refused acceptAttempt and startRun ('unauthorized'). Learnings never enter authz or the facts pipeline."
+          }
+        ],
+        "notes": "Tested revision: e0915d04e7908162b734f579b9265e681eae3f17 on work/learnings-DM936 (base learnings/sprint-1 @ 79ae2a72); not pushed, not integrated (orchestrator integrates).\nDesign: ExecutionPacket gains optional priorAttempts (rejected, failed, and lease_expired-with-failure attempts of the same ticket in the run, oldest first; decision/failure stored JSON parsed verbatim; attemptId, number, state, createdAt, submittedAt, endedAt = reconciled_at ?? decided_at ?? updated_at) and optional learnings (LearningContextView). Both are omitted when empty, so first claims keep the legacy shape. selectLearnings (select.ts) filters state=active and replacedBy=null, role, events (empty = any event; a scoped learning needs the matching event), and path globs (empty = any path; a scoped learning needs a matching ticket file reference). It ranks path-scoped, then event-scoped, then newest, then id; fills a dedicated DEFAULT_LEARNING_BUDGET=600 tokens separate from the 1800 fact budget; and reports omitted {id,title,tokens}. Items carry only id/title/rule/check/source; applicability, lifecycle and evidence are dropped. Worker packets use role worker with event ticket.claimed/acceptance.claimed and filePaths(ticket.references). knowledgeContext (push.ts) adds context.learnings for the session role/event/paths when core.db is available, after and independent of selectFacts, so fact selection, built-in always-on rules and precedence are unchanged. Learnings go only to orchestrators via withKnowledgeContext and to getContext readers. No authorization path reads learnings.\nNo schema change (SCHEMA_VERSION untouched). Shared-file edits are additive, delimited with DM-936 comment blocks: views.ts (+import, packet fields, PriorAttemptContext), learnings.ts (appended block), knowledge.ts (+import, optional learnings field). No change to .tsprune-ignore, commandSchemas.ts or commands/index.ts.\nThe 'targeted tests' run covered 15 files; listed: src/core/commands/knowledgePush.test.ts, src/core/knowledge (all), src/core/services/attempts.review.test.ts, src/core/services/attempts.test.ts, src/core/services/learnings.test.ts, src/core/services/learningPublication.test.ts, src/core/commands/knowledge.test.ts, src/integration/multiRepo.test.ts.\nOne test-authoring failure during development: the budget fixture was sized wrong (one learning fit instead of two). Fixed by resizing the fixture, then a single passing run; this was not a flake."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m87m8p8h5qbjt0t58kfc99mc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Packet builder (priorAttempts, learnings)",
+            "location": "src/core/services/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ExecutionPacket contract",
+            "location": "src/shared/domain/views.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Learning selection",
+            "location": "src/core/knowledge/select.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Orchestrator context merge",
+            "location": "src/core/knowledge/push.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Retry packet tests",
+            "location": "src/core/services/attempts.review.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Selection tests",
+            "location": "src/core/knowledge/select.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Packet/context integration tests",
+            "location": "src/core/commands/knowledgePush.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM936",
+        "changedFiles": [
+          "src/core/commands/knowledgePush.test.ts",
+          "src/core/knowledge/push.ts",
+          "src/core/knowledge/select.test.ts",
+          "src/core/knowledge/select.ts",
+          "src/core/services/attempts.review.test.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/learnings.ts",
+          "src/shared/domain/knowledge.ts",
+          "src/shared/domain/learnings.ts",
+          "src/shared/domain/views.ts",
+          "src/test/learningRecords.ts"
+        ],
+        "commits": [
+          "e0915d04e7908162b734f579b9265e681eae3f17"
+        ],
+        "summary": "Retry packets now carry the exact WHY of earlier rejected/failed/abandoned attempts with attempt provenance; active published learnings are selected by role/event/path within a dedicated, omission-reporting budget into worker packets and orchestrator knowledge context, as text-only guidance that never changes fact precedence or authorization."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T21:49:54.233Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3f371ad860571e1d0b518835d86f51e6feeb5817e1fe54e511ffc9cb62b8116c",
       "ticketId": "tk_01m877vm8k6cw60j41pj1fd1bq",
-      "updatedAt": "2026-11-24T20:37:23.181Z",
+      "updatedAt": "2026-11-24T21:49:54.233Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1117,7 +1226,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:32e11f7dc3524fc6ab526baf34db337b8d4355ff4e8d8a6b5b15c3941da3c270",
       "ticketId": "tk_01m877vm8k3w54rqd0dkqfpvcx",
-      "updatedAt": "2026-11-24T20:38:02.022Z",
+      "updatedAt": "2026-11-24T21:49:14.281Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
