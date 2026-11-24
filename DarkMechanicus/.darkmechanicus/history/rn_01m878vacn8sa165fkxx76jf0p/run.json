@@ -282,8 +282,36 @@
     },
     {
       "createdAt": "2026-11-24T18:00:40.849Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T18:33:52.712Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/shared/domain/learnings.ts: rule, prevention check, roles/events/paths, source run/sprint/card/attempt, evidence ids+hashes, active/retired lifecycle, replacement links; learnings.test.ts proves authority/priority/alwaysApply/evidence text/approvedBy are refused."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "migrations.test.ts: v29 DB with legacy plan/run records and approved Kanban card migrates with 12 tables' rows and content hashes unchanged, run.json byte-identical, no FK violations; upgraded schema equals clean install; second generated card for the same run+sprint refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learnings.test.ts: invalid roles/events, 12 unsafe paths, missing/malformed provenance, oversize fields/counts, self-links, 2- and 3-cycles, dangling/one-sided links, double replacement, duplicate ids rejected; migrations.test.ts shows the same at DB level."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "28b8fe56ea9d074f4a7d4e18958f67b4aea41336",
+          "verification": "Orchestrator on merge 28b8fe56: vitest migrations+learnings+ids+knowledge/events 345/345 passed; npm run typecheck (3 projects) passed; oxlint on changed source files clean. Tested revision 5170489b613ba992bdf4e96b4c107ea3b68fa3fe."
+        },
+        "notes": "Reviewed 5170489b: strict zod contract (unknown keys refused; no authority/priority/alwaysApply/approvedBy fields), v30 additive-only migration (learning_records with immutability + no-cycle triggers and replaced-once index; sprint_learning_cards UNIQUE(run_id,sprint_id); minimal learning_integrations with one-open-per-card partial index), lr id prefix. .tsprune-ignore gains 4 LEARNING_* exports consumed by later tickets (DM-927/935/941) — those tickets must remove the baseline entries when they use them. First attempt lease expired due to DB-busy heartbeat refusals (reconciled, abandoned, reclaimed).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -321,17 +349,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "learningDraftSchema/learningRecordSchema carry title, rule, check, applicability {roles, events, paths}, evidence refs (kind/sourceId/contentHash), source {runId, sprintId, cardId, attemptId}, state active|retired, replaces/replacedBy; strictObject everywhere refuses free-form authority fields. Shown in learnings.test.ts 'the learning contract' (accept complete draft/record; refuse authority/priority/alwaysApply/text/approvedBy)."
+            "note": "src/shared/domain/learnings.ts: rule, prevention check, roles/events/paths, source run/sprint/card/attempt, evidence ids+hashes, active/retired lifecycle, replacement links; learnings.test.ts proves authority/priority/alwaysApply/evidence text/approvedBy are refused."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "migrations.test.ts 'v30 learning storage upgrade': v29 DB with imported legacy plan/run plus an approved Kanban card and its events migrates with identical rows in 12 tables, identical content hashes of run history, snapshot, Kanban card and event records, run.json byte-identical, no FK violations; upgraded schema equals clean install; sprint_learning_cards refuses a second card for the same run+sprint."
+            "note": "migrations.test.ts: v29 DB with legacy plan/run records and approved Kanban card migrates with 12 tables' rows and content hashes unchanged, run.json byte-identical, no FK violations; upgraded schema equals clean install; second generated card for the same run+sprint refused."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "learnings.test.ts: invalid roles/events, 12 unsafe paths, missing/malformed provenance (no evidence, duplicate, bad kind/hash/id, missing or wrong-prefix source ids), size limits per field/count/whole definition, self-links, 2-cycles, lifecycle mismatches, set-wide 3-cycles/dangling/one-sided/double replacement/duplicate ids. migrations.test.ts 'v30 learning storage invariants': DB-level CHECK/FK/unique/immutability/cycle-trigger refusals."
+            "note": "learnings.test.ts: invalid roles/events, 12 unsafe paths, missing/malformed provenance, oversize fields/counts, self-links, 2- and 3-cycles, dangling/one-sided links, double replacement, duplicate ids rejected; migrations.test.ts shows the same at DB level."
           }
         ],
         "notes": "Delivery standards revision 4 (unchanged). Worktree C:/Users/davgo/AppData/Local/Temp/dm-learnings-DM926, branch work/learnings-DM926, commit 5170489b613ba992bdf4e96b4c107ea3b68fa3fe (not pushed; orchestrator integrates).\nDesign: shared zod contract (no Node imports, desktop-safe). Strict objects at every level refuse unnamed fields (authority, priority, alwaysApply, evidence text, approvedBy). Roles limited to orchestrator/worker; events = KNOWLEDGE_EVENTS (parity asserted in src/core/knowledge/events.test.ts); paths are repository-relative POSIX globs (no absolute/drive/backslash/~/./../empty segments/control chars, <=256 chars). Evidence refs: kind (rejected/failed/reconciled attempt, failed row/acceptance check, retro wentPoorly/action) + sourceId + sha256 contentHash, >=1 required, no duplicates. Source = runId/sprintId/cardId(kc)/attemptId(ka). Lifecycle active|retired with replaces/replacedBy; per-record self-link/2-cycle/active-with-retirement checks; learningLinkProblems() finds dangling, one-sided, double-replacement, duplicate-id and N-cycle links over a set. Size limits per field plus 16384-char whole-definition bound. New id kind learningRecord 'lr'.\nMigration v30 (additive only; SCHEMA_VERSION 30): learning_records (CHECKs for lifecycle/self-links, FK self-references, unique replaced-once index, immutable definition/source trigger, recursive no-cycle trigger that holds even with FKs off as imports do), sprint_learning_cards (card_id PK + UNIQUE(run_id, sprint_id)), learning_integrations (state vocabulary + partial unique index: one open integration per card). Source ids kept without FKs to runs/cards, matching import-order tolerance.\nVerification history: first vitest run of my new tests had 2 deterministic failures in my own expectations (table-list ordering omitted sync_state; self-replacement hits the BEFORE INSERT cycle trigger before the CHECK). Both expectations corrected with a comment; not flakes. Subsequent runs passed. .tsprune-ignore gains 4 contract exports used only by tests until DM-927/935/941 consume them (repo baseline convention, cf. retroFindings FINDING_KINDS).\nThe previous attempt at_01m879v8ffbkmk8vqg9cby896h lease expired while the DM database reported busy on repeated heartbeats; orchestrator reconciled and reclaimed."
@@ -386,12 +414,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T18:31:47.731Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fb51e21bff23427636462af5379bcd56989fdf3c44c404a6f9f1a7ba91428e24",
       "ticketId": "tk_01m877tsb66xb7r6zwpgrfg2eg",
-      "updatedAt": "2026-11-24T18:31:47.731Z",
+      "updatedAt": "2026-11-24T18:33:52.712Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -502,6 +530,64 @@
         "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-11-24T18:35:55.025Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87dfmrh4zesje5cb4xpp656",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9f667f6215b27995313b9bf3c73ce28c4d3ed93d2d1a850ab03b5832d4a65a32",
+      "ticketId": "tk_01m877tsc0gj44say49amhrjjt",
+      "updatedAt": "2026-11-24T18:37:17.584Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-927",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T18:36:12.642Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87dg5z29rn3h66vhb9brf22",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:77db887420ba2a27dd42ab4d15bcdc95c1ff81f7ad015b8220004baa888b855a",
+      "ticketId": "tk_01m877v96dzkwbr988f30257xa",
+      "updatedAt": "2026-11-24T18:37:56.506Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-933",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [],
@@ -520,6 +606,29 @@
   "pauseReason": null,
   "reports": [],
   "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+  "rowChecks": [
+    {
+      "checks": [
+        {
+          "detail": "npx vitest run agentMail, terminalSessions.lifecycle, terminalSessions.folder, db/migrations, domain/learnings, ids, knowledge/events on 28b8fe56: 7 files, 396/396 passed in 10.2s; clean worktree.",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, fireguard projects) on 28b8fe56: exit 0.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "28b8fe56ea9d074f4a7d4e18958f67b4aea41336",
+      "createdAt": "2026-11-24T18:34:48.964Z",
+      "id": "rk_01m87ddm84ww0mhekst1kmazvs",
+      "number": 1,
+      "recordedBy": "dm CLI",
+      "row": 1,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    }
+  ],
   "runId": "rn_01m878vacn8sa165fkxx76jf0p",
   "skillVersion": "1.15.0",
   "startedAt": "2026-11-24T17:26:50.656Z",
