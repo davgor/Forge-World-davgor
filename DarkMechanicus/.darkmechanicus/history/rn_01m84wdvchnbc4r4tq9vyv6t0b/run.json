@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T09:31:33.708Z",
+      "updatedAt": "2026-11-24T09:42:40.210Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -3587,21 +3587,183 @@
       "createdAt": "2026-11-24T08:49:52.836Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Exact full command/output in local://dm772-initial-tests.txt: 74/76 passed. Two test-data causes: sibling completion included in setup; grant used non-hex alphabet. Corrected setup slice and planted actual64hex grant, retaining assertions. Contract/model/UI files all passed30 tests.",
+            "name": "npx vitest run <4 affected test files> --maxWorkers=2 (initial)",
+            "status": "failed"
+          },
+          {
+            "detail": "51 tests passed on source committed as888ad544533b778c6d0d33cc466634b308b36b8f. Corrected-source46 tests passed before Main-required selector cutover and five added regressions; exact outputs retained.",
+            "name": "npx vitest run src/main/agentChat/claudeProtocol.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial/corrected/final source all passed. Final output local://dm772-final-typecheck.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "17 structural complexity,params,control-regex and describe-length violations. Causally decomposed handlers, used character-code control stripping and removed oversized describe wrappers; no ignores/disables.",
+            "name": "npm run lint (initial)",
+            "status": "failed"
+          },
+          {
+            "detail": "Final source0warnings/0errors; local://dm772-final-lint.txt.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "ClaudeCommand export is for forthcoming DM775 session integration. Inherited findings: AgentChatLaunchSpec, AgentChatSnapshot, AgentTodoTask/Phase, CALLSIGN_ROLES, AgentStatus, AgentTreeCounts, RAIL_TAB_ORDER, RailTabId. No ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Deferred to sprint acceptance per pinned standard.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "15golden output scenarios assert exact ordered items, IDs, threadIDs, statuses and inputs; each text delta commits exactly once. Final51 tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "All15 .in.jsonl sequences equal exact encoder strings. Tests cover initialized sends, interrupts, original request_id, held updatedInput, session-only suggestions and question answers."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Only can_use_tool becomes pending; AskUserQuestion becomes question, never denied. Successive questions accumulate answers privately; option_N/text selectors tested against label collisions and unknown selectors."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Valid planted claim/grant tokens masked before clipping in emitted strings. Lower/uppercase grants split character-by-character remain masked. InvalidJSON and unknown/malformed frames skip without throwing."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Exact subagent_tree/todo/tasks/todo_fail/edit fixtures and adversarial tests cover nested/forwarded threads, first timestamps, matching foreground completion, async launch acknowledgement, correlated notifications, per-thread lists, failure preservation, whole paths and held inputs."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Required attributed:boolean schema and strict tests migrated. Known agent/tool correlations attribute workers; ambiguity while threads run yields false; no workers permits main attribution. callsign:null and arbitration off preserved. OMP-specific parser test belongs DM773."
+          }
+        ],
+        "notes": "Final tested content commit888ad544533b778c6d0d33cc466634b308b36b8f. Required contract commits bdc39ab87e9d393d3b1e3512a50beaf992a8c709 and ab04aa1cab436611c0209c57e72589297d5beeff; accepted UI scenario migration16578b211988143ff234bfc2ef0d8fc75203f4db. Accepted prerequisite72487be4d720c649af24677c3ddfdb43b986e530 consumed locally as b211ff2477d1e8f7d73ea2df3f974b4d1d45eb95; do not reintegrate as authored work. Binding extraction/thread_claim remains DM811 per Main. Raw held state/wire lines stay main-private; events alone are safe for IPC/storage. Original deterministic test construction/lint failures retained; no flaky retries or full-suite runs. Independent acceptance/integration remains Main responsibility."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86byjp4he8059kwk9h21fzv",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Pure Claude translator",
+            "location": "src/main/agentChat/claudeProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "51 exact fixture and adversarial tests",
+            "location": "src/main/agentChat/claudeProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "initial-tests",
+            "location": "local://dm772-initial-tests.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "initial-typecheck",
+            "location": "local://dm772-initial-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "initial-lint",
+            "location": "local://dm772-initial-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "initial-deadcode",
+            "location": "local://dm772-initial-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "corrected-tests",
+            "location": "local://dm772-corrected-tests.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "corrected-typecheck",
+            "location": "local://dm772-corrected-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "corrected-lint",
+            "location": "local://dm772-corrected-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "final-tests",
+            "location": "local://dm772-final-tests.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "final-typecheck",
+            "location": "local://dm772-final-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "final-lint",
+            "location": "local://dm772-final-lint.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-772",
+        "changedFiles": [
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/renderer/src/agentChat/agentChatModel.test.ts",
+          "src/renderer/src/agentChat/__mocks__/agentChatScenario.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/claudeProtocol.test.ts"
+        ],
+        "commits": [
+          "bdc39ab87e9d393d3b1e3512a50beaf992a8c709",
+          "ab04aa1cab436611c0209c57e72589297d5beeff",
+          "16578b211988143ff234bfc2ef0d8fc75203f4db",
+          "888ad544533b778c6d0d33cc466634b308b36b8f"
+        ],
+        "summary": "Implemented and verified pure Claude stream-json translation, exact encoders, nested/correlated worker lifecycle, masked streaming, held-original approvals, successive questions, explicit attribution and successful per-thread todos. Initial deterministic test-data/lint failures preserved with causal corrections. Final parser51 tests/typecheck/lint pass; inherited/future-consumer deadcode findings remain documented."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T09:45:41.099Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d90c8440bfec37051e41275bf8ea122ccfce22c8124f9dca8b2b4960316cb139",
       "ticketId": "tk_01m7x2qsm24ybra8myksgzgwdj",
-      "updatedAt": "2026-11-24T09:37:45.909Z",
+      "updatedAt": "2026-11-24T09:45:41.099Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -3616,21 +3778,132 @@
       "createdAt": "2026-11-24T08:50:09.633Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Original implementation: 103 passed in 692ms. Corrected source: 105 passed in 776ms, after private-handler lint corrections and two additional reserved-free-text tests. Exact original output retained.",
+            "name": "npx vitest run src/main/agentChat/ompProtocol.test.ts src/shared/agents/chat.test.ts src/renderer/src/agents/threadModel.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Both original and corrected source exit 0; Node and web and fireguard TypeScript projects.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial gate failed complexity, max-depth, max-params, max-lines-per-function and control-regex rules. Preserved in local://dm773-initial-checks.txt.",
+            "name": "npm run lint",
+            "status": "failed"
+          },
+          {
+            "detail": "After causal extraction of private reducer handlers and schema-based framing/prompt helpers, exit 0. No disables or ignored files.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected output lists inherited AgentChatLaunchSpec, AgentChatSnapshot, CALLSIGN_ROLES, AgentTodoTask/AgentTodoPhase, AgentStatus/AgentTreeCounts, RAIL_TAB_ORDER/RailTabId only; no OMP exports remain in findings. No ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Reserved for sprint acceptance per pinned worker guidance.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompProtocol.test.ts explicitly enumerates every golden .out pair, asserts exact complete item lists and all host user items, stable ids/thread ids/status, each text delta committed exactly once, thinking index retained, no duplicated final-frame text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Every scenario encoder output equals .in.jsonl byte-for-byte, including five-command init/get_state, follow_up, abort, answers and deterministic chunked frames. Additional UTF-8 and maxFrameBytes test."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Tests all blocking methods and unknown blocking fallback, every fire-and-forget method, exact cancel target, queued pending ownership, sequential ask/form wire correlation and explicit reserved text affordance."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Planted claim/grant tokens in results, paths, labels, pending fields and fragmented deltas are masked before clipping or public emission. Garbage/unknown frames skipped; malformed/in-order/overflow/base64/UTF-8/interleaved chunks rejected safely."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Exact subagent_tree, todo, todo_fail, todo_clear, init_resume and edit fixtures pass. Worker-scoped todo uses observed tail correlation. Label controls stripped/masked/clipped, first timestamp retained, no task-derived labels or invented parent link; parentItemId null contract approved by Main."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "OMP approvals never fabricate prompt.tool from unobserved fields, and pending requests during running workers carry attributed:false, callsign:null, arbitration off. Rule-engine no-spawn test belongs to s1-arbiterrules, not this translator ownership."
+          }
+        ],
+        "notes": "Tested source is committed as 2661865e0e290a201ae59cbd3517362dd07edd1d with prerequisites f3024f182b97f9dcbd3d71750762ecd467780d46 and a21cae7221a2f4ec48a79af74a61f609df2291ad. Consumed attributed contract commits from DM772 as df74f1b3 and 7daa2c43 without altering authorship. Main approved keeping tool argument fragments private and using same-id tool_call upserts instead of inventing a public delta kind; reserved question option id text is explicit free-text capability, option_n/yes/no remain opaque. No live CLI/provider calls, screenshots or packaged-app claims. Schema/model edits preserve existing root/orphan rendering; no renderer visual component changed. Initial lint failure remains recorded; corrected-source verification follows causal code changes, not rerun-to-green. Integrated revision is for Main to record after review."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86bz331ha1jtvwxvg306hf7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Pure OMP translator and encoder API",
+            "location": "src/main/agentChat/ompProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Exact fixture and safety assertions",
+            "location": "src/main/agentChat/ompProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Original check output, including lint/deadcode failures",
+            "location": "local://dm773-initial-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected-source check output",
+            "location": "local://dm773-corrected-checks.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-773",
+        "changedFiles": [
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompFraming.ts",
+          "src/main/agentChat/ompPrompts.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/renderer/src/agents/threadModel.ts",
+          "src/renderer/src/agents/threadModel.test.ts"
+        ],
+        "commits": [
+          "f3024f182b97f9dcbd3d71750762ecd467780d46",
+          "a21cae7221a2f4ec48a79af74a61f609df2291ad",
+          "2661865e0e290a201ae59cbd3517362dd07edd1d"
+        ],
+        "summary": "Implemented pure OMP RPC translation and encoders, bounded canonical bidirectional chunks, stable streaming/final block identities, correlated worker tails, todos, explicit pending ownership, safe attribution and secret masking. Includes approved nullable unknown-spawner contract and renderer model migration. All 17 golden pairs have exact output/encoder assertions. Corrected source passes 105 targeted tests, typecheck and lint; deadcode remains failed on inherited unrelated exports only."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T09:45:05.019Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
       "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
-      "updatedAt": "2026-11-24T09:37:09.185Z",
+      "updatedAt": "2026-11-24T09:45:05.019Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -3899,8 +4172,35 @@
     },
     {
       "createdAt": "2026-11-24T09:23:14.140Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T09:48:43.933Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "turnActivity.test.ts verifies newest running tool across threads, 29,999/30,000ms boundary, 10-minute running tool, pending waiting, completed/failed/denied/cancelled tool stalls, idle/nonbusy null, delta resets silence."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatModel.test.ts verifies every event timestamp, busy transition/repeated busy and all terminal resets, last user snapshot time/fallback. useAgentChat.test.tsx manual clock asserts 1000ms and preserves receipt time through 33ms throttle, initial snapshot, command snapshot and failure replay. Reducer has no Date.now."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "turnActivity.test.ts verifies 12s, 1m 12s, 1h 2m plus floor boundaries, worker header time versus main first-item time and newest tools independently."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "12c1aa42fe5d97a5baacb176102670cea1103e7e",
+          "verification": "Independent orchestrator reviewed implementation, all new assertions and original corrected logs. Integrated6files76tests passed including GUI/todo/schema regression neighbors plus node/web/fireguard typecheck(bg96,34.64s)."
+        },
+        "notes": "Testedaa8b3c43063202f681d417a0cc2e557b83982099; integrated12c1aa42fe5d97a5baacb176102670cea1103e7e. Snapshot replay retains event receipt time, pending/running tools suppress stalls, exact30s boundary and per-thread elapsed/tool behavior verified. Includes reviewed attributed contract plus GUI scenario migration, preserving DM801. Initial fixture type/lint errors corrected causally; expected inherited deadcode remains failed. Model-only, no visible activity-line or packaged-runtime proof claimed.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -4034,12 +4334,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T09:38:40.494Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a2b84a928b66870cefaf78faf1b04a95a2369f3d8de4e5408fd0ba7118d55501",
       "ticketId": "tk_01m7x2qsm306x4wdyb7p6zs9k3",
-      "updatedAt": "2026-11-24T09:38:40.494Z",
+      "updatedAt": "2026-11-24T09:48:43.933Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -4068,7 +4368,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e5025e6aa5cdef427dc9b8fb25788858f1659c769790ef931e26cdeb15899952",
       "ticketId": "tk_01m7x2qsm2ar4qyf0f8k9knb67",
-      "updatedAt": "2026-11-24T09:37:12.369Z",
+      "updatedAt": "2026-11-24T09:43:38.012Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -4097,7 +4397,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e9a7649a40cbe1f241b56d962a4bc35ca6263c94f21938237d51833d908a781f",
       "ticketId": "tk_01m7x2qsm3gjr2z3c8ya514pjx",
-      "updatedAt": "2026-11-24T09:37:19.291Z",
+      "updatedAt": "2026-11-24T09:43:53.775Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
