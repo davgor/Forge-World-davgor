@@ -1,0 +1,1708 @@
+{
+  "baseRevisionId": null,
+  "bundle": {
+    "edges": [
+      {
+        "from": "tk_01m87qzajrhq92mt9nxh5kvbdz",
+        "to": "tk_01m87qzajrsrtj0fe1h0kgragx"
+      },
+      {
+        "from": "tk_01m87qzajrsrtj0fe1h0kgragx",
+        "to": "tk_01m87qzajrmh1b3qvdzfbhvjpx"
+      },
+      {
+        "from": "tk_01m87qzajrsrtj0fe1h0kgragx",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzajrzj085sn3s878nq12",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzajrvt3z28ddgxxb8wff",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzajrnv5cqr46yjev2fxw",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzajrd1z41n4h1xyqdqvh",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      },
+      {
+        "from": "tk_01m87qzahg5kbm67057pj8g5wt",
+        "to": "tk_01m87rpjjva72e6kts63dyfwft"
+      },
+      {
+        "from": "tk_01m87rpjjva72e6kts63dyfwft",
+        "to": "tk_01m87qzajr4dgfxestxg7dbrpv"
+      }
+    ],
+    "epic": {
+      "intent": "## Outcome\nOpening plans, tickets and the Kanban board in the desktop app is fast at all times, including right after a Forge World pull, and the dozens of agents working through the `dm` CLI keep working at least as well as today.\n\n## Why\nMeasured on 2026-11-24 against the DarkMechanicus ticket store (4,683 tracked files, 133 MB `state.sqlite`, on OneDrive):\n- The plan and ticket reads themselves are SQLite-only and cheap: the largest plan bundle is 1.21 MB and parses in 2.1 ms; the per-epic bundle query over all revisions takes 25.7 ms.\n- The time goes into waiting. Each project's Workspace runs in one utility process that serves one job at a time, first in, first out (`workspacePool.ts:125-146`, `workspaceOwnerRuntime.ts:118-128`). Reconcile shares that queue: the Forge sync's `reconcileMember`, and a heartbeat every 15 s (`bootstrap.ts:127,677-685`). So every `getEpic`, `getPlan`, `listTickets`, `getTicket` and `listKanbanCards` waits behind it.\n- Every reconcile walks every tracked record. The hash cache is in memory only and holds 4,096 entries (`fileHashes.ts:17`), fewer than the store's 4,683 files, so it keeps evicting entries. Under `BEGIN IMMEDIATE` it re-checks every observation, scans observation folders, hashes attachments and writes `lastReconcileAt` even when nothing changed (`importer.ts:1745,1792-1803`). When any other process commits during the prepare step, it rescans everything while holding the lock.\n- Every `dm` CLI call opens a Workspace and runs that full reconcile before answering (`workspace.ts:417-425`). The Skitarii extension calls `get_project` before every model request (`resources/skitarii/extension/projectStandards.ts:35`). 40+ concurrent `get_project` CLI processes were observed piling up, and one `get_capabilities` took 186 s.\n- Forge member views render nothing until a full member reconcile finishes (`ForgeOpen.tsx:94-97`, `forgeService.ts:707-740`). A background job can retire the owner the person is looking at (`workspacePool.ts:128-133`), which forces a cold reopen and a full reconcile.\n- SQLite itself is not the limit. 24 concurrent writer processes with this app's settings sustained about 1,000 commits/s, with write p99 of 3 ms and read p99 of 0.1 ms, on local disk and on OneDrive. A Postgres port was considered and rejected (see the plan rationale).\n\n## Standards\n- **No added agent friction (hard requirement from the person).** This epic adds no new refusal error codes, capabilities, required arguments, grants, locks, waits or retry loops that an agent command must get through. No agent command is refused or held because a sync is running. CLI and MCP agents get answers faster, never slower. Any proposed new check must be cleared with the orchestrator, which rejects it unless it removes work.\n- Durability and correctness invariants stay: WAL, `synchronous=FULL`, claim fencing, idempotency, conflict detection (never overwrite unimported records), untrusted-input validation of every imported record, and branch-change semantics. Files are never trusted without the existing size, schema, containment and hash checks.\n- Flakes and timeouts are failures. No raised timeouts, no added retries to get green.\n- Only the project's Definition of Done gates acceptance beyond these Standards.",
+      "ownerRole": null,
+      "successCriteria": [
+        {
+          "id": "s1",
+          "text": "With the desktop app open on the DarkMechanicus ticket store, opening an epic plan, a ticket panel and the Kanban board each completes in under 300 ms (p95), including while a Forge pull's sync is importing changes."
+        },
+        {
+          "id": "s2",
+          "text": "A reconcile with no tracked-record changes takes no SQLite write lock and writes nothing, and a reconcile after a pull reads and imports only the records git reports as changed."
+        },
+        {
+          "id": "s3",
+          "text": "No SQLite write transaction taken by reconcile or by the export finalizer is held longer than 250 ms on the 10,000-ticket performance fixture."
+        },
+        {
+          "id": "s4",
+          "text": "A `dm` CLI read on the DarkMechanicus ticket store answers in under 2 s with no tracked changes, and 12 concurrent CLI agents doing reads and writes during a desktop sync finish with zero `database is locked` errors and no new error codes."
+        },
+        {
+          "id": "s5",
+          "text": "A Forge World member's tickets render from the local database immediately after a pull, with a visible syncing indicator, instead of waiting for the member reconcile."
+        },
+        {
+          "id": "s6",
+          "text": "The Skitarii extension never has more than one `get_project` call in flight per chat, and no CLI process outlives its caller's timeout."
+        }
+      ],
+      "title": "Performance revamp: git-targeted, lock-light reconcile so tickets and plans load instantly"
+    },
+    "formatVersion": 1,
+    "policies": {
+      "leaseSeconds": 900,
+      "maxConcurrency": null,
+      "onTicketFailure": "continue_independent",
+      "retryLimit": 3
+    },
+    "rationale": "## Outcome and user journeys\n- **The person.** Opening an epic plan, a ticket panel or the Kanban board is instant, including during and after a Forge World pull. A Forge member opens straight away from its local data, with a Syncing badge.\n- **Agents.** `dm` CLI and MCP calls answer without first re-scanning thousands of record files, and never wait behind a long sync lock.\n\n## Evidence (2026-11-24, DarkMechanicus ticket store, Windows, OneDrive)\n- The ticket reads are cheap: largest plan bundle 1.21 MB, `JSON.parse` 2.1 ms; per-epic bundle query 25.7 ms; 1,111 events.\n- The cost is queueing behind synchronous reconcile in the per-project utility owner (one job at a time), full-tree scans on every open and heartbeat, and long `BEGIN IMMEDIATE` holds. File references are in the epic intent and the ticket bodies.\n- 40+ concurrent `get_project` CLI processes from the Skitarii extension; one `get_capabilities` took 186 s.\n- SQLite load test, 24 writer processes, this app's pragmas: ~1,000 commits/s, write p50 1.0 ms / p99 3 ms, read p99 0.1 ms, on local disk and OneDrive. The worst single write waited 5.5 s and 18 writes hit busy errors, because SQLite does not serve waiting writers fairly under heavy contention. Short transactions address this.\n- DM-904 (`docs/reports/forge-performance.md`) measured a warm heartbeat at 58 ms, a changed 10,000-ticket epic apply at 2.08 s, and a cold open at 20 s.\n\n## Decisions\n1. **Stay on SQLite. A Postgres port is rejected.** No measured SQLite limit. A port means rewriting 866 synchronous database calls in 112 files as asynchronous, plus 60 SQLite JSON queries, 37 upserts, FTS, `data_version`, `VACUUM INTO` and 29 migrations. Claim fencing and idempotency would have to be re-proved under multi-writer isolation, and every machine would have to run a database server. Revisit only if agents on different machines must share live state, which is a product change. A smaller future option is routing CLI commands through the running desktop.\n2. **Git-targeted reconcile** (the person's idea). Import only the records `git diff <marker>..HEAD` and `git status` report. Fall back to a full scan when there is no marker, the importer version changed, the history was rewritten, the branch changed, or git fails. Every imported file is still validated as untrusted input.\n3. **What \"no DB lock\" means.** SQLite always needs its single write lock to write; no design avoids that. The guarantee is:\n   - reads never wait for a sync (WAL plus a separate sync lane);\n   - the sync takes the lock only to write, in transactions of 250 ms or less;\n   - a sync with no changes writes nothing.\n4. **Consistency.** Each record (an epic with its snapshots, a run with its attempts, a card with its events) is applied all at once. During a sync, readers may see some records new and others still old. Chosen over one big transaction (the current long lock) and over a staged swap (much more complex).\n5. **CLI and MCP open.** They run the same git-targeted reconcile, so a call with nothing changed costs only the git calls.\n6. **The Forge view renders from the local database** when a validated import exists, with a Syncing badge.\n7. **One sprint**, at the person's request: a single major performance revamp. The Skitarii `get_project` fix is part of it, not a separate card.\n8. **No added agent friction** (the person's hard requirement). No new refusals, capabilities, required inputs, locks, waits or retry loops on agent paths. The acceptance node proves it with a 12-agent soak and the existing concurrency suites.\n\n## Assumptions\n- [INFERENCE] The hash cache thrashes on this store: 4,683 files against a 4,096-entry cap. Targeted reconcile makes this moot.\n- [INFERENCE] `git diff` and `git status` cost about 50–300 ms per call on Windows/OneDrive, far less than walking about 4,700 files.\n- A `worker_threads` Worker in the packaged utility process can use `node:sqlite`. The lane ticket starts with a GO/NO-GO, and falls back to a second utility process.\n\n## Risks and mitigations\n- **A missed change leaves a stale cache.** Mitigated by the seeded equivalence test (targeted equals full after every random step), conservative full-scan fallbacks, conflicts and rejections re-checked every reconcile, and an explicit full reconcile kept for the person.\n- **Lost updates when transactions are split up.** Each per-record transaction re-checks the record's `sync_state` and HEAD under the lock, and re-prepares outside the lock when they moved. Concurrency and atomicity tests.\n- **Crash safety of exports when files are written outside the lock.** Rename-into-place stays under the lock with the existing intent rules; the injected-failure matrix is extended to every new boundary.\n- **Worker-thread feasibility.** GO/NO-GO first, with the second-process fallback.\n- **The live Forge World must not be touched by tests.** Acceptance uses a temp copy of the store.\n\n## Graph and sequencing\n- Change-set computation, then targeted reconcile, then short transactions: this chain is the critical path. All three touch `importer.ts`, so they run in sequence.\n- In parallel with that chain:\n  - measurements and baseline (the baseline is taken at the epic start commit);\n  - the background sync lane;\n  - the staged export;\n  - the Skitarii fix;\n  - the storage-status cache;\n  - the Forge cached view.\n- The docs ticket joins the importer, lane, export, status and Forge tickets.\n- Row checks: run the scoped typecheck and the importer, finalizer and pool suites at the joins.\n\n## Tooling readiness (Windows x64 worker host, DarkMechanicus checkout)\n- Node/npm, git and Electron 42 come from the repository lockfile (`npm ci` only if `node_modules` is missing). `node` is not on this host's bash PATH, so workers resolve it through the repo's npm scripts. The packaged app runs scripts with `ELECTRON_RUN_AS_NODE=1` when needed.\n- The `scripts/spike/forge-performance*.ts` harness exists. The heavy native runs (measurement matrix, soak) need host scheduling over Skitarii mail before they start.\n- Status of the worker-thread `node:sqlite` capability: unverified, gated in the lane ticket.",
+    "relations": [],
+    "sprints": [
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": null,
+        "deploymentVerification": "Install the released version and open the DarkMechanicus Forge World member. 1) Open an epic plan, a ticket and the Kanban board: each appears in well under a second. 2) Press Sync now on the Forge World. While it syncs, the views stay usable, with a Syncing badge, and reopening a plan stays instant. 3) Restart the app and open a member: its board shows at once with the badge. 4) Run a Skitarii chat for a few turns: Task Manager shows at most one `DarkMechanicus.exe ... get_project` process at a time. 5) Ask an agent to run `get_capabilities`: it answers in a couple of seconds.",
+        "entryCriteria": [
+          {
+            "id": "n1",
+            "text": "The epic branch `epic/performance-revamp` exists from current origin/main."
+          },
+          {
+            "id": "n2",
+            "text": "The baseline measurement matrix runs at the epic start commit."
+          }
+        ],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "Plan view, ticket panel and Kanban board load in under 300 ms p95 during a sync on the 10,000-ticket fixture."
+          },
+          {
+            "id": "x2",
+            "text": "An unchanged reconcile writes nothing, and a changed one reads only the changed records."
+          },
+          {
+            "id": "x3",
+            "text": "No reconcile or flush write transaction is held over 250 ms on the 10,000-ticket fixture."
+          },
+          {
+            "id": "x4",
+            "text": "The 12-agent CLI soak during a sync has zero `database is locked` errors and no new error codes."
+          },
+          {
+            "id": "x5",
+            "text": "Forge members render from the local database during a sync with a Syncing badge."
+          },
+          {
+            "id": "x6",
+            "text": "The Skitarii extension keeps at most one `get_project` in flight per chat."
+          },
+          {
+            "id": "x7",
+            "text": "The Definition of Done passes and the release is deployed."
+          }
+        ],
+        "goal": "Plans, tickets and the Kanban board load instantly, even during a Forge pull, because reconcile imports only what git says changed, holds the write lock only for short writes, runs off the read path, and agents stop piling up CLI calls.",
+        "id": "sp_01m87qmc9xxgm96f3pxqn6r6x4",
+        "ordinal": 1,
+        "ticketIds": [
+          "tk_01m87qzahg5kbm67057pj8g5wt",
+          "tk_01m87qzajrhq92mt9nxh5kvbdz",
+          "tk_01m87qzajrsrtj0fe1h0kgragx",
+          "tk_01m87qzajrmh1b3qvdzfbhvjpx",
+          "tk_01m87qzajrzj085sn3s878nq12",
+          "tk_01m87qzajrvt3z28ddgxxb8wff",
+          "tk_01m87qzajrx7txrxedvbjt17g8",
+          "tk_01m87qzajrnv5cqr46yjev2fxw",
+          "tk_01m87qzajrd1z41n4h1xyqdqvh",
+          "tk_01m87qzajr4dgfxestxg7dbrpv",
+          "tk_01m87rpjjva72e6kts63dyfwft",
+          "tk_01m87qmc9xrr3q83nmme7r3d61"
+        ]
+      }
+    ],
+    "tickets": [
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m87qzahg5kbm67057pj8g5wt",
+            "id": "c1",
+            "text": "On the integrated branch, rerun the full measurement matrix and record the results next to the baseline in `docs/reports/performance-revamp.md` and `docs/reports/forge-performance-data/revamp-final.jsonl`."
+          },
+          {
+            "covers": "tk_01m87qzajrhq92mt9nxh5kvbdz",
+            "id": "c2",
+            "text": "On a copy of the real DarkMechanicus ticket store with the integrated build: after `git pull` of a commit that changes one Kanban card, the reconcile change set is targeted to that card (debug log or harness counter)."
+          },
+          {
+            "covers": "tk_01m87qzajrsrtj0fe1h0kgragx",
+            "id": "c3",
+            "text": "On the 10,000-ticket fixture with no tracked changes, the built CLI `dm call list_kanban_cards` answers in under 2 s and the unchanged reconcile reads zero record bodies (harness rows)."
+          },
+          {
+            "covers": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
+            "id": "c4",
+            "text": "On the 10,000-ticket fixture, no depth-0 write transaction during a changed-epic reconcile is held longer than 250 ms, and an unchanged reconcile takes zero write transactions (harness hold-time rows)."
+          },
+          {
+            "covers": "tk_01m87qzajrzj085sn3s878nq12",
+            "id": "c5",
+            "text": "In the built desktop on the 10,000-ticket fixture during a changed-epic sync, the plan view, ticket panel and Kanban board each load in under 300 ms p95 (harness rows), versus the baseline."
+          },
+          {
+            "covers": "tk_01m87qzajrvt3z28ddgxxb8wff",
+            "id": "c6",
+            "text": "On the 10,000-ticket fixture, every flush write transaction is held for 250 ms or less (harness rows), and the finalizer failure-boundary suite passes."
+          },
+          {
+            "covers": "tk_01m87qzajrx7txrxedvbjt17g8",
+            "id": "c7",
+            "text": "With the integrated extension, a Skitarii chat running 20 model turns against the real DarkMechanicus store never has more than one `get_project` CLI process alive (process listing sampled every second, attached as evidence)."
+          },
+          {
+            "covers": "tk_01m87qzajrnv5cqr46yjev2fxw",
+            "id": "c8",
+            "text": "With the desktop idle on the 10,000-ticket fixture for 60 s, the footer status refreshes cost no more than one `git status` per stamp change (harness or logged counter)."
+          },
+          {
+            "covers": "tk_01m87qzajrd1z41n4h1xyqdqvh",
+            "id": "c9",
+            "text": "Screenshots of a Forge World member's Kanban board and epic plan taken during a sync after an app restart, at 1280×800 and 900×700, show the content and the Syncing badge; attach them as evidence."
+          },
+          {
+            "covers": "tk_01m87qzajr4dgfxestxg7dbrpv",
+            "id": "c10",
+            "text": "`docs/architecture.md` and `docs/decisions/0007-targeted-reconcile.md` match the integrated code (reviewer check)."
+          },
+          {
+            "covers": "tk_01m87rpjjva72e6kts63dyfwft",
+            "id": "c13",
+            "text": "In the built desktop on a temp copy of the real DarkMechanicus ticket store, clicking an epic paints its plan and clicking a ticket paints its panel in under 500 ms p95 when idle, and under 500 ms p95 during a sync (CDP click-to-paint rows), versus the baseline."
+          },
+          {
+            "id": "c11",
+            "text": "No added agent friction: 12 concurrent built-CLI agents running reads, Kanban heartbeats and comment writes for 60 s during a desktop sync on the 10,000-ticket fixture finish with zero `database is locked` errors and no error code that the baseline run did not have; `src/cli/projectContention.concurrent.test.ts` and `src/cli/capabilities.concurrent.test.ts` pass unchanged."
+          },
+          {
+            "id": "c12",
+            "text": "The project's Definition of Done passes on the squashed sprint increment: lint, typecheck, test, coverage, deadcode and build."
+          }
+        ],
+        "body": "Verify the combined sprint on the epic branch, then land it as one squashed commit.\n\n1. Build the integrated branch (`npm run build`) and run the Definition of Done.\n2. Rerun the measurement matrix from the measurement ticket on the integrated build, on the same host as the baseline. Record the final numbers next to the baseline.\n3. Run the agent-friction soak and the concurrency suites named in the criteria.\n4. Copy the real DarkMechanicus ticket store to a temp folder and pull a one-card change into it to check targeted reconcile. Never run the check against the live Forge World.\n5. Inspect the Forge screenshots.\n\nPer the sprint prompt: open the sprint PR, resolve failures, merge, own the release, confirm the deployed revision, and tell the person which version to install and what to verify.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Integrated native measurements, a concurrency soak and visual evidence across the whole sprint."
+          },
+          "skills": [
+            "typescript",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qmc9xrr3q83nmme7r3d61",
+        "key": "DM-958",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "normal",
+        "references": [],
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run the measurement matrix and compare with the baseline",
+            "expectedResult": "Every target in the exit criteria is met",
+            "startingCondition": "The integrated epic branch built on the baseline host",
+            "verificationMethod": "revamp-final.jsonl and the report table"
+          },
+          {
+            "action": "Run 12 built-CLI agents for 60 s",
+            "expectedResult": "Zero database-is-locked errors and no new error codes",
+            "startingCondition": "The 10,000-ticket fixture with the desktop syncing a changed epic",
+            "verificationMethod": "Harness per-code counts versus the baseline"
+          }
+        ],
+        "title": "Sprint 1 acceptance"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`docs/reports/forge-performance-data/revamp-baseline.jsonl` and `docs/reports/performance-revamp.md` hold the baseline p50/p95/max for plan view, ticket panel and Kanban board (idle and during a sync), write-lock hold times by caller, unchanged-reconcile counters and CLI agent latency and error counts, measured at the epic start commit."
+          },
+          {
+            "id": "c2",
+            "text": "The new sink tests in `scripts/spike/forge-performance.test.mjs` and the observer and slow-operation log tests pass."
+          },
+          {
+            "id": "c3",
+            "text": "With no observer installed, `Db.tx` behaviour and its existing tests are unchanged."
+          }
+        ],
+        "body": "## Context\n`docs/reports/forge-performance.md` (DM-904) and `scripts/spike/forge-performance*.ts` already measure cold open, warm heartbeat and one changed 10,000-ticket epic import through the built desktop. They do not measure what the person sees: how long an epic plan, a ticket panel or the Kanban board takes to load, alone and while a sync imports changes. They also do not measure write-lock hold time or CLI agent latency. Every other ticket in this epic is judged against these numbers.\n\n## Change\n1. Extend the harness (`scripts/spike/forge-performance.ts`, `-main.ts`, `-owner.ts`, `-fixture.ts`, `-sinks.ts`) with these scenarios on the 100, 1,000 and 10,000-ticket fixtures:\n   - **Plan view:** the renderer's epic load sequence from `src/renderer/src/epic/workspaceLoad.ts` (`getEpic`, then `getPlan` saved and draft plus `getRun`, then `getCheckpoint`, `listTickets` twice, `validatePlan`, `getTransfer`), timed end to end through production IPC. Report p50, p95 and max over at least 30 iterations.\n   - **Ticket panel:** `getTicket` plus `listEvents {epicId}`, as `src/renderer/src/ticket/TicketPanel.tsx` and `ticketData.ts` issue them.\n   - **Kanban board:** `listKanbanCards {doneLimit}` and `getKanbanOpenCount`.\n   - Each of these **idle**, and **during a sync** that imports one changed 10,000-ticket epic state (reuse the existing changed-record scenario) plus a heartbeat.\n   - **Click to paint:** for the plan view and the ticket panel, drive the built desktop over CDP: click an epic or a ticket and time until its content is painted. Split each sample into owner queue wait, owner run time (including the two per-request `identity()` checks in `src/main/desktop/workspaceOwnerRuntime.ts`), IPC payload bytes, and renderer render time. Run this on the fixtures and on a temp copy of the real DarkMechanicus ticket store, never the live Forge World.\n   - **Write-lock hold:** for every depth-0 write transaction during reconcile and flush, the time from `BEGIN IMMEDIATE` to `COMMIT`/`ROLLBACK`, tagged with its caller (`reconcile`, `flush`, `command`). Add this as an injectable observer on `Db` in `src/core/db/database.ts` (default: none, no cost). Do not change transaction behaviour.\n   - **Unchanged reconcile counters:** text and binary body reads, stat calls and write transactions for a warm reconcile with no changes.\n   - **CLI agents:** the wall time of the built CLI `dm call list_kanban_cards` and `dm call get_epic` on the 10,000 fixture with no tracked changes. Then 12 concurrent built-CLI agents for 60 s, each looping a mix of `list_kanban_cards`, `get_ticket`, `heartbeat_kanban_card` (on a fixture-claimed card) and `add_comment`, while the desktop runs a sync. Count the results by error code.\n2. Production timing: in the desktop pool (`src/main/desktop/workspacePool.ts`), log through `src/main/logger.ts` any operation whose queue wait plus run time is over 1 s, with the command name, queue wait ms and run ms. Never log arguments or record contents.\n3. **Baseline:** check out the epic branch's start commit, run the full matrix, and commit the JSONL to `docs/reports/forge-performance-data/revamp-baseline.jsonl`. Commit a results table to a new `docs/reports/performance-revamp.md`, with host, build revision and fixture sizes. The sprint acceptance node reruns the same matrix on the integrated branch.\n\n## Out of scope\nAny change to reconcile, export or queue behaviour.\n\n## Tests\n- Extend `scripts/spike/forge-performance.test.mjs` so it checks each new sink emits parseable records with the expected fields.\n- A unit test in `src/core/db/database.test.ts`: the observer receives one hold record per depth-0 transaction and none for savepoints.\n- A unit test in `src/main/desktop/workspacePool.test.ts`: a slow operation is logged with its queue wait and run time and without its arguments.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Extends an existing native harness across desktop, owner and CLI sinks; needs careful measurement design."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [
+          "docs/reports/forge-performance-data/revamp-baseline.jsonl",
+          "docs/reports/performance-revamp.md"
+        ],
+        "id": "tk_01m87qzahg5kbm67057pj8g5wt",
+        "key": "DM-959",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forge-performance.ts",
+            "location": "scripts/spike/forge-performance.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forge-performance-owner.ts",
+            "location": "scripts/spike/forge-performance-owner.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forge-performance-fixture.ts",
+            "location": "scripts/spike/forge-performance-fixture.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forge-performance.md",
+            "location": "docs/reports/forge-performance.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "database.ts",
+            "location": "src/core/db/database.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspacePool.ts",
+            "location": "src/main/desktop/workspacePool.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceLoad.ts",
+            "location": "src/renderer/src/epic/workspaceLoad.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Run the plan-view scenario 30 times idle and 30 times during a changed-epic import",
+            "expectedResult": "p50/p95/max are written for both conditions",
+            "startingCondition": "The 10,000-ticket fixture is open in the built desktop at the epic start commit",
+            "verificationMethod": "Read the JSONL rows and the report table"
+          },
+          {
+            "action": "Run a reconcile that applies one changed epic, then a flush",
+            "expectedResult": "One hold record per depth-0 transaction, tagged reconcile or flush, and none for nested savepoints",
+            "startingCondition": "A Db with the hold observer installed",
+            "verificationMethod": "Unit test in database.test.ts"
+          },
+          {
+            "action": "Run them for 60 s while the desktop syncs",
+            "expectedResult": "Every call's result is counted by error code (or ok)",
+            "startingCondition": "12 built-CLI agent loops against the fixture",
+            "verificationMethod": "Harness JSONL row with per-code counts"
+          }
+        ],
+        "title": "Measure plan, ticket and Kanban load times, lock holds and CLI latency, and record the baseline"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`trackedChanges` maps every tracked path class to its record and returns `full` with a reason for each listed fallback; the unit tests show this."
+          },
+          {
+            "id": "c2",
+            "text": "Integration tests against real temp repositories (including a project nested in a parent repository) prove `diffPaths` and `statusPaths` report modified, added, deleted, renamed and untracked record files relative to `.darkmechanicus/`."
+          },
+          {
+            "id": "c3",
+            "text": "Neither new git call writes to the repository or its index: the tests compare `.git/index` bytes before and after."
+          }
+        ],
+        "body": "## Context\nEvery reconcile today walks every tracked record (`scanRepository`, `scanProfiles`, `scanKanban`, `importObservations` in `src/core/repo/importer.ts`). The DarkMechanicus store has 4,683 tracked files. Git already knows which of them changed. This ticket builds that change set; the next ticket uses it.\n\n## Change\n1. Add read-only methods to the Git adapter (`createGitAdapter` in `src/core/repo/git.ts`), next to `isAncestor` and `commitParents`:\n   - `diffPaths(from, to)`: `git diff --name-status -z --no-renames <from> <to> -- .` run inside the layout's `.darkmechanicus` directory with `--relative`. It must work when the project folder is a subfolder of a larger repository, such as a Forge World member like `Forge-World-davgor/DarkMechanicus`.\n   - `statusPaths()`: `git status --porcelain=v1 -z -uall -- .` in the same directory. Reports modified, added, deleted and untracked paths.\n   - Both return paths relative to `.darkmechanicus/`, or a typed failure. Never throw for ordinary git errors.\n2. Add the pure module `src/core/repo/gitChanges.ts`. `trackedChanges(input)` returns `{ kind: 'full', reason }` or `{ kind: 'targeted', epics, runs, kanbanCards, profiles, projectObservations, recoveredAttachments }`, each a set of ids or names. It maps paths with the same layout as `ownedPaths` in `src/core/repo/paths.ts`:\n   - `epics/<id>/**` → that epic. This covers comments, observations and attachments, which are imported per epic.\n   - `history/<runId>/**` → that run.\n   - `kanban/<cardId>/**` → that card.\n   - `profiles/<name>.json` → that profile.\n   - `observations/**` → project observations.\n   - `recovered-attachments/**` → recovered attachments.\n   - Ignore `local/**` and `.gitignore`. Any other path, or `project.json`, returns `full`.\n3. Return `full` with a reason when:\n   - no import marker is stored, or the stored importer version differs from the current one;\n   - the stored commit is not an ancestor of HEAD (force-push, rebase, history rewrite);\n   - the branch changed;\n   - HEAD is unborn, git is unavailable, or a git command fails;\n   - the folder is not inside a git work tree.\n   Expose `IMPORTER_VERSION`, a constant bumped whenever import semantics change.\n4. Add `META_KEYS.reconcileBaseCommit` and `META_KEYS.reconcileImporterVersion` to `src/core/meta.ts`, with read helpers. Writing them is the next ticket's job. No schema migration: `meta` is a key-value table.\n\n## Out of scope\nChanging `reconcileRepository`. Anything that writes to the repository.\n\n## Tests\n- Unit tests for `trackedChanges` in `src/core/repo/gitChanges.test.ts`: every layout path class, unknown paths, and every fallback reason.\n- Integration tests in `src/core/repo/git.test.ts` against real temp repositories: modify, add, delete, rename (delete plus add), untracked files, a non-ancestor stored commit after a history rewrite, and a ticket folder nested in a parent repository (the Forge World layout).\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "deep",
+            "rationale": "A missed change silently leaves stale data, so every fallback to a full scan must be exact; one step higher effort for that."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "git",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrhq92mt9nxh5kvbdz",
+        "key": "DM-960",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "git.ts",
+            "location": "src/core/repo/git.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "paths.ts",
+            "location": "src/core/repo/paths.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "importer.ts",
+            "location": "src/core/repo/importer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "meta.ts",
+            "location": "src/core/meta.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Call trackedChanges with diffPaths(C1,C2) and an empty status",
+            "expectedResult": "targeted with exactly that epic id",
+            "startingCondition": "A temp repo with an imported marker at commit C1 and one epic's state.json changed in commit C2",
+            "verificationMethod": "gitChanges.test.ts / git.test.ts"
+          },
+          {
+            "action": "Compute changes",
+            "expectedResult": "full with reason not_ancestor",
+            "startingCondition": "The stored commit is no longer an ancestor of HEAD after a forced history rewrite",
+            "verificationMethod": "git.test.ts against a real temp repo"
+          },
+          {
+            "action": "Call statusPaths and trackedChanges",
+            "expectedResult": "targeted with that card id and paths relative to .darkmechanicus",
+            "startingCondition": "A ticket folder nested two levels inside a parent git repository, with an untracked new Kanban card",
+            "verificationMethod": "git.test.ts"
+          },
+          {
+            "action": "Compute changes",
+            "expectedResult": "full with reason project_record",
+            "startingCondition": "The working tree has a modified project.json",
+            "verificationMethod": "gitChanges.test.ts"
+          }
+        ],
+        "title": "Compute which tracked records changed from git since the last imported commit"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The seeded equivalence test passes: after every step, the database after a targeted reconcile equals the database after a full reconcile."
+          },
+          {
+            "id": "c2",
+            "text": "With no tracked changes, a reconcile reads zero record bodies (counting FsAdapter test), and after a commit touching one epic it reads only that epic's files plus the conflict and rejection re-checks."
+          },
+          {
+            "id": "c3",
+            "text": "The built CLI `dm call list_kanban_cards` on the 10,000-ticket fixture with no tracked changes answers in under 2 s (harness row from the measurement ticket), versus the recorded baseline."
+          },
+          {
+            "id": "c4",
+            "text": "Rejected or conflicting records are re-checked on every reconcile and clear as soon as their file is fixed, with no full scan needed (test)."
+          }
+        ],
+        "body": "## Context\n`reconcileRepository` (`src/core/repo/importer.ts:1792`) runs on every Workspace open (`finishOpen`, `src/core/workspace.ts:417-425`), which includes every `dm` CLI call, on every desktop and MCP heartbeat, and after every Forge pull. Each run walks all tracked records. The in-memory `FileHashCache` (`src/core/repo/fileHashes.ts`, 4,096 entries) is empty in every new process and thrashes on stores bigger than its cap. The previous ticket provides `trackedChanges`.\n\n## Change\n1. In `prepare()`, compute `trackedChanges`:\n   - `full`: run today's scan unchanged.\n   - `targeted`: scan only the listed epics, runs, Kanban cards, profiles, project observations and recovered attachments, through the same per-record functions, so every file still gets the existing size, schema, containment, merge-marker and hash checks. Also re-check:\n     - every record with a stored conflict (`sync_state.conflict` not null, Kanban and profile conflicts);\n     - every path rejected in the last reconcile, so they clear once fixed.\n   - A record that disappeared (deleted epic folder, card, run) must have exactly the effect a full scan gives today.\n2. After an apply that committed, write `META_KEYS.reconcileBaseCommit` (the HEAD commit the scan saw) and `META_KEYS.reconcileImporterVersion` in the same transaction. Do not advance the marker when the reconcile threw. Uncommitted working-tree changes are picked up through `statusPaths` every time, and are skipped cheaply once their hash matches `sync_state`.\n3. The explicit reconcile (`reconcile_repository` command, the desktop Reconcile action, and Forge `validateSource`) keeps its current behaviour and result shape. Give it an optional internal `full: true` used by tests and by the desktop's explicit action. No new command input is required of agents.\n4. CLI, MCP and desktop opens and heartbeats all go through the same path, so a `dm` read with nothing changed does only the git calls and the targeted re-checks.\n\n## Out of scope\nTransaction shape and lock duration (next ticket). Desktop queueing.\n\n## Tests\n- In `src/core/repo/importer.targeted.test.ts`, an **equivalence test**: for a seeded series of random change sequences on a temp git repository (edit, add, delete, rename epics, runs, cards, comments, observations, profiles; commit some, leave some uncommitted; inject one invalid file), a targeted reconcile after each step leaves the database exactly as a full reconcile does: compare `sync_state`, epics, plan revisions, runs, attempts, cards, comments and the reconcile result. Use deterministic seeds and print the seed on failure.\n- Counter tests with a counting `FsAdapter`: after a commit changing one epic, only that epic's files and the conflict or rejection re-checks are read. With nothing changed, zero record bodies are read.\n- A fallback test: a corrupted marker or a rewritten history triggers a full scan and still converges.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "deep",
+            "rationale": "Rewires the importer's scan with exact equivalence to a full scan; a mismatch silently corrupts the local cache."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "sqlite",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrsrtj0fe1h0kgragx",
+        "key": "DM-961",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "importer.ts",
+            "location": "src/core/repo/importer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "fileHashes.ts",
+            "location": "src/core/repo/fileHashes.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "kanbanImport.ts",
+            "location": "src/core/repo/kanbanImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "profileImport.ts",
+            "location": "src/core/repo/profileImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "observationImport.ts",
+            "location": "src/core/repo/observationImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspace.ts",
+            "location": "src/core/workspace.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "gitChanges.ts (new, previous ticket)",
+            "location": "src/core/repo/gitChanges.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "large",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Commit an edit to one Kanban card and reconcile",
+            "expectedResult": "Only that card's files are read and the card is updated; the marker moves to C2",
+            "startingCondition": "A temp repo fully imported at C1",
+            "verificationMethod": "importer.targeted.test.ts with a counting FsAdapter"
+          },
+          {
+            "action": "After each step run a targeted reconcile on DB-A and a full reconcile on DB-B",
+            "expectedResult": "DB-A equals DB-B, including rejections",
+            "startingCondition": "A seeded random sequence of 50 record changes, some committed and some not, including one invalid file",
+            "verificationMethod": "Equivalence test, seed printed on failure"
+          },
+          {
+            "action": "Fix its file without any other change and reconcile",
+            "expectedResult": "The conflict clears without a full scan",
+            "startingCondition": "An epic with a stored conflict",
+            "verificationMethod": "importer.targeted.test.ts"
+          },
+          {
+            "action": "Run the built CLI list_kanban_cards",
+            "expectedResult": "It answers in under 2 s",
+            "startingCondition": "The 10,000-ticket fixture with no tracked changes",
+            "verificationMethod": "Harness JSONL row"
+          }
+        ],
+        "title": "Reconcile only the records git reports as changed, and persist the import marker"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "An unchanged reconcile takes zero write transactions and does not change `PRAGMA data_version` as seen by another connection (test)."
+          },
+          {
+            "id": "c2",
+            "text": "On the 10,000-ticket fixture, no depth-0 transaction during a reconcile applying a changed epic is held longer than 250 ms (harness hold-time rows), versus the baseline."
+          },
+          {
+            "id": "c3",
+            "text": "A concurrent commit to a record between prepare and apply never loses or duplicates data: the record is re-prepared and the final state equals a sequential run (test)."
+          },
+          {
+            "id": "c4",
+            "text": "A failure injected mid-epic leaves that epic all-old while the other changed records commit, and one `repository.reconciled` event lists every changed epic (test)."
+          }
+        ],
+        "body": "## Context\nUnder `BEGIN IMMEDIATE`, `reconcileRepository` (`src/core/repo/importer.ts:1792-1803`) does all of the following:\n- replays every filesystem observation from prepare (`observeRepository`, `src/core/repo/reconcilePreparation.ts`);\n- reruns the whole `prepare()` when any other connection committed meanwhile;\n- scans observation folders (`importObservations`);\n- reads and hashes recovered-attachment archives, whose identity includes `PRAGMA data_version` so any commit invalidates them (`recoveredAttachments.ts:120-123`);\n- verifies attachment images (`restoreAttachmentFiles`, `attachmentImport.ts:360-427`);\n- writes `lastReconcileAt` even when nothing changed (`importer.ts:1745`).\n\nAll of that happens inside one transaction. `guardTransactions` also runs the Forge binding filesystem checks on every nested savepoint (`src/core/db/database.ts`, `src/core/workspace.ts:358-362,441`).\n\n## Change\n1. **A no-op writes nothing.** When the plan has nothing to import, and observations, attachments, recovered archives, conflicts and problems are unchanged, take no write transaction at all.\n   - Find every reader of `lastReconcileAt` and keep its meaning: either hold it in memory per Workspace, or write it only when something changed.\n   - The import marker from the previous ticket advances only inside a write that happens anyway, or when HEAD moved.\n2. **Prepare everything outside the lock.**\n   - Do the observation folder scan and file reads in prepare.\n   - Do the recovered-archive verification in prepare, and drop `data_version` from its cache identity: use the file stamps and the stored hash.\n   - Do the attachment image verification in prepare, guarded by file stamps.\n   - Under the lock keep only inserts, updates, `markSynced` and indexing.\n3. **Short per-record transactions.**\n   - Apply each changed epic (with its snapshots, state and ticket statuses), each run (with its attempts, reports and scorecards) and each Kanban card (definition plus events plus rebuild) in its own depth-0 `BEGIN IMMEDIATE`. Keep today's order: epics before runs, foreign keys.\n   - Each transaction first checks that the record's `sync_state` row (hash, generation, conflict) and the HEAD commit are what prepare saw. If they moved, release the lock and prepare just that record again outside the lock, at most twice. After that, leave it for the next reconcile. The caller gets no error.\n   - Branch-change handling, which pauses runs, stays one transaction.\n   - Emit one `repository.reconciled` event at the end, in its own short transaction, with the full `changedEpics` list so the renderer refetch (`src/renderer/src/app/eventRouting.ts`) is unchanged.\n4. If re-indexing one large epic's ticket search documents (`importer.ts:1215-1242`) pushes a single transaction over 250 ms, move that derived search-index refresh into its own following short transaction(s). The search index is derived data.\n5. `guardTransactions`: run the Forge binding check at depth 0 only, not on nested savepoints.\n\n## Consistency contract\nReaders may see some records already updated and others not yet during a reconcile. Each record is always all-old or all-new. This is the chosen contract (see the plan rationale).\n\n## Out of scope\nThe export finalizer (separate ticket). Desktop queueing.\n\n## Tests\n- In `importer.transactions.test.ts`, a hold-time test: with the `Db` hold observer from the measurement ticket, applying one changed 1,000-ticket epic state holds no depth-0 transaction longer than 250 ms on the 10,000-ticket fixture. Use the harness for the native number and a deterministic transaction-count assertion in unit tests.\n- A no-op test: an unchanged reconcile performs zero write transactions (observer count 0) and leaves `PRAGMA data_version`, as seen by a second connection, unchanged.\n- A concurrency test: a second connection commits a change to record X between prepare and apply. X is re-prepared and the final state matches a sequential run. Other records apply normally. Nothing is lost or duplicated.\n- An atomicity test: inject a failure mid-way through one epic's apply. That epic stays all-old and the others commit.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "deep",
+            "rationale": "Changes SQLite transaction boundaries and freshness checks; atomicity or lost-update mistakes are costly and hard to see."
+          },
+          "skills": [
+            "typescript",
+            "sqlite",
+            "concurrency",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
+        "key": "DM-962",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "importer.ts",
+            "location": "src/core/repo/importer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "reconcilePreparation.ts",
+            "location": "src/core/repo/reconcilePreparation.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "observationImport.ts",
+            "location": "src/core/repo/observationImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "recoveredAttachments.ts",
+            "location": "src/core/repo/recoveredAttachments.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "attachmentImport.ts",
+            "location": "src/core/repo/attachmentImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "database.ts",
+            "location": "src/core/db/database.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspace.ts",
+            "location": "src/core/workspace.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "eventRouting.ts",
+            "location": "src/renderer/src/app/eventRouting.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "large",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Reconcile with the hold observer installed and a second connection reading data_version",
+            "expectedResult": "Zero write transactions; data_version unchanged",
+            "startingCondition": "A fully imported repo with no changes",
+            "verificationMethod": "importer.transactions.test.ts"
+          },
+          {
+            "action": "A second connection updates X's sync_state before apply",
+            "expectedResult": "X is re-prepared outside the lock and applied once; the final state equals a sequential run",
+            "startingCondition": "A reconcile prepared with epic X changed",
+            "verificationMethod": "importer.transactions.test.ts with a barrier"
+          },
+          {
+            "action": "Reconcile with the hold observer",
+            "expectedResult": "Max depth-0 hold at or under 250 ms",
+            "startingCondition": "The 10,000-ticket fixture with one changed 1,000-ticket epic",
+            "verificationMethod": "Harness JSONL hold-time rows"
+          },
+          {
+            "action": "Reconcile",
+            "expectedResult": "Epics 1 and 3 committed, epic 2 all-old, and the reconcile result reports the failure",
+            "startingCondition": "Three changed epics, with a failure injected while applying the second",
+            "verificationMethod": "importer.transactions.test.ts"
+          }
+        ],
+        "title": "Hold the write lock only to write: no-op reconciles write nothing and changes apply in short per-record transactions"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The feasibility result (worker thread or second utility process) is recorded with the packaged-build evidence."
+          },
+          {
+            "id": "c2",
+            "text": "With a lane reconcile held at a barrier, reads and a mutation on the same project complete before release (pool/runtime test)."
+          },
+          {
+            "id": "c3",
+            "text": "On the 10,000-ticket fixture during a changed-epic sync, plan view, ticket panel and Kanban board each load in under 300 ms p95 (harness rows), versus the baseline."
+          },
+          {
+            "id": "c4",
+            "text": "Heartbeats coalesce into at most one running and one pending reconcile per project, and a background job never retires an owner used in the last 60 s (tests)."
+          }
+        ],
+        "body": "## Context\nEach project's Workspace runs in one Electron utility process (`src/main/desktop/utilityWorkspace.ts`, `workspaceOwnerRuntime.ts`, `workspaceOwner.ts`). That process serves one job at a time. The pool also serializes per project and allows one background job across all projects (`src/main/desktop/workspacePool.ts:125-146`). Reconcile shares that line: Forge `reconcileMember` (`workspaceOperations.ts:154-158`) and the 15 s `heartbeatAll` (`bootstrap.ts:127,677-685`). `node:sqlite` blocks its thread, so every `getEpic`, `getPlan`, `listTickets`, `getTicket` and `listKanbanCards` waits for the whole reconcile. WAL lets another connection read while one writes, but only if the reconcile runs on another thread.\n\n## Change\n1. **Feasibility first.** Prove that a `worker_threads` Worker inside the project utility process, in the packaged build, can open its own `DatabaseSync` on the project's `state.sqlite` and run `reconcileRepository`. If it can't (GO/NO-GO, recorded in the ticket evidence), use a second utility process per project for the sync lane, with the same contract below.\n2. **The sync lane.** Forge `reconcileMember`, heartbeat reconcile, and the open-time reconcile of a desktop owner (`deferOpenReconcile`) run on the lane's own connection.\n   - The owner's main thread keeps serving commands. `touchSession` stays on the main thread; it is cheap.\n   - At most one reconcile runs per project, with at most one pending. Heartbeats join the pending one, and a heartbeat skips its reconcile when one finished in the last 15 s or is running.\n   - An explicit `reconcile_repository` command from an agent or the desktop still returns its full result to its caller: it awaits the lane. Its behaviour and result shape do not change.\n   - Close, untrack and storage switch stop the lane and wait for it before the owner closes. A lane result arriving after its owner generation closed is dropped.\n3. **Never retire the owner on screen.** Background admission (`workspacePool.ts:128-133`) must not retire an owner that served a foreground request in the last 60 s. The lane does not occupy a foreground owner slot.\n4. The renderer keeps refetching on `repository.reconciled` as today (`src/renderer/src/app/eventRouting.ts`). No renderer change is required.\n\n## Out of scope\nImporter internals (separate tickets). `getStorageStatus` (separate ticket).\n\n## Tests\n- `workspacePool.test.ts` / `workspaceOwnerRuntime.test.ts`: with a lane reconcile held at a barrier, a `getEpic` and a `listKanbanCards` complete, and a `createKanbanCard` mutation commits, before the barrier is released. One `repository.reconciled` event follows.\n- Coalescing: five heartbeats during a running reconcile produce one pending reconcile, not five.\n- Lifecycle: untrack during a held lane reconcile drains cleanly, and a late result is dropped (generation fence).\n- Owner protection: a background job never retires an owner used in the last 60 s.\n- Native: the harness's plan-view, ticket-panel and Kanban scenarios during a sync meet p95 under 300 ms on the 10,000 fixture.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "deep",
+            "rationale": "Concurrency across a utility process, a worker thread and SQLite connections, with lifecycle and ordering guarantees."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "sqlite",
+            "concurrency",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrzj085sn3s878nq12",
+        "key": "DM-963",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspacePool.ts",
+            "location": "src/main/desktop/workspacePool.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceOwnerRuntime.ts",
+            "location": "src/main/desktop/workspaceOwnerRuntime.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceOwner.ts",
+            "location": "src/main/desktop/workspaceOwner.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "utilityWorkspace.ts",
+            "location": "src/main/desktop/utilityWorkspace.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceOperations.ts",
+            "location": "src/main/desktop/workspaceOperations.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "bootstrap.ts",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspace.ts",
+            "location": "src/core/workspace.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "large",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Issue getEpic, listKanbanCards and createKanbanCard",
+            "expectedResult": "All three complete before the barrier is released",
+            "startingCondition": "A project owner whose lane reconcile is held at a barrier",
+            "verificationMethod": "workspaceOwnerRuntime.test.ts"
+          },
+          {
+            "action": "Fire five heartbeats",
+            "expectedResult": "Exactly one pending reconcile is queued",
+            "startingCondition": "A running lane reconcile",
+            "verificationMethod": "workspacePool.test.ts"
+          },
+          {
+            "action": "Untrack the folder",
+            "expectedResult": "The lane stops and the owner closes; the late result is dropped",
+            "startingCondition": "A lane reconcile in progress",
+            "verificationMethod": "workspacePool.test.ts with a generation fence"
+          },
+          {
+            "action": "Open the plan view 30 times during a changed-epic sync",
+            "expectedResult": "p95 under 300 ms",
+            "startingCondition": "The 10,000-ticket fixture in the built desktop",
+            "verificationMethod": "Harness JSONL rows"
+          }
+        ],
+        "title": "Serve plan, ticket and Kanban reads while a sync runs by moving reconcile to a background lane"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The finalizer's injected-failure tests pass at every new boundary: last-good pointer kept, entry pending, retry idempotent."
+          },
+          {
+            "id": "c2",
+            "text": "With an injected slow filesystem, no fsync or read-back happens while a write transaction is open; only renames and the export record happen inside it (test)."
+          },
+          {
+            "id": "c3",
+            "text": "A failing entry is retried only after its backoff, while an explicit flush retries it immediately; the v30 migration keeps every pending entry (tests)."
+          },
+          {
+            "id": "c4",
+            "text": "On the 10,000-ticket fixture, flush write-transaction holds stay at or under 250 ms (harness rows), versus the baseline."
+          }
+        ],
+        "body": "## Context\n`flushOutbox` (`src/core/repo/finalizer.ts:923-940`) runs after every committed mutation, including every agent write. It processes each outbox entry inside `db.tx(processEntry)` (`BEGIN IMMEDIATE`). Under that lock, `writeFileSafely` (`finalizer.ts:128-150`) writes a temp file, fsyncs it, renames it and reads it back. An epic save does about 4 fsyncs plus attachments (`exportEpic`, `finalizer.ts:443-473`; `attachmentFiles.ts:121-155`). Failed entries retry on every flush forever (`finalizer.ts:90`), each costing two write transactions.\n\n## Change\n1. Split each entry in two.\n   - **Stage, outside the write lock:**\n     - in a read transaction, read the entry and the rows it exports;\n     - check the existing on-disk file hashes the way it does today;\n     - write the temp files, fsync them, and read them back to verify.\n   - **Commit, in one short `BEGIN IMMEDIATE`:**\n     - check that the entry is still pending at the same generation and its rows are unchanged;\n     - check that the on-disk tracked hashes are still allowed by the export intent (`local/exports/<epicId>.json` rules unchanged);\n     - rename the staged files into place in the same order as today, pointer last;\n     - record the export, then commit.\n   - If any check fails, delete the staged temp files and leave the entry for the next flush.\n2. Keep every existing guarantee: unimported records are never overwritten, the transfer hold applies, the pointer is replaced last, a crash at any boundary leaves the last good pointer and a pending entry, and retries are idempotent.\n3. **Backoff.** Add `next_attempt_at` to `outbox` (migration to schema v30 in `src/core/db/migrations.ts`). A failed entry is retried after 15 s, then 30 s, 1 min, 2 min, capped at 5 min. An explicit `flush_portable_state` or the desktop Flush action ignores the backoff. Storage status still shows the failure and its message.\n\n## Out of scope\nImporter. Changing file formats.\n\n## Tests\n- Extend `src/core/repo/finalizer.test.ts` and `dbFlush.test.ts` so the injected-failure suite covers each new boundary (staged write, verify, recheck, each rename): the pointer stays last-good and the entry stays pending.\n- A hold-time test with the `Db` observer: an epic-save export holds its write transaction for less than the staged write and fsync time. Assert the order with an injected slow fs: no rename or write happens before `BEGIN` except temp files.\n- A concurrent-change test: a newer outbox generation committed between stage and commit leaves no stale file and exports the newer state on the next flush.\n- A backoff test: a failing entry is not retried before its `next_attempt_at`, and an explicit flush retries it at once.\n- A migration test: v29 to v30 keeps every pending entry.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "deep",
+            "rationale": "Moves durable file writes across a transaction boundary while keeping crash safety and never-overwrite guarantees."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "sqlite",
+            "filesystem",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrvt3z28ddgxxb8wff",
+        "key": "DM-964",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "finalizer.ts",
+            "location": "src/core/repo/finalizer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "attachmentFiles.ts",
+            "location": "src/core/repo/attachmentFiles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "dbFlush.test.ts",
+            "location": "src/core/repo/dbFlush.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "migrations.ts",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "storage.ts",
+            "location": "src/core/repo/storage.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "large",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Flush",
+            "expectedResult": "current.json is unchanged, the entry stays pending, and a retry completes it",
+            "startingCondition": "A pending epic-save outbox entry and an injected filesystem that fails at the rename of state.json",
+            "verificationMethod": "finalizer.test.ts failure matrix"
+          },
+          {
+            "action": "Flush one epic save with the hold observer",
+            "expectedResult": "The transaction hold is well under 200 ms; fsyncs happen before BEGIN",
+            "startingCondition": "An injected slow filesystem (200 ms fsync)",
+            "verificationMethod": "finalizer.test.ts"
+          },
+          {
+            "action": "Flush at T+5 s, then call flush_portable_state",
+            "expectedResult": "The scheduled flush skips it; the explicit flush retries it",
+            "startingCondition": "An entry that failed at time T",
+            "verificationMethod": "finalizer.test.ts"
+          },
+          {
+            "action": "Migrate",
+            "expectedResult": "Schema 30 with all three still pending and next_attempt_at null",
+            "startingCondition": "A v29 database with three pending entries",
+            "verificationMethod": "migrations.test.ts"
+          }
+        ],
+        "title": "Write portable-record files outside the write lock, and back off failed exports"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "20 concurrent context events spawn exactly one `get_project` child, and a repeat within 60 s spawns none (test)."
+          },
+          {
+            "id": "c2",
+            "text": "A child that keeps reporting writer contention is killed at the absolute limit and the call settles with `timeout` (test)."
+          },
+          {
+            "id": "c3",
+            "text": "When a refresh fails, guidance under 10 minutes old is still injected (test)."
+          }
+        ],
+        "body": "## Context\n`attachProjectStandards` (`resources/skitarii/extension/projectStandards.ts:35`) calls `client.run('get_project', {})` before every model request. Each call spawns a `dm` CLI process (`resources/skitarii/extension/dmClient.ts`). The 5 s watchdog is renewed every time the child reports SQLite writer contention (`DM_WRITER_BUSY`, `dmClient.ts:~509-512`), so a waiting child can live indefinitely. On 2026-11-24, over 40 `get_project` processes from two chats were observed alive at once, some for 15 minutes, all competing for the same database.\n\n## Change\n1. In `projectStandards.ts`:\n   - **Single flight:** while one `get_project` call is in flight, every context event awaits that same promise.\n   - **Cache:** keep the last successful guidance for 60 s and reuse it without spawning.\n   - **Stale on failure:** if a refresh fails and the last good guidance is under 10 minutes old, inject that instead of the failure notice.\n   - Never take project authority from anything but the pinned descriptor, as today.\n2. In `dmClient.ts`, give each call an absolute lifetime limit that contention renewals cannot extend: 30 s for the standards read, and today's `DM_RUN_LIMITS` behaviour for agent-initiated calls unchanged. When it fires, kill the child and settle `timeout`.\n3. Keep the injected text and its shape unchanged.\n\n## Out of scope\nThe CLI itself (the targeted-reconcile ticket makes each call cheap).\n\n## Tests\nExtend the extension's existing tests (find them next to `projectStandards.ts` and `dmClient.ts`):\n- 20 concurrent context events produce exactly one spawn;\n- a second burst within 60 s produces zero spawns;\n- a failing refresh with a fresh cached value injects the cached guidance;\n- a child that keeps sending `DM_WRITER_BUSY` is killed at the absolute limit and the call settles `timeout`.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Async single-flight and child-process lifetime in the extension, with Windows process behaviour."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrx7txrxedvbjt17g8",
+        "key": "DM-965",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "projectStandards.ts",
+            "location": "resources/skitarii/extension/projectStandards.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "dmClient.ts",
+            "location": "resources/skitarii/extension/dmClient.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "index.ts",
+            "location": "resources/skitarii/extension/index.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Fire 20 context events at once",
+            "expectedResult": "One client.run('get_project') call and 20 identical injections",
+            "startingCondition": "A fresh extension with a fake client that resolves after 500 ms",
+            "verificationMethod": "Extension unit test"
+          },
+          {
+            "action": "Run the standards call",
+            "expectedResult": "The child is killed at 30 s and the result is timeout",
+            "startingCondition": "A fake child that sends DM_WRITER_BUSY every second forever",
+            "verificationMethod": "dmClient unit test with fake timers"
+          },
+          {
+            "action": "Fire a context event after the 60 s cache window",
+            "expectedResult": "The cached guidance is injected, not the failure notice",
+            "startingCondition": "Cached guidance 2 minutes old, and the next refresh returns process_failed",
+            "verificationMethod": "Extension unit test"
+          }
+        ],
+        "title": "Stop the Skitarii extension from piling up get_project CLI calls"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Repeated `getStorageStatus` calls within 10 s with unchanged git stamps run no git process (counting-adapter test)."
+          },
+          {
+            "id": "c2",
+            "text": "A change to the index or HEAD is reflected by the next call after the refresh (test)."
+          },
+          {
+            "id": "c3",
+            "text": "The storage status result shape is unchanged; the existing storage tests pass."
+          }
+        ],
+        "body": "## Context\nThe footer polls `getStorageStatus` every 10 s, on window focus and on every folder token bump (`src/renderer/src/app/useShell.ts:80,150-156`, `useRefreshTick.ts:24`). `src/core/repo/storage.ts:150-171` runs `git status --porcelain=v1 -uall -- .darkmechanicus` (`src/core/repo/git.ts:251-254`) synchronously inside the project's owner queue, so every poll delays the plan and ticket reads queued behind it.\n\n## Change\n1. `getStorageStatus` returns the git part from a per-Workspace cache, keyed by the repository's index and HEAD stamps (the same stamps `gitCheckoutStamp` uses). The cache is refreshed asynchronously, without blocking the command, whenever the stamps changed or it is more than 10 s old.\n   - The first call with an empty cache computes it inline once.\n   - Reuse the targeted-reconcile change detection's status output when it is newer.\n2. The result shape and meaning stay the same. Add an `asOf` timestamp field only if the renderer needs one; the footer text is unchanged.\n\n## Tests\n`src/core/repo/storage.test.ts`:\n- a second call within 10 s with unchanged stamps does not invoke git (counting git adapter);\n- a changed index stamp triggers a refresh and the next call reports the new dirty state;\n- the first call computes inline.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Moves a synchronous git call off the project queue while keeping status accurate."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrnv5cqr46yjev2fxw",
+        "key": "DM-966",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "storage.ts",
+            "location": "src/core/repo/storage.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "git.ts",
+            "location": "src/core/repo/git.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "useShell.ts",
+            "location": "src/renderer/src/app/useShell.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Call getStorageStatus",
+            "expectedResult": "The cached git state is returned and git is invoked 0 times",
+            "startingCondition": "A workspace whose storage status was computed 3 s ago and whose git stamps are unchanged",
+            "verificationMethod": "storage.test.ts with a counting git adapter"
+          },
+          {
+            "action": "Modify a tracked record and call getStorageStatus twice",
+            "expectedResult": "The second call reports it dirty",
+            "startingCondition": "A cached clean status",
+            "verificationMethod": "storage.test.ts against a temp repo"
+          }
+        ],
+        "title": "Keep the storage-status git check from blocking ticket reads"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "After a simulated restart, a member with a validated local import reports ready with `syncing: true` before its reconcile resolves, and a member with no local import keeps the current gate (forgeService test)."
+          },
+          {
+            "id": "c2",
+            "text": "`ForgeOpen` renders the member view plus a Syncing badge while syncing, and no badge after (component test)."
+          },
+          {
+            "id": "c3",
+            "text": "Screenshots of a Forge member's Kanban board and epic plan during a sync, at 1280×800 and 900×700, are attached as evidence and show the content plus the badge."
+          }
+        ],
+        "body": "## Context\n`ForgeOpen` (`src/renderer/src/folder/ForgeOpen.tsx:94-97`) renders nothing until `forge:memberStatus` reports `readiness === 'ready'`, polling every 2 s. Readiness requires the in-memory `prepared` map in `src/main/desktop/forgeService.ts:707-740`, which is set only after `pool.reconcile` resolves. After an app restart the map is empty, so every member view waits for a full background reconcile, and members reconcile one after another. The local database already holds the member's tickets.\n\n## Change\n1. In `forgeService.ts`, a member whose local database already holds a validated import counts as `ready` immediately, with a new status flag `syncing: true` while its reconcile runs. A validated import means `hasValidatedRepositoryCache` (`src/core/repo/validatedCache.ts`), read through the member's owner, whose identity matches the current binding. After a restart, `prepared` is seeded from that check instead of waiting.\n   - A member with no local import yet keeps today's gate.\n   - `removed`, conflict and error states keep their current behaviour.\n2. In `ForgeOpen.tsx`, render the children whenever ready. While `syncing` is true, show a small non-blocking \"Syncing…\" badge in the existing forge status area (reuse `forge-status` styles). It clears when the reconcile finishes; the existing `repository.reconciled` refetch updates the data.\n3. The Forge pull (`syncWorld`, `forgeService.ts:221-256`) does not gate member views on its `validate` step.\n\n## Tests\n- `ForgeOpen.test.tsx`: `ready` + `syncing` renders the children and the badge; `ready` without `syncing` renders no badge; not-ready without a local cache still renders nothing.\n- `forgeService.test.ts`: after a simulated restart, a member with a validated local cache reports ready + syncing before its reconcile resolves, and ready without syncing after.\n- Visual: screenshot the Kanban board and an epic plan of a Forge member during a sync, at 1280×800 and 900×700, showing the badge. Attach them as evidence (`add_attachment`, purpose `evidence`) and inspect them.\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Changes readiness gating across main and renderer plus a visible indicator that needs screenshot checks."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "electron",
+            "ui",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajrd1z41n4h1xyqdqvh",
+        "key": "DM-967",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "ForgeOpen.tsx",
+            "location": "src/renderer/src/folder/ForgeOpen.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "ForgeOpen.test.tsx",
+            "location": "src/renderer/src/folder/ForgeOpen.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forgeService.ts",
+            "location": "src/main/desktop/forgeService.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "validatedCache.ts",
+            "location": "src/core/repo/validatedCache.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Open the member's Kanban board while its reconcile is still running",
+            "expectedResult": "The board renders at once with a Syncing badge, and the badge clears when the reconcile finishes",
+            "startingCondition": "The app restarted, and a Forge member has a validated local database",
+            "verificationMethod": "forgeService.test.ts + ForgeOpen.test.tsx + screenshot"
+          },
+          {
+            "action": "Open it",
+            "expectedResult": "Today's waiting state is shown until the first import finishes",
+            "startingCondition": "A Forge member that has never been imported on this machine",
+            "verificationMethod": "forgeService.test.ts"
+          },
+          {
+            "action": "Screenshot an epic plan of a syncing member",
+            "expectedResult": "The plan and the badge are visible without overlap",
+            "startingCondition": "The built desktop at 900×700",
+            "verificationMethod": "Captured PNG attached as evidence and inspected"
+          }
+        ],
+        "title": "Show a Forge member's tickets from the local database during a sync, with a syncing badge"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`docs/architecture.md` describes the git-targeted reconcile, its fallbacks, per-record transactions and consistency contract, the staged export, the sync lane and the Forge cached view, matching the merged code."
+          },
+          {
+            "id": "c2",
+            "text": "`docs/decisions/0007-targeted-reconcile.md` records the decision, the measurements, and why Postgres and same-thread async were rejected."
+          }
+        ],
+        "body": "## Change\n1. Update `docs/architecture.md` to describe the delivered behaviour:\n   - Storage decision: lock-hold expectations.\n   - Repository-owned persistence, Reconcile/import: git-targeted change set, fallbacks, import marker, per-record transactions, the all-old-or-all-new consistency contract, no-op writes nothing.\n   - Finalizer: staged write outside the lock, backoff.\n   - Desktop: the sync lane, coalescing, owner protection, Forge cached view.\n2. Add `docs/decisions/0007-targeted-reconcile.md` covering:\n   - context, with the 2026-11-24 measurements from the epic intent;\n   - the decision;\n   - rejected alternatives: a Postgres port (no measured SQLite limit; 866 synchronous call sites in 112 files to rewrite; a server to operate per machine; claim fencing to re-prove) and an async reconcile in the same owner thread (reads still queue);\n   - consequences.\n3. Finish `docs/reports/performance-revamp.md` with a column for the integrated-branch results, filled in by the sprint acceptance node.\n\n## Tests\nNone: documentation only. Its correctness is checked in review against the merged code.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Writes up delivered behaviour from the merged tickets."
+          },
+          "skills": [
+            "documentation"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell"
+          ],
+          "workType": "documentation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87qzajr4dgfxestxg7dbrpv",
+        "key": "DM-968",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "architecture.md",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "0002-storage-modes.md",
+            "location": "docs/decisions/0002-storage-modes.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "forge-performance.md",
+            "location": "docs/reports/forge-performance.md",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Compare the architecture sections with the merged importer, finalizer and pool code",
+            "expectedResult": "Every described behaviour exists and nothing delivered is undocumented",
+            "startingCondition": "The integrated epic branch",
+            "verificationMethod": "Reviewer reads the docs against the code"
+          }
+        ],
+        "title": "Document the targeted, lock-light sync and the Postgres decision"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "In the built desktop on the 10,000-ticket fixture and a temp copy of the real DarkMechanicus store, clicking an epic paints its plan and clicking a ticket paints its panel in under 500 ms p95 with the desktop idle (CDP click-to-paint harness rows), versus the baseline."
+          },
+          {
+            "id": "c2",
+            "text": "With `draftChanged` false, opening an epic makes no draft plan, draft ticket or draft validation call (test)."
+          },
+          {
+            "id": "c3",
+            "text": "The History tab reads only the ticket's events through the optional `ticketId` filter, and `listEvents` without it is unchanged (tests)."
+          },
+          {
+            "id": "c4",
+            "text": "The owner still rejects a moved folder, a storage change, a hard-linked database and a binding change on every request, while unchanged stamps skip re-reading `project.json` (tests)."
+          }
+        ],
+        "body": "## Context\nEven with no queue wait, opening an epic or a ticket does avoidable work.\n\n**Epic open.** `loadWorkspace` (`src/renderer/src/epic/workspaceLoad.ts:61-82`) makes three sequential rounds:\n1. `getEpic`;\n2. `getPlan` saved and draft, plus `getRun`;\n3. `getCheckpoint`, `listTickets` saved and draft, `validatePlan` draft, `getTransfer`.\n\nFor the largest epic (a 1.21 MB plan bundle), the same tickets cross utility → main → renderer up to four times. That happens even when the draft equals the saved plan, which the epic view reports as `draftChanged: false`.\n\n**Every request.** Each owner request runs `identity()` twice (`src/main/desktop/workspaceOwnerRuntime.ts:13-26,83-88`): a realpath, two stats, the storage-mode resolve, a containment check, a `project.json` read and parse, and the Forge binding read. These are synchronous filesystem calls on an OneDrive path.\n\n**Ticket history.** The ticket History tab (`src/renderer/src/ticket/ticketData.ts`, `panelTabs.tsx:273`) reads the whole epic's event log in up to 10 sequential pages of 500 events, then shows one ticket's events. The `events` table already has `ticket_id`.\n\n## Change\n1. **Measure first.** Use the click-to-paint split from the measurement ticket on the 10,000 fixture and on a temp copy of the real store. Record which of the costs above dominate.\n2. **Epic open.** When the epic reports no draft, or `draftChanged` is false, do not fetch the draft plan, the draft tickets or the draft validation. Run independent reads in one parallel round wherever their inputs allow. Keep `WorkspaceData` the same for the components.\n3. **History.** Add an optional `ticketId` filter to `listEvents` (`src/core/commands/repository.ts:285-302`, schema in `src/core/schemas.ts`), backed by an index on `events(ticket_id, seq)` if the query plan needs one. The History tab uses it. The input stays optional: no agent call changes.\n4. **Per-request checks.** Make `identity()` cheaper without weakening it. Reuse the parsed `project.json` and the Forge binding epoch while their file stamps are unchanged. A moved folder, a changed storage mode, a database with extra hard links and a changed binding must still be detected on every request, exactly as today.\n5. If the measurement shows renderer render time dominating for a large plan, fix that hotspot in the component it names (for example memoize the ticket list rows) and record the before/after numbers.\n\n## Out of scope\nReconcile and export internals, and pool queueing (separate tickets).\n\n## Tests\n- `workspaceLoad.test.ts`: with `draftChanged` false, no draft `getPlan`, draft `listTickets` or `validatePlan` call is made, and the returned data is unchanged for the components.\n- An events service test: a `ticketId` filter returns exactly that ticket's events in order, and omitting it behaves as today.\n- `workspaceOwnerRuntime.test.ts`: the existing moved-folder, storage-change, hard-link and binding-change rejections still fire. A request with unchanged stamps reads `project.json` zero times (counting fs).\n\n## No added agent friction\nThis epic's hard rule: add no new refusal error code, capability, required argument, lock, wait or retry loop that an agent command must pass through, and never refuse or hold an agent command because a sync is running. If the change seems to need one, stop and ask the orchestrator with the evidence.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Trims renderer load sequences and owner request overhead across renderer, main and core, guided by measurements."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m87rpjjva72e6kts63dyfwft",
+        "key": "DM-969",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceLoad.ts",
+            "location": "src/renderer/src/epic/workspaceLoad.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "ticketData.ts",
+            "location": "src/renderer/src/ticket/ticketData.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "panelTabs.tsx",
+            "location": "src/renderer/src/ticket/panelTabs.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "workspaceOwnerRuntime.ts",
+            "location": "src/main/desktop/workspaceOwnerRuntime.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "repository.ts",
+            "location": "src/core/commands/repository.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "schemas.ts",
+            "location": "src/core/schemas.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [
+          "performance"
+        ],
+        "testCases": [
+          {
+            "action": "Open it in the renderer with a counting runner",
+            "expectedResult": "No draft getPlan, draft listTickets or validatePlan call, and the same WorkspaceData",
+            "startingCondition": "An epic whose draft equals its saved plan",
+            "verificationMethod": "workspaceLoad.test.ts"
+          },
+          {
+            "action": "Open ticket X's History tab",
+            "expectedResult": "One listEvents call with ticketId returns those 40 events in order",
+            "startingCondition": "An epic with 3,000 events, 40 of them for ticket X",
+            "verificationMethod": "ticketData / events service test"
+          },
+          {
+            "action": "Send the next request",
+            "expectedResult": "It is rejected as moved, as today",
+            "startingCondition": "An owner serving requests while the project folder is renamed",
+            "verificationMethod": "workspaceOwnerRuntime.test.ts"
+          },
+          {
+            "action": "Click the 134-ticket epic 30 times via CDP",
+            "expectedResult": "Plan painted in under 500 ms p95",
+            "startingCondition": "A temp copy of the real DarkMechanicus store in the built desktop",
+            "verificationMethod": "Click-to-paint harness rows"
+          }
+        ],
+        "title": "Open an epic or a ticket in one fast pass: no duplicate plan transfers, a ticket-scoped history, cheaper per-request checks"
+      }
+    ]
+  },
+  "contentHash": "sha256:c8e4e5f566823032f09b9ebb02eff9e46bab25b8f15b514d5f57bec2359c796d",
+  "createdAt": "2026-11-24T22:00:50.998Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.plan-snapshot",
+  "formatVersion": 1,
+  "number": 1,
+  "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+  "savedAt": "2026-11-24T22:00:50.998Z"
+}
