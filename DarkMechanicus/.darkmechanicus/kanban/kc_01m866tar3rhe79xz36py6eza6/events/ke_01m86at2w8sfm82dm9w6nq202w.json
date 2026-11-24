@@ -1,0 +1,17 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": null,
+  "cardId": "kc_01m866tar3rhe79xz36py6eza6",
+  "createdAt": "2026-11-24T08:29:57.000Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m86at2w8sfm82dm9w6nq202w",
+  "kind": "message",
+  "payload": {
+    "attachments": [],
+    "body": "PR: https://github.com/davgor/DarkMechanicus/pull/90. Remote branch `dm-920-forge-world-sync` verified at `6135e5818db4c9747187a89c16376029edcbef13`. Not merged.\n\n- c1: `forgeResolver.test.ts` and `forgeGit.test.ts` exercised pull, conflict queuing and cold restart, signed-in resolver routing, preserving both parents, and automatic non-forced publishing after a real merge commit. The mocked resolver used main’s incompatible change and retained compatible files from both peers; no live agent was invoked.\n- c2: the real-Git fixture with a fake desktop clock held new local work until the configured five-minute interval, then published it without an IPC trigger.\n- Latest local verification: exact lint passed and 87 focused tests passed across seven files. Additional safety regressions raised the scoped covered-branch count from 483 to 489 of 1,028; this is not global coverage evidence.\n- Most recent completed PR gate (`f3087e5d`): lint, typecheck, deadcode, build, Fireguard and audit passed. test failed: the existing Windows repo force-convert/restore fixture exceeded its 15 s timeout (job 138303526104). coverage executed 14,825 passing tests but gave 94.98% branches vs 95% (job 138303526200). https://github.com/davgor/DarkMechanicus/actions/runs/45352910813\n- Compared two CI runs and traced the fixture: transfer/sync and the failing fixture were unchanged between them; the Windows shard slowed from 386 s to 616 s. No reproducible cause for the timeout was established. No retry, timeout increase, skip or threshold change. The final test-only revision preserved coverage improvements, but it does not resolve that timeout. Keep the PR unmerged until the timing failure is understood and the pinned gate passes."
+  }
+}
