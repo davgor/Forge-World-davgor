@@ -724,7 +724,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:34f9114a9039dd5399342c6fdd2f33cb73112a553e4f3ade6fbb198b798876f7",
       "ticketId": "tk_01m7x2qsm2rbnz474j4za9h2vg",
-      "updatedAt": "2026-11-24T07:07:58.331Z",
+      "updatedAt": "2026-11-24T07:18:43.657Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -737,23 +737,279 @@
     },
     {
       "createdAt": "2026-11-24T06:37:19.800Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-24T07:17:50.462Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Independent review confirms ordered supplied tabs, badge, collapsed strip, expansion and keyboard/ARIA behavior; actual wide/narrow images inspected, integrated tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewed persistence validation and keyed isolation; tests and actual reload captures show remembered cards and narrow collapsed defaults."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Theme/style/balance tests pass on integration; inspected actual Electron measurements280px expanded/40px collapsed. Six evidence images attached; component fixture limit explicit."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "66cd8815d7da5eb951c2d465b9de987205a98be3",
+          "verification": "Independent source and six-image review found no findings. Original59tests/typecheck/lint inspected; combined integration59tests including style and balance gates passed. Six PNG attachments registered and submitted."
+        },
+        "notes": "InquisitorDM796 independently reviewed implementation and all six images; no findings. Original deterministic test/lint failures and capture fixture defects preserved with causal corrections; no rules/timeouts weakened. Expected RAIL_TAB_ORDER/RailTabId consumers remain later epic tickets. Source5245c3f2 integrated 66cd8815d7da5eb951c2d465b9de987205a98be3.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 60151,
+            "height": 1242,
+            "id": "im_01m866dcn8g2xwx54q4tbtnxpy",
+            "label": "DM-796 expanded RightRail, 1280x828, source 5245c3f2; actual Electron component/theme",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a1e1d8554e15970b11b9cacda6d0971c11a5a131ab7af05ae796ac1dd8d61a3c",
+            "width": 1920
+          },
+          {
+            "bytes": 29577,
+            "height": 1242,
+            "id": "im_01m866gbfv6ef1khtgcvwhzws1",
+            "label": "DM-796 02-wide-collapsed.png; source5245c3f2 actual Electron component, 1280x828",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "25e33f76c84034d4425a2248e36db4781e416192c7d9a356daa6922e06a76888",
+            "width": 1920
+          },
+          {
+            "bytes": 50607,
+            "height": 1242,
+            "id": "im_01m866gns8yeset7n97xw0ya7v",
+            "label": "DM-796 03-wide-card-collapsed.png; source5245c3f2 actual Electron component, 1280x828",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a7f402d985138fb36f68a8125ea9de18a2047b711b3a6276b999f463745d07bd",
+            "width": 1920
+          },
+          {
+            "bytes": 50607,
+            "height": 1242,
+            "id": "im_01m866gxgpzqdb2fk8c1373d79",
+            "label": "DM-796 04-wide-card-remembered.png; source5245c3f2 actual Electron component, 1280x828",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a7f402d985138fb36f68a8125ea9de18a2047b711b3a6276b999f463745d07bd",
+            "width": 1920
+          },
+          {
+            "bytes": 26356,
+            "height": 1050,
+            "id": "im_01m866h4yawa1dh8e5yp1240a9",
+            "label": "DM-796 05-narrow-default-collapsed.png; source5245c3f2 actual Electron component, 900x700",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "03f17aa047789bc799580dc95d4a22071e5b03a1d3fa0f50e6c97baff0923536",
+            "width": 1350
+          },
+          {
+            "bytes": 56298,
+            "height": 1050,
+            "id": "im_01m866hbzx3paj7p225d1nce00",
+            "label": "DM-796 06-narrow-expanded.png; source5245c3f2 actual Electron component, 900x700",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2fc5f97a9a2c747c5e4f3a80b782acf7336901e021d346912022c182249aa6b1",
+            "width": 1350
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Corrected source: npm exec -- vitest run src/renderer/src/components/RightRail.test.tsx src/renderer/src/styles.test.ts src/renderer/src/cssBalance.test.ts --maxWorkers=2. Three files and 59 tests passed in 2.23s; exit 0. Source committed as 5245c3f2e236d8bb0357a1dba45485ba4bde119d. Original failed run retained separately; this result follows causal source corrections.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 on initial and corrected source. Runs tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json. Corrected source is commit 5245c3f2e236d8bb0357a1dba45485ba4bde119d.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected source exit 0. Initial max-lines-per-function failures in RailContents and the outer test group were corrected by extracting RailHeader and splitting test groups; no suppression or rule changes.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "One invocation, exit 1: expected interim exports src/renderer/src/components/RightRail.tsx:9 RAIL_TAB_ORDER and :10 RailTabId await consumers in epicpanel and s1-chatrail. No .tsprune-ignore entries added. Not rerun after structural corrections; these exports remained unchanged.",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Three files: 15 failed, 45 passed. Fourteen failures reflected accessible names concatenated as Agents2/To-dos0 instead of the expected spoken labels; fixed by explicit aria-labels. The fifteenth was a CSS source-text test using a jsdom-transformed import.meta.url (URL must be of scheme file). Per orchestrator direction, removed that serialization assertion and proved dimensions with actual Electron DOM measurements instead. Original output: artifact://105.",
+            "name": "Initial targeted Vitest invocation",
+            "status": "failed"
+          },
+          {
+            "detail": "Exit 1: RailContents exceeded max-lines-per-function (72 versus 50) and the outer test group exceeded it (110 versus 50). Extracted RailHeader and separated test groups before the corrected-source invocation. Original output: artifact://105.",
+            "name": "Initial lint invocation",
+            "status": "failed"
+          },
+          {
+            "detail": "ERR_CONNECTION_RESET loading the fixture. Server output showed EBUSY while Vite watched the Electron profile Network/Cookies file on Windows. Disabled file watching in the isolated fixture; no product change.",
+            "name": "Initial Electron dev-server capture",
+            "status": "failed"
+          },
+          {
+            "detail": "Timed out at the unchanged 60-second bound, with no screenshots. Server log recorded newly optimized react/jsx-dev-runtime and a reload during startup. The precise suspended step was not established. Replaced the entire development-server/HMR fixture lifecycle with a static fixture bundle before the next capture; did not raise timeout or add retries.",
+            "name": "Second Electron dev-server capture",
+            "status": "failed"
+          },
+          {
+            "detail": "Actual RightRail/RailCard and app theme from commit 5245c3f2e236d8bb0357a1dba45485ba4bde119d, isolated static fixture in project Electron. Exit 0 in 1.70s with unchanged 60-second bound. Six PNGs and observations.json recorded; all images opened and inspected. Assertions cover 280px/40px actual widths, tab ordering, visible badge 2, expansion, card collapse/reload persistence and isolated narrow default. Not full-app or released-package proof.",
+            "name": "Electron static RightRail fixture capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Full suite left to the sprint acceptance node; ticket-targeted suites ran.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the sprint acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Whole-application build left to the sprint acceptance node. Only the isolated RightRail visual fixture was bundled.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Independent review confirms ordered supplied tabs, badge, collapsed strip, expansion and keyboard/ARIA behavior; actual wide/narrow images inspected, integrated tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewed persistence validation and keyed isolation; tests and actual reload captures show remembered cards and narrow collapsed defaults."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Theme/style/balance tests pass on integration; inspected actual Electron measurements280px expanded/40px collapsed. Six evidence images attached; component fixture limit explicit."
+          }
+        ],
+        "notes": "Tested source revision: 5245c3f2e236d8bb0357a1dba45485ba4bde119d on work/dm-796, parent dae3ce21dadb43904b0eb84b177d48b27ca3ad57. Integration and independent review remain orchestrator work.\n\nVisual provenance: actual new RightRail/RailCard components and repository app theme, imported into an isolated non-sensitive static fixture and displayed by the project's Electron. No whole-app build or release was claimed. DOM viewports were 1280x828 for images 01-04 and 900x700 for images 05-06. Windows 150% scaling produced 1920x1242 and 1350x1050 PNGs. All six images were opened and inspected: themed text and icons are legible, ordered tab headings fit without clipping, count 2 remains visible on the narrow strip, the collapsed card hides its body while retaining its count, and the remembered state remains visible after reload. DOM assertions verify behavior separately. Parent will independently inspect and register PNG attachments before submission. Files remain under C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/.\n\nOriginal verification failures are preserved, not relabeled passing. Corrected-source tests/typecheck/lint followed concrete accessibility and function-size fixes; no unchanged rerun, test timeout increase, retries or rule suppression was used. The initial jsdom CSS-source test was replaced with actual-width evidence by orchestrator decision. Visual development-server failures are recorded separately; replacing that lifecycle with a static fixture removed reloads and Windows profile watching rather than weakening the checks.\n\nExpected interim deadcode: RAIL_TAB_ORDER and RailTabId reexports are the ticket's declared public contract for epicpanel and s1-chatrail consumers. No ignore-list suppression was added.\n\nCleanup: temporary fixture scripts, HTML/CSS/entry files, build output, Vite cache and Electron profiles were removed; both fixture servers stopped. PNGs and observations.json retained as evidence. No ticket store or other worktree modified. No documentation file created outside assigned scope.\n\nReporting limitation: initial native get_capabilities returned internal/database is locked; a later call succeeded before the parent instructed this worker to stop DM calls. Parent thereafter handled comments, heartbeat and reporting serialization. No worker heartbeat/submit failure was observed, and no database root cause is claimed.\nIndependent InquisitorDM796 reviewed all four changed files and opened all six PNGs; no findings. Orchestrator inspected expanded/narrow captures and integrated into 66cd8815d7da5eb951c2d465b9de987205a98be3;59/59 integration tests including styles/balance passed (bg_32)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m864bw1r4k6k76g4yvkpy0zp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "RightRail and RailCard components",
+            "location": "src/renderer/src/components/RightRail.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Validated persisted rail state",
+            "location": "src/renderer/src/components/useRailState.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Themed rail stylesheet",
+            "location": "src/renderer/src/components/rightRail.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Rail interaction and persistence tests",
+            "location": "src/renderer/src/components/RightRail.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Electron DOM measurements and source provenance",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/observations.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Expanded wide rail",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/01-wide-expanded.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Collapsed wide rail with count",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/02-wide-collapsed.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Collapsed To-dos card",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/03-wide-card-collapsed.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Remembered card after reload",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/04-wide-card-remembered.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Narrow default collapsed rail",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/05-narrow-default-collapsed.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Narrow expanded rail",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm796-visual-kcFvkF/06-narrow-expanded.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original deterministic verification failures",
+            "location": "artifact://105",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-796",
+        "changedFiles": [
+          "src/renderer/src/components/RightRail.tsx",
+          "src/renderer/src/components/useRailState.ts",
+          "src/renderer/src/components/rightRail.css",
+          "src/renderer/src/components/RightRail.test.tsx"
+        ],
+        "commits": [
+          "5245c3f2e236d8bb0357a1dba45485ba4bde119d"
+        ],
+        "summary": "Implemented DM-796 reusable right-rail shell with fixed tab ordering, 280px expanded/40px collapsed layouts, count badges, accessible keyboard tab navigation, strict persisted-state validation and per-key remembered rail/card state. Only the four assigned product/test files changed. Tested source commit 5245c3f2e236d8bb0357a1dba45485ba4bde119d; integration verification belongs to the orchestrator. Parent owns attachment registration and submission following independent review."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-24T07:16:54.346Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d205943d311e0ccd1239d6a40a2f1f6c95f33bccb340c366501182047898abcd",
       "ticketId": "tk_01m7x2qsm34x2kt9sddgvy0rx4",
-      "updatedAt": "2026-11-24T07:08:22.162Z",
+      "updatedAt": "2026-11-24T07:17:50.462Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -761,6 +1017,180 @@
         "label": "Acolyte:DM-796 Build reusable right rail",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Recommended fixed inherited worker model; effort cannot be independently configured. Windows child Node/Git and project Electron path verified in assigned worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:20:38.289Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m866v5mh7p6s7z2h77wb8jet",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:97b20ffe955783a7e505046c94fbd27e0d30e72cba33ffb3f200bf95185d45ce",
+      "ticketId": "tk_01m7x2qsm2ssa23tph8wede05m",
+      "updatedAt": "2026-11-24T07:20:38.289Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-769 Correct protocol lifecycle fidelity",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Attempt1 rejected on two demonstrated protocol-reference defects; recommended same fixed model at high effort. Host cannot independently select worker effort; inherited runtime used. New isolated worktree has verified child Node/npm/Git and matching dependencies. Correct exact findings and independently review.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:20:45.238Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m866vcdpf0a2z6tgypehehhw",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1300a73f8f2e41e8e12ccbc1619590314f309389d8f17c8b01d6d97915106936",
+      "ticketId": "tk_01m7x2qsm24yea73ddywbtsxcc",
+      "updatedAt": "2026-11-24T07:20:45.238Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-774 Build the headless launch spec and the default-agent picker",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:20:54.119Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m866vn370331n2vrmb9n0apn",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:323f1b047414669a696ae6c2d350a26e1505468ef1ce3ebc2d1b32b9ac678c05",
+      "ticketId": "tk_01m7x2qsm20mryf3kt6y4v58s6",
+      "updatedAt": "2026-11-24T07:20:54.119Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-776 Let the chat store append live transcript items",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:21:01.488Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m866vw9gnw4tkmc43xt44hq1",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b8c60a5b0e6a4998cb05e5dcab46052f0748ea874eb06f9a8b3ec9148df1d512",
+      "ticketId": "tk_01m7x2qsm2ghc83rjf2vqa1w89",
+      "updatedAt": "2026-11-24T07:21:01.488Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-784 Add the renderer agent-chat model, hook and fake bridge",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:21:09.089Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m866w3q1scd77zwbedvasp44",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:48791a7aa9d353548174d97c36cef24d23bb864ddfd15e5094cafcea63812863",
+      "ticketId": "tk_01m7x2qsm395v7k11ms7mtyy6c",
+      "updatedAt": "2026-11-24T07:21:09.089Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-795 Render the agent tree component with collapse, (+N) counts, status glyphs and keyboard navigation",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:21:16.348Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m866waswja8ecfcvapm8bvjc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fd84c40262061f911a0223130b233316e79061d6ed400b8f126def8ee2a38a5f",
+      "ticketId": "tk_01m7x2qsm3jgaf97de9yvgwvmb",
+      "updatedAt": "2026-11-24T07:21:16.348Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-810 Parse subagent labels into whitelisted callsigns and resolve callsigns from records",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
         "sessionId": null
       }
     }
