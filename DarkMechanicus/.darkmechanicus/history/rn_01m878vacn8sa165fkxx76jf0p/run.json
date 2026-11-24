@@ -36,8 +36,31 @@
     },
     {
       "createdAt": "2026-11-24T17:32:33.512Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T18:05:28.040Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentMail.test.ts: own()/stopOwnedChildren() + afterEach; regressions 'stops a child holding the workspace database open…' and 'stops a child already waiting at the barrier…' (real children, SQLite open). Negative control reproduced EPERM/live survivor with fix reverted. Original contention/dedup assertions unchanged; no broad kills, ignored errors, or timeout/retry/skip/config changes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "On final c2bc7bb7: worker ran full file 15/15, oxlint, 3 tsc projects passed. Orchestrator re-ran full agentMail.test.ts on integrated merge: 15/15 (10.45s), oxlint clean. Evidence separates the proven EPERM ownership defect from the still-unproven original timeout."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "88b453360770814fed830426a28f95ebff73230d",
+          "verification": "Orchestrator ran npx vitest run src/core/commands/agentMail.test.ts on the integration merge: 15/15 passed; oxlint changed file clean. Tested revision c2bc7bb735c5e452ae7ce9054eef9aa22f82029f."
+        },
+        "notes": "Reviewed c2bc7bb7: OwnedChild set with per-child kill (only that pid), close-awaiting afterEach before harness.cleanup, failed-barrier path now stops+awaits survivors instead of releasing them. Original 3-process contention test untouched. Two real-child regressions. Worker's negative control (fix reverted in a throwaway copy, deleted) reproduced EPERM at workspaceHarness.ts:143 and a live survivor, proving the ownership defect. Original timeout cause remains unproven and out of scope (baseline 13/13 in 9.45s on unchanged source). No dm-ws-* leftovers created during this run.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -85,12 +108,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "afterEach awaits stopOwnedChildren() before harness.cleanup(), and inProcesses stops and awaits survivors when the barrier fails. Shown by the regressions 'stops a child holding the workspace database open…' and 'stops a child already waiting at the barrier…' (0 messages written, dirs removed), plus the negative control EPERM. The contention and dedup tests are unchanged. stop() kills only the child's own pid. There are no rm retries, ignored errors, or timeout/retry/skip/config changes."
+            "note": "agentMail.test.ts: own()/stopOwnedChildren() + afterEach; regressions 'stops a child holding the workspace database open…' and 'stops a child already waiting at the barrier…' (real children, SQLite open). Negative control reproduced EPERM/live survivor with fix reverted. Original contention/dedup assertions unchanged; no broad kills, ignored errors, or timeout/retry/skip/config changes."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "On final source c2bc7bb7: the agent-mail file passed 15/15, oxlint exited 0, and the node, web and fireguard typechecks exited 0. The notes separate the established EPERM ownership defect, proven by the negative control, from the original timeout. That cause is still unproven: the baseline did not reproduce it, and it is left to the latency ticket."
+            "note": "On final c2bc7bb7: worker ran full file 15/15, oxlint, 3 tsc projects passed. Orchestrator re-ran full agentMail.test.ts on integrated merge: 15/15 (10.45s), oxlint clean. Evidence separates the proven EPERM ownership defect from the still-unproven original timeout."
           }
         ],
         "notes": "Base: learnings/sprint-1 at 47a430ea3b4c526e5790108d6d45232a0bffb38d. Tested revision: c2bc7bb735c5e452ae7ce9054eef9aa22f82029f (work/learnings-DM928, not pushed).\nBaseline on unmodified source: npx vitest run src/core/commands/agentMail.test.ts = 13 passed, 9.45s. The original timeout did not reproduce in this one measured run.\nCorrection (test file only): an ownedChildren set records each spawned child until its 'close'. afterEach now awaits stopOwnedChildren() (stop() kills only that child's own pid and only while it is still running, then awaits its close) before harness.cleanup(). If the start barrier fails, inProcesses stops the surviving children and awaits their close instead of releasing them into their work. workspaceHarness.ts is unchanged: no rm retries and no ignored EPERM. No timeout, retry, skip or config changes. The three-process contention workload, the 77-row gap-free sequence and the sender-scoped deduplication assertions are unchanged.\nCausal proof: a throwaway negative control (a copy with stopOwnedChildren and the barrier stop reverted, deleted and never committed) failed both new regressions. One failed on the Windows cleanup with 'EPERM, Permission denied' at workspaceHarness.ts:143 rmSync while the child held the SQLite database open. The other failed because the survivor stayed live after the failed barrier. With the fix, both pass.\nProcess history: the first complete run on the fixed source passed 15/15, but lint then reported max-lines-per-function. My lint refactor moved ownership into own() and returned a spread copy, which broke a Set-identity assertion. That gave a deterministic 1 failed/14 passed run caused by my code, not a flake. I replaced the assertion with ownedChildren.size===1 and fixed the lint length. The final source was then checked once: lint passed, the file passed 15/15 in 10.45s, and all three typechecks passed. No dm-ws-* temp directories were left.\nDistinction: this fixes the established EPERM ownership defect, where children outlived a test while its workspace was removed. It does NOT explain the original timeout. That cause is still unproven and belongs to the separate latency ticket."
@@ -126,12 +149,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T18:02:32.324Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:edca3e0927151d8a06749948a097e775f6d0ab2d4c03663c85ed3dbc66b39852",
       "ticketId": "tk_01m877tsc0603jmex85g46fx6c",
-      "updatedAt": "2026-11-24T18:02:32.324Z",
+      "updatedAt": "2026-11-24T18:05:28.040Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -283,6 +306,35 @@
         "label": "Acolyte:DM-926",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Reclaim after lease expiry caused by DB-busy heartbeat refusals; same worker continues uncommitted work in its worktree. Model/effort recommended by match_capabilities.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T18:06:20.092Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87bsfdw8aytygv59y92hsjw",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:58e6afbe851dcfb0a16e288b2dd10454a46d3b76f01ac0518b1c9ecf2ee9fad6",
+      "ticketId": "tk_01m877v96ddn8j2ygmq7h0wg3f",
+      "updatedAt": "2026-11-24T18:07:21.967Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-931",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
         "sessionId": null
       }
     }
