@@ -1059,7 +1059,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
       "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
-      "updatedAt": "2026-11-24T22:08:07.922Z",
+      "updatedAt": "2026-11-24T22:20:48.676Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1238,8 +1238,36 @@
     },
     {
       "createdAt": "2026-11-24T20:35:42.251Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T22:24:51.748Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "checkpointsLearning.test.ts: intermediate sprint with empty snapshot, exact populated snapshot, and final sprint each create and queue exactly one linked card after the checkpoint."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "checkpointsLearning.test.ts: desktop approve-and-advance replay, auto-continue with repeated key, repeated generation, refused second advance, blocked advance and forced mid-transaction failure each verified with exact card/link/play/event/checkpoint counts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "checkpointsLearning.test.ts 'the advanced run': learningCard visible in run view; sprint 2 tickets stay ready and sprint 2 advances while the card is unclaimed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "99923a5f3ea47ba628a5b740a4715a1d9d845900",
+          "verification": "Orchestrator on merge 99923a5f (with DM-936): vitest checkpointsLearning, checkpoints*, kanban, runs, db, learnings, learningPublication, learningEvidence, attempts.review, knowledge, knowledgePush, deletion, epicDeletion, shared/domain: 33 files 876/876 passed; npm run typecheck exit 0; oxlint on .ts changed since 79ae2a72 exit 0; deadcode clean. Tested revision 5d8441444e725164666c4467e78ad0ef7c305c6e."
+        },
+        "notes": "Reviewed 5d844144: advance (intermediate and final) generates exactly one sprint learning card in the same transaction after the checkpoint, via insertGeneratedCard and sprintLearningCards.ts; link row (v33 adds checkpoint_id, revision_id, snapshot_json, bases_json + immutability trigger) stores the exact evidence snapshot and per-repo increment bases; existing link returns the same card; RunView/advance result expose learningCard; readiness ignores it. Epic deletion extended to remove generated cards/link rows (caught by existing deletion test; justified scope). approveAndAdvance (desktop-only) returns the card in its run view without pushed context. Merge with DM-936 conflicted only on additive shared-type sections and one import line; resolved keeping both. Migration numbering: v33 here, DM-935 keeps v34.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -1277,17 +1305,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "checkpointsLearning.test: 'advancing an intermediate sprint' (one card after checkpoint.advanced, empty snapshot), 'stores the exact evidence snapshot', 'advancing the final sprint'. Card is Play pending; link stores snapshot_json/evidence_hash/checkpoint/revision/bases."
+            "note": "checkpointsLearning.test.ts: intermediate sprint with empty snapshot, exact populated snapshot, and final sprint each create and queue exactly one linked card after the checkpoint."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "checkpointsLearning.test 'every advance path' (approveAndAdvance replay, auto continuation + idempotency key, repeated generation returns same card, second advance refused) and 'a failed advance' (gate block and forced in-transaction failure roll back the card, checkpoint, run move and grant consumption), with exact card/link/played/created/queued/checkpoint counts."
+            "note": "checkpointsLearning.test.ts: desktop approve-and-advance replay, auto-continue with repeated key, repeated generation, refused second advance, blocked advance and forced mid-transaction failure each verified with exact card/link/play/event/checkpoint counts."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "AdvanceResult.learningCard and RunView.learningCard (playPending, lane, bases, evidence). The advanceSprint command returns it in the run view with checkpoint.approved context. Test 'the advanced run' shows sprint 2 tickets stay ready and its checkpoint passes and advances while the card is unclaimed."
+            "note": "checkpointsLearning.test.ts 'the advanced run': learningCard visible in run view; sprint 2 tickets stay ready and sprint 2 advances while the card is unclaimed."
           }
         ],
         "notes": "Design: inside advance (moveToSprint/completeRun), after recordCheckpoint and the run/epic transition, generateSprintLearningCard (src/core/services/sprintLearningCards.ts) collects the evidence snapshot, inserts one Play-pending Kanban card (insertGeneratedCard beside insertCard; created+played events), and links it in sprint_learning_cards (UNIQUE run/sprint) with checkpoint_id, revision_id, the exact snapshot_json (evidence_hash = snapshot.contentHash) and bases_json (passing increment per repository). Existing link returns the same card with no writes. Everything shares the advance transaction, so a failed advance writes nothing.\nMigration v33 (owned by DM-937, needed): 4 added columns + an immutability trigger on sprint_learning_cards. DM-935 keeps v34.\nRead model: AdvanceResult.learningCard; RunView.learningCard (latest generated card for the run, playPending/lane/evidence/bases), returned by advanceSprint through withKnowledgeContext 'checkpoint.approved' and by approveAndAdvance. Next-sprint readiness and gates do not consider the card.\nNo card kind/source column: the sprint_learning_cards link identifies generated cards (DM-934 already keys off it). No outbox/sync_state kind changes.\nAdjacent fix required by the change: deleteEpic now also deletes the epic's generated learning cards (rows via the new exported deleteKanbanCardRows, folders via removeEpicFiles cardIds); otherwise deletion.test 'removes every row' fails.\nExisting-test expectation updates (new field / added events and outbox entries): checkpoints.control.test, checkpoints.grants.test, commands/deletion.test.\nShared files: additive DM-937 blocks in learnings.ts (SprintLearningCardView) and views.ts (RunView.learningCard + import). No .tsprune-ignore change.\nNot changed: commandSchemas.ts, commands/index.ts, commands/checkpoints.ts (advanceSprint already pushes checkpoint.approved context with the run view, which now has learningCard; approveAndAdvance is desktop-only, so no context is pushed)."
@@ -1337,12 +1365,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T22:10:30.589Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:32e11f7dc3524fc6ab526baf34db337b8d4355ff4e8d8a6b5b15c3941da3c270",
       "ticketId": "tk_01m877vm8k3w54rqd0dkqfpvcx",
-      "updatedAt": "2026-11-24T22:10:30.589Z",
+      "updatedAt": "2026-11-24T22:24:51.748Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
