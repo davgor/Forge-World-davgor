@@ -67,21 +67,150 @@
       "createdAt": "2026-11-24T06:32:12.410Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Six planned files: 94 tests passed, exit 0. After deterministic lint source corrections, the three changed files (agentChat.test.ts, chat.test.ts, chatStore.test.ts) passed 80 tests, exit 0; other three source/test files unchanged. --maxWorkers=2; no retries or timeout changes.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Node, web and fireguard TypeScript projects passed initially and on final corrected source ced7ce6ecb94f409759646a2d1a9594ce6d305d7 (exit 0).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial check found createChat complexity 11 and two describe blocks over 50 lines. Cause corrected by placing new fields in existing metadata helper and splitting/moving test setup. This initial failure is retained.",
+            "name": "npm run lint",
+            "status": "failed"
+          },
+          {
+            "detail": "Corrected source lint exit 0. No suppressions, retries or threshold changes.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected downstream exports only: AgentTodoTask and AgentTodoPhase (s1-todos), AgentChatSnapshot (sessions/ipc and GUI model), CALLSIGN_ROLES (s1-callsign). Each appears twice for node/web scans. No ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; named targeted tests passed.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChat.ts exports seven channel names, strict request schemas and all specified contracts. agentChat.test.ts verifies all six requests, unknown-key rejection, empty/over-limit sends, forbidden payload fields and event round-trips."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "DmApi, preload and both fakes compile. index.test.ts proves each GUI method invokes exactly its channel (currently unregistered by design), validates pushes including todos, and unsubscribes the same handler."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chat.test.ts covers legacy/new records. chatStore.test.ts proves persistence, surface changes, first binding and no write/whole-record change on rebind. chatRecords NewChatRequest carries both fields; strict renderer create/summon schemas remain unchanged without epicId."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "secretMask.test.ts verifies dmg_, at_ and ka_ in longer strings, nested arrays/objects and keys, preserves primitives/nonplain objects, and proves input is not mutated."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Todos limits/status/content/unknown-key tests and required snapshot todos pass. PendingPrompt callsign/threadId/arbitration round-trip, approval option whitelist, answer authority rejection, legacy and Magos approval decisions, optional ChatItem callsigns and all four callsign display forms are covered."
+          }
+        ],
+        "notes": "Tested source is commit ced7ce6ecb94f409759646a2d1a9594ce6d305d7. Initial lint failure corrected with causal changes and affected checks repeated on changed source, not an unchanged rerun-to-green. Deadcode exceptions are expressly anticipated by this ticket for later epic consumers; none suppressed. No visible UI change, so no screenshots apply. CRLF attribution: selective draft mistook pre-existing Windows line endings for whole-file changes; orchestrator authorized complete touched-path selection after normalized comparison (artifact://129) confirmed only scoped semantic edits. Selective commit reports nothing remaining. Full sprint gate and integration revision remain orchestrator-owned. No discoveries."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8642fvte0rxjetvsach2e4q",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agentChat.ts",
+            "location": "src/shared/agents/agentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentChat.test.ts",
+            "location": "src/shared/agents/agentChat.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "secretMask.ts",
+            "location": "src/main/agentChat/secretMask.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "idleAgentChat.ts",
+            "location": "src/renderer/src/__mocks__/idleAgentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CRLF-normalized attribution review approved by orchestrator",
+            "location": "artifact://129",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-770",
+        "changedFiles": [
+          "src/core/storedSecrets.ts",
+          "src/main/agentChat/secretMask.test.ts",
+          "src/main/agentChat/secretMask.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatStore.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/idleAgentChat.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/callsign.test.ts",
+          "src/shared/agents/callsign.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "ced7ce6ecb94f409759646a2d1a9594ce6d305d7"
+        ],
+        "summary": "Implemented the GUI chat contract and strict schemas, validated preload bridge and idle renderer fakes, immutable epic bindings and optional surfaces, callsigns/arbiter metadata, ephemeral per-thread todos, and deep claim/grant secret masking. Main agentChat channels intentionally remain unregistered until the IPC ticket."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T06:55:21.484Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49faa5ed791d85062100892e2feae5c6ac7891dba79a885d980668a34734ce38",
       "ticketId": "tk_01m7x2qsm24tb2g45k6vpq8eh8",
-      "updatedAt": "2026-11-24T06:49:55.682Z",
+      "updatedAt": "2026-11-24T06:55:21.484Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
