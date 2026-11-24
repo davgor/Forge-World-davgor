@@ -7224,8 +7224,16 @@
     },
     {
       "createdAt": "2026-11-24T21:51:27.949Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T22:31:23.854Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent InquisitorDM775 reviewed exact32cd1951 versus432b6b53, source/helper contracts and original logs. c1/c3 verified, c2 unmet; no tests rerun. Preserve prior implementation/proof for corrective attempt; do not integrate unsafe shutdown.",
+        "outcome": "rejected",
+        "reasons": [
+          "c2: POSIX natural exit leaves group cleanup until a later stop(), risking SIGKILL of a reused process-group ID. Start and retain group cleanup immediately from exit; later stop awaits it. Add natural-exit/delayed-disposal coverage.",
+          "c2: On Windows, parent EOF exit resolves whenEnded and cancels escalation before descendants are killed; the tree helper cannot recover descendants after parent exit. Preserve descendant ownership before EOF and cover an EOF-exiting parent whose descendant remains alive."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -7322,12 +7330,12 @@
       },
       "reconciledAt": "2026-11-24T22:19:46.184Z",
       "revisionId": "rv_01m87r4t4jv0zj3r7ebvxhxqhg",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T22:19:46.184Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:216e08c79a78e1731ef8e6eb2e55081d0458908a0de409ba12b58f4ad658a4d3",
       "ticketId": "tk_01m7x2qsm2rrmj1gp61vg794p9",
-      "updatedAt": "2026-11-24T22:19:46.184Z",
+      "updatedAt": "2026-11-24T22:31:23.854Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
