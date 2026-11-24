@@ -1,0 +1,131 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m866jfvyabyn6q51maz5sj6n",
+  "cardId": "kc_01m84t0shaffmhsccngh45ng7r",
+  "createdAt": "2026-11-24T08:22:06.818Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m86abqq24s4qt3nqyybhpmyg",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0; PR lint passed.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck exit 0; PR build includes typecheck.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm test exit 0: 14,819 app and 181 Fireguard unit tests passed; 62 existing skips. Targeted 14 regression cases passed.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run coverage exit 0 locally: statements 97.76%, branches 95%, functions 97.47%, lines 98.45%. Removed from CI only.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode exit 0; PR deadcode passed.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build exit 0; PR build passed.",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "PR lists 35 passing checks and no coverage workflow job; no unrelated gate removed. Local coverage gate passes."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Live planner chose 10 app, 1 Fireguard unit and 16 grading shards. App execution measured 67–141s, Fireguard unit 23s; grading 2–4s for this PR’s small scope. Feeding completed active data back into planner chose 1 grading shard. Planner tests cover partial timing and limits; docs explain approximate target and indivisible work."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "All 883 app and 25 Fireguard test files accounted for across artifacts. Fireguard combined 16 reports, 100/100 flake runs, zero failures, one sticky comment. Mutation partitions and thresholds unchanged; sharding regression verifies merge/partition behavior. Initial planner checkout failure skipped matrices and both aggregate gates failed closed."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "Independent review found checkout failure; workflow corrected without widening credentials or changing unrelated gitlink. New tested head c05ff45f1e0e8100719709db497fd52a4b0bf9a1 passed all 35 checks on first attempt. Remote main verified as bc23735e628eff4789acce0647867b0353792810."
+        }
+      ],
+      "merge": {
+        "branch": "main",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/pull/87/checks",
+        "commit": "bc23735e628eff4789acce0647867b0353792810",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/87"
+      },
+      "notes": "Initial workflow failure: https://github.com/davgor/DarkMechanicus/actions/runs/45348735440/job/138289584886. Checkout default restored; not rerun. Timing is a per-step workload estimate, not a per-job SLA; grading scope varies and this PR had no changed production modules. Worktree-owned dependencies installed with npm ci --offline, leaving shared dependencies alone.",
+      "standardsRevision": 1
+    },
+    "number": 3,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Merged PR",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/87",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Verified CI run",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/45349452778",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Live timing plan",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/45349452778/artifacts/14899073275",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Combined Fireguard report",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/45349452778/artifacts/14898919058",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Sticky Fireguard report",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/87#issuecomment-7125222389",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "dm-914/adaptive-ci-shards",
+      "changedFiles": [
+        ".github/workflows/pr-checks.yml",
+        "docs/project-guide.md",
+        "docs/runbooks/auto-update.md",
+        "fireguard/README.md",
+        "fireguard/test/sharding.test.ts",
+        "scripts/ciShardPlan.mjs",
+        "scripts/ciShardPlan.test.mjs",
+        "src/test/ciShardPlan.test.ts",
+        "vitest.config.ts"
+      ],
+      "commits": [
+        "c05ff45f1e0e8100719709db497fd52a4b0bf9a1",
+        "bc23735e628eff4789acce0647867b0353792810"
+      ],
+      "summary": "Removed GitHub coverage execution and report; kept local coverage. Adaptive GitHub matrices plan toward 120 seconds using complete named execution-step history, bounded at 16 per suite. PR #87 merged and main independently verified."
+    }
+  }
+}
