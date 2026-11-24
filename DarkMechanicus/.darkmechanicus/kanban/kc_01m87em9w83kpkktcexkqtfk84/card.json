@@ -1,0 +1,62 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "A per-phase profile of one CLI command open on a large Forge World project (process start, open/migrate, grant redeem, reconcile, flush, attachment prune, command) is recorded with the dominant cost identified."
+    },
+    {
+      "id": "c2",
+      "text": "Read-only and heartbeat commands no longer run a full reconcile/flush scan when the tracked tree and outbox are unchanged; a deterministic regression test proves it, and reconcile/flush correctness and the branch-change guard stay intact."
+    },
+    {
+      "id": "c3",
+      "text": "Measured the same way as the baseline, get_capabilities/get_project/heartbeat_attempt median latency on this project drops substantially from ~11 s, with before/after numbers reported."
+    },
+    {
+      "id": "c4",
+      "text": "With three concurrent agents heartbeating, no heartbeat is refused with `busy` long enough to lose a 900 s lease; this is shown without raising timeouts or adding retries."
+    },
+    {
+      "id": "c5",
+      "text": "Named tests, changed-file lint and npm run typecheck pass; the PR merges to main with green CI."
+    }
+  ],
+  "body": "## Problem (measured 2026-11-24 during run rn_01m878vacn8sa165fkxx76jf0p)\nEvery database-backed `dm` command takes 6–15 s on this Forge World project, while a command that opens no database (`--list`) takes 0.13 s. Measured from Python with `subprocess` (3 samples each):\n- `call get_capabilities '{}'`: 6.49 s, 15.37 s, 11.85 s\n- `call get_project '{}'`: 6.78 s, 11.69 s, 10.39 s\n- native Skitarii `dm_call get_capabilities`: 11.71 s, 11.42 s, 11.54 s\n- `--list` (no DB): 0.13 s ×3\n\nCommands also intermittently fail with `busy` (\"The project database is busy while opening the command session\") when several agents are active at once. This caused a real failure: DM-926 attempt at_01m879v8ffbkmk8vqg9cby896h lost its 900 s lease because heartbeat_attempt kept returning `busy` (~17:40–17:50), so it had to be reconciled and reclaimed.\n\nWorker session logs from this run show Dark Mechanicus calls (heartbeat, get_project, retries on `busy`) taking 1.4–4.3 wall-minutes per worker. That is pure overhead on 13–57 minute tickets, and it grows with the number of concurrent workers.\n\n## Likely cause (to confirm by profiling, not assumed)\n`RepositoryWorkspace.finishOpen()` (src/core/workspace.ts ~417) runs `reconcileRepository` (repo/forge mode) and `safeFlush()` → `flushOutbox` on every command-session open, under a 10 s CLI contention timeout (`CLI_SQLITE_CONTENTION_TIMEOUT_MS`). `openStore` also calls `pruneStagedAttachments`. The project DB is 123 MB (10,910 `sessions` rows, 3,990 `sync_state`, 3,150 `events`, 1,331 `outbox`). Each one-shot CLI process probably repeats a full reconcile/flush scan and holds or waits on the writer, which would serialize concurrent agents.\n\n## Scope\nProfile one CLI command open on a project of this size, attribute the time per phase (process start, migrate/open, grant redeem, reconcile, flush, attachment prune, command), and remove the dominant avoidable cost. Candidates: skip reconcile when the tracked tree/HEAD is unchanged since the last reconcile, keep read-only/heartbeat commands off the writer path, and bound per-open flush work. Keep reconcile/flush correctness and the branch-change guard. Do not raise timeouts or add retries to hide contention.\n\n## Tests\nAdd a regression that asserts a read/heartbeat command does not run a full reconcile/flush when nothing changed (deterministic, via injected fs/git/clock), plus the existing workspace, importer and outbox suites. Report before/after timings measured the same way.",
+  "createdAt": "2026-11-24T18:55:56.321Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "Before/after latency profile",
+    "Workspace open-path fix",
+    "Regression test"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m87em9w83kpkktcexkqtfk84",
+  "key": "DM-957",
+  "priority": "high",
+  "references": [],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m87em9w83kpkktcexkqtfk84",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 4,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Cut per-command dm CLI latency (6–15 s) and busy refusals on workspace open",
+  "updatedAt": "2026-11-24T18:55:56.321Z"
+}
