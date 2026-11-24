@@ -19,7 +19,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:97b20ffe955783a7e505046c94fbd27e0d30e72cba33ffb3f200bf95185d45ce",
       "ticketId": "tk_01m7x2qsm2ssa23tph8wede05m",
-      "updatedAt": "2026-11-24T06:38:27.194Z",
+      "updatedAt": "2026-11-24T06:48:44.341Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -81,7 +81,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:49faa5ed791d85062100892e2feae5c6ac7891dba79a885d980668a34734ce38",
       "ticketId": "tk_01m7x2qsm24tb2g45k6vpq8eh8",
-      "updatedAt": "2026-11-24T06:39:05.563Z",
+      "updatedAt": "2026-11-24T06:49:55.682Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -96,21 +96,106 @@
       "createdAt": "2026-11-24T06:32:19.442Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm exec -- vitest run src/renderer/src/agentTree/agentTreeModel.test.ts --maxWorkers=2: 14/14 passed initially (1.11s Vitest), and 14/14 passed on structurally corrected source (481ms Vitest). No flakes/timeouts or unchanged-source retries.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: exit 0 initially and after private-helper extraction; final command 37.653s.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run lint initially failed: model complexity 27 (limit 10), model 69 lines (limit 50), describe callback 110 lines (limit 50). Fixed causally by extracting repairParents/attachNodes/aggregateNodes and splitting describe groups; final changed-source lint exit 0 (420ms). No rules/ignores weakened.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode exit 1: only new findings AgentStatus and AgentTreeCounts. Both specified public types are consumed by successor DM-795 per orchestrator. No baseline ignores added; exports unchanged by subsequent private-helper extraction.",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "git -C C:/Users/davgo/OneDrive/Documents/Github/dm-794 grep --no-index -n -E \"(^|[[:space:]])(import|require)[[:space:](]\" -- src/renderer/src/agentTree/agentTreeModel.ts: exit 1, no matches; module has no imports at all.",
+            "name": "import isolation",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole unit and Fireguard suite left to sprint acceptance node; named targeted tests passed.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentTreeModel.test.ts: exact depths and descendant counts for three levels; active/finished order; orphans; two-node/self/three-node cycles retaining every unique node; duplicate last-position winner; frozen 20,000-node depth test. All 14 tests pass on committed source."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests verify attention on parent/grandparent through finished parents, false on leaf/sibling/unrelated root, exact 1 needs you · 3 working · 5 done header, failed suffix and empty/idle cases. Required hasNodes argument approved and recorded in comment cm_01m864pszh6ze1c2hpsfp6as4k."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Git grep import isolation returned no import/require statements in model; no React/shared-agent/chat/main coupling."
+          }
+        ],
+        "notes": "Tested source committed as 63250f99b4ae1b65e05cf308c96f8d2199e42d8c on work/dm-794, based on dae3ce21dadb43904b0eb84b177d48b27ca3ad57. No visible UI changed; image capture not applicable. Checks used explicit Node 24.22.3 and corrected child PATH. Initial lint failure retained in evidence and corrected structurally before changed-source verification. Interim deadcode remains disclosed for DM-795; integration revision/review and full gates belong to orchestrator/acceptance. No discoveries or unresolved questions."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8642pqjye2qrk9fwfxtvapt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Generic agent tree model",
+            "location": "src/renderer/src/agentTree/agentTreeModel.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Agent tree model tests",
+            "location": "src/renderer/src/agentTree/agentTreeModel.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-794",
+        "changedFiles": [
+          "src/renderer/src/agentTree/agentTreeModel.ts",
+          "src/renderer/src/agentTree/agentTreeModel.test.ts"
+        ],
+        "commits": [
+          "63250f99b4ae1b65e05cf308c96f8d2199e42d8c"
+        ],
+        "summary": "Implemented the generic iterative agent-tree model and 14 tests. Orchestrator-approved headerText(counts, hasNodes) distinguishes empty from idle without altering AgentTreeCounts. Corrected initial lint complexity/length findings by extracting private helpers; expected interim deadcode findings remain for DM-795 consumers."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T06:51:56.372Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0592af564d108ad10d995d67454f0e8ebabf0993811e00afc0963e0f9b50f0cd",
       "ticketId": "tk_01m7x2qsm3cxaf1g6vv4m0f7hv",
-      "updatedAt": "2026-11-24T06:39:13.772Z",
+      "updatedAt": "2026-11-24T06:51:56.372Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -123,8 +208,35 @@
     },
     {
       "createdAt": "2026-11-24T06:32:28.258Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T06:48:50.695Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed exact naming bullet/fact reference and original wc output 777; condensation preserves Kanban authority."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewed fact frontmatter, roles, token precedence, Magos prohibition and worker helper guidance; original builtin tests passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Version remains existing 1.15.0; reviewed added monotonic version regression; original four-file 170-test output passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "d078e1cc5ce4b4824adeabbb792ef99ed507c928",
+          "verification": "Fast-forward integrated the exact submitted/tested head without a merge alteration. Independently reviewed four-path semantic diff and original worker tool output: 170 tests, typecheck and lint exit 0; word count 777. No UI behavior changed. Combined row check follows when row 1 is complete."
+        },
+        "notes": "Independent orchestrator review accepted; original verification output inspected, not rerun. Only approved LF normalization beyond scoped semantic edits.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -162,17 +274,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "skills/orchestrator.md adds exact requested bullet and fact reference; wc -w outputs 777."
+            "note": "Reviewed exact naming bullet/fact reference and original wc output 777; condensation preserves Kanban authority."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "New fact covers all four callsigns, field and text constraints, forbids Magos, and makes claim token authoritative. Worker guide names Servitor/Inquisitor helpers with own ticket key, never Magos/Acolyte. Built-in fact parsing, size, references and event budgets passed; retained both claimed-event scopes."
+            "note": "Reviewed fact frontmatter, roles, token precedence, Magos prohibition and worker helper guidance; original builtin tests passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/core/version.ts already declares 1.15.0. Added named moved-past-1.14.0 regression case; all 170 tests in four requested files passed."
+            "note": "Version remains existing 1.15.0; reviewed added monotonic version regression; original four-file 170-test output passed."
           }
         ],
         "notes": "No UI changes. No retries or raised budgets. Orchestrator approved including existing orchestrator.md line-ending normalization after selective attribution marked that file pre-existing; only semantic edits are naming bullet and Kanban condensation. No unrelated paths normalized. Host session metrics are collected by orchestrator."
@@ -206,12 +318,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T06:43:25.096Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fe9daa568cad889e1bd37885f8329cb37131a3a3d0d458ed6e708b839ac638b4",
       "ticketId": "tk_01m7x2qsm31xe2gafcwchznw4d",
-      "updatedAt": "2026-11-24T06:43:25.096Z",
+      "updatedAt": "2026-11-24T06:48:50.695Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -240,7 +352,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:34f9114a9039dd5399342c6fdd2f33cb73112a553e4f3ade6fbb198b798876f7",
       "ticketId": "tk_01m7x2qsm2rbnz474j4za9h2vg",
-      "updatedAt": "2026-11-24T06:43:21.765Z",
+      "updatedAt": "2026-11-24T06:51:22.993Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -269,7 +381,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d205943d311e0ccd1239d6a40a2f1f6c95f33bccb340c366501182047898abcd",
       "ticketId": "tk_01m7x2qsm34x2kt9sddgvy0rx4",
-      "updatedAt": "2026-11-24T06:42:46.889Z",
+      "updatedAt": "2026-11-24T06:51:45.586Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
