@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T08:55:05.104Z",
+      "updatedAt": "2026-11-24T09:01:07.298Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -2880,8 +2880,15 @@
     },
     {
       "createdAt": "2026-11-24T08:23:52.355Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T09:02:27.718Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "c1-c3 and8images reviewed; remaining explicit Layout Scroll requirement is not fully met. Source defect at AgentChat.tsx109-111 and resizable textarea CSS. Preserve original passing checks and harness failure; this is a new corrective source round, not unchanged rerun.",
+        "outcome": "rejected",
+        "reasons": [
+          "Independent review found bottom pinning fails when textarea/window resizing shrinks the transcript viewport: ResizeObserver watches only content, so latest messages become hidden despite no user scroll-up. Observe viewport resizing too, retain pinned guard, and add regression proof plus updated actual-surface resize evidence."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -3099,12 +3106,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T08:55:28.404Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:90349aa0e34fa23bef6e48376094efd35530c0f20e8c258805c9376261fdeda7",
       "ticketId": "tk_01m7x2qsm2e8bc3nkggcfvkddn",
-      "updatedAt": "2026-11-24T08:55:28.404Z",
+      "updatedAt": "2026-11-24T09:02:27.718Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -3119,21 +3126,131 @@
       "createdAt": "2026-11-24T08:24:07.212Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "38 tests across 3 files pass; final corrected source duration1.43s, exit0. Same source committed96430635c899b1aebd3b097f9899711b41ccdbf6.",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChatModel.test.ts src/renderer/src/agentChat/useAgentChat.test.tsx src/renderer/src/agentChat/todoPanelModel.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial TS2769 failures in heterogeneous expected Maps fixed with explicit AgentTodoPhase[] value type. Corrected-source verification exit0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial complexity failures fixed by extracting thread-map replacement and removing unnecessary memory identity optimization. Corrected-source verification exit0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Removed unnecessary exported TodoMemory. Remaining inherited findings: AgentChatLaunchSpec; AgentTodoTask, AgentTodoPhase, AgentChatSnapshot; CALLSIGN_ROLES (twice); AgentStatus, AgentTreeCounts; RAIL_TAB_ORDER, RailTabId. No ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance; no visible UI change in this pure-model ticket.",
+            "name": "Full test/coverage/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatModel tests assert snapshot array→map seeding, main/child separation, replacement, empty deletion, immutable prior maps and status transition turn counts. useAgentChat tests assert snapshot-event replay mapping and persistent turn numbering through surface snapshots. All in passing38-test targeted run."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "todoPanelModel tests assert finishing turn1 remains visible while busy, hides idle and turn2, reopens on new open task, lingers again in turn2; idle and busy reload all-closed snapshots stay hidden; pending/in_progress/blocked remain visible; empty lists expire memory."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Parameterized tests over all6 TODO_TOOL_NAMES hide running/completed calls and retain failed/denied/cancelled, maintain order and item identity, preserve source arrays, and return identical arrays when unchanged. Non-tool items and unrelated/case-mismatched names stay visible."
+          }
+        ],
+        "notes": "Tested revision96430635c899b1aebd3b097f9899711b41ccdbf6, parent05cd0e85fe0facdf4ac21d1e2853ce9276b7d938. Original and final verbatim outputs preserved in local artifacts. No unchanged reruns: corrections addressed observed TypeScript fixture inference, reducer/helper complexity and own unused type export. Main explicitly retained inherited deadcode failures: AgentChatLaunchSpec/AgentChatSnapshot→DM777; AgentTodoTask/Phase→DM800/translators; CALLSIGN_ROLES→DM810; AgentStatus/AgentTreeCounts/RAIL_TAB_ORDER/RailTabId→DM787/DM797. Actual imports must clear at sprint acceptance. New helper consumers: DM802 progress/activeTask/nextTodoMemory/showsTodoCard; DM809 todoProgressLabel; DM803 successful todo-call filtering (also planned in DM787/808/826/827). Those UI/transcript integrations are not implemented or claimed verified by DM801. Metrics collected by host; no fabricated usage figures."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86afd9c3gv2xyjs33a94k0a",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agentChatModel.ts",
+            "location": "src/renderer/src/agentChat/agentChatModel.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentChatModel.test.ts",
+            "location": "src/renderer/src/agentChat/agentChatModel.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useAgentChat.ts",
+            "location": "src/renderer/src/agentChat/useAgentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useAgentChat.test.tsx",
+            "location": "src/renderer/src/agentChat/useAgentChat.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "todoPanelModel.ts",
+            "location": "src/renderer/src/agentChat/todoPanelModel.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "todoPanelModel.test.ts",
+            "location": "src/renderer/src/agentChat/todoPanelModel.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Original checks including causal failures",
+            "location": "local://dm-801-checks.log",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected source verification output",
+            "location": "local://dm-801-corrected-checks.log",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-801",
+        "changedFiles": [
+          "src/renderer/src/agentChat/agentChatModel.ts",
+          "src/renderer/src/agentChat/agentChatModel.test.ts",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/todoPanelModel.ts",
+          "src/renderer/src/agentChat/todoPanelModel.test.ts"
+        ],
+        "commits": [
+          "96430635c899b1aebd3b097f9899711b41ccdbf6"
+        ],
+        "summary": "Implemented renderer-only ReadonlyMap todos with main-thread empty-string key, replacement/deletion and snapshot seeding; busy-transition turn counter retained across hook command snapshots; pure progress, active-task, per-thread lingering memory and todo-call filtering helpers. All affected contracts migrated; source invariants documented. Targeted tests/typecheck/lint pass after causal fixes; inherited deadcode findings remain explicitly failed for sprint integration."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T09:00:57.588Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0f90f3a68e3d3d39fbf73888fcedc27693190ce362f0424ee44f46fcefe394eb",
       "ticketId": "tk_01m7x2qsm3ptdtsxq1t0vg7kyj",
-      "updatedAt": "2026-11-24T08:53:16.971Z",
+      "updatedAt": "2026-11-24T09:00:57.588Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -3398,7 +3515,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d90c8440bfec37051e41275bf8ea122ccfce22c8124f9dca8b2b4960316cb139",
       "ticketId": "tk_01m7x2qsm24ybra8myksgzgwdj",
-      "updatedAt": "2026-11-24T08:55:17.939Z",
+      "updatedAt": "2026-11-24T09:01:18.334Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -3427,7 +3544,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
       "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
-      "updatedAt": "2026-11-24T08:55:25.316Z",
+      "updatedAt": "2026-11-24T09:01:24.953Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -3435,6 +3552,35 @@
         "label": "Acolyte:DM-773",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Only eligible inherited runtime; independent model/effort switching unavailable. Pure protocol state machine with observed/inferred security boundaries; verified child tools at a6425cb6 integration base.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T09:05:00.348Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m86ct8xwsc2mhmzcrm58ga7y",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:90349aa0e34fa23bef6e48376094efd35530c0f20e8c258805c9376261fdeda7",
+      "ticketId": "tk_01m7x2qsm2e8bc3nkggcfvkddn",
+      "updatedAt": "2026-11-24T09:05:00.348Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-785",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Attempt1 rejected on explicit scroll requirement; recommended same-model medium→high correction. Host inherits runtime and exposes no independent effort setter. Existing isolated worktree/child tools verified and unchanged; new deterministic resize regression and actual-surface proof required.",
         "sessionId": null
       }
     }
