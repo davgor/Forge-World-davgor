@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T10:46:41.698Z",
+      "updatedAt": "2026-11-24T10:57:58.233Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -5193,8 +5193,16 @@
     },
     {
       "createdAt": "2026-11-24T10:20:03.404Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T10:58:38.044Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent review inspected9files and6actualElectron images. c1,c2,c3,c5 supported; c4 unmet for batched turn boundary. Main confirmed render-driven memory update. Existing graph/arithmetic decisions unchanged; no acceptance/integration. Correction stays in approved todo lifecycle and evidence scope.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 TodoCard.tsx advances lingering memory from rendered snapshots without fencing by reducer turn. Batched completion→idle→busy in one React act can transfer prior hadOpenTasks into the new turn and show the old finished list. Fence memory by observed turn or preserve event-level expiry; add that exact single-act regression and retain normal completion linger/unselected-thread cases.",
+          "Evidence packet omits raw original/corrected check logs; supply actual retained outputs so independent review can verify reported87tests/typecheck/lint and causal corrections. Do not rerun unchanged checks to replace missing evidence."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -5363,12 +5371,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T10:41:34.230Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:75fc94ea019c4c06481bb41eee843e2572bec1ace086cc80be108058cbd200d2",
       "ticketId": "tk_01m7x2qsm30byv3tfdxbtw7qcf",
-      "updatedAt": "2026-11-24T10:41:34.230Z",
+      "updatedAt": "2026-11-24T10:58:38.044Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -5580,7 +5588,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d90c8440bfec37051e41275bf8ea122ccfce22c8124f9dca8b2b4960316cb139",
       "ticketId": "tk_01m7x2qsm24ybra8myksgzgwdj",
-      "updatedAt": "2026-11-24T10:51:18.092Z",
+      "updatedAt": "2026-11-24T10:54:29.049Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "high",
@@ -5595,21 +5603,171 @@
       "createdAt": "2026-11-24T10:47:00.404Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "252 tests across the same 9 protocol/shared/real-reducer files, maxWorkers=2. Includes all original 244 and 8 new malformed-ID variants; local://dm773-r3-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0; local://dm773-r3-checks.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial new enclosing describe exceeded 50-line limit (60). Preserved in local://dm773-r3-checks.txt; causally corrected by separate describe, without changing assertions.",
+            "name": "npm run lint",
+            "status": "failed"
+          },
+          {
+            "detail": "After test grouping correction: zero warnings/errors, exit 0. local://dm773-r3-corrected-lint.txt.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Reused inherited R2 failure: contract/tree/viewmodel and agentChatScenarios DM785-consumer exports; local://dm773-r2-checks.txt. R3 changes no exports; no suppressions or ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full sprint acceptance gate",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "All17 golden fixture scenarios retain exact item/delta assertions. Actual renderer regressions prove scoped thinking retirement and durable text preservation. Same244 tests pass after moving5 renderer-bound regressions across tsconfig boundary. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Exact init/scenario encoders, follow_up, blocking answers and chunk output assertions remain passing; bounded quarantine regressions cover2/3/5 chunks,100 interleaved IDs and clean recovery. New malformed-ID regression additionally proves bounded rejection and exact subsequent valid tool recovery. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Existing complete blocking/fire-and-forget/cancel and sequential ask/form ownership assertions remain passing. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Every split boundary and character-at-a-time text/thinking regressions cover at_/ka_ claim formats, all8 grant prefix case combinations, short tails and glued claim tokens; invalid/unknown lines remain nonthrowing. New malformed-ID regression additionally proves bounded rejection and exact subsequent valid tool recovery. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Exact thread/timestamp/todo/path fixture coverage retained; errors now deduplicate within thread and main-turn scope without dropping worker identity. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "No unobserved approval tool/parent fields introduced; worker-running approvals remain unattributed. Existing red-team invariants pass. Current targeted gate:252 passed; local://dm773-r3-checks.txt."
+          }
+        ],
+        "notes": "R3 changes only ompFraming.ts and ompProtocol.test.ts. New commit c3f88466b2d8fa92560e78300e2d36b20082b1e6 descends directly from eb1b22296c90a7931bfd3d60eeb5d6bb8c360286. Original prerequisite/original/correction chain included in outputs.commits. Tests/typecheck ran before purely organizational describe split; corrected lint ran after it. No new visible layout, no native/OMP screenshots claimed; shared renderer visual evidence remains dependency proof owned/reviewed by Main, not new capture from this correction. No live CLI/provider or release proof. Host session metrics are left to orchestrator ingestion. Original and R2 failures retained in linked artifacts."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m86jn1hmwcya5vn3zkbkd855",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Pure OMP translator and encoder API",
+            "location": "src/main/agentChat/ompProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Exact fixture and safety assertions",
+            "location": "src/main/agentChat/ompProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Original check output, including lint/deadcode failures",
+            "location": "local://dm773-initial-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected-source check output",
+            "location": "local://dm773-corrected-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original corrective gate output including causal failures",
+            "location": "local://dm773-r2-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected-source final gate output",
+            "location": "local://dm773-r2-corrected-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "OMP parser and exact fixture regressions",
+            "location": "src/main/agentChat/ompProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Actual renderer stream retirement regressions",
+            "location": "src/renderer/src/agentChat/ompProtocolRenderer.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "R3 targeted tests/typecheck and original lint failure",
+            "location": "local://dm773-r3-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "R3 corrected test grouping lint",
+            "location": "local://dm773-r3-corrected-lint.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-773",
+        "changedFiles": [
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompFraming.ts",
+          "src/main/agentChat/ompPrompts.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/renderer/src/agents/threadModel.ts",
+          "src/renderer/src/agents/threadModel.test.ts",
+          "src/renderer/src/agentChat/ompProtocolRenderer.test.ts"
+        ],
+        "commits": [
+          "f3024f182b97f9dcbd3d71750762ecd467780d46",
+          "a21cae7221a2f4ec48a79af74a61f609df2291ad",
+          "2661865e0e290a201ae59cbd3517362dd07edd1d",
+          "eb1b22296c90a7931bfd3d60eeb5d6bb8c360286",
+          "c3f88466b2d8fa92560e78300e2d36b20082b1e6"
+        ],
+        "summary": "Corrected the remaining independent framing defect: reject non-string chunk IDs before quarantine lookup, without coercion or broad exception swallowing. Added eight malformed-ID variants proving one bounded rejection, interrupted candidate rejection, and subsequent exact valid tool recovery. All previous 244 tests retained; 252 tests pass. Typecheck passes. Initial new describe length lint failure retained and causally corrected by separating test groups; corrected lint passes. Inherited deadcode failure is retained."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T10:55:30.941Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
       "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
-      "updatedAt": "2026-11-24T10:51:34.718Z",
+      "updatedAt": "2026-11-24T10:55:30.941Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "high",
