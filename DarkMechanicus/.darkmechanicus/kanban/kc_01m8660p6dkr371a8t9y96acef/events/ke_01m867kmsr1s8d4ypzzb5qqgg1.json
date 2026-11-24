@@ -1,0 +1,17 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": null,
+  "cardId": "kc_01m8660p6dkr371a8t9y96acef",
+  "createdAt": "2026-11-24T07:34:00.248Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m867kmsr1s8d4ypzzb5qqgg1",
+  "kind": "message",
+  "payload": {
+    "attachments": [],
+    "body": "Windows baseline reproduced on an isolated project SQLite database. With an independent writer holding `BEGIN IMMEDIATE`, real worker `get_capabilities` and populated `list_comments` processes both completed WAL setup, failed four `BEGIN IMMEDIATE` attempts with SQLite BUSY (5) during audited grant/session startup, then exited 1 with `internal: database is locked` (~22.4 s each). Releasing a finite writer allows valid reads and persisted session audits. The fixture establishes the causal path; historical logs do not identify the specific holder. Preserve grant/session audit and fencing; use a bounded ordinary CLI SQLite contention budget without replaying mutations."
+  }
+}
