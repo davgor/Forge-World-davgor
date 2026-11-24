@@ -7392,12 +7392,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
+      "state": "lease_expired",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:f904cca43baf3418ee5bf7523dce769ad1c7ed3e3a1365e635a5a809549d44dd",
       "ticketId": "tk_01m7x2qsm24tb2g45k6vpq8eh8",
-      "updatedAt": "2026-11-24T22:56:10.902Z",
+      "updatedAt": "2026-11-24T23:47:59.069Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
@@ -7412,21 +7412,162 @@
       "createdAt": "2026-11-24T23:02:28.290Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Explicit Node24.22.3 invoked vitest: 377 tests across claudeProtocol, ompProtocol, activityBindings, hostTranscripts, fakeAgentCli and both renderer protocol regressions. No test failures or reruns-to-green.",
+            "name": "npx vitest run (DM-811 targeted tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "After adding behavioral coverage for the required exported helper, all9 tests passed. Main-requested malformed cases added and all9 passed on final source; initial377 tests had included8 host tests.",
+            "name": "npx vitest run src/core/space/hostTranscripts.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "typecheck/lint/deadcode could not launch node under Windows cmd from bash PATH. Corrected process child environment using Windows semicolon PATH and explicit Node directory; initial failure retained.",
+            "name": "Initial npm script launch",
+            "status": "failed"
+          },
+          {
+            "detail": "Node, web and fireguard tsconfigs passed with corrected child PATH. No Node-only translator tests imported into web config; no config changes.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint passed with corrected child PATH; no ignores or suppression added.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Final gate retains inherited exports only, listed in notes and helper-boundary log. New claimedAttemptId boundary finding resolved by genuine behavioral regression exercising exported API; no ignores changed.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node as packet requires. No visible UI change; actual-surface capture not applicable.",
+            "name": "Full suite / coverage / build / Fireguard execution",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Both protocol tests replay new LF-only fixtures and assert exactly one internal event with expected threadId/attemptId/full token per fix22; zero/ambiguous tokens produce none, including conflicting secrets for same attempt. Agent and legacy Task covered; repeated frames do not duplicate."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "worker_approval/worker_claim tests assert no fixture secret in public items/deltas/pending/events and every public event parses. Both explicitly assert AgentChatEvent rejects thread_claim. Claude pending approval carries worker threadId and exact answer precedes completion. Token exists only on separate internalEvents channel as fix22 requires."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "activityBindings tests prove append, dedupe before/after recreation, folder/chat isolation, returned copies, malformed/token-bearing input refusal including unknown fields, truncated-tail separation and write-failure memory safety. hostTranscripts tests pass; historical helper behavior preserved."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Scoped to DM811 per Main: transient full token plus attemptId internal channel, safe public-event boundary, persisted binding secret exclusion, and complete-token ambiguity handling are implemented/tested. DM812 verifier/run ownership/forged-token-no-bind and downstream arbiter requester policy remain assigned downstream; none is claimed verified here. Reviewer must check this allocation."
+          }
+        ],
+        "notes": "Tested source committed as 5f60915a3f0e043d0ec6ae9de1de62ada673a2bd from432b6b53be1c0e36eeb6a62c3ad7933448f8ad93. 378 distinct tests are covered across initial377 and one added host helper test; final malformed inputs were added to that test. Final typecheck/lint ran after helper test creation and before only its additional malformed assertions; those assertions passed final targeted host execution. No full suite or UI rollout proof claimed. No fakeCLI implementation changes; generic keyword replay passed new fixture pairs. Historical helper dedupes ids; internal claim extraction additionally rejects multiple complete tokens, even for the same id. Bind validates storage shape, not credentials; Main must only invoke it after DM812 verification. Main approved this source-boundary and c4 allocation.\n\nInherited deadcode findings (no suppression): src/main/agentChat/agentChatLaunch.ts AgentChatLaunchSpec; claudeProtocol.ts ClaudeCommand and claudeInitLines; ompProtocol.ts encodeOmpCommand; src/shared/agents/agentChat.ts AgentChatSnapshot; src/shared/agents/callsign.ts CALLSIGN_ROLES; src/core/storedSecrets.ts maskSecretText, holdsSecretText, redactedJson, storableJson; src/main/agents/claimTokenMask.ts CLAIM_TOKEN_MASK, maskClaimTokens; src/renderer/src/agentTree/agentTreeModel.ts AgentStatus, AgentTreeCounts; src/renderer/src/components/RightRail.tsx RAIL_TAB_ORDER, RailTabId. Main owns integration cleanup before acceptance.\n\nCommit namespace initially mistook CRLF checkout lines as pre-existing whole-file replacements. Per Main-established fix, explicitly selected only seven affected scoped files in addition to normal owned selections, inspected candidate, then committed all16 paths. Namespace reported no remaining changes. CRLF-heavy source diff is disclosed; JSONL fixtures are LF and tested. No unrelated normalization. Host usage is left to actual session measurement; no metrics estimated."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87wqq62prq888gsdsemgjpc",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Private translator event contract",
+            "location": "src/main/agentChat/translatorEvents.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Synthetic Claude worker approval input",
+            "location": "src/main/agentChat/__fixtures__/claude/worker_approval.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Synthetic Claude worker approval output",
+            "location": "src/main/agentChat/__fixtures__/claude/worker_approval.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Synthetic OMP worker claim output",
+            "location": "src/main/agentChat/__fixtures__/omp/worker_claim.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Initial 377-test pass and failed npm child launches",
+            "location": "local://dm811-r1-initial-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Correct Windows environment gates",
+            "location": "local://dm811-r1-gates.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Exported helper regression and final gates",
+            "location": "local://dm811-r1-helper-boundary-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Final malformed helper cases",
+            "location": "local://dm811-r1-malformed-helper-check.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Explicit scoped candidate commit including EOL attribution",
+            "location": "artifact://1440",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-811-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/core/space/claimedAttempt.ts",
+          "src/core/space/hostTranscripts.test.ts",
+          "src/core/space/hostTranscripts.ts",
+          "src/main/agentChat/__fixtures__/claude/worker_approval.in.jsonl",
+          "src/main/agentChat/__fixtures__/claude/worker_approval.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/worker_claim.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/worker_claim.out.jsonl",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/translatorEvents.ts",
+          "src/main/agents/activityBindings.test.ts",
+          "src/main/agents/activityBindings.ts"
+        ],
+        "commits": [
+          "5f60915a3f0e043d0ec6ae9de1de62ada673a2bd"
+        ],
+        "summary": "Implemented DM811: both translators return transient ThreadClaimEvent objects with threadId, attemptId and full token on a separate internalEvents channel; public events remain masked and reject thread_claim at IPC schema. Preserved historical claimedAttemptId behavior through a pure helper and planned hostTranscripts export. Added validated worker-attempt binding persistence, dedupe, reload and chat-scoped queries, plus synthetic worker approval/claim fixtures and regressions. Targeted tests, typecheck and lint pass; inherited deadcode failures remain explicitly reported. No downstream token verification, run-ownership validation or arbiter policy is claimed. Main approved scoped c4 allocation. Commit includes CRLF-heavy scoped files due Windows checkout/commit attribution; explicitly selected complete scoped files, and commit namespace reports no remaining changes."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T23:49:32.522Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:344f25eb7e40a8c19cb5d8dbea6401fa56bc78b8a0b31b81bf9ff8e9268e9f18",
       "ticketId": "tk_01m7x2qsm39wp2cyqej1c3zqm6",
-      "updatedAt": "2026-11-24T23:04:52.776Z",
+      "updatedAt": "2026-11-24T23:49:32.522Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
