@@ -38,21 +38,100 @@
       "createdAt": "2026-11-24T17:32:33.512Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "15 passed (13 original + 2 cleanup regressions), 10.45s",
+            "name": "npx vitest run src/core/commands/agentMail.test.ts (final source)",
+            "status": "passed"
+          },
+          {
+            "detail": "Both regressions failed as expected: EPERM at workspaceHarness.ts:143 rmSync, and the live survivor stayed in ownedChildren. This proves the regressions detect the defect.",
+            "name": "Negative control: regressions with fix reverted (throwaway copy, deleted)",
+            "status": "passed"
+          },
+          {
+            "detail": "1 failed/14 passed: a deterministic Set-identity assertion broke when own() returned a spread copy. Fixed in source; this was not a flake.",
+            "name": "Intermediate full run during lint refactor",
+            "status": "failed"
+          },
+          {
+            "detail": "exit 0 on final source",
+            "name": "oxlint src/core/commands/agentMail.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "tsc --noEmit -p tsconfig.node.json",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "tsc --noEmit -p tsconfig.web.json",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "tsc --noEmit -p fireguard/tsconfig.json",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full suite/coverage/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "afterEach awaits stopOwnedChildren() before harness.cleanup(), and inProcesses stops and awaits survivors when the barrier fails. Shown by the regressions 'stops a child holding the workspace database open…' and 'stops a child already waiting at the barrier…' (0 messages written, dirs removed), plus the negative control EPERM. The contention and dedup tests are unchanged. stop() kills only the child's own pid. There are no rm retries, ignored errors, or timeout/retry/skip/config changes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "On final source c2bc7bb7: the agent-mail file passed 15/15, oxlint exited 0, and the node, web and fireguard typechecks exited 0. The notes separate the established EPERM ownership defect, proven by the negative control, from the original timeout. That cause is still unproven: the baseline did not reproduce it, and it is left to the latency ticket."
+          }
+        ],
+        "notes": "Base: learnings/sprint-1 at 47a430ea3b4c526e5790108d6d45232a0bffb38d. Tested revision: c2bc7bb735c5e452ae7ce9054eef9aa22f82029f (work/learnings-DM928, not pushed).\nBaseline on unmodified source: npx vitest run src/core/commands/agentMail.test.ts = 13 passed, 9.45s. The original timeout did not reproduce in this one measured run.\nCorrection (test file only): an ownedChildren set records each spawned child until its 'close'. afterEach now awaits stopOwnedChildren() (stop() kills only that child's own pid and only while it is still running, then awaits its close) before harness.cleanup(). If the start barrier fails, inProcesses stops the surviving children and awaits their close instead of releasing them into their work. workspaceHarness.ts is unchanged: no rm retries and no ignored EPERM. No timeout, retry, skip or config changes. The three-process contention workload, the 77-row gap-free sequence and the sender-scoped deduplication assertions are unchanged.\nCausal proof: a throwaway negative control (a copy with stopOwnedChildren and the barrier stop reverted, deleted and never committed) failed both new regressions. One failed on the Windows cleanup with 'EPERM, Permission denied' at workspaceHarness.ts:143 rmSync while the child held the SQLite database open. The other failed because the survivor stayed live after the failed barrier. With the fix, both pass.\nProcess history: the first complete run on the fixed source passed 15/15, but lint then reported max-lines-per-function. My lint refactor moved ownership into own() and returned a spread copy, which broke a Set-identity assertion. That gave a deterministic 1 failed/14 passed run caused by my code, not a flake. I replaced the assertion with ownedChildren.size===1 and fixed the lint length. The final source was then checked once: lint passed, the file passed 15/15 in 10.45s, and all three typechecks passed. No dm-ws-* temp directories were left.\nDistinction: this fixes the established EPERM ownership defect, where children outlived a test while its workspace was removed. It does NOT explain the original timeout. That cause is still unproven and belongs to the separate latency ticket."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m879vmb8h3bq1ycqvpqn452n",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "c2bc7bb735c5e452ae7ce9054eef9aa22f82029f",
+            "label": "Owned-child cleanup correction",
+            "location": "src/core/commands/agentMail.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "c2bc7bb735c5e452ae7ce9054eef9aa22f82029f",
+            "label": "Final complete targeted agent-mail, lint and typecheck evidence",
+            "location": "src/core/commands/agentMail.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM928",
+        "changedFiles": [
+          "src/core/commands/agentMail.test.ts"
+        ],
+        "commits": [
+          "c2bc7bb735c5e452ae7ce9054eef9aa22f82029f"
+        ],
+        "summary": "agentMail.test.ts now owns its child processes. afterEach stops every running child and awaits its close before workspace removal, and a failed start barrier stops survivors instead of releasing them. Added two real-child regressions: a child holding the SQLite database open, and a survivor at a failed barrier. All original mail assertions are unchanged."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T18:02:32.324Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:edca3e0927151d8a06749948a097e775f6d0ab2d4c03663c85ed3dbc66b39852",
       "ticketId": "tk_01m877tsc0603jmex85g46fx6c",
-      "updatedAt": "2026-11-24T17:57:31.861Z",
+      "updatedAt": "2026-11-24T18:02:32.324Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -65,8 +144,31 @@
     },
     {
       "createdAt": "2026-11-24T17:32:40.800Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T18:03:33.131Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Worker measurement: 14,409 realpath.native+stat calls account for >99% of the ten-day advance cost (717ms alone, 1224ms under a 360-file parallel run; 1.9-2.9ms with the in-memory folder fs). Correction already on main via 16434c36; 10 days, 240 renewals, no kill/revoke still asserted; production folder safety unchanged and proven by the new untrack-after-10-days edge. Historical failure not reproducible (log gone): link is measured inference."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "On integrated b0153671: vitest lifecycle+folder 36/36 passed (orchestrator run); worker: launchFolder tests passed, oxlint changed file clean, npm run typecheck passed. No timeout/retry/skip changes, no reduced assertions, no sleeps."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "b0153671c42042ef3c86ec23518a2a95ff1d20c1",
+          "verification": "Orchestrator ran npx vitest run terminalSessions.lifecycle.test.ts + terminalSessions.folder.test.ts on merge b0153671: 36/36 passed; oxlint on changed file clean. Tested revision 5a86dec3d769a84ae0ad7b2396832623a59df35b."
+        },
+        "notes": "Reviewed diff 5a86dec3 (one added consumer-visible edge, no fixture/production/limit changes). Verified history claim: 16434c36 (2026-11-20) added the in-memory folder fs to the lifecycle suite's beforeEach with a comment naming the 14,400 real-disk checks. Honest limit: the original DM-719 log is gone and the 15s timeout was not reproduced; the cause is measured (>99% of cost = realpath/stat per minute check, 0.7s alone / 1.2s under parallel load vs 2-3ms stubbed); its link to the historical >15s is inference.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -104,12 +206,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Measured: real-disk folder checks are >99% of the ten-day advance (717 ms alone, 1,224 ms under load, versus 2-3 ms with the in-memory fs). Current source's lifecycle fixture removes that cost. 10 days, 240 renewals and no kill/revoke are still asserted. Production folder safety is unchanged; the new edge test plus folder.test.ts on the real disk show it. Gap: the original 15 s timeout itself was not reproduced; the log is gone (see notes)."
+            "note": "Worker measurement: 14,409 realpath.native+stat calls account for >99% of the ten-day advance cost (717ms alone, 1224ms under a 360-file parallel run; 1.9-2.9ms with the in-memory folder fs). Correction already on main via 16434c36; 10 days, 240 renewals, no kill/revoke still asserted; production folder safety unchanged and proven by the new untrack-after-10-days edge. Historical failure not reproducible (log gone): link is measured inference."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Lifecycle 28/28, folder+launchFolder 15/15, oxlint exit 0, typecheck exit 0. No timeout, retry or skip changes, no reduced assertions, no sleeps."
+            "note": "On integrated b0153671: vitest lifecycle+folder 36/36 passed (orchestrator run); worker: launchFolder tests passed, oxlint changed file clean, npm run typecheck passed. No timeout/retry/skip changes, no reduced assertions, no sleeps."
           }
         ],
         "notes": "Measured cause (current source, Windows, 24 CPUs). The ten-day scenario runs one folder check per minute through resolveLaunchFolder (watchLive -> folderStillValid -> launchFolder) plus 240 hourly renewals. Without a folder fs stub, the rig's default LaunchFolderDeps uses the real disk. A temporary counting harness (deleted, not committed) measured 14,409 realpathSync.native + 14,409 statSync calls during clock.advance(10 days). Results: about 619 ms realpath + 83 ms stat = about 717 ms advance when run alone. Under a 360-file parallel vitest run (src/main, src/core/services, src/core/repo) the unstubbed advance was 1,224 ms. With an in-memory fs it was 1.9 ms alone and 2.9 ms under load. Real filesystem calls are more than 99% of the scenario's cost. FakeClock scheduling (the sort-per-tick advance loop) and settle() are negligible: about 2 ms in total.\nHow this relates to DM-719: the DM-719-era test (aa292db1) used plain terminalRig() with the real fs. Merge 16434c36 (from main 8eeaf0a1) later added an in-memory folder fs (realpath identity, isDirectory true) to the lifecycle suite's beforeEach. Its comment names the same cause: 14,400 checks of the same scratch path under Windows filesystem contention. Current source therefore already holds the fixture correction. On current source the ten-day test takes 30 ms.\nLimitation: the original log is gone, and I did not reproduce a 15 s timeout. I measured the real-fs cost and saw it grow under parallel load (0.7 s to 1.2 s). That a fuller combined npm test on a contended Windows disk pushed this past 15 s is [INFERENCE], although the cost is the one the existing fix removes. Per the run decision I did not rerun the unchanged old test as a flake check.\nWhat I changed: production code is unchanged, so the folder-safety and renewal code is not touched. The fs stub is test-only, and terminalSessions.folder.test.ts still exercises moved/deleted/untracked folders on the real disk. One new edge test confirms the stub does not hide a dropped watch: after 10 idle days (240 renewals, no kill or revoke), untracking the folder stops the PTY at exactly the next minute and revokes gr_1. It uses no sleeps, retries, timeout changes or skips, and assertions were only added."
@@ -139,12 +241,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T17:57:46.267Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7c9584f1af96ae8282b92abf1a279c467c3ab265c353be86f4df05e60e8cd2f7",
       "ticketId": "tk_01m877tsc04zrz7ep62f7cpz7n",
-      "updatedAt": "2026-11-24T17:57:46.267Z",
+      "updatedAt": "2026-11-24T18:03:33.131Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -152,6 +254,35 @@
         "label": "Acolyte:DM-929",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T18:00:40.849Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m87bf44hdg5y6yndjew6ay16",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fb51e21bff23427636462af5379bcd56989fdf3c44c404a6f9f1a7ba91428e24",
+      "ticketId": "tk_01m877tsb66xb7r6zwpgrfg2eg",
+      "updatedAt": "2026-11-24T18:01:16.421Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-926",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Reclaim after lease expiry caused by DB-busy heartbeat refusals; same worker continues uncommitted work in its worktree. Model/effort recommended by match_capabilities.",
         "sessionId": null
       }
     }
