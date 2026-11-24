@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T10:57:58.233Z",
+      "updatedAt": "2026-11-24T11:03:19.896Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -5574,21 +5574,232 @@
       "createdAt": "2026-11-24T10:46:50.209Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 33158,
+            "height": 1143,
+            "id": "im_01m86keg217pcaqfrq69q7d1s1",
+            "label": "DM772 R3 04-painted-provisional-agent-running",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "64e42585ce720274c086ccd50fa4b6c29c3a3385d35cbfd1ebd8e15939d2f55f",
+            "width": 1500
+          },
+          {
+            "bytes": 34936,
+            "height": 1143,
+            "id": "im_01m86kepj1w3ecj7dn1hz1wh80",
+            "label": "DM772 R3 05-painted-agent-cancelled-thread-terminal",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "30869225c75cda212119afbfe169471844c5976c3624d7a4725b4a8fda62164e",
+            "width": 1500
+          },
+          {
+            "bytes": 39169,
+            "height": 960,
+            "id": "im_01m86kewvbawbr5vha02hzavzc",
+            "label": "DM772 R3 06-painted-main-request-after-cancellation-narrow",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "669874eb36705ec0131b2223932c06852054de57cf9d05f09788de9d2177b0d5",
+            "width": 720
+          }
+        ],
+        "checks": [
+          {
+            "detail": "145 tests /5 files with --maxWorkers=2, once after source correction. Original51 golden tests, prior35 correction cases and17 new spawn lifecycle cases retained; shared/model/hook tests included. Tested source committed3c1a1583552ea2b8df4432bf5e66a2c480458fea; local://dm772-r3-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "All node/web/fireguard typechecks pass on corrected revision; local://dm772-r3-checks.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Oxlint passes on corrected revision; no suppressions/ignores; local://dm772-r3-checks.txt.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Exact final findings retained: AgentChatLaunchSpec; ClaudeCommand; AgentChatSnapshot; CALLSIGN_ROLES; maskSecretText/holdsSecretText/redactedJson/storableJson; claudeInitLines/ClaudeProtocolState; ompTodoPhases; CLAIM_TOKEN_MASK/maskClaimTokens; AgentStatus/AgentTreeCounts; RAIL_TAB_ORDER/RailTabId. Translator command/state/init await session integration; OMP todo helper consumed by DM773. Other preexisting cross-project findings remain acceptance-node work. No ignores added.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Standalone esbuild default classic JSX did not match renderer react-jsx. Readiness timed out; fixed harness jsx:automatic, not product code. Initial failure retained.",
+            "name": "Initial actual AgentChat cancellation capture",
+            "status": "failed"
+          },
+          {
+            "detail": "DOM correctly reached cancelled/failed but screenshot02 still showed previous running compositor frame. Added two requestAnimationFrame paint boundaries before capture; preserved original PNG and output. No timeout raised or retry added.",
+            "name": "Intermediate cancellation capture visual inspection",
+            "status": "failed"
+          },
+          {
+            "detail": "Corrected harness on3c1a1583552ea2b8df4432bf5e66a2c480458fea. Clicked real Stop button once; inspected04 running,05 cancelled tool/failed thread,06 narrow main approval. Observations assert one interrupt, terminal child, attributed:true/threadId:null. Viewports1000x762 and480x640; PNGs1500x1143/720x960. Isolated Electron/fake transport, not full app/release.",
+            "name": "Actual AgentChat paint-synchronized cancellation capture",
+            "status": "passed"
+          },
+          {
+            "detail": "REUSED previous5c840c2 evidence only: four inspected/attached thinking-retirement captures prove prior behavior, NOT new spawn cancellation. See original review packet.",
+            "name": "Actual AgentChat Electron completion capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node; isolated component capture bundle is not production build.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "All15 golden scenarios preserve exact item lists and text-delta single commit in unchanged claudeProtocol.test.ts.35 new corrective scenarios exercise translator→real reducer lifecycle, exact tool event histories, frame UUID dedup and full-frame correlation. Attached03-all-complete-no-ghost/04-complete-narrow prove retained answer with zero ephemeral ghosts;02 proves other worker stream remains. Current145 tests pass;17 added lifecycle scenarios assert exact real-state transitions and reducer output."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Unchanged golden encoder tests compare each .in.jsonl envelope, request_id, held updatedInput, answers and session updatedPermissions; explicit option_n/text and successive private answers remain passing. Current unchanged golden assertions pass on3c1a158355."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Existing unknown subtype/question tests pass.8 malformed AskUserQuestion cases now emit a diagnostic error, increment skipped, publish no pending interaction and encode no automatic denial; valid text-only and multiple questions remain answerable. Current unchanged golden assertions pass on3c1a158355."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Original planted at_/dmg_ tests pass unchanged; new ka_ and mixed-case dMg_ character-split thinking coverage plus masked streamed tool-input updates pass.10 malformed forwarded envelopes produce no events/threads or changed active-message attribution. Current unchanged golden assertions pass on3c1a158355."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Existing subagent_tree/todo/tasks/todo_fail/edit goldens and attribution/label/timestamp/task isolation tests pass unchanged. Scoped stream_end closes main/individual worker thinking on completion/failure/cancel without cancelling other workers. Later DM811 binding extraction remains outside translator/public-event scope. New provisional Agent AND Task cancel/failure tests preserve first timestamps and terminalize unlaunched threads; task_started, forwarded child stream/assistant/user and both async-result signals preserve real workers until their own notifications."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "DM772-owned attributed boolean remains true only for known worker correlation or no running worker; original ambiguous/background prompt tests pass, and malformed forwarded frames do not poison later main attribution. OMP behavior/callsign resolution/arbiter consumption belong to other tickets and are not claimed verified here. New regression proves post-aborted_tools main-only request attributed:true; all authoritative launched-child cases remain attributed:false until child completion. Attached05-painted-agent-cancelled-thread-terminal and06-painted-main-request-after-cancellation-narrow show cancellation; attribution is proven by tests/observations, not screenshot text."
+          }
+        ],
+        "notes": "Correction only touches claudeProtocol.ts and claudeProtocol.regression.test.ts. Cumulative commits include original translator separately from shared stream_end/prior correction and this correction; Main owns integration and independent code/image review. Conservative submitted phase is not proof of launch or nonlaunch and survives parent cancellation. Thread contract offers done/failed, so cancelled unlaunched child becomes failed. No labels/input hints infer launch or ancestry. Original failed deadcode remains failed; no new/removed exports in this correction. Full gate left to acceptance. New captures04/05/06 were opened and inspected: clear running→cancelled/failed transition with no ghost; narrow layout readable. Early screenshot02 stale compositor was rejected, not evidence; JSX timeout and prepaint failures retained. Four previous attachments are reused solely for shared thinking retirement. This is actual-component deterministic fixture evidence, not a packaged-app or live CLI claim. Main records host session metrics; no estimates. Decision comment cm_01m86kht8p5xwx73tp0qd8h94d."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m86jmqk1z1jxkzwjhv256xz2",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Corrective initial gates including typecheck/lint/deadcode failures",
+            "location": "local://dm772-r2-initial-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected-source targeted gates including failed deadcode",
+            "location": "local://dm772-r2-corrected-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Electron completion capture output",
+            "location": "local://dm772-r2-visual-output.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Electron DOM/event observations and provenance",
+            "location": "local://dm772-r2-visual-observations.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected pure translator",
+            "location": "src/main/agentChat/claudeProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real translator/reducer and five-finding regressions",
+            "location": "src/renderer/src/agentChat/claudeProtocol.regression.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final145 targeted tests/typecheck/lint",
+            "location": "local://dm772-r3-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Cancellation visual provenance and exact events",
+            "location": "local://dm772-r3-visual-observations.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Initial JSX harness failure",
+            "location": "local://dm772-r3-visual-initial-failure.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prepaint harness output (failed image inspection)",
+            "location": "local://dm772-r3-visual-prepaint-output.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected paint-synchronized capture output",
+            "location": "local://dm772-r3-visual-corrected-output.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-772-r2",
+        "changedFiles": [
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/renderer/src/agentChat/agentChatModel.ts",
+          "src/renderer/src/agentChat/agentChatModel.test.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/claudeProtocol.regression.test.ts",
+          "src/main/agentChat/claudeProtocol.test.ts"
+        ],
+        "commits": [
+          "7ff110a784b786ae07f5cb6bd473c16ff9816407",
+          "158ec313558398dcd0b964f330d4e5d0388a86a4",
+          "41be481c907a6727dd74b363a266b2beff1e805a",
+          "5c840c2fc88edce9e3249659e84209e687b67601",
+          "3c1a1583552ea2b8df4432bf5e66a2c480458fea"
+        ],
+        "summary": "Corrected DM772 P2 provisional spawn cancellation: explicit private provisional/submitted/launched lifecycle settles definitively unlaunched Agent/Task threads on cancellation/failure without ending observed-launched/background workers. Added17 exact transition/attribution regressions; all145 tests/typecheck/lint pass. Prior fixes and goldens retained; prior failed deadcode preserved. Inspected and attached actual AgentChat cancellation captures; no released-app or downstream callsign behavior claimed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T11:05:46.592Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d90c8440bfec37051e41275bf8ea122ccfce22c8124f9dca8b2b4960316cb139",
       "ticketId": "tk_01m7x2qsm24ybra8myksgzgwdj",
-      "updatedAt": "2026-11-24T10:54:29.049Z",
+      "updatedAt": "2026-11-24T11:05:46.592Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "high",
@@ -5775,6 +5986,35 @@
         "label": "Acolyte:DM-773:R3",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Server recommends same only eligible model at highest available effort after review rejection; host has no independent effort setter. Fresh focused worker addresses demonstrated lifecycle/type-boundary defect with consumer-visible regression. Existing isolated worktree child Node/npm/Vitest/TypeScript preflight reverified.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T11:07:42.979Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m86ktz03ygt1g8varg40s2tf",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:75fc94ea019c4c06481bb41eee843e2572bec1ace086cc80be108058cbd200d2",
+      "ticketId": "tk_01m7x2qsm30byv3tfdxbtw7qcf",
+      "updatedAt": "2026-11-24T11:07:42.979Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-802:R2",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Server recommends effort escalation for demonstrated batched lifecycle defect; only inherited model and no effort setter. New approach preserves lifecycle at event/reducer boundary, not render snapshots. Existing worker-child Node/npm/Vitest/TypeScript reverified.",
         "sessionId": null
       }
     }
