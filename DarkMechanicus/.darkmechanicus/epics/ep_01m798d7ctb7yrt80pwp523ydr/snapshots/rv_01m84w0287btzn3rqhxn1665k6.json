@@ -1,0 +1,748 @@
+{
+  "baseRevisionId": "rv_01m7993sd386r4z05hjcznae4f",
+  "bundle": {
+    "edges": [
+      {
+        "from": "tk_01m798x7t167zftrwm2nvn72r7",
+        "to": "tk_01m798x7t1fd2ks5tk7rx3xk6x"
+      },
+      {
+        "from": "tk_01m798x7t1fd2ks5tk7rx3xk6x",
+        "to": "tk_01m798x7t12d4ezr19r28gyv5j"
+      },
+      {
+        "from": "tk_01m798x7t12d4ezr19r28gyv5j",
+        "to": "tk_01m798x7t1pjrmv01kq55wwvtz"
+      },
+      {
+        "from": "tk_01m798x7t12d4ezr19r28gyv5j",
+        "to": "tk_01m798x7t1s00gmeraf7hkmkjr"
+      }
+    ],
+    "epic": {
+      "intent": "## Outcome\nWith the dev3000 capability on, a hosted agent debugging a web app can start the project under dev3000 (d3k) and read one ordered timeline of server output, browser console messages, exceptions and network requests, instead of asking the person to paste logs. The folder page shows whether a d3k session is running and lets the person stop it.\n\n## Confirmed decisions (person, 2026-11-12)\n- This epic starts with a bounded investigation on Windows; the rest of the plan is redrafted from its result at the Sprint 1 checkpoint.\n- Deep integration is the target if the investigation supports it.\n\n## Evidence inspected\n- dev3000 0.0.192 on npm (MIT), 2026-11-10. Its README says the new skill-owned runtime is not released yet and must be run from a source checkout; it needs Node.js 24+, pnpm, Chrome and a ready portless HTTPS setup, and uses its own managed Chrome with a per-project profile. Windows support is not stated.\n- It tells the agent not to start a second server or browser during a session, which may conflict with the in-app browser pane.\n\n## Scope of Sprint 1\n- Establish on this Windows machine what actually works: the npm release versus the unreleased runtime, the portless dependency, Chrome ownership, event reads, redaction, and clean shutdown.\n- Decide between three outcomes: integrate now as a capability, integrate a reduced read-only form, or defer until upstream releases.\n\n## Provisional Sprint 2 (rewritten after the checkpoint)\n- Register dev3000 as a capability, run and stop a session from the app, deliver agent instructions, and prove an agent reads a real error from the timeline.\n\n## Non-goals\n- dev3000's Vercel Sandbox and remote-harness modes (macOS only upstream, cloud accounts).\n- Storing timeline content in Dark Mechanicus records; the timeline stays in d3k's memory.\n- Replacing the in-app browser pane.\n- Native verification on macOS or Linux: no such machine is available to this project today. Those code paths are unit-tested and the runbook says the feature is verified on Windows only.\n\n## Standards\nOnly the project Definition of Done gates acceptance. Each ticket writes and runs the tests its Tests section lists.\n\n## Delivery of this plan revision\nEach sprint follows the current pre-checkpoint PR/rollout standard and concrete deploymentVerification; see Deployment alignment in the rationale. Preserve all feature feasibility, consent and human approvals. This planning update grants no execution or checkpoint authority.",
+      "ownerRole": null,
+      "successCriteria": [
+        {
+          "id": "s1",
+          "text": "A written decision, backed by commands actually run on Windows and their output, states which dev3000 form (npm release, source runtime, or none yet) is usable and why."
+        },
+        {
+          "id": "s2",
+          "text": "If integration proceeds: with the capability on, an agent starts the fixture web app under dev3000 and reads a deliberately triggered browser exception and its preceding server line from the timeline."
+        },
+        {
+          "id": "s3",
+          "text": "If integration proceeds: the folder page shows the running session and Stop ends the dev server, the managed Chrome and the runtime, verified by process listing."
+        },
+        {
+          "id": "s4",
+          "text": "If integration proceeds: nothing from the timeline is written into Dark Mechanicus records or the repository."
+        },
+        {
+          "id": "s5",
+          "text": "If the decision is to defer: the capability is not shipped, and the decision document names the upstream condition that would reopen the work."
+        }
+      ],
+      "title": "dev3000: one timeline of server and browser events that hosted agents can read"
+    },
+    "formatVersion": 1,
+    "policies": {
+      "leaseSeconds": 900,
+      "maxConcurrency": 2,
+      "onTicketFailure": "continue_independent",
+      "retryLimit": 3
+    },
+    "rationale": "## Approach\nInvestigate before committing. dev3000's current runtime is unreleased and its Windows support is unstated, so Sprint 1 is one bounded investigation that ends in a decision at a human checkpoint. Sprint 2 is written now so the intended shape is visible, and every ticket in it is marked provisional.\n\n## Decisions and why\n- **Person's choice: spike first.** The alternative, planning the full integration against npm 0.0.192, risks building on a form upstream is replacing.\n- **The app starts and stops sessions but never reads the timeline.** The timeline can hold request bodies and console output; keeping it out of the app's records avoids a new class of stored sensitive data. Agents read it directly with the tool.\n- **Browser ownership rule in the agent paragraph.** The tool says not to run a second browser or server during a session; the paragraph tells agents to use d3k's browser for that app while a session runs.\n- **No sandbox or remote modes.** They need macOS and cloud accounts.\n\n## Possible outcomes of Sprint 1 and what each changes\n- Integrate now: Sprint 2 is redrafted with the real commands and pin, then runs.\n- Reduced: Sprint 2 drops run-from-the-app and keeps install, paragraph and proof.\n- Defer: Sprint 2 is removed; the epic completes with the report, and a new epic is planned when the named upstream condition is met.\n\n## Risks\n- The tool does not work on Windows: that is a valid Sprint 1 result, not a failure.\n- It requires portless HTTPS, which needs the person's system prompt: the entry criteria require the portless epic's HTTPS setup to exist first.\n- Orphaned Chrome or dev server: Sprint 2 verifies by process listing.\n\n## Sequencing\nSprint 1 is one ticket. Sprint 2 is a chain: descriptor, session control, then the smoke and the runbook in parallel.\n\n## Dependencies on other epics\nRequires the Capabilities epic and the portless epic complete.\n\n\n## Deployment alignment — reviewed 2026-11-23\nThe project's current Sprint delivery standard governs this revision: verify the combined increment, open its PR, resolve failures, merge protected main and own deployment through rollout BEFORE presenting the human checkpoint. Ticket acceptance is narrower: targeted named checks, independent criterion review, integration into the epic worktree and tested/integrated revisions; no per-ticket full suite. Existing feature, consent and feasibility gates remain required. Full project DoD runs once on the combined increment; required GitHub CI gates (including Fireguard where configured) must pass even when no additional local Fireguard campaign is planned. Flakes/timeouts require diagnosis and a causal fix, never retries or rerun-to-green.\n\n### Rollout and evidence\nUse the separate verified DarkMechanicus code checkout and epic worktree, not this Forge World ticket folder. PR to main under normal branch protection, no bypass. Record tested increment SHA, PR URL, merge SHA, required CI run/results, Deploy run URL/status, bot release commit and its inclusion of the merged increment, release tag/version/URL and actual artifact names. Deploy follows successful CI Checks on main; scripts/release-paths.mjs gates app paths, automatically bumps the MINOR version and commits a [skip ci] bot bump. Do not manually bump/tag as the normal path or equate a queued/skipped Deploy with a published release. It packages Windows x64 Setup and portable plus macOS arm64/x64 DMGs; CI signature verification is ad-hoc bundle validation, not notarization or feature-native proof. Package from own lockfile-pinned node_modules, never a symlink/junction. Node 24 is CI's runtime. Confirm required new resources/hooks/extensions are in the actual artifact and external processes resolve packaged paths without source-checkout access.\n\nRecords/docs-only changes intentionally skip app release. Record the merged document/report URL and observed gate skip; no fabricated installer/version, forced version bump or manual dispatch for such a sprint. A genuine app rollout failure remains unmet; fix its cause before checkpoint. Preserve actual failure evidence.\n\n### Shipped verification and person checkpoint\nAgents launch and inspect the actual packaged changed surface with owned, non-sensitive isolated fixtures; record artifact identity, runtime/header version, scenario, viewport, behavior results and limits. Capture/open/inspect UI PNGs, obtain independent image review and attach evidence through add_attachment/evidence.attachments. Source package.json or a dev screenshot alone cannot prove installed release behavior. Keep existing real-provider/native/OS/GPU requirements; CI packaging is not substitute evidence.\nTell the person the exact published release version, artifact/URL and sprint-specific verification steps below. Windows Setup uses Updates > Check for updates and Restart now (also silent install on quit); portable and macOS require the corresponding manual download. Person controls credentials, native consent, approvals and any restart that would terminate this host; never auto-restart their live application. Their main installation may occur at checkpoint; do not make them capture routine evidence. Checkpoint acceptance/corrections/replanning remain human-only. Retain any existing next-sprint installed-release checks; saving this plan neither launches work nor implements a new delivery schema.\nAt epic closeout compare shipped outcomes against success criteria; preserve evidence and unresolved criteria, push and verify remote, clean owned temporary files and remove owned worktrees only when safe. The desktop owns Forge World main synchronization.\n\n### Evidence and limits\nInspected get_project deliveryStandards revision 1, .github/workflows/{pr-checks,deploy}.yml, scripts/release-paths.mjs, package.json and docs/runbooks/auto-update.md in https://github.com/davgor/DarkMechanicus.git (origin verified). Forge recipe book and project forge-setup guide/workflow are absent on this machine; onboarding/setup readiness is UNVERIFIED, not silently supplied. This review changes saved plans only, not source code, project standards, completed history, grants, run state or approvals. Worker host/child-process tool preflight and feature-specific prerequisites must still be established before delivery.",
+    "relations": [],
+    "sprints": [
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": null,
+        "deploymentVerification": "This is a decision/report increment, not a new installer. Merge the reviewed docs/reports/dev3000-windows.md via green protected-main PR and record tested/merged revisions, report URL and actual Deploy gate skip. At checkpoint, read the observed Windows commands, pins, process start/stop evidence, unverified limits and GO/reduced/defer decision. Choose the supported Sprint 2 redraft or removal; do not ship the provisional capability before that choice and Save/adoption. No source version bump or install is requested for this report-only sprint.",
+        "entryCriteria": [
+          {
+            "id": "n1",
+            "text": "The Capabilities epic is completed (the fixture web app exists)."
+          },
+          {
+            "id": "n2",
+            "text": "The portless epic is completed, including its HTTPS setup, because dev3000 says it requires portless HTTPS."
+          }
+        ],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "The report answers every question with observed output or an explicit unverified label."
+          },
+          {
+            "id": "x2",
+            "text": "The report ends with one decision and its evidence."
+          },
+          {
+            "id": "x3",
+            "text": "The person has chosen at the checkpoint whether Sprint 2 proceeds, is reduced, or is removed."
+          },
+          {
+            "id": "x9999",
+            "text": "The reviewed decision report is merged to main; report URL, tested/merged revisions, real release-gate skip and the next-sprint decision are presented at the human checkpoint."
+          }
+        ],
+        "goal": "A decision, backed by commands run on Windows, on which form of dev3000 can be integrated: now, reduced, or not yet.",
+        "id": "sp_01m798d7ctcjkfpayb8yex32sw",
+        "ordinal": 1,
+        "ticketIds": [
+          "tk_01m798x7t167zftrwm2nvn72r7",
+          "tk_01m798d7ctn82x8h9rjzm58b66"
+        ]
+      },
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": null,
+        "deploymentVerification": "Only after the human Sprint 1 decision and saved supported redraft: install the published Windows Setup release (portable manual download is equivalent without auto-update); confirm header version matches named tag. In isolated scratch fixture, install dev3000 through its disclosed card using the approved pin, confirm actual packaged lockfiles resolve without checkout resources, meet report-defined portless/HTTPS prerequisites, Start and see session address, trigger /boom and read browser exception plus preceding server line through owned chat. Stop and confirm server, dedicated Chrome and runtime PIDs gone; scratch records/repository contain no timeline exception. Inspect/independently review and attach running-card screenshot. Preserve dedicated profile and cleanup procedure, no personal profile or consent bypass. Record exact release, merge inclusion and native evidence; missing feasibility/native proof remains unmet.",
+        "entryCriteria": [
+          {
+            "id": "n1",
+            "text": "The Sprint 1 decision is to integrate, and this sprint has been redrafted from it."
+          }
+        ],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "An agent reads a deliberately triggered browser exception and its server line from the timeline."
+          },
+          {
+            "id": "x2",
+            "text": "Stop leaves no dev server, managed Chrome or runtime process."
+          },
+          {
+            "id": "x3",
+            "text": "No timeline content is in Dark Mechanicus records or the repository."
+          },
+          {
+            "id": "x9999",
+            "text": "Combined increment passes required gates, its PR is merged to main, rollout is confirmed with release/merge inclusion and actual packaged-surface evidence, and the report names the exact published version/artifact and person verification steps before human checkpoint."
+          }
+        ],
+        "goal": "Provisional, rewritten after the Sprint 1 checkpoint: dev3000 is an installable capability, a session runs and stops from the folder page, and an agent reads a real error from the timeline.",
+        "id": "sp_01m798x7s9y3627fh0bys3g9hn",
+        "ordinal": 2,
+        "ticketIds": [
+          "tk_01m798x7t1fd2ks5tk7rx3xk6x",
+          "tk_01m798x7t12d4ezr19r28gyv5j",
+          "tk_01m798x7t1pjrmv01kq55wwvtz",
+          "tk_01m798x7t1s00gmeraf7hkmkjr",
+          "tk_01m798x7sad23pdkqtwhy34a2m"
+        ]
+      }
+    ],
+    "tickets": [
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m798x7t167zftrwm2nvn72r7",
+            "id": "c1",
+            "text": "Re-run the start, errors and stop commands from the report on the acceptance machine, or confirm the recorded failure, and get the recorded result."
+          }
+        ],
+        "body": "This sprint produces a report and a decision, and changes no product code. Run the project Definition of Done to show the branch is still green, check the covered item, and land the report. In the sprint report, state the decision and propose the redraft of Sprint 2 (keep, reduce or remove) for the person to choose at the checkpoint.\n\n\n## Sprint delivery before checkpoint\nAfter combined verification, open the sprint PR, resolve required CI failures, merge protected main and follow the Deployment alignment rollout/evidence rules in the rationale. Confirm the published release contains this merged increment, then report its exact version/artifact and the sprint deploymentVerification steps for the person. For a docs-only decision sprint record merged report URL and observed release skip instead. Source build/version is not installed-release proof. Person alone controls checkpoint/consent/restart; do not restart this live host. Missing required native or rollout proof stays unmet.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Runs the Definition of Done on the combined sprint and checks each covered item by observation."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m798d7ctn82x8h9rjzm58b66",
+        "key": "DM-557",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "normal",
+        "references": [],
+        "size": "medium",
+        "tags": [],
+        "title": "Sprint 1 acceptance"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m798x7t1fd2ks5tk7rx3xk6x",
+            "id": "c1",
+            "text": "Install dev3000 through the card on the combined branch; the dialog text and reported version are captured."
+          },
+          {
+            "covers": "tk_01m798x7t12d4ezr19r28gyv5j",
+            "id": "c2",
+            "text": "Screenshot of the folder card with a running session for the fixture web app, and the process listing after Stop."
+          },
+          {
+            "covers": "tk_01m798x7t1pjrmv01kq55wwvtz",
+            "id": "c3",
+            "text": "The smoke result JSON from a run on the combined branch with every step passed."
+          },
+          {
+            "covers": "tk_01m798x7t1s00gmeraf7hkmkjr",
+            "id": "c4",
+            "text": "Follow the runbook profile-removal steps; the profile folder is gone."
+          }
+        ],
+        "body": "Provisional until redrafted. Run the project Definition of Done on the combined Sprint 2 work, check each covered item by observation on Windows, integrate the verified increment into the epic worktree, then complete protected-main PR and rollout before checkpoint.\n\n\n## Sprint delivery before checkpoint\nAfter combined verification, open the sprint PR, resolve required CI failures, merge protected main and follow the Deployment alignment rollout/evidence rules in the rationale. Confirm the published release contains this merged increment, then report its exact version/artifact and the sprint deploymentVerification steps for the person. For a docs-only decision sprint record merged report URL and observed release skip instead. Source build/version is not installed-release proof. Person alone controls checkpoint/consent/restart; do not restart this live host. Missing required native or rollout proof stays unmet.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Runs the Definition of Done on the combined sprint and checks each covered item by observation."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m798x7sad23pdkqtwhy34a2m",
+        "key": "DM-586",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "normal",
+        "references": [],
+        "size": "medium",
+        "tags": [],
+        "title": "Sprint 2 acceptance"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`docs/reports/dev3000-windows.md` answers the eight questions with commands, outputs, dates and the version or commit, each labelled observed, read from source, or unverified."
+          },
+          {
+            "id": "c2",
+            "text": "The report includes process listings before start, while running and after stop."
+          },
+          {
+            "id": "c3",
+            "text": "The report ends with one decision (integrate now, reduced, or defer) and the evidence for it; for integrate, the pin, the commands and the stop procedure; for defer, the upstream condition that reopens the work."
+          },
+          {
+            "id": "c4",
+            "text": "No personal browser profile, account sign-in or system trust change was used; the report says so and shows the profile folder used."
+          }
+        ],
+        "body": "## Context\ndev3000 (d3k) 0.0.192 is on npm (MIT). Its README says the new skill-owned runtime is not released and must be run from a source checkout, that it needs Node.js 24 or later, pnpm, Chrome and a ready portless HTTPS setup, and that it uses its own Chrome with a per-project profile. It does not state Windows support.\n\n## Questions to answer, each with the command, its output, the date and the version or commit\n1. What does npm 0.0.192 actually provide on Windows: which commands exist and run? Does `npm ci --ignore-scripts` from a pinned lockfile give a working install?\n2. Does the source runtime (`skills/d3k/scripts/runtime.mjs` at a pinned commit) start on Windows? Does it require Bun?\n3. Is portless HTTPS mandatory, or does any mode work over plain HTTP?\n4. With the fixture web app (`scripts/native/fixtures/webapp/`): start a session, load `/boom`, and read the browser exception and the `fixture failure requested` server line with `d3k errors --context --json` and `d3k events`.\n5. Which Chrome does it launch, with which profile folder, and can the profile be placed in a folder the app chooses?\n6. What does `d3k stop` end? List processes before start, while running and after stop.\n7. What persists on disk, and where? Is anything sent off the machine?\n8. Does a d3k session conflict with the in-app browser pane showing the same app?\n\n## Decision to write\nOne of: **integrate now** (name the form, the pin, the commands the app runs, and the stop procedure); **integrate a reduced form** (say what is left out and why); or **defer** (name the upstream condition that reopens the work). Give the evidence for the choice.\n\n## Safety\nUse a dedicated Chrome profile folder, never the person's everyday profile. Do not sign in to any Vercel account and do not use the sandbox modes. Read prompts before answering; no blind key presses. Do not run the portless HTTPS setup here: use the state the portless epic left, and if HTTPS is required but not set up, stop and record that.\n\n## Source locations (entry points; no code change expected)\n- `docs/reports/portless-windows.md` and `docs/runbooks/portless.md` (portless epic).\n- `scripts/native/fixtures/webapp/` (Capabilities epic).\n- `src/main/panes/browserPane.ts`: the pane the tool may conflict with.\n- `docs/reports/omp-cli.md`: report format.\n\n## Tests\nNone: investigation. The evidence is the report.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "high",
+            "level": "multi_step",
+            "rationale": "Bounded investigation of a pre-release tool that owns a browser and a dev server; ends in a go, reduced or defer decision."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "investigation"
+        },
+        "expectedArtifacts": [
+          "docs/reports/dev3000-windows.md"
+        ],
+        "id": "tk_01m798x7t167zftrwm2nvn72r7",
+        "key": "DM-587",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/panes/browserPane.ts",
+            "location": "src/main/panes/browserPane.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "docs/reports/omp-cli.md",
+            "location": "docs/reports/omp-cli.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "url",
+            "label": "dev3000 README",
+            "location": "https://github.com/vercel-labs/dev3000",
+            "remoteOnly": true
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "title": "Establish on Windows which form of dev3000 can be integrated, and decide"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The production registry lists dev3000 at the version the report chose, with a fully integrity-pinned lockfile; a test checks it."
+          },
+          {
+            "id": "c2",
+            "text": "The install dialog discloses the dev server, the dedicated Chrome profile and the portless requirement."
+          },
+          {
+            "id": "c3",
+            "text": "The agent paragraph covers start, reading errors and events, browser ownership during a session, and stop."
+          }
+        ],
+        "body": "> **Provisional.** This ticket is rewritten at the Sprint 1 checkpoint from the investigation's decision. If the decision is to defer, it is removed.\n\n\n## In scope\n- `resources/capabilities/dev3000/package.json` and `package-lock.json` pinned to the version the report chose, with integrity on every package.\n- A `dev3000` descriptor in the production registry, with disclosure lines: it starts the project's dev server and its own Chrome with a dedicated profile, and requires the portless HTTPS setup when the report says so.\n- Instruction paragraph (constant text): start with `d3k start`; keep the session id and cursor; read `d3k errors --context --json` and `d3k events`; while a session runs for an app, use d3k's browser commands for that app and not a second browser or server; stop with `d3k stop`; timeline content can hold sensitive data, so quote only what the task needs.\n\n## Source locations\n- `src/main/capabilities/registry.ts`, `src/shared/desktop/capabilities.ts`, `src/main/capabilities/lockfiles.test.ts`.\n- `docs/reports/dev3000-windows.md`.\n\n## Tests\n`registry.test.ts` and the lockfile test, as for the other tools.\n\n## Verify\nRun the tests, lint, typecheck; install once through the card.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "One descriptor, one lockfile and one constant paragraph following the Capabilities pattern."
+          },
+          "skills": [],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "resources/capabilities/dev3000/package.json",
+          "resources/capabilities/dev3000/package-lock.json"
+        ],
+        "id": "tk_01m798x7t1fd2ks5tk7rx3xk6x",
+        "key": "DM-588",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/capabilities/registry.ts",
+            "location": "src/main/capabilities/registry.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/desktop/capabilities.ts",
+            "location": "src/shared/desktop/capabilities.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Install selected descriptor through card; inspect disclosure and enabled-chat instructions.",
+            "expectedResult": "Probe reports selected version; integrity-pinned install and disclosure name owned Chrome/dev server and portless requirement; instructions cover start, read and stop.",
+            "startingCondition": "Sprint 1 GO decision identifies supported dev3000 pin and prerequisites; scratch folder not installed.",
+            "verificationMethod": "registry.test.ts and lockfiles.test.ts plus one actual Windows card install/probe."
+          }
+        ],
+        "title": "Register dev3000 as a capability with its agent paragraph"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Start is refused with a stated reason when a precondition is unmet; a test covers each precondition."
+          },
+          {
+            "id": "c2",
+            "text": "Starting from the card runs the fixture web app under dev3000 and the row shows it running with its address."
+          },
+          {
+            "id": "c3",
+            "text": "Stop ends the dev server, the managed Chrome and the runtime; the process listing in the evidence shows none remain."
+          },
+          {
+            "id": "c4",
+            "text": "The app reads and stores no timeline content; a code search for the timeline commands in `src/` finds none outside the instruction paragraph."
+          }
+        ],
+        "body": "> **Provisional.** This ticket is rewritten at the Sprint 1 checkpoint from the investigation's decision. If the decision is to defer, it is removed.\n\n\n## In scope\n- `src/main/capabilities/dev3000/session.ts`: check the preconditions the report names (portless on and, if required, HTTPS set up) and refuse with a reason when unmet; start a session through the managed process service with the profile folder inside the app's private folder when the report says that is possible; report state; stop by the report's procedure and confirm the dev server, the Chrome instance and the runtime are gone.\n- IPC for state, start and stop, guarded and refused for an untracked folder.\n- The dev3000 row of the Capabilities card: preconditions with what is missing, Start, a running state with the app address, and Stop.\n- No timeline content is read, shown or stored by the app.\n\n## Source locations\n- `src/main/capabilities/processes.ts`, `src/main/capabilities/portless/https.ts` and `routes.ts`, `src/renderer/src/home/CapabilitiesCard.tsx`.\n- `src/main/desktop/handlers.ts`, `ipc.ts`, `src/shared/desktop/api.ts`, `src/preload/index.ts`, `src/renderer/src/__mocks__/fakeDm.ts`.\n- `docs/reports/dev3000-windows.md`: commands and stop procedure.\n\n## Tests\n`session.test.ts`: unmet preconditions refuse with the reason; start is refused while running; stop runs the procedure then the tree kill; state follows a late exit correctly. `CapabilitiesCard.test.tsx`: the row states. Handler tests: untracked folder refused.\n\n## Verify\nRun the tests, lint, typechecks; start and stop the fixture web app session once in a dev build and attach a screenshot.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Main-process session control with a precondition on another capability, plus a card row; stop must end a browser and a dev server."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "css",
+            "ui"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "src/main/capabilities/dev3000/session.ts"
+        ],
+        "id": "tk_01m798x7t12d4ezr19r28gyv5j",
+        "key": "DM-589",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/handlers.ts",
+            "location": "src/main/desktop/handlers.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/ipc.ts",
+            "location": "src/main/desktop/ipc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/desktop/api.ts",
+            "location": "src/shared/desktop/api.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/preload/index.ts",
+            "location": "src/preload/index.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/__mocks__/fakeDm.ts",
+            "location": "src/renderer/src/__mocks__/fakeDm.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Request Start for each.",
+            "expectedResult": "Precise reason, no new session for unmet/duplicate/untracked start.",
+            "startingCondition": "Prerequisites missing in turn; duplicate-running and untracked-folder cases.",
+            "verificationMethod": "session.test.ts and handler refusal tests."
+          },
+          {
+            "action": "Start from card, Stop, then inject older-generation exit.",
+            "expectedResult": "Correct live address; server/Chrome/runtime gone after Stop; stale exit cannot change current state; no timeline stored.",
+            "startingCondition": "Isolated fixture app and dedicated profile, prerequisites satisfied.",
+            "verificationMethod": "session.test.ts, CapabilitiesCard.test.tsx, existing native smoke screenshot and process/record observations."
+          }
+        ],
+        "title": "Run and stop a dev3000 session from the folder page"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The result JSON holds the exception and the server line as read by the chat from the timeline."
+          },
+          {
+            "id": "c2",
+            "text": "After Stop, the process listing shows no dev server, managed Chrome or runtime process."
+          },
+          {
+            "id": "c3",
+            "text": "A search of the scratch repository and the app database for the exception text finds nothing."
+          },
+          {
+            "id": "c4",
+            "text": "A screenshot of the folder card with the running session is attached."
+          }
+        ],
+        "body": "> **Provisional.** This ticket is rewritten at the Sprint 1 checkpoint from the investigation's decision. If the decision is to defer, it is removed.\n\n\n## In scope\n`scripts/native/main/dev3000.smoke.ts`:\n1. Dev build, isolated user data, a scratch repository with the fixture web app; portless and dev3000 installed and on.\n2. From a disposable custom CLI chat, start the app under dev3000, load `/boom`, and read the browser exception and the `fixture failure requested` server line from `d3k errors --context --json`.\n3. Check the folder card shows the session; press Stop; list processes and show none remain.\n4. Search the scratch repository and the app's records for the exception text: no match.\nWrite JSON and PNGs under `docs/verification/dev3000/`.\n\n## Source locations\n- `scripts/native/main/portless.smoke.ts`, `capabilities.smoke.ts`: driver structure and capability setup.\n- `scripts/native/fixtures/webapp/`.\n\n## Tests\nNone beyond the driver: it is the test.\n\n## Verify\nRun on Windows and attach the JSON and PNGs.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "A native driver across two capabilities, a managed browser and a process-level cleanup check."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [
+          "scripts/native/main/dev3000.smoke.ts",
+          "docs/verification/dev3000/"
+        ],
+        "id": "tk_01m798x7t1pjrmv01kq55wwvtz",
+        "key": "DM-590",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "scripts/native/main/browserPane.smoke.ts",
+            "location": "scripts/native/main/browserPane.smoke.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "title": "Prove an agent reads a real error from the timeline in a Windows app run"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The runbook covers preconditions, what is launched, the profile location, what the timeline holds, stopping and removal, and says it is verified on Windows only."
+          },
+          {
+            "id": "c2",
+            "text": "The capabilities runbook links to it."
+          }
+        ],
+        "body": "> **Provisional.** This ticket is rewritten at the Sprint 1 checkpoint from the investigation's decision. If the decision is to defer, it is removed.\n\n\n## In scope\n`docs/runbooks/dev3000.md`: preconditions; what Start launches; the dedicated Chrome profile and where it lives; what the timeline holds and that it is memory only; that the app stores none of it; how to stop and how to remove the profile; the form and version in use and why; verified on Windows only. Link it from `docs/runbooks/capabilities.md`.\n\n## Source locations\n- `docs/reports/dev3000-windows.md`, `docs/runbooks/capabilities.md`, `docs/runbooks/portless.md`.\n\n## Tests\nNone: documentation only.\n\n## Verify\nThe stop and profile-removal steps were run once on Windows.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Describes behaviour the other tickets fix."
+          },
+          "skills": [],
+          "tools": [
+            "repo_read",
+            "repo_write"
+          ],
+          "workType": "documentation"
+        },
+        "expectedArtifacts": [
+          "docs/runbooks/dev3000.md"
+        ],
+        "id": "tk_01m798x7t1s00gmeraf7hkmkjr",
+        "key": "DM-591",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "docs/runbooks/agents.md",
+            "location": "docs/runbooks/agents.md",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "title": "Document dev3000 use, its browser and what it keeps"
+      }
+    ]
+  },
+  "contentHash": "sha256:1e8c5e61bb2ba1a8b49554733cf6af3e1353740d0e34ed0e6059a59bf68cb58f",
+  "createdAt": "2026-11-23T18:51:49.896Z",
+  "epicId": "ep_01m798d7ctb7yrt80pwp523ydr",
+  "format": "darkmechanicus.plan-snapshot",
+  "formatVersion": 1,
+  "number": 2,
+  "revisionId": "rv_01m84w0287btzn3rqhxn1665k6",
+  "savedAt": "2026-11-23T18:51:49.896Z"
+}

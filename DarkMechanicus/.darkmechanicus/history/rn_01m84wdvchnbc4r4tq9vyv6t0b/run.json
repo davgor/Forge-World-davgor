@@ -1,0 +1,570 @@
+{
+  "activeSprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w",
+  "attempts": [
+    {
+      "createdAt": "2026-11-24T06:29:09.941Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m863wxnnft1qk1b9r5nctf53",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:97b20ffe955783a7e505046c94fbd27e0d30e72cba33ffb3f200bf95185d45ce",
+      "ticketId": "tk_01m7x2qsm2ssa23tph8wede05m",
+      "updatedAt": "2026-11-24T06:59:19.968Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-769 Pin protocol fixtures",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed inherited worker model. Host cannot independently set effort; requested ticket effort guides task. Exact Windows Node/npm/Git child tooling and matching dependency lock verified in assigned worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:29:18.231Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": {
+        "details": "Caller response decoder assumed an object, but native helper returned a string. No worker received token or started. Identical replay returned null token; release before fresh claim.",
+        "reason": "Claim response lost before worker dispatch",
+        "retryable": true
+      },
+      "fencingToken": 1,
+      "id": "at_01m863x5rqtdkfnq8fsf8p5gbc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "failed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49faa5ed791d85062100892e2feae5c6ac7891dba79a885d980668a34734ce38",
+      "ticketId": "tk_01m7x2qsm24tb2g45k6vpq8eh8",
+      "updatedAt": "2026-11-24T06:31:10.488Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-770 Define chat contracts",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended eligible fixed inherited worker model. Host cannot independently set effort; requested ticket effort guides task. Exact Windows Node/npm/Git child tooling and matching dependency lock verified in assigned worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:32:12.410Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Six planned files: 94 tests passed, exit 0. After deterministic lint source corrections, the three changed files (agentChat.test.ts, chat.test.ts, chatStore.test.ts) passed 80 tests, exit 0; other three source/test files unchanged. --maxWorkers=2; no retries or timeout changes.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Node, web and fireguard TypeScript projects passed initially and on final corrected source ced7ce6ecb94f409759646a2d1a9594ce6d305d7 (exit 0).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial check found createChat complexity 11 and two describe blocks over 50 lines. Cause corrected by placing new fields in existing metadata helper and splitting/moving test setup. This initial failure is retained.",
+            "name": "npm run lint",
+            "status": "failed"
+          },
+          {
+            "detail": "Corrected source lint exit 0. No suppressions, retries or threshold changes.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected downstream exports only: AgentTodoTask and AgentTodoPhase (s1-todos), AgentChatSnapshot (sessions/ipc and GUI model), CALLSIGN_ROLES (s1-callsign). Each appears twice for node/web scans. No ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; named targeted tests passed.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChat.ts exports seven channel names, strict request schemas and all specified contracts. agentChat.test.ts verifies all six requests, unknown-key rejection, empty/over-limit sends, forbidden payload fields and event round-trips."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "DmApi, preload and both fakes compile. index.test.ts proves each GUI method invokes exactly its channel (currently unregistered by design), validates pushes including todos, and unsubscribes the same handler."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chat.test.ts covers legacy/new records. chatStore.test.ts proves persistence, surface changes, first binding and no write/whole-record change on rebind. chatRecords NewChatRequest carries both fields; strict renderer create/summon schemas remain unchanged without epicId."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "secretMask.test.ts verifies dmg_, at_ and ka_ in longer strings, nested arrays/objects and keys, preserves primitives/nonplain objects, and proves input is not mutated."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Todos limits/status/content/unknown-key tests and required snapshot todos pass. PendingPrompt callsign/threadId/arbitration round-trip, approval option whitelist, answer authority rejection, legacy and Magos approval decisions, optional ChatItem callsigns and all four callsign display forms are covered."
+          }
+        ],
+        "notes": "Tested source is commit ced7ce6ecb94f409759646a2d1a9594ce6d305d7. Initial lint failure corrected with causal changes and affected checks repeated on changed source, not an unchanged rerun-to-green. Deadcode exceptions are expressly anticipated by this ticket for later epic consumers; none suppressed. No visible UI change, so no screenshots apply. CRLF attribution: selective draft mistook pre-existing Windows line endings for whole-file changes; orchestrator authorized complete touched-path selection after normalized comparison (artifact://129) confirmed only scoped semantic edits. Selective commit reports nothing remaining. Full sprint gate and integration revision remain orchestrator-owned. No discoveries."
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8642fvte0rxjetvsach2e4q",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agentChat.ts",
+            "location": "src/shared/agents/agentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentChat.test.ts",
+            "location": "src/shared/agents/agentChat.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "secretMask.ts",
+            "location": "src/main/agentChat/secretMask.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "idleAgentChat.ts",
+            "location": "src/renderer/src/__mocks__/idleAgentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CRLF-normalized attribution review approved by orchestrator",
+            "location": "artifact://129",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-770",
+        "changedFiles": [
+          "src/core/storedSecrets.ts",
+          "src/main/agentChat/secretMask.test.ts",
+          "src/main/agentChat/secretMask.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatStore.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/idleAgentChat.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/callsign.test.ts",
+          "src/shared/agents/callsign.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "ced7ce6ecb94f409759646a2d1a9594ce6d305d7"
+        ],
+        "summary": "Implemented the GUI chat contract and strict schemas, validated preload bridge and idle renderer fakes, immutable epic bindings and optional surfaces, callsigns/arbiter metadata, ephemeral per-thread todos, and deep claim/grant secret masking. Main agentChat channels intentionally remain unregistered until the IPC ticket."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "submitted",
+      "submittedAt": "2026-11-24T06:55:21.484Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49faa5ed791d85062100892e2feae5c6ac7891dba79a885d980668a34734ce38",
+      "ticketId": "tk_01m7x2qsm24tb2g45k6vpq8eh8",
+      "updatedAt": "2026-11-24T06:55:21.484Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-770 Define chat contracts",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Eligible fixed worker; inherited effort not independently configurable. Child runtime and dependency lock verified. DM-770 coordination decoder corrected before this dispatch; no implementation failure.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:32:19.442Z",
+      "decidedAt": "2026-11-24T06:59:59.465Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Read iterative cycle repair, attachment, reverse aggregation and exact nesting/orphan/duplicate/deep-chain assertions. Integrated 14 tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Read ancestor-only attention aggregation and exact counts/header assertions; approved explicit hasNodes parameter distinguishes empty from idle. Integrated test passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Read entire implementation: no imports or require statements; original git grep no-match output inspected."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "fe03b3774aa313a847b37ed5c2f44924d4c4aa94",
+          "verification": "Integrated reviewed worker 63250f99b4ae1b65e05cf308c96f8d2199e42d8c; 14/14 targeted model tests passed on combined integration revision (bg_22). Original corrected-source tests, typecheck and lint outputs inspected; initial lint and anticipated downstream deadcode findings retained."
+        },
+        "notes": "Independent review found no defects. DM-795 must consume headerText(counts, tree.roots.length > 0). AgentStatus/AgentTreeCounts interim unused exports explicitly allowed by pinned ticket; no suppressions. Worker tested 63250f99, integrated and retested fe03b377.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm exec -- vitest run src/renderer/src/agentTree/agentTreeModel.test.ts --maxWorkers=2: 14/14 passed initially (1.11s Vitest), and 14/14 passed on structurally corrected source (481ms Vitest). No flakes/timeouts or unchanged-source retries.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: exit 0 initially and after private-helper extraction; final command 37.653s.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run lint initially failed: model complexity 27 (limit 10), model 69 lines (limit 50), describe callback 110 lines (limit 50). Fixed causally by extracting repairParents/attachNodes/aggregateNodes and splitting describe groups; final changed-source lint exit 0 (420ms). No rules/ignores weakened.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode exit 1: only new findings AgentStatus and AgentTreeCounts. Both specified public types are consumed by successor DM-795 per orchestrator. No baseline ignores added; exports unchanged by subsequent private-helper extraction.",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "git -C C:/Users/davgo/OneDrive/Documents/Github/dm-794 grep --no-index -n -E \"(^|[[:space:]])(import|require)[[:space:](]\" -- src/renderer/src/agentTree/agentTreeModel.ts: exit 1, no matches; module has no imports at all.",
+            "name": "import isolation",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole unit and Fireguard suite left to sprint acceptance node; named targeted tests passed.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Read iterative cycle repair, attachment, reverse aggregation and exact nesting/orphan/duplicate/deep-chain assertions. Integrated 14 tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Read ancestor-only attention aggregation and exact counts/header assertions; approved explicit hasNodes parameter distinguishes empty from idle. Integrated test passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Read entire implementation: no imports or require statements; original git grep no-match output inspected."
+          }
+        ],
+        "notes": "Tested source committed as 63250f99b4ae1b65e05cf308c96f8d2199e42d8c on work/dm-794, based on dae3ce21dadb43904b0eb84b177d48b27ca3ad57. No visible UI changed; image capture not applicable. Checks used explicit Node 24.22.3 and corrected child PATH. Initial lint failure retained in evidence and corrected structurally before changed-source verification. Interim deadcode remains disclosed for DM-795; integration revision/review and full gates belong to orchestrator/acceptance. No discoveries or unresolved questions."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8642pqjye2qrk9fwfxtvapt",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Generic agent tree model",
+            "location": "src/renderer/src/agentTree/agentTreeModel.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Agent tree model tests",
+            "location": "src/renderer/src/agentTree/agentTreeModel.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-794",
+        "changedFiles": [
+          "src/renderer/src/agentTree/agentTreeModel.ts",
+          "src/renderer/src/agentTree/agentTreeModel.test.ts"
+        ],
+        "commits": [
+          "63250f99b4ae1b65e05cf308c96f8d2199e42d8c"
+        ],
+        "summary": "Implemented the generic iterative agent-tree model and 14 tests. Orchestrator-approved headerText(counts, hasNodes) distinguishes empty from idle without altering AgentTreeCounts. Corrected initial lint complexity/length findings by extracting private helpers; expected interim deadcode findings remain for DM-795 consumers."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "accepted",
+      "submittedAt": "2026-11-24T06:51:56.372Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0592af564d108ad10d995d67454f0e8ebabf0993811e00afc0963e0f9b50f0cd",
+      "ticketId": "tk_01m7x2qsm3cxaf1g6vv4m0f7hv",
+      "updatedAt": "2026-11-24T06:59:59.465Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-794 Build agent tree model",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Eligible fixed worker; inherited effort not independently configurable. Child runtime and dependency lock verified. DM-770 coordination decoder corrected before this dispatch; no implementation failure.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:32:28.258Z",
+      "decidedAt": "2026-11-24T06:48:50.695Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed exact naming bullet/fact reference and original wc output 777; condensation preserves Kanban authority."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewed fact frontmatter, roles, token precedence, Magos prohibition and worker helper guidance; original builtin tests passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Version remains existing 1.15.0; reviewed added monotonic version regression; original four-file 170-test output passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "d078e1cc5ce4b4824adeabbb792ef99ed507c928",
+          "verification": "Fast-forward integrated the exact submitted/tested head without a merge alteration. Independently reviewed four-path semantic diff and original worker tool output: 170 tests, typecheck and lint exit 0; word count 777. No UI behavior changed. Combined row check follows when row 1 is complete."
+        },
+        "notes": "Independent orchestrator review accepted; original verification output inspected, not rerun. Only approved LF normalization beyond scoped semantic edits.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "--maxWorkers=2: Test Files 4 passed (4); Tests 170 passed (170); Duration 11.13s; exit 0.",
+            "name": "npx vitest run src/core/knowledge/builtin.test.ts src/mcp/skills.test.ts src/mcp/prompts.test.ts src/mcp/roles.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "All three configured TypeScript projects; exit 0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension; exit 0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No exports added or removed.",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "777 words (original 788); condensed Kanban rule saves 24 words before adding the naming bullet.",
+            "name": "wc -w skills/orchestrator.md",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed exact naming bullet/fact reference and original wc output 777; condensation preserves Kanban authority."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewed fact frontmatter, roles, token precedence, Magos prohibition and worker helper guidance; original builtin tests passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Version remains existing 1.15.0; reviewed added monotonic version regression; original four-file 170-test output passed."
+          }
+        ],
+        "notes": "No UI changes. No retries or raised budgets. Orchestrator approved including existing orchestrator.md line-ending normalization after selective attribution marked that file pre-existing; only semantic edits are naming bullet and Kanban condensation. No unrelated paths normalized. Host session metrics are collected by orchestrator."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8642zb2dt3k54nep1r234mv",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Subagent naming fact",
+            "location": "skills/knowledge/orchestrator/subagent-names.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-799",
+        "changedFiles": [
+          "skills/orchestrator.md",
+          "skills/worker.md",
+          "skills/knowledge/orchestrator/subagent-names.md",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "a4f79195c014b94565417c0c7bc1347d906b026f",
+          "d078e1cc5ce4b4824adeabbb792ef99ed507c928"
+        ],
+        "summary": "Added role/ticket subagent descriptions to orchestrator and worker guides and pushed knowledge; added version regression test. Existing SKILLS_VERSION was already 1.15.0 and remains unchanged."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "accepted",
+      "submittedAt": "2026-11-24T06:43:25.096Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fe9daa568cad889e1bd37885f8329cb37131a3a3d0d458ed6e708b839ac638b4",
+      "ticketId": "tk_01m7x2qsm31xe2gafcwchznw4d",
+      "updatedAt": "2026-11-24T06:48:50.695Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-799 Document agent callsigns",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Eligible fixed worker; inherited effort not independently configurable. Child runtime and dependency lock verified. DM-770 coordination decoder corrected before this dispatch; no implementation failure.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:37:08.911Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m864bhdfdz050gehgpzgnc70",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:34f9114a9039dd5399342c6fdd2f33cb73112a553e4f3ade6fbb198b798876f7",
+      "ticketId": "tk_01m7x2qsm2rbnz474j4za9h2vg",
+      "updatedAt": "2026-11-24T06:56:12.724Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-783 Add Agent view toggle",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended fixed inherited worker model; effort cannot be independently configured. Windows child Node/Git and project Electron path verified in assigned worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T06:37:19.800Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m864bw1r4k6k76g4yvkpy0zp",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d205943d311e0ccd1239d6a40a2f1f6c95f33bccb340c366501182047898abcd",
+      "ticketId": "tk_01m7x2qsm34x2kt9sddgvy0rx4",
+      "updatedAt": "2026-11-24T06:56:31.334Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-796 Build reusable right rail",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended fixed inherited worker model; effort cannot be independently configured. Windows child Node/Git and project Electron path verified in assigned worktree.",
+        "sessionId": null
+      }
+    }
+  ],
+  "checkpoints": [],
+  "createdAt": "2026-11-23T18:59:21.618Z",
+  "endedAt": null,
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.run",
+  "formatVersion": 1,
+  "host": null,
+  "hostCatalogId": null,
+  "number": 1,
+  "ownerMachineId": "mc_01m82ag8wqs0cq66sz0eha7v9n",
+  "pauseReason": null,
+  "reports": [],
+  "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+  "runId": "rn_01m84wdvchnbc4r4tq9vyv6t0b",
+  "skillVersion": "1.15.0",
+  "startedAt": "2026-11-23T19:02:44.081Z",
+  "state": "running",
+  "updatedAt": "2026-11-24T06:21:01.052Z"
+}

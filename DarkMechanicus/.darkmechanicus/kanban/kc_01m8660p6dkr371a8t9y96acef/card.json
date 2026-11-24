@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Identify and document the causal database/transaction contention behind the observed get_capabilities and list_comments failures, with deterministic reproduction evidence."
+    },
+    {
+      "id": "c2",
+      "text": "Concurrent worker command regression scenarios pass without raw transient database-is-locked failures, lost updates, duplicate writes or weakened lease/permission enforcement."
+    },
+    {
+      "id": "c3",
+      "text": "Persistent contention fails within the supported bounded deadline with actionable nonsecret diagnostics; tests prove no false success or infinite retry."
+    },
+    {
+      "id": "c4",
+      "text": "Named regressions and complete Definition of Done pass; independently reviewed PR merged to main with tested/merged revisions recorded; Ready for human review, not agent-approved."
+    }
+  ],
+  "body": "## Outcome\nWorkers and people must be able to use ordinary Dark Mechanicus commands concurrently without receiving raw transient SQLite lock failures. Diagnose the actual contention path and fix ownership/transaction handling; do not serialize all workers or hide errors as success.\n\n## Observed evidence — 2026-11-24, Windows\nDuring epic ep_01m7wwrct94nzbeskqarzqevc9, run rn_01m84wdvchnbc4r4tq9vyv6t0b, first-wave workers used native dm_call concurrently.\n- DM-796: its first get_capabilities({}) returned error code internal, message database is locked. A later call succeeded before the parent took over reporting.\n- DM-783: a correctly populated list_comments({epicId: ep_01m7wwrct94nzbeskqarzqevc9, ticketId: tk_01m7x2qsm2rbnz474j4za9h2vg}) returned the same internal/database is locked error. An earlier get_capabilities succeeded and a later populated read returned []. Separate invalid_input calls were malformed arguments, NOT lock evidence.\n- Local live transcripts: AcolyteDM796 first native tool result; AcolyteDM783 eval titled Reading ticket comments. Exact envelope: {\"ok\":false,\"error\":{\"code\":\"internal\",\"message\":\"database is locked\"}}.\n- Parent reporting calls succeeded; the orchestrator took over heartbeats and submissions so work continued. No heartbeat/submission lock failure was observed, and no root cause has been established. Successful later calls do not erase the failures or prove a fix.\n\n## Scope\nTrace native worker request handling, connection lifecycle, storage authority and transaction boundaries; establish which database/operation held the lock. Correct the causal contention without weakened permissions, lost updates, duplicate mutations, global worker serialization, unbounded retries or increased test timeouts. Preserve useful diagnostics and ordinary lease/idempotency semantics. Do not change epic scope or require tooling-recovery holds merely to file this bug.\n\n## Regression scenarios\n1. Starting condition: isolated project/store with production-equivalent concurrent worker connections and deterministic transaction barriers. Action: issue get_capabilities and correctly populated list_comments from multiple worker sessions while an authorized storage write is active. Expected: valid reads complete under the defined supported concurrency contract; no raw internal/database is locked response. Verification: deterministic command-boundary integration test on Windows, asserting actual results rather than retry-to-green.\n2. Starting condition: same isolated setup, two authorized worker attempts with valid fencing/leases. Action: overlap read calls with progress heartbeats and idempotent report mutations. Expected: all committed updates are retained exactly once, ownership remains correct, no expiry caused by avoidable lock exposure. Verification: integration tests assert persisted state, idempotency and stale-claim rejection.\n3. Starting condition: genuinely unavailable or persistently held storage beyond the supported bounded operation deadline. Action: issue a command. Expected: bounded actionable failure with useful nonsecret diagnostics, no false success, no duplicated write and no infinite wait. Verification: deterministic failure-path test with owned cleanup.\n\n## Delivery\nBacklog only at the person's request: do NOT launch this card now. Continue the existing epic independently. When authorized later, run named regression tests and the complete repository Definition of Done; independently review, open PR, pass CI, merge main, record tested/merged revisions and mark Ready for human review. The person decides completion. Preserve original failure evidence; no unchanged rerun establishes success. Delivery Standards revision 1.\n",
+  "createdAt": "2026-11-24T07:06:10.548Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8660p6dkr371a8t9y96acef",
+  "key": "DM-919",
+  "priority": "high",
+  "references": [],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes"
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8660p6dkr371a8t9y96acef",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 1,
+        "source": "creation",
+        "workflow": "default"
+      }
+    ]
+  },
+  "title": "Prevent worker-facing database locks during concurrent Dark Mechanicus commands",
+  "updatedAt": "2026-11-24T07:06:10.548Z"
+}
