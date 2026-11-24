@@ -1045,21 +1045,130 @@
       "createdAt": "2026-11-24T20:33:36.035Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run learningImport.test.ts portable.learning.test.ts: 18/18 passed (single run, no reruns)",
+            "name": "learning portable/import tests",
+            "status": "passed"
+          },
+          {
+            "detail": "32 files, 954 tests passed: migrations, finalizer*, importer*, portable*, migrationExport, observationImport, kanbanImport, learnings, learningPublication, ids, paths, storage*, forge*",
+            "name": "relevant finalizer/importer/migration/storage/learnings suites",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "no findings",
+            "name": "oxlint src scripts resources/skitarii/extension",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (3 shared manifest contract exports baselined like existing learnings entries)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite), coverage, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "portable.learning.test.ts 'round-trips active, retired and replaced learnings...': A exports, B reconciles; getLearning views and histories are identical, definitionHash is unchanged and equals contentHash(definition), and B rebuilds byte-identical files. A retirement made after import carries over. migrationExport (db->repo) writes every learning and manifest."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "portable.learning.test.ts: an in-progress manifest is exported and a clone recovers it identically, with no learning_records and no publications; restart flushes a pending integration entry; db mode keeps the integration after reconcile. learningImport.test.ts: a later manifest revision imports without creating any learning."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningImport.test.ts covers, each rejected on its own while the rest import: malformed JSON; definition hash mismatch; extra field; mismatched file name; manifest hash mismatch; linked folder/file; hidden junction; traversal name; misplaced file/dir; forged definition; diverged lifecycle; concurrent manifest change; dangling replacement link. All appear in reconcile rejected. 'settles the same outbox entries without writing any learning file' (db mode): entries done, no files."
+          }
+        ],
+        "notes": "Orchestrator-approved decisions: v34 migration owned by DM-935 (v33 reserved for DM-937; renumber at merge if v33 is unused); li id prefix and learningIntegrationManifestSchema defined here for later integration tickets. Design: a learning file embeds its append-only history (no separate per-event files), so a lifecycle change is one atomic file. Learning ids appear in reconcile imported as learning:<id> / learning_integration:<id>. The finalizer refuses to overwrite an unimported foreign change (conflict, entry waits), as Kanban cards do. Nothing on the base writes learning_integrations yet, so the manifest outbox entry must be enqueued by whichever ticket starts integrations."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m87m7493t9v0d3wx305ssw5y",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Learning import",
+            "location": "src/core/repo/learningImport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Learning import safety tests",
+            "location": "src/core/repo/learningImport.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Learning round-trip tests",
+            "location": "src/core/repo/portable.learning.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Finalizer learning kinds",
+            "location": "src/core/repo/finalizer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "v34 migration",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM935",
+        "changedFiles": [
+          "src/core/repo/learningImport.ts",
+          "src/core/repo/learningImport.test.ts",
+          "src/core/repo/portable.learning.test.ts",
+          "src/core/repo/portable.ts",
+          "src/core/repo/finalizer.ts",
+          "src/core/repo/migrationExport.ts",
+          "src/core/repo/importer.ts",
+          "src/core/repo/paths.ts",
+          "src/core/repo/syncState.ts",
+          "src/core/services/outbox.ts",
+          "src/core/services/learnings.ts",
+          "src/core/ids.ts",
+          "src/core/ids.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/db/migrations.test.ts",
+          "src/shared/domain/learnings.ts",
+          "src/test/learningFixtures.ts",
+          ".tsprune-ignore"
+        ],
+        "commits": [
+          "d29ee79d811d7fa74b536327fbf1ddf5e6c3896c"
+        ],
+        "summary": "Portable learning record family. learnings/records/<lr>.json holds a learning's definition, source, lifecycle, revision and append-only history. learnings/integrations/<li>.json holds an integration recovery manifest. Both have strict schemas with definition/manifest hash checks. learningImport.ts follows the kanbanImport pattern: contained scan; links, junctions and traversal refused; each bad file rejected on its own; immutable definition; forward-only lifecycle; conflict reporting; replacement-link set check. Importing a manifest never creates or activates a learning. Wired into the finalizer (repo writes files, db settles entries without files), outbox kinds, migrationExport, reconcile, and history enqueue in learnings.ts. v34 migration rebuilds outbox/sync_state with learning_record/learning_integration kinds (v33 reserved for DM-937); SCHEMA_VERSION 34. New id prefix li and learningIntegrationManifestSchema."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T22:36:56.768Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
       "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
-      "updatedAt": "2026-11-24T22:25:49.898Z",
+      "updatedAt": "2026-11-24T22:36:56.768Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1394,12 +1503,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:8309bd5d7fa80baedd91422f6766ffd5dd32ea826afbdf732c770c5b852eecb3",
       "ticketId": "tk_01m877vzfvf0hzhqekn4ea951a",
-      "updatedAt": "2026-11-24T22:29:53.358Z",
+      "updatedAt": "2026-11-24T22:36:32.529Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
