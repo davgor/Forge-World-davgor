@@ -739,23 +739,162 @@
     },
     {
       "createdAt": "2026-11-24T19:15:37.884Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-24T19:48:36.239Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learnings.test.ts 'reading learnings' and 'human-only mutations'; capabilities.test.ts matrix (no agent role holds learning.manage); server.test.ts human-only list and read tools; 'management input schemas' rejects malformed input."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learnings.test.ts 'retireLearning'/'replaceLearning': reason + expectedRevision required, stale revision -> conflict with no change, successor links both ways, predecessor definition/evidence unchanged, identical replacement refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learnings.test.ts 'append-only searchable history'; migrations.test.ts 'v31 learning history upgrade' (rows preserved, clean-install parity); orchestrator re-ran on merge c65f6d4f: 891/891 in 9 files, typecheck, changed-file oxlint and deadcode pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "c65f6d4f859721cb14fd94fe1c57806400ca51c9",
+          "verification": "Orchestrator on merge c65f6d4f (DM-927+DM-933 combined): vitest learnings, learningEvidence, domain/learnings, migrations, schemas, capabilities, mcp server, roles.runbook, crossRepoBoundary 891/891 passed; npm run typecheck exit 0; oxlint on all .ts changed since 28b8fe56 exit 0; npm run deadcode 'No new dead exports found'. Tested revision a5c23663850289e0b40fe0bf274891473c42e1d8."
+        },
+        "notes": "Reviewed a5c23663: list/get readable by all roles (+ read-only MCP tools list_learnings/get_learning); new human-only capability learning.manage in CAPABILITIES and HUMAN_ONLY_CAPABILITIES gates retire/replace (no MCP tool); expectedRevision optimistic check -> conflict; replacement creates a linked successor keeping predecessor evidence/source and retires the predecessor; v31 append-only learning_events with UPDATE/DELETE triggers; word-AND search over content, source ids and history reasons. Merge with DM-927 conflicted only on two appended sections (learnings.ts, .tsprune-ignore); resolved by keeping both. First attempt lease expired during long exploration (reconciled, abandoned, reclaimed). Carried forward to DM-934: publication must write the first 'published' history entry and stay internal/human-gated.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/core/services/learnings.test.ts src/core/db/migrations.test.ts src/core/schemas.test.ts src/shared/domain/learnings.test.ts src/core/commands/capabilities.test.ts src/mcp/server.test.ts src/mcp/roles.runbook.test.ts src/mcp/crossRepoBoundary.test.ts src/main/desktop/handlers.test.ts: 9 files, 940/940 passed (3.3s) on a5c23663 tree; first run had 2 failures from a test-fixture id collision (seeded lr id equal to sequential id) which was fixed in the test, not rerun for green.",
+            "name": "focused tests",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard projects, exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint over the 17 changed .ts files, exit 0",
+            "name": "changed-file lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports. LearningListState un-exported; the new shared-contract exports that only the web tsconfig flags (consumed by node-only core) were baselined alongside DM-926's learnings lines. LEARNING_STATES etc. remain baselined because ts-prune still reports them for the web project.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build / whole-tree lint",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learnings.test.ts 'reading learnings' and 'human-only mutations'; capabilities.test.ts matrix (no agent role holds learning.manage); server.test.ts human-only list and read tools; 'management input schemas' rejects malformed input."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learnings.test.ts 'retireLearning'/'replaceLearning': reason + expectedRevision required, stale revision -> conflict with no change, successor links both ways, predecessor definition/evidence unchanged, identical replacement refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learnings.test.ts 'append-only searchable history'; migrations.test.ts 'v31 learning history upgrade' (rows preserved, clean-install parity); orchestrator re-ran on merge c65f6d4f: 891/891 in 9 files, typecheck, changed-file oxlint and deadcode pass."
+          }
+        ],
+        "notes": "Commit a5c23663 on work/learnings-DM933 (base learnings/sprint-1 28b8fe56). Added only to src/shared/domain/learnings.ts in a grouped trailing section (DM-927 may add a snapshot section; no reordering). docs/runbooks/mcp-setup.md tool table updated (+2 read tools per role) because roles.runbook.test.ts pins it. Attempt 1 lost its lease (expired_claim) because I exceeded the heartbeat interval while exploring; the orchestrator reconciled it and this is attempt 2.\n\nDiscoveries:\n- title: Publication should record a 'published' learning_events entry\n  reason: v31 history kinds include 'published' and the tests seed it, but no publication code exists yet; the publication ticket must append it so history starts at publication and must check learning.manage for the human act.\n  ticket: DM-933"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87frbrw3t4v2fvncybgtpd3",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Management service",
+            "location": "src/core/services/learnings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Management tests",
+            "location": "src/core/services/learnings.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Learning commands",
+            "location": "src/core/commands/learnings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Command API",
+            "location": "src/shared/domain/api.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Migration v31",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "MCP read tools",
+            "location": "src/mcp/tools/learnings.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM933",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/runbooks/mcp-setup.md",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/index.ts",
+          "src/core/commands/learnings.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/services/learnings.test.ts",
+          "src/core/services/learnings.ts",
+          "src/mcp/server.test.ts",
+          "src/mcp/server.ts",
+          "src/mcp/tools/learnings.ts",
+          "src/shared/desktop/api.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/learnings.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "a5c23663850289e0b40fe0bf274891473c42e1d8"
+        ],
+        "summary": "Human learning management: list/get for every role (MCP read tools), human-only retire/replace via new learning.manage capability with explicit reason and expectedRevision (stale -> conflict), content-based replacement creating a linked new record that keeps predecessor evidence/source while retiring the predecessor, and v31 append-only learning_events history searchable through listLearnings query."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-24T19:45:09.636Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:77db887420ba2a27dd42ab4d15bcdc95c1ff81f7ad015b8220004baa888b855a",
       "ticketId": "tk_01m877v96dzkwbr988f30257xa",
-      "updatedAt": "2026-11-24T19:30:19.203Z",
+      "updatedAt": "2026-11-24T19:48:36.239Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -803,6 +942,37 @@
       "number": 1,
       "recordedBy": "dm CLI",
       "row": 1,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npx vitest run on c65f6d4f: services/learnings, services/learningEvidence, shared/domain/learnings, db/migrations, schemas, commands/capabilities, mcp/server, mcp/roles.runbook, mcp/crossRepoBoundary: 9 files, 891/891 passed. DM-931 made no source change.",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, fireguard) on c65f6d4f: exit 0.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "oxlint on every .ts file changed since row-1 commit 28b8fe56: exit 0.",
+          "name": "lint (changed files)",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode on c65f6d4f: No new dead exports found.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "c65f6d4f859721cb14fd94fe1c57806400ca51c9",
+      "createdAt": "2026-11-24T19:48:43.746Z",
+      "id": "rk_01m87hmz3216cmx62xfyrc5ezy",
+      "number": 2,
+      "recordedBy": "dm CLI",
+      "row": 2,
       "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
     }
   ],
