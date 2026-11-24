@@ -1588,21 +1588,127 @@
       "createdAt": "2026-11-24T07:21:01.488Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Corrected final source: 2 files, 19 tests passed in 1.73s. Initial source: 18 tests passed. No failing tests, flakes or timeouts.",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChatModel.test.ts src/renderer/src/agentChat/useAgentChat.test.tsx --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source passed node/web/fireguard TypeScript projects; initial source also passed.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Final corrected source passed. Initial source failed max-lines-per-function in hook/test suite wrappers and complexity in load. Split lifecycle into private ChatSubscription methods and removed oversized suite wrappers; no suppression or unchanged retries.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Inherited findings only: AgentTodoTask, AgentTodoPhase, AgentChatSnapshot (node scan), CALLSIGN_ROLES, AgentStatus, AgentTreeCounts, RAIL_TAB_ORDER, RailTabId. No new unplanned exports or ignore edits; not rerun unchanged.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; ticket tests run.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatModel.test.ts: 5 tests cover independent text/thinking accumulation, exactly one committed item, out-of-order in-place upserts, pending set/clear, queued counts, all status transitions/details, immutable per-thread todos."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "useAgentChat.test.tsx: 14 jsdom tests exercise pre-snapshot event order, folder/chat filtering, unmount/unsubscribe/timer cancellation, 33ms throttling, send/interrupt/answer/start/surface arguments, exited/missing auto-start, signed-out/terminal/refusal exclusions, chat/API replacement fencing and command snapshot races. Failed snapshot-producing commands do not duplicate deltas."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "FakeAgentChat implements AgentChatApi; settable snapshotResult, emit/callsOf/hold, subscribers and deterministic failures exercised throughout hook tests. FakeDm/FakeBackend now instantiate it; obsolete idleAgentChat removed. Full TypeScript check passed."
+          }
+        ],
+        "notes": "Tested revision: 2346f7152ad4181bda4968680b38b029902f58da on work/dm-784, base 66cd8815d7da5eb951c2d465b9de987205a98be3. Integration revision is orchestrator-owned and not yet recorded. Verification ran Windows Node 24.22.3 explicitly with runtime/Git PATH, npm 11.19.1. No visible UI changed (model/hook/fake only), so actual-surface captures are not applicable. No temporary scripts or dependency modifications. Orchestrator confirmed inherited deadcode consumers: AgentTodoTask/Phase → s1-todos; AgentChatSnapshot node → DM777 sessions/IPC; CALLSIGN_ROLES → DM810; AgentStatus/AgentTreeCounts → DM795; RAIL_TAB_ORDER/RailTabId → epicpanel and s1-chatrail. Full deadcode gate must clear at sprint acceptance. Initial lint failure preserved above; corrected source was checked after substantive refactor and added failed-command replay regression. Usage metrics are collected by orchestrator from host session records."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m866vw9gnw4tkmc43xt44hq1",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agentChatModel.ts",
+            "location": "src/renderer/src/agentChat/agentChatModel.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useAgentChat.ts",
+            "location": "src/renderer/src/agentChat/useAgentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "fakeAgentChat.ts",
+            "location": "src/renderer/src/__mocks__/fakeAgentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentChatModel.test.ts",
+            "location": "src/renderer/src/agentChat/agentChatModel.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useAgentChat.test.tsx",
+            "location": "src/renderer/src/agentChat/useAgentChat.test.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-784",
+        "changedFiles": [
+          "docs/architecture.md",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/idleAgentChat.ts",
+          "src/renderer/src/agentChat/agentChatModel.test.ts",
+          "src/renderer/src/agentChat/agentChatModel.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts"
+        ],
+        "commits": [
+          "2346f7152ad4181bda4968680b38b029902f58da"
+        ],
+        "summary": "Implemented pure agent-chat reducer and lifecycle hook, injectable FakeAgentChat, complete idle fake cutover and architecture documentation. Snapshot/start/surface replies replay ordered pushes; deltas render at 33ms and commits replace their buffers; identity changes fence stale work. Exited GUI chats auto-start. Required snapshot todos are preserved. Initial lint findings were corrected; inherited deadcode findings remain explicitly deferred by orchestrator."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T07:46:38.996Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b8c60a5b0e6a4998cb05e5dcab46052f0748ea874eb06f9a8b3ec9148df1d512",
       "ticketId": "tk_01m7x2qsm2ghc83rjf2vqa1w89",
-      "updatedAt": "2026-11-24T07:42:28.632Z",
+      "updatedAt": "2026-11-24T07:46:38.996Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -1787,6 +1893,35 @@
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-769 Corrective verification",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended higher effort on fixed inherited model (host cannot select effort independently). Preserve existing scoped correction; parent owns all DM reporting/heartbeats to avoid native argument-loss/lease failure. Previously verified child tooling and matching dependency junction unchanged in owned worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:46:03.667Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8689q8kgfwr6pwgv4jwj0cd",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fd84c40262061f911a0223130b233316e79061d6ed400b8f126def8ee2a38a5f",
+      "ticketId": "tk_01m7x2qsm3jgaf97de9yvgwvmb",
+      "updatedAt": "2026-11-24T07:46:18.630Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-810 Corrective verification",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Recommended higher effort on fixed inherited model (host cannot select effort independently). Preserve existing scoped correction; parent owns all DM reporting/heartbeats to avoid native argument-loss/lease failure. Previously verified child tooling and matching dependency junction unchanged in owned worktree.",
         "sessionId": null
