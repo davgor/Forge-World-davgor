@@ -1059,7 +1059,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
       "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
-      "updatedAt": "2026-11-24T21:40:04.672Z",
+      "updatedAt": "2026-11-24T21:50:11.985Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1072,8 +1072,36 @@
     },
     {
       "createdAt": "2026-11-24T20:34:27.217Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T21:54:24.227Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "attempts.review.test.ts 'retry packets': attempt 2 packet carries attempt 1's multi-line reasons/notes verbatim with reviewer and timestamps; attempt 1 never contains them; rejection, failure and abandoned lease ordered; other tickets' attempts excluded."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "select.test.ts and knowledgePush.test.ts: only active, non-replaced role/event/path matches; retired/replaced excluded; budget reports 2 of 4 omitted on reject_attempt; worker packets exclude orchestrator-only learnings."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "knowledgePush.test.ts 'legacy shape' and 'grants nothing': first claims unchanged, orchestrator facts/omissions identical with or without learnings, a worker packet with an authority-claiming learning is still refused acceptAttempt/startRun."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "4e0eec60d00259126701b41c344bf61f0daf96c6",
+          "verification": "Orchestrator on merge 4e0eec60: vitest attempts.review, knowledge/*, knowledgePush, services/attempts*, learnings, learningPublication 16 files 312/312 passed; npm run typecheck exit 0; oxlint on .ts changed since 79ae2a72 exit 0; npm run deadcode clean. Tested revision e0915d04e7908162b734f579b9265e681eae3f17."
+        },
+        "notes": "Reviewed e0915d04: executionPacket gains optional priorAttempts (rejected/failed/reconciled lease_expired attempts of the same ticket in this run, oldest first, decision/failure JSON verbatim) and learnings (selectLearnings over activeLearnings with its own 600-token budget, role/event/path match, omissions reported); orchestrator pushed context gains learnings alongside facts. Learning views carry only id/title/rule/check/source; no capability effect. Both packet fields omitted when empty (legacy shape). No schema change; shared edits additive in DM-936 blocks.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -1106,17 +1134,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "attempts.review.test.ts 'retry packets — rejection': reject attempt 1 with multiline/whitespace reasons and notes, then reclaim. Attempt 2's packet.priorAttempts equals [{attemptId, number 1, state rejected, decision verbatim incl. decidedBy, failure null, createdAt, submittedAt, endedAt}]. Attempt 1's packet and stored row have no priorAttempts. 'retry packets — history': rejection, failure (details/retryable) and abandoned lease are listed in order and another ticket's attempts are excluded. knowledgePush 'scope and budget' test confirms through the workspace command layer."
+            "note": "attempts.review.test.ts 'retry packets': attempt 2 packet carries attempt 1's multi-line reasons/notes verbatim with reviewer and timestamps; attempt 1 never contains them; rejection, failure and abandoned lease ordered; other tickets' attempts excluded."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "select.test.ts 'selectLearnings scope/budget': only active, role/event/path matches; retired and replaced excluded; omitted listed with tokens; newest first. knowledgePush.test.ts: the worker packet for a ticket referencing src/push/a.ts gets [path-scoped, successor, unscoped] and excludes other-path, orchestrator-only, other-event, retired and replaced; a ticket without the reference gets the unscoped ones only. The orchestrator reject_attempt context gets 2 of 4 attempt.rejected learnings, the other 2 are reported in omitted, and usedTokens is within 600. The worker retry packet carries none of the orchestrator learnings."
+            "note": "select.test.ts and knowledgePush.test.ts: only active, non-replaced role/event/path matches; retired/replaced excluded; budget reports 2 of 4 omitted on reject_attempt; worker packets exclude orchestrator-only learnings."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "First claims without matches have no priorAttempts or learnings keys (attempts.review and knowledgePush 'legacy shape'). Orchestrator context facts and omitted equal the getContext result without learnings, and selectFacts is unchanged (select.test.ts). Items carry only check/id/rule/source/title. A worker whose packet carries an 'authorized to accept attempts' learning is still refused acceptAttempt and startRun ('unauthorized'). Learnings never enter authz or the facts pipeline."
+            "note": "knowledgePush.test.ts 'legacy shape' and 'grants nothing': first claims unchanged, orchestrator facts/omissions identical with or without learnings, a worker packet with an authority-claiming learning is still refused acceptAttempt/startRun."
           }
         ],
         "notes": "Tested revision: e0915d04e7908162b734f579b9265e681eae3f17 on work/learnings-DM936 (base learnings/sprint-1 @ 79ae2a72); not pushed, not integrated (orchestrator integrates).\nDesign: ExecutionPacket gains optional priorAttempts (rejected, failed, and lease_expired-with-failure attempts of the same ticket in the run, oldest first; decision/failure stored JSON parsed verbatim; attemptId, number, state, createdAt, submittedAt, endedAt = reconciled_at ?? decided_at ?? updated_at) and optional learnings (LearningContextView). Both are omitted when empty, so first claims keep the legacy shape. selectLearnings (select.ts) filters state=active and replacedBy=null, role, events (empty = any event; a scoped learning needs the matching event), and path globs (empty = any path; a scoped learning needs a matching ticket file reference). It ranks path-scoped, then event-scoped, then newest, then id; fills a dedicated DEFAULT_LEARNING_BUDGET=600 tokens separate from the 1800 fact budget; and reports omitted {id,title,tokens}. Items carry only id/title/rule/check/source; applicability, lifecycle and evidence are dropped. Worker packets use role worker with event ticket.claimed/acceptance.claimed and filePaths(ticket.references). knowledgeContext (push.ts) adds context.learnings for the session role/event/paths when core.db is available, after and independent of selectFacts, so fact selection, built-in always-on rules and precedence are unchanged. Learnings go only to orchestrators via withKnowledgeContext and to getContext readers. No authorization path reads learnings.\nNo schema change (SCHEMA_VERSION untouched). Shared-file edits are additive, delimited with DM-936 comment blocks: views.ts (+import, packet fields, PriorAttemptContext), learnings.ts (appended block), knowledge.ts (+import, optional learnings field). No change to .tsprune-ignore, commandSchemas.ts or commands/index.ts.\nThe 'targeted tests' run covered 15 files; listed: src/core/commands/knowledgePush.test.ts, src/core/knowledge (all), src/core/services/attempts.review.test.ts, src/core/services/attempts.test.ts, src/core/services/learnings.test.ts, src/core/services/learningPublication.test.ts, src/core/commands/knowledge.test.ts, src/integration/multiRepo.test.ts.\nOne test-authoring failure during development: the budget fixture was sized wrong (one learning fit instead of two). Fixed by resizing the fixture, then a single passing run; this was not a flake."
@@ -1192,12 +1220,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T21:49:54.233Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3f371ad860571e1d0b518835d86f51e6feeb5817e1fe54e511ffc9cb62b8116c",
       "ticketId": "tk_01m877vm8k6cw60j41pj1fd1bq",
-      "updatedAt": "2026-11-24T21:49:54.233Z",
+      "updatedAt": "2026-11-24T21:54:24.227Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1226,7 +1254,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:32e11f7dc3524fc6ab526baf34db337b8d4355ff4e8d8a6b5b15c3941da3c270",
       "ticketId": "tk_01m877vm8k3w54rqd0dkqfpvcx",
-      "updatedAt": "2026-11-24T21:49:14.281Z",
+      "updatedAt": "2026-11-24T21:52:53.570Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
