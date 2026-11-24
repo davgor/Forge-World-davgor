@@ -6579,23 +6579,153 @@
     },
     {
       "createdAt": "2026-11-24T12:03:55.163Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-24T12:16:26.718Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AgentChat.test.tsx exact two-card assertion, failed TodoWrite result identity and Bash Done/result identity; TaskUpdate absent. wide.png/narrow.png attached and inspected."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Selective commit contains only AgentChat.tsx, AgentChat.test.tsx and docs/architecture.md; ChatTranscript untouched."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Followed binding Fix5: no EpicAgentPanel edit. Parent supplied verified graph ordering DM808→798, DM809→827, DM827→808, DM826→798 and recorded future worker-thread filter rule in DM787 comment cm_01m86nsa6p5d374c5khzda15s0. No ticket-store edits."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "bfc3c07351cd4a2884a3eb63fac037d74ef28796",
+          "verification": "Main bg153 atbfc3c07351cd4a2884a3eb63fac037d74ef28796:30tests/2files passed once,2.35s. Independent reviewer inspected9c761531a53d0e9fb31f92463c72fc66b5089e83 diff, raw30-test/typecheck/targetedlint logs and both wide/narrow actual Electron images; no actionable findings. Worker typecheck reused; no type contracts changed."
+        },
+        "notes": "Independent c1-c3 review passed; exact remaining failedTodoWrite/Bash result identities checked, legacy ChatTranscript unchanged. Both images opened independently, localcomponentfixture limit retained. Initial incorrect display-label assertion and causal strengthened correction retained, no unchanged rerun accepted. Eight inherited deadcode findings remain failed; full sprint gate/deployment not run.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 49959,
+            "height": 1257,
+            "id": "im_01m86qhdsgpgntj5kfaafwssxf",
+            "label": "DM-803 wide filtered tool cards",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "41e710f285fe9aade3ad6cb5b63bc150dba1c573e8be6c7dae47ce1becaf1f3b",
+            "width": 1479
+          },
+          {
+            "bytes": 45342,
+            "height": 1200,
+            "id": "im_01m86qhqkm2pym79c1xwdbs1p5",
+            "label": "DM-803 narrow filtered tool cards",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "618f6c26d7388794ca2979ad737747ae40d54dee45563e82be25d85f08f4ad75",
+            "width": 720
+          }
+        ],
+        "checks": [
+          {
+            "detail": "29 passed, 1 failed: new test expected completed but existing UI correctly displays Done. Original raw output retained in original/. Corrected assertion to Done and additionally opened Bash to assert exact result identity.",
+            "name": "npx vitest run AgentChat.test.tsx todoPanelModel.test.ts --maxWorkers=2 (initial)",
+            "status": "failed"
+          },
+          {
+            "detail": "Final 30 tests passed in 2 files, 2.41s. Existing helper tests preserve denied/cancelled behavior.",
+            "name": "npx vitest run AgentChat.test.tsx todoPanelModel.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Node, web and fireguard TypeScript checks passed.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint AgentChat.tsx AgentChat.test.tsx exit 0.",
+            "name": "targeted lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Wide 986x838 and narrow 480x800 CSS viewports. Exact two cards, failed TodoWrite and done Bash; TodoCard precedes bounded composer; collapse/expand verified. Both images opened and inspected.",
+            "name": "Electron actual component capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Inherited eight findings from accepted DM-802 remain failed per parent; not rerun, no exports changed and no ignores added.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "full test, coverage, whole-tree lint, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AgentChat.test.tsx exact two-card assertion, failed TodoWrite result identity and Bash Done/result identity; TaskUpdate absent. wide.png/narrow.png attached and inspected."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Selective commit contains only AgentChat.tsx, AgentChat.test.tsx and docs/architecture.md; ChatTranscript untouched."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Followed binding Fix5: no EpicAgentPanel edit. Parent supplied verified graph ordering DM808→798, DM809→827, DM827→808, DM826→798 and recorded future worker-thread filter rule in DM787 comment cm_01m86nsa6p5d374c5khzda15s0. No ticket-store edits."
+          }
+        ],
+        "notes": "Tested/captured source revision 9c761531a53d0e9fb31f92463c72fc66b5089e83, base b0fd3e1e0fca609d032be5124b30e16656de299b. Capture uses repository Electron and actual AgentChat with FakeAgentChat in isolated temp profile, no substituted component behavior. Local component-fixture proof only: no backend/CLI/package claim. Both images show two readable cards, unchanged 4/7 To-dos with list-only scrolling, bounded composer and Stop, no overlap at either viewport. Native scale 1.5. DOM saved to initial-dom.html and observations.json. Initial failure was an incorrect new-test display label expectation, not a flake; causal correction strengthened result identity assertion. Parent owns independent image review/integration and host metrics. No new exports; inherited deadcode failure not waived."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86q1w4tfcwyr7fkf73h1n2t",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Token-free review packet, raw checks and inspected Electron captures",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm803/review.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Capture harness, original failure logs and final command manifests",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm803",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-803",
+        "changedFiles": [
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "9c761531a53d0e9fb31f92463c72fc66b5089e83"
+        ],
+        "summary": "Memoized withoutTodoCalls(state.items) at the AgentChat transcript boundary; preserves failed calls and unrelated tools. Added exact four-call regression and architecture note. No ChatTranscript or EpicAgentPanel edits."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-24T12:13:13.890Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ee165b6d4bfb0eae3e37504d4ac3b0fb63c1aa27656fb06557640341500b892a",
       "ticketId": "tk_01m7x2qsm388x3zefbhzjc384c",
-      "updatedAt": "2026-11-24T12:09:43.867Z",
+      "updatedAt": "2026-11-24T12:16:26.718Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
