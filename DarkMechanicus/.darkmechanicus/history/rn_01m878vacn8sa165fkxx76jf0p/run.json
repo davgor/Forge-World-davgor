@@ -599,8 +599,36 @@
     },
     {
       "createdAt": "2026-11-24T19:14:55.575Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T19:40:26.976Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningEvidence.test.ts: all seven evidence kinds present with run/sprint/revision/ticket/attempt/row-check/report provenance; test asserts every statement text exists verbatim in stored attempt/row-check/report data (no invented facts)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningEvidence.test.ts: byte-identical collection after clock advance; new row check flips the prior failure to standing=false and changes snapshot hash; new report revision replaces retro items; superseded attempts and pre-rerun failed row check show standing=false."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningEvidence.test.ts: all-accepted sprint with no report, a clean report, and null/missing retro each yield an empty schema-valid snapshot."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "d36d91667b50693e02890a6e5f1ee637ae72004f",
+          "verification": "Orchestrator on merge d36d9166: vitest learningEvidence + learnings + migrations 229/229 passed; npm run typecheck (3 projects) exit 0; oxlint on changed files exit 0; npm run deadcode exit 0 ('No new dead exports found'). Tested revision 5b51999d4ad76d08a18796330cbc88503a349c15."
+        },
+        "notes": "Reviewed 5b51999d: read-only collectLearningEvidence over pinned revision, sprint attempts/row checks and latest report revision; strict snapshot schema appended in a delimited section of learnings.ts (additive only); standing=false for superseded attempts, replaced row checks and older acceptance attempts; no clock reads, deterministic ordering and whole-snapshot hash; no migration. .tsprune-ignore gains 5 snapshot exports (consumed only from core, outside tsconfig.web). First attempt lease expired during long exploration (reconciled, abandoned, reclaimed).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -638,17 +666,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Test 'collects each kind ... verbatim' asserts that all 7 kinds are present and checks the full provenance of a rejected attempt. The other tests check provenance for row checks (row/checkNumber/rowCheckId), acceptance checks and reports (reportId/reportRevision). The 'nothing that is not stored' test asserts every statement text occurs in stored attempt, row check or report columns."
+            "note": "learningEvidence.test.ts: all seven evidence kinds present with run/sprint/revision/ticket/attempt/row-check/report provenance; test asserts every statement text exists verbatim in stored attempt/row-check/report data (no invented facts)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Covered by the stability tests. Collection is byte-identical after the clock advances 1h. Order is kind, then time, then id, with unique ids and hashes. A new row check flips the old failure to standing=false and changes the snapshot hash. A new report revision replaces the retro items, and only the latest revision's items appear (the superseded complaint is absent). The stale row check failure after the passing rerun has standing=false; superseded attempts and earlier acceptance-node attempts have standing=false."
+            "note": "learningEvidence.test.ts: byte-identical collection after clock advance; new row check flips the prior failure to standing=false and changes snapshot hash; new report revision replaces retro items; superseded attempts and pre-rerun failed row check show standing=false."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Empty and legacy tests: all-accepted with no report gives items [] and report null, schema-valid; sprint 2 is also empty. A clean report with only wentWell gives []. A retro:null report and a legacy report with no retro key give no retro items."
+            "note": "learningEvidence.test.ts: all-accepted sprint with no report, a clean report, and null/missing retro each yield an empty schema-valid snapshot."
           }
         ],
         "notes": "Collector: collectLearningEvidence(ctx,{runId,sprintId}) in src/core/services/learningEvidence.ts. It is read-only: it reads the run's pinned revision (runs.revision_id), the attempts of the sprint's tickets, the sprint's row checks, and only the latest sprint_reports revision. It needs no migration.\nKinds collected (all seven LEARNING_SOURCE_KINDS):\n- rejected_attempt: decision.reasons/notes plus the worker's own notes, unmet criteria and unpassed checks.\n- failed_attempt: failed attempts, and lease_expired attempts not yet reconciled.\n- reconciled_attempt: attempts with reconciled_at set.\n- failed_row_check: every unpassed row check; standing=false when a later check of the same row replaced it.\n- failed_acceptance_check: unpassed entries in the acceptance node's evidence.checks and its increment checks (standing only for the node's latest non-superseded attempt), plus unpassed checks in the latest report.\n- retro_went_poorly and retro_action.\nEach item has a stable sourceId (record id, plus field path/index for list entries) and full provenance (runId, sprintId, revisionId, ticketId/key, attemptId/number, rowCheckId/row/checkNumber, reportId/reportRevision). It also carries repositories (ticket.repo or increment.repo), safe changed-file paths, occurredAt from stored timestamps, statements quoted verbatim with their source field, contentHash, and a fingerprint over the kind plus NFKC/lowercase/whitespace-normalized statements for dedup. The collector never reads the clock. Items are sorted by kind order, then occurredAt, then sourceId, and the snapshot carries its own contentHash. A null or legacy-absent retro adds no items. A sprint with no negative evidence, or with no report, yields a valid empty snapshot.\nContract: additive, delimited section at the end of src/shared/domain/learnings.ts (strict zod learningEvidenceSnapshotSchema, LearningEvidenceItem, LearningSourceKind, LEARNING_EVIDENCE_KINDS). It reuses DM-926's LEARNING_SOURCE_KINDS and evidenceRef sourceId rule, and redefines nothing. Only core code consumes the new exports (outside tsconfig.web.json), so they are added to .tsprune-ignore with a comment. The collector does not consume the four DM-926 baselined constants, so those lines stay.\nProcess: the first attempt (at_01m87dfmrh4zesje5cb4xpp656) let its lease expire between heartbeats while code was being written. The orchestrator reconciled it and reclaimed; this attempt carries the same work.\nMerge note for orchestrator: DM-933 also edits learnings.ts. My section is appended after learningLinkProblems between the marker comments.\nLint note: the first targeted oxlint run flagged max-params and max-lines-per-function. I fixed them by restructuring (a param object, smaller describe blocks), with no rule relaxed. The final targeted oxlint is clean."
@@ -693,12 +721,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T19:35:01.411Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9f667f6215b27995313b9bf3c73ce28c4d3ed93d2d1a850ab03b5832d4a65a32",
       "ticketId": "tk_01m877tsc0gj44say49amhrjjt",
-      "updatedAt": "2026-11-24T19:35:01.411Z",
+      "updatedAt": "2026-11-24T19:40:26.976Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
