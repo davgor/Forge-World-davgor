@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T08:13:03.685Z",
+      "updatedAt": "2026-11-24T08:22:05.814Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -2602,7 +2602,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0de2ab45650b8c6a06b3394fec4bad9be0f7eab180a45565005a2757873449e1",
       "ticketId": "tk_01m7x2qsm352wnfbdp5rqbfbed",
-      "updatedAt": "2026-11-24T08:16:34.417Z",
+      "updatedAt": "2026-11-24T08:24:07.432Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -2617,21 +2617,104 @@
       "createdAt": "2026-11-24T08:07:02.608Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "7 tests passed on final source; original output in dm806-final-validation.txt.",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChanges.test.ts --maxWorkers=2 --reporter=verbose",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source exit 0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source exit 0 after causal complexity and nested-block refactors; initial failures preserved.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Only inherited exports: AgentTodoTask/AgentTodoPhase, AgentChatSnapshot, CALLSIGN_ROLES, AgentStatus/AgentTreeCounts, RAIL_TAB_ORDER/RailTabId. No new file findings; no ignores added.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Named tests counts two Edits and one Write; derives calls from both edit golden fixtures and supports MultiEdit; ignores failed, running, denied, cancelled, shell and malformed path calls. All pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Named includes nested helpers only in their worker scope and all threads in chat scope test passes, including out-of-order thread declarations and deeper helpers."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Named Windows normalization, POSIX boundaries/relative escapes/root folders, and project-less path tests all pass."
+          }
+        ],
+        "notes": "Tested source committed as 4c509b838dc39f21009e04e3da4384bebdff1cb8; subsequent documentation-only addition explains the derivation. Integration belongs to Main. No golden protocol fixtures changed. Inherited deadcode anticipated consumers per Main: AgentTodoTask/AgentTodoPhase → DM800 and translators; AgentChatSnapshot → DM777; CALLSIGN_ROLES → DM810 accepted after base; AgentStatus/AgentTreeCounts and RAIL_TAB_ORDER/RailTabId → DM787/DM797. These are anticipated consumers, not proof imports already exist. Final sprint gate must clear; no suppressions. FILE_TOOLS/agentChanges are planned downstream Changes-card inputs. No visible UI change or image criterion."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m869g4pgaedtrp93n5s77qdp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Changes derivation",
+            "location": "src/renderer/src/agentChat/agentChanges.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Seven named contract tests",
+            "location": "src/renderer/src/agentChat/agentChanges.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final original validation output",
+            "location": "local://dm806-final-validation.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Initial findings and causal corrections",
+            "location": "local://dm806-initial-validation.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-806",
+        "changedFiles": [
+          "src/renderer/src/agentChat/agentChanges.ts",
+          "src/renderer/src/agentChat/agentChanges.test.ts",
+          "docs/reports/agent-chat-protocols.md"
+        ],
+        "commits": [
+          "4c509b838dc39f21009e04e3da4384bebdff1cb8"
+        ],
+        "summary": "Implemented pure completed-file-tool Changes derivation, nested thread scope, normalized folder-relative paths, newest-tool dedupe/counts and seven named tests using golden fixture tool names. Documented inference and shell limitations. Initial deterministic lint errors causally fixed; final tests/typecheck/lint passed. Deadcode reports only inherited planned-consumer exports."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T08:21:18.126Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:916147e058b0f964377450c9ca742c2a5af4a4ed7287cfd00eda3dc52f13e04a",
       "ticketId": "tk_01m7x2qsm3zm4cxxvctkdsbp9q",
-      "updatedAt": "2026-11-24T08:13:38.158Z",
+      "updatedAt": "2026-11-24T08:21:18.126Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -2639,6 +2722,93 @@
         "label": "Acolyte:DM-806",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Only eligible inherited worker runtime; host does not expose independent model/effort selection. Small isolated ticket; child tooling verified at dd222eed integration base.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T08:23:52.355Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m86aeys3ch7nmwpgpt58ssgc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:90349aa0e34fa23bef6e48376094efd35530c0f20e8c258805c9376261fdeda7",
+      "ticketId": "tk_01m7x2qsm2e8bc3nkggcfvkddn",
+      "updatedAt": "2026-11-24T08:23:52.355Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-785",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible inherited runtime; independent model/effort switching unavailable. Child tools verified in isolated05cd0e85integration-base worktree; disjoint ticket ownership.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T08:24:07.212Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m86afd9c3gv2xyjs33a94k0a",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0f90f3a68e3d3d39fbf73888fcedc27693190ce362f0424ee44f46fcefe394eb",
+      "ticketId": "tk_01m7x2qsm3ptdtsxq1t0vg7kyj",
+      "updatedAt": "2026-11-24T08:24:07.212Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-801",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible inherited runtime; independent model/effort switching unavailable. Child tools verified in isolated05cd0e85integration-base worktree; disjoint ticket ownership.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T08:24:17.764Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m86afqk4pv44xvdewxybpx0a",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:66e7f5cebc5bdff01a157b2b40b64782286bcf1717069619e0ab09f8b1e0957a",
+      "ticketId": "tk_01m7x2qsm32majcrg1gbswvrx3",
+      "updatedAt": "2026-11-24T08:24:17.764Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-814",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible inherited runtime; independent model/effort switching unavailable. Child tools verified in isolated05cd0e85integration-base worktree; disjoint ticket ownership.",
         "sessionId": null
       }
     }
