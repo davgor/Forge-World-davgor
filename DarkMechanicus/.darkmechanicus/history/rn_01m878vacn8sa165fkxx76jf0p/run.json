@@ -1043,8 +1043,36 @@
     },
     {
       "createdAt": "2026-11-24T20:33:36.035Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T22:41:43.735Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "portable.learning.test.ts: active/retired/replaced learnings with history and source round-trip machine A to B with unchanged definition hashes and byte-identical rebuilt files; later retirement propagates."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "portable.learning.test.ts and learningImport.test.ts: cloned in-progress manifest recovered unchanged with no learning records/publications created; pending export flushes after restart; later manifest revision imports without activating anything."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningImport.test.ts: malformed JSON, hash mismatch, extra field, misnamed file, linked dir/file, junction, traversal, misplaced file, forged definition, divergent lifecycle, double-changed manifest and dangling replacement each rejected independently and surfaced in reconcile results; db-mode test settles outbox without files."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "68f86f186cc1f3b693f22b512c4001aae268aa9b",
+          "verification": "Orchestrator on merge 68f86f18 (DM-935+936+937 combined): vitest db, repo, outbox, learnings, learningPublication, learningEvidence, checkpointsLearning, checkpoints*, kanban, attempts.review, knowledge, knowledgePush, deletion, ids, shared/domain: 88 files 1937/1937 passed; npm run typecheck exit 0; npm run lint (whole tree) exit 0; npm run deadcode clean. Tested revision d29ee79d811d7fa74b536327fbf1ddf5e6c3896c."
+        },
+        "notes": "Reviewed d29ee79d: portable learnings/records/<lr>.json (definition+source+lifecycle+embedded history) and learnings/integrations/<li>.json manifests with strict hash-checked schemas; learningImport.ts follows kanbanImport strict scan/apply (links, junctions, traversal, misplaced files refused per-file; definitions immutable; lifecycle forward-only; divergent changes reported as conflicts keeping local); finalizer writes files in repo mode and refuses overwriting unimported foreign changes; db mode settles outbox without files; db-to-repo export includes learnings. v34 rebuilds outbox/sync_state for learning_record/learning_integration kinds preserving rows, indexes and outbox sequence. li id prefix and strict learningIntegrationManifestSchema (verified kc/ka prefixes exist). Merge with DM-937 conflicted on SCHEMA_VERSION/migration list and additive learnings.ts sections: resolved to SCHEMA_VERSION 34 with v33 (DM-937) then v34 (DM-935). Carried forward: whichever ticket starts integrations must enqueue the learning_integration outbox entry.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -1082,17 +1110,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "portable.learning.test.ts 'round-trips active, retired and replaced learnings...': A exports, B reconciles; getLearning views and histories are identical, definitionHash is unchanged and equals contentHash(definition), and B rebuilds byte-identical files. A retirement made after import carries over. migrationExport (db->repo) writes every learning and manifest."
+            "note": "portable.learning.test.ts: active/retired/replaced learnings with history and source round-trip machine A to B with unchanged definition hashes and byte-identical rebuilt files; later retirement propagates."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "portable.learning.test.ts: an in-progress manifest is exported and a clone recovers it identically, with no learning_records and no publications; restart flushes a pending integration entry; db mode keeps the integration after reconcile. learningImport.test.ts: a later manifest revision imports without creating any learning."
+            "note": "portable.learning.test.ts and learningImport.test.ts: cloned in-progress manifest recovered unchanged with no learning records/publications created; pending export flushes after restart; later manifest revision imports without activating anything."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "learningImport.test.ts covers, each rejected on its own while the rest import: malformed JSON; definition hash mismatch; extra field; mismatched file name; manifest hash mismatch; linked folder/file; hidden junction; traversal name; misplaced file/dir; forged definition; diverged lifecycle; concurrent manifest change; dangling replacement link. All appear in reconcile rejected. 'settles the same outbox entries without writing any learning file' (db mode): entries done, no files."
+            "note": "learningImport.test.ts: malformed JSON, hash mismatch, extra field, misnamed file, linked dir/file, junction, traversal, misplaced file, forged definition, divergent lifecycle, double-changed manifest and dangling replacement each rejected independently and surfaced in reconcile results; db-mode test settles outbox without files."
           }
         ],
         "notes": "Orchestrator-approved decisions: v34 migration owned by DM-935 (v33 reserved for DM-937; renumber at merge if v33 is unused); li id prefix and learningIntegrationManifestSchema defined here for later integration tickets. Design: a learning file embeds its append-only history (no separate per-event files), so a lifecycle change is one atomic file. Learning ids appear in reconcile imported as learning:<id> / learning_integration:<id>. The finalizer refuses to overwrite an unimported foreign change (conflict, entry waits), as Kanban cards do. Nothing on the base writes learning_integrations yet, so the manifest outbox entry must be enqueued by whichever ticket starts integrations."
@@ -1163,12 +1191,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T22:36:56.768Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
       "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
-      "updatedAt": "2026-11-24T22:36:56.768Z",
+      "updatedAt": "2026-11-24T22:41:43.735Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1618,6 +1646,37 @@
       "number": 3,
       "recordedBy": "dm CLI",
       "row": 3,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npx vitest run on 68f86f18 (DM-935, DM-936, DM-937 combined): db, repo, outbox, learnings, learningPublication, learningEvidence, checkpointsLearning, checkpoints*, kanban, attempts.review, knowledge, knowledgePush, deletion, ids, shared/domain: 88 files, 1937/1937 passed.",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, fireguard) on 68f86f18: exit 0.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint (whole tree) on 68f86f18: exit 0.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode on 68f86f18: No new dead exports found.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "68f86f186cc1f3b693f22b512c4001aae268aa9b",
+      "createdAt": "2026-11-24T22:41:55.397Z",
+      "id": "rk_01m87vj365qw8pv5rbbzf6ma05",
+      "number": 4,
+      "recordedBy": "dm CLI",
+      "row": 4,
       "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
     }
   ],
