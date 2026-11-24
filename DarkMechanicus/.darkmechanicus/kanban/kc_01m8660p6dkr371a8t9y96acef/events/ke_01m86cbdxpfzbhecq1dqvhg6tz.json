@@ -1,0 +1,136 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m866rzw90pkpw8f6w7p6mn1m",
+  "cardId": "kc_01m8660p6dkr371a8t9y96acef",
+  "createdAt": "2026-11-24T08:56:53.942Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m86cbdxpfzbhecq1dqvhg6tz",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "Integrated Windows CI npm run lint; no rules changed.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Integrated Windows build job ran all three pinned TypeScript configurations.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "Integrated CI passed all 10 app shards, the Fireguard unit shard and the test aggregate.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "Windows npm run coverage on d75a25d0: 883 files and 14,855 tests passed, 95.01% branches / 95% required; 97.76% statements, 97.47% functions, 98.45% lines.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "PR deadcode check passed on exact head d75a25d0.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "Integrated Windows CI production build passed, including built desktop delivery-standards exercise.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "Final CI Fireguard shard and aggregate grading passed on d75a25d0.",
+          "name": "fireguard",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "docs/architecture.md preserves exact Windows baseline envelopes: both commands exited 1 after about 22.4 seconds and four SQLITE_BUSY startup attempts after WAL setup. A held project writer blocks audited grant/session BEGIN IMMEDIATE before either read. The historical holder is unknown."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "projectContention.concurrent.test.ts gates real worker CLI processes on observed SQLITE_BUSY; validates populated reads, completed audits and one durable heartbeat/report with idempotent replay, live lease and stale or mismatched claim rejection."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Real Windows startup and audit-close contention share the same remaining deadline; persistent startup contention fails nonsecret with no write. Tests prove WAL-open handling, one durable report and JSON envelope, and the native fixed diagnostic without forwarding arbitrary stderr."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "Independent review cleared 047dea47 and the overlapping messaging integration at d75a25d0. Exact-integration CI and pinned Windows coverage are green. PR #88 squash-merged; the tested tree was verified identical to 0844fd2b on remote main. Human review not approved."
+        }
+      ],
+      "merge": {
+        "branch": "main",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/45356807445",
+        "commit": "0844fd2b1604fa89ebef62abedf87674974c9e4c",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/88"
+      },
+      "notes": "Tested PR head: d75a25d0281a530201085dcc008b0a89100e23d8; CI synthetic merge: 98eb10484358a3221c57d0341a663ca2cddf4052; verified identical tree: 1f8491b63fb7105b524485f2c8344e49fd619b5f; merged remote main: 0844fd2b1604fa89ebef62abedf87674974c9e4c. Current main incorporated DM-903 and DM-914 before merge; the overlapping messaging integration was independently re-reviewed, remote CI reran on that integration, and the pinned coverage check ran locally because the new main workflow removed it. Initial fixture TypeScript, coverage and mutation failures were corrected with meaningful tests and code changes, not rerun unchanged. Owned worktree and generated outputs were removed.",
+      "standardsRevision": 1
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Windows baseline and contention design",
+          "location": "docs/architecture.md",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Operating guidance for CLI busy responses",
+          "location": "docs/runbooks/mcp-setup.md",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Independent review of the corrected patch",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/88#issuecomment-7125817533",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Integrated PR CI",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/45356807445",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/dm-919-sqlite-contention",
+      "changedFiles": [
+        "docs/architecture.md",
+        "docs/runbooks/mcp-setup.md",
+        "resources/skitarii/extension/dmClient.ts",
+        "resources/skitarii/extension/dmDiagnostics.ts",
+        "resources/skitarii/extension/messaging.ts",
+        "src/cli/main.test.ts",
+        "src/cli/main.ts",
+        "src/cli/projectContention.concurrent.test.ts",
+        "src/core/db/database.test.ts",
+        "src/core/db/database.ts",
+        "src/core/workspace.ts",
+        "src/main/terminals/skitariiMessaging.test.ts"
+      ],
+      "commits": [
+        "935884db984b3fd57624d942084e3bf47e3df4d0",
+        "bf6e08cf5159797174fb07466638136c04ce7c1e",
+        "047dea47a6914728abf4539136f23ec9bbdd503b",
+        "d75a25d0281a530201085dcc008b0a89100e23d8",
+        "0844fd2b1604fa89ebef62abedf87674974c9e4c"
+      ],
+      "summary": "Preserved audited grants and fenced writes while bounding ordinary CLI SQLite contention to one 10-second window. Persistent contention now returns an actionable, nonsecret busy error. A busy session-audit close cannot turn a committed command into failure; native callers receive a separate fixed warning. Merged PR #88 and independently verified its tested tree on remote main."
+    }
+  }
+}
