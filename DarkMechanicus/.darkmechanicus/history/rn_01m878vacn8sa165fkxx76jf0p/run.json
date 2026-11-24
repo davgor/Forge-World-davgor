@@ -907,12 +907,148 @@
     },
     {
       "createdAt": "2026-11-24T19:49:41.191Z",
+      "decidedAt": "2026-11-24T20:32:29.740Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningPublication.test.ts: all five agent roles refused publish with no writes; desktop cannot stage; claimed/submitted/kicked-back cards refused; superseded attempt, wrong drafts hash, other card's attempt, non-learning card and second publication refused; empty drafts publish nothing successfully."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningPublication.test.ts: replay leaves all tables unchanged with one 'published' event; records keep source run/sprint/card/attempt; altered/missing hash, cross-run, cross-sprint, wrong kind, comment/attachment id and post-staging altered evidence refused; row-check and report evidence accepted."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 79ae2a72: vitest learningPublication, learnings, learningEvidence, migrations, domain/learnings, kanban services 382/382; npm run typecheck exit 0; oxlint changed .ts exit 0; deadcode clean. History searchable by card key, attempt id and evidence id (test)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "79ae2a729a7a7ac1f50c5818e217f4073451f7c5",
+          "verification": "Orchestrator on merge 79ae2a72: vitest 7 files 382/382 passed; npm run typecheck exit 0; oxlint on .ts changed since c65f6d4f exit 0; npm run deadcode 'No new dead exports found'. Tested revision fd04660d990a3bcc8ce8b7e37f5d608839151b73."
+        },
+        "notes": "Reviewed fd04660d: v32 learning_stagings (locked once published) + learning_publications (one per attempt/card, no update/delete); stageLearningDrafts requires kanban.report holder of the card's current attempt and validates every evidence ref against the card's own run/sprint snapshot by kind/sourceId/contentHash; publishApprovedLearningDrafts requires human-only kanban.review, accepted latest attempt, card lane done and exact staged drafts hash, re-validates evidence, writes first 'published' history entry, idempotent replay. Four learnings.ts helpers exported for reuse. Comment/attachment ownership is enforced by refusing any reference outside the card's run/sprint evidence (contract has no comment/attachment evidence kind). Carried forward: publication is not yet wired to card approval (DM-950/956 path) and no agent-facing staging command exists yet (DM-938).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "7 files, 339 tests passed in 2.7s (learningPublication.test.ts: 22 tests). No retries.",
+            "name": "npx vitest run learningPublication + learnings + learningEvidence + migrations + ledgerMigration + kanban attempts/cards tests",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, no findings",
+            "name": "changed-file lint (npx oxlint on 5 changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports; no .tsprune-ignore change needed (new learnings.ts exports are consumed by core; baselined shared learning exports are still core-only)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningPublication.test.ts: all five agent roles refused publish with no writes; desktop cannot stage; claimed/submitted/kicked-back cards refused; superseded attempt, wrong drafts hash, other card's attempt, non-learning card and second publication refused; empty drafts publish nothing successfully."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningPublication.test.ts: replay leaves all tables unchanged with one 'published' event; records keep source run/sprint/card/attempt; altered/missing hash, cross-run, cross-sprint, wrong kind, comment/attachment id and post-staging altered evidence refused; row-check and report evidence accepted."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 79ae2a72: vitest learningPublication, learnings, learningEvidence, migrations, domain/learnings, kanban services 382/382; npm run typecheck exit 0; oxlint changed .ts exit 0; deadcode clean. History searchable by card key, attempt id and evidence id (test)."
+          }
+        ],
+        "notes": "Design: comments and attachments are not learning evidence kinds in the accepted DM-926 contract, so 'comment/attachment ownership' is enforced by refusal: an evidence ref may only name an item of the card's own run+sprint snapshot. Publication reason text is 'Published from approved learning card <KEY>', so history is searchable by card key. The ticket's src/shared/domain/learningEvidence.ts is the snapshot section of src/shared/domain/learnings.ts; no new hash projection was introduced: refs compare against LearningEvidenceItem.contentHash as computed by collectLearningEvidence. SCHEMA_VERSION bumped to 32. Accepted v30/v31 untouched. learnings.ts now exports toLearningView/loadRow/appendHistory/retireRow for reuse (imported under learning-prefixed aliases). Tests seed sprint_learning_cards directly because no generator service writes it yet.\n\nDiscoveries:\n- title: Wire learning publication into Kanban card approval\n  reason: publishApprovedLearningDrafts is internal and not yet called from approveKanbanCard or the prepare/integrate/publish state machine; approving a learning card today publishes nothing until that later ticket calls it with the reviewed draftsHash.\n  ticket: DM-934\n- title: Agent-facing staging command not exposed\n  reason: stageLearningDrafts exists as a service (kanban.report + claim token) but no command/MCP schema exposes it; the card generation/worker flow ticket must add it.\n  ticket: DM-934"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87hpq67he8hkdmxtqmmba4q",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Publication service",
+            "location": "src/core/services/learningPublication.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Publication/provenance tests",
+            "location": "src/core/services/learningPublication.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "v32 migration",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM934",
+        "changedFiles": [
+          "src/core/db/migrations.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/services/learnings.ts",
+          "src/core/services/learningPublication.ts",
+          "src/core/services/learningPublication.test.ts"
+        ],
+        "commits": [
+          "fd04660d990a3bcc8ce8b7e37f5d608839151b73"
+        ],
+        "summary": "Internal staged-draft and approved-attempt learning publication with validated immutable provenance. v32 adds learning_stagings (one per attempt, frozen by trigger once published) and learning_publications (unique per attempt and per card, no update/delete). stageLearningDrafts: only the claim-token holder of a sprint learning card's latest live attempt (kanban.report) stages drafts; every evidence ref must be an item of that card's run+sprint snapshot (collectLearningEvidence) with the exact kind, sourceId and contentHash; cited items are stored verbatim. publishApprovedLearningDrafts: internal, human-only kanban.review; requires the card's accepted latest attempt in Done, the exact staged drafts hash, and re-validates the cited evidence against the current stored evidence; inserts records with source {run,sprint,card,attempt}, writes the first 'published' learning_events entry per record (and replaced/retire for staged replacements); same-attempt replay returns the first result with no writes; an empty draft list is a valid no-learning publication. No agent-facing command or MCP tool added."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "accepted",
+      "submittedAt": "2026-11-24T20:30:22.230Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c92902225afe42fcbdf48d828af1a4940559058d1b3016506b00b62b7eeff97f",
+      "ticketId": "tk_01m877vm7rp69akcs6dd85b3qc",
+      "updatedAt": "2026-11-24T20:32:29.740Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-934",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T20:33:36.035Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m87hpq67he8hkdmxtqmmba4q",
+      "id": "at_01m87m7493t9v0d3wx305ssw5y",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -921,16 +1057,74 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:c92902225afe42fcbdf48d828af1a4940559058d1b3016506b00b62b7eeff97f",
-      "ticketId": "tk_01m877vm7rp69akcs6dd85b3qc",
-      "updatedAt": "2026-11-24T19:50:41.569Z",
+      "ticketContentHash": "sha256:a68d78b7496b7dac1ce4cd7984ed46fda31a8a5d4a8f7f9b85eb49f01bba3608",
+      "ticketId": "tk_01m877vm8k13rre15vbh7wydx8",
+      "updatedAt": "2026-11-24T20:36:50.110Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
         "hostId": "skitarii-omp-davgo",
-        "label": "Acolyte:DM-934",
+        "label": "Acolyte:DM-935",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (only eligible model; ticket effort medium)",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T20:34:27.217Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87m8p8h5qbjt0t58kfc99mc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:3f371ad860571e1d0b518835d86f51e6feeb5817e1fe54e511ffc9cb62b8116c",
+      "ticketId": "tk_01m877vm8k6cw60j41pj1fd1bq",
+      "updatedAt": "2026-11-24T20:37:23.181Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-936",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T20:35:42.251Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m87mazhb791zznzqxxqwny03",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:32e11f7dc3524fc6ab526baf34db337b8d4355ff4e8d8a6b5b15c3941da3c270",
+      "ticketId": "tk_01m877vm8k3w54rqd0dkqfpvcx",
+      "updatedAt": "2026-11-24T20:38:02.022Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-937",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
         "sessionId": null
       }
     }
@@ -1002,6 +1196,37 @@
       "number": 2,
       "recordedBy": "dm CLI",
       "row": 2,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npx vitest run on 79ae2a72: learningPublication, learnings, learningEvidence, db/migrations, shared/domain/learnings, services/kanban: 7 files, 382/382 passed. Optional DM-930/DM-932 not dispatched (deferred by saved plan).",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, fireguard) on 79ae2a72: exit 0.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "oxlint on .ts changed since c65f6d4f: exit 0.",
+          "name": "lint (changed files)",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode on 79ae2a72: No new dead exports found.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "79ae2a729a7a7ac1f50c5818e217f4073451f7c5",
+      "createdAt": "2026-11-24T20:32:41.733Z",
+      "id": "rk_01m87m5f85qk0b0gb18b4s2vkb",
+      "number": 3,
+      "recordedBy": "dm CLI",
+      "row": 3,
       "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
     }
   ],
