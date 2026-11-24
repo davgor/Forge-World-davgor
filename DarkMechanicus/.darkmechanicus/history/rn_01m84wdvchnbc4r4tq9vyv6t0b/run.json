@@ -2573,7 +2573,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2a0c97e92af0db91e249944486d3bf1a6fa881c8fba82af7398ec2ed146740d2",
       "ticketId": "tk_01m7x2qsm20bdtbvkstdv1sxbv",
-      "updatedAt": "2026-11-24T09:42:40.210Z",
+      "updatedAt": "2026-11-24T09:57:05.514Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -3776,8 +3776,17 @@
     },
     {
       "createdAt": "2026-11-24T08:50:09.633Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T09:56:10.705Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent InquisitorDM773 traced all three defects in submitted2661865e0e290a201ae59cbd3517362dd07edd1d. No tests rerun to confirm. Preserve105-test evidence/initial failures, add targeted adversarial regressions and correct causal source paths before new submission. No integration or acceptance occurred.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1: ompReducer streaming suffix detection omits supported ka_ tokens and case-insensitive grant prefixes; split credentials can cross public deltas unmasked.",
+          "P2: correlated worker terminal errors lose threadId and deduplicate globally by text, misplacing/suppressing independent worker failures.",
+          "P2: ompFraming interleaved A0,B0,A1,B1 transfers lose rejection coverage and emit repeated errors instead of one bounded rejection."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -3898,12 +3907,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T09:45:05.019Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
       "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
-      "updatedAt": "2026-11-24T09:45:05.019Z",
+      "updatedAt": "2026-11-24T09:56:10.705Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -4354,21 +4363,190 @@
       "createdAt": "2026-11-24T09:35:07.863Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 48438,
+            "height": 1137,
+            "id": "im_01m86fm7p2a0189864mycjaq1m",
+            "label": "DM-786 agent-approval",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "344061889eca5fbeb4047edc370a9165717592ca5f730c89cc98583b50ad79bf",
+            "width": 1629
+          },
+          {
+            "bytes": 57643,
+            "height": 1137,
+            "id": "im_01m86fmqbhdnfsdmq0dm9sqd4c",
+            "label": "DM-786 agent-approval-named",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9b5e3f48e3373768f0cbded827f3f08c659d355a341a410713c76ea8beacb5ba",
+            "width": 1629
+          },
+          {
+            "bytes": 53319,
+            "height": 1137,
+            "id": "im_01m86fmyfeh2hmxvt8453d68tv",
+            "label": "DM-786 agent-approval-deciding",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2f8349e9e5920ab80a5a3912e36bc0d077b753de04dcd3cf40b380b99efc2a63",
+            "width": 1629
+          },
+          {
+            "bytes": 52918,
+            "height": 1017,
+            "id": "im_01m86fn52q7z6cjf0z58vyeqgr",
+            "label": "DM-786 agent-approval-narrow",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "37bc6c54f5dee084ca72ec9befeea073fdc7788328067ed1b83168b5438afe27",
+            "width": 624
+          },
+          {
+            "bytes": 44856,
+            "height": 1017,
+            "id": "im_01m86fncn3zvww5j4qgktdv96p",
+            "label": "DM-786 agent-question-narrow",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a29767423b0bd202f370f2429f53278c112c1641798db95d9458897b513be0b6",
+            "width": 624
+          },
+          {
+            "bytes": 34737,
+            "height": 1017,
+            "id": "im_01m86fnphx07shhys2aqnfp8m3",
+            "label": "DM-786 agent-stale-prompt",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ba973d11d84c57b3f90e4b2a1c4b142699784bd02915f109b04ee02b82bb450c",
+            "width": 624
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Corrected-source run:128/128 across PendingPromptCard, AgentChat, agentChatModel, shared agentChat and mcp/server tests; output dm786-corrected-NOGhtK/targeted.txt.",
+            "name": "npx vitest run <each test file touched> --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected-source node/web/fireguard typechecks exit0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected-source oxlint exit0; no suppressions.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Existing8lines: AgentChatLaunchSpec, AgentChatSnapshot, CALLSIGN_ROLES twice, AgentStatus, AgentTreeCounts, RAIL_TAB_ORDER, RailTabId. No newly added PendingPromptCard export finding; preserved original output, no unchanged rerun.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Original1/46failure was ambiguous global status selector (header idle plus prompt notice); corrected exact notice role assertion. Typecheck exposed missing planned stale_prompt domain code and invalid unavailable fixture code; authorized contract addition and operation_unavailable fixtures corrected causally.",
+            "name": "Original targeted tests and typecheck",
+            "status": "failed"
+          },
+          {
+            "detail": "Corrected harness exit0; six PNGs opened/inspected. DOM checks verify card above composer, no horizontal overflow, composer focus retained, enabled deciding options, exact whitespace-preserving text request and stale clear.",
+            "name": "Actual Electron component capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Absolute npm electron require returned executable path, app undefined on startup; capture hit90s bound. Corrected harness to builtin require(electron), same90s bound, removed ELECTRON_RUN_AS_NODE. Original error/timeout output preserved.",
+            "name": "Original Electron capture",
+            "status": "failed"
+          },
+          {
+            "detail": "Full sweep left to sprint acceptance node.",
+            "name": "npm test / npm run coverage / npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PendingPromptCard.test.tsx exact option IDs, supplied-only allow_chat, explicit text option, opaque choice IDs, verbatim whitespace and empty answers; actual Electron answer request recorded in observations.json."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "jsdom composer-arrival focus/Enter test, stale notice+card removal test, three replacement late-result cases and in-flight fencing pass. Actual capture confirms focused composer on arrival and stale prompt removed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Callsign/raw-label exclusion, Magos/unknown fallbacks, deciding enabled options and clipped inert escalation tested. Attached agent-approval.png im_01m86fm7p2a0189864mycjaq1m and agent-approval-named.png im_01m86fmqbhdnfsdmq0dm9sqd4c show dock above composer, options, exact Acolyte:DM-442 wants to run: npm test heading and reason. Four additional captures inspected."
+          }
+        ],
+        "notes": "Tested/captured source committed as a7836a26b3a62e968264a75751805593e4d12fe0. Prerequisites consumed separately: d9ac81cbbcab37e5da65f3b9e577924c121e43ad (bdc39ab schema),85fddb4418e62e2fd3b7c5a6a7d89ed2eae3de4a (ab04aa1c migration preserving all DM801 regression tests),03fac50954893a7c9d86564ebf27e7d81bb567d6 (16578b unknown-attribution scenario). Main should integrate feature commit only when equivalent prerequisites already present. Actual surface: repository AgentChat/PendingPromptCard plus real theme, isolated static esbuild Electron fixture/local FakeAgentChat; viewport1086x758 and416x678 CSSpx (PNGs1629x1137 and624x1017). Opened every PNG: clean readable heading/options/status, card immediately above composer, narrow wrapping without clipping/overlap, visible focused composer ring, stale notice replaces card. This is component proof, not released-app proof or backend session wiring. Backend DM779 remains responsible for held prompt lifecycle and actual stale_prompt production. Main owns independent image review and integration. Temporary capture source scripts removed, retained bundle/images/DOM observations/output. Usage is recorded by host; no estimates supplied.\nDiscoveries:\n- title: Resolve pending epic deadcode consumers at sprint acceptance\n  reason: npm run deadcode reports existing launch/contract/callsign/tree/rail exports listed in check output. Future lifecycle/tree/rail integration consumers must close these before full acceptance; no ignore-list changes made.\n  ticket: DM-786"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86ehe2qjk7k2wajk7hz3tmx",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Prompt implementation",
+            "location": "src/renderer/src/agentChat/PendingPromptCard.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Behavior regressions",
+            "location": "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Original failed checks",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm786-checks-empDV8",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Corrected source check outputs",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm786-corrected-NOGhtK",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Inspected captures, DOM observations and original/corrected capture output",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm786-visual",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-786",
+        "changedFiles": [
+          "docs/architecture.md",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "a7836a26b3a62e968264a75751805593e4d12fe0"
+        ],
+        "summary": "Implemented docked callsign-named approval/question cards, explicit text-option answers, bounded inert text, deciding/escalated states, synchronous answer-flight fencing, stale notices and replacement-prompt isolation without stealing composer focus. Added authorized stale_prompt domain code. Corrected-source tests/typecheck/lint passed; existing deadcode findings remain. Six actual Electron component captures inspected and attached (not full-app/package proof)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T09:56:54.050Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e5025e6aa5cdef427dc9b8fb25788858f1659c769790ef931e26cdeb15899952",
       "ticketId": "tk_01m7x2qsm2ar4qyf0f8k9knb67",
-      "updatedAt": "2026-11-24T09:43:38.012Z",
+      "updatedAt": "2026-11-24T09:56:54.050Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -4397,7 +4575,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e9a7649a40cbe1f241b56d962a4bc35ca6263c94f21938237d51833d908a781f",
       "ticketId": "tk_01m7x2qsm3gjr2z3c8ya514pjx",
-      "updatedAt": "2026-11-24T09:43:53.775Z",
+      "updatedAt": "2026-11-24T09:58:39.271Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -4405,6 +4583,35 @@
         "label": "Acolyte:DM-789",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Server-recommended only eligible model. Fixed host inherits model/effort, no independent setter. Actual worker-child preflight passed in isolated72487be4 worktree; preserved matching dependency junction. Targeted behavioral and actual Electron visual proof required.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T09:58:42.244Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m86fwka4kx62g7ys1nq0x40a",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
+      "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
+      "updatedAt": "2026-11-24T09:59:09.535Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-773",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Attempt1 rejected on independently traced secret-fragment disclosure and scoped-error/chunk quarantine defects. Recommended medium→high on only eligible inherited model; host exposes no independent effort setter. Same verified worker child tools/dependencies unchanged; preserve all original golden tests and failure history.",
         "sessionId": null
       }
     }
