@@ -121,21 +121,91 @@
       "createdAt": "2026-11-24T22:55:39.620Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "6 files, 149 tests passed, single run, fake timers and fake children only; no real DarkMechanicus.exe spawned against the live store.",
+            "name": "DM-965 ticket tests (npx vitest run skitariiProjectStandards, skitariiDmClient, worldMessaging, skitariiMessaging, worldDmClient, skitariiHumanWait)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard tsconfigs) clean.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 5 changed files: 0 errors (whole-tree lint left to the acceptance node).",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/terminals/skitariiProjectStandards.test.ts 'shares one get_project among 20 concurrent context events, and spawns none for a burst within 60 s': fake client resolving after 500 ms, 20 events -> run called once with ('get_project', {}, undefined, {lifetimeMs: 30000}) and 20 identical injections; a second burst at 59.999 s -> still 1 call; at 60 s -> exactly one refresh."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/terminals/skitariiDmClient.test.ts 'the DM client run: an absolute lifetime': fake child sent DM_WRITER_BUSY every 1 s; at 29.999 s not killed, at 30 s kill('SIGKILL') and settles {source:'client', code:'timeout'}. A parallel agent run without lifetime keeps renewing past 120 s and is killed only 60 s after contention stops (DM_RUN_LIMITS unchanged)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/terminals/skitariiProjectStandards.test.ts 'injects guidance under 10 minutes old when a refresh fails...': good read, then at 2 min a refresh returns process_failed -> the cached guidance is injected (old custom message replaced), not the failure notice; once the read is 10 min old a failing refresh injects the failure notice."
+          }
+        ],
+        "notes": "Decisions recorded in ticket comment cm_01m87ys631sg8pv5nkbjw2xt11. The existing harness test for save delivery now advances the extension's Date.now past the 60 s cache window between saves (the cache intentionally delays visibility of a standards save in a running chat by up to 60 s; revision notices still flow to claims). The single-flight and cache are per chat (per attachProjectStandards); world launches do not attach standards today, unchanged. Observed during this attempt: this very chat repeatedly received the 'could not read the current Delivery Standards' notice and DM calls returned 'busy' on the live store, the symptom this ticket addresses."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m87wb834fdhz0rx2wm4ejbce",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/perf-DM-965",
+        "changedFiles": [
+          "resources/skitarii/extension/projectStandards.ts",
+          "resources/skitarii/extension/dmClient.ts",
+          "resources/skitarii/extension/worldMessaging.ts",
+          "src/main/terminals/skitariiProjectStandards.test.ts",
+          "src/main/terminals/skitariiDmClient.test.ts"
+        ],
+        "commits": [
+          "8c282eb93d8b5482932c15fdd3aa96e69c159cb6"
+        ],
+        "summary": "projectStandards.ts: every context event shares one in-flight get_project; a successful read (including 'no approved standards') is reused for 60 s without spawning; a failed refresh injects the last successful guidance when under 10 minutes old, otherwise today's failure notice. not_initialized keeps today's no-injection behaviour. Injected text and message shape unchanged; authority still only from the pinned client. dmClient.ts: run() takes an optional 4th argument DmRunOptions { lifetimeMs } that starts a second, never-renewed timer; when it fires the child is SIGKILLed and the call settles with the existing 'timeout' code. Only the standards read passes it (30 s, STANDARDS_LIFETIME_MS); agent dm_call passes none, so DM_RUN_LIMITS and DM_WRITER_BUSY renewal behave exactly as before. worldMessaging.ts project wrapper forwards the new optional argument. No new error codes, capabilities, required arguments, locks, waits or retries."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T23:41:40.060Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:26cbb714abfb40e563282a23e83319509021712a9e5ca9b27bcbc19419d5dd8c",
       "ticketId": "tk_01m87qzajrx7txrxedvbjt17g8",
-      "updatedAt": "2026-11-24T23:35:55.200Z",
+      "updatedAt": "2026-11-24T23:41:40.060Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
