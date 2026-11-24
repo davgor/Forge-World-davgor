@@ -3585,8 +3585,19 @@
     },
     {
       "createdAt": "2026-11-24T08:49:52.836Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-24T10:01:19.858Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent InquisitorDM772 review of888ad544 identifies5owned correctness defects. Separate secret-prefix cross-check found Claude supports all shared-masker prefix forms; do not misattribute OMP P1. Original test-data corrections are justified but do not cover these defects. No source integration or acceptance. Parent will assign explicit ephemeral stream completion contract; no fake durable thinking items.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2: completed thinking blocks emit no compatible stream-retirement event; renderer retains indefinitely-working thinking bubbles.",
+          "P2: streamed tool starts and input_json_delta are dropped until final assistant frame; interruption can leave no visible cancelled tool.",
+          "P2: identical text in distinct single-block assistant frames is deduplicated by content instead of frame/block identity, losing valid content.",
+          "P2: malformed forwarded envelopes create persistent ghost threads before payload validation.",
+          "P2: malformed AskUserQuestion with absent/empty questions creates a permanently unanswerable pending card."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -3758,12 +3769,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T09:45:41.099Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d90c8440bfec37051e41275bf8ea122ccfce22c8124f9dca8b2b4960316cb139",
       "ticketId": "tk_01m7x2qsm24ybra8myksgzgwdj",
-      "updatedAt": "2026-11-24T09:45:41.099Z",
+      "updatedAt": "2026-11-24T10:01:19.858Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -4561,21 +4572,191 @@
       "createdAt": "2026-11-24T09:35:19.974Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 83254,
+            "height": 1257,
+            "id": "im_01m86g1gf37b0b35e8zz047cqv",
+            "label": "DM789 actual App folder GUI after record push",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "733f71e9c8b95c0e8e28fff5ba0f9f181ad32486f0e177310397207999018bb2",
+            "width": 1899
+          },
+          {
+            "bytes": 86632,
+            "height": 1257,
+            "id": "im_01m86g2ex6qks76z167pcz931y",
+            "label": "DM789 actual App 01-folder-terminal",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c472d8b7ec83b6f5a64d657fc84b027eb268210f625041ada232438c402c581e",
+            "width": 1899
+          },
+          {
+            "bytes": 86632,
+            "height": 1257,
+            "id": "im_01m86g3871fpq5spjgxa4es12f",
+            "label": "DM789 actual App 04-returned-terminal",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c472d8b7ec83b6f5a64d657fc84b027eb268210f625041ada232438c402c581e",
+            "width": 1899
+          },
+          {
+            "bytes": 92466,
+            "height": 1257,
+            "id": "im_01m86g3efs50h4z12batryvh32",
+            "label": "DM789 actual App 05-unsupported-refusal",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "df59ba0f7e2ffb259fb41c7a2c5b671c837fa6c6fc24b4c0c1762d135719457f",
+            "width": 1899
+          },
+          {
+            "bytes": 84269,
+            "height": 1257,
+            "id": "im_01m86g3pp0dxm82md5rkqhfqdb",
+            "label": "DM789 actual App 06-projectless-gui",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e96bd56c5dfc6ae5fb742b886448a87ad040891ae2b146c7676d23d85b446bd0",
+            "width": 1899
+          },
+          {
+            "bytes": 68888,
+            "height": 957,
+            "id": "im_01m86g3x0gt9bngzfa57qten5e",
+            "label": "DM789 actual App 07-projectless-narrow",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d962c997f92b770bdce8accb9926d648c1d4e2168c72b3e228a280e1cf68b510",
+            "width": 1179
+          },
+          {
+            "bytes": 74902,
+            "height": 957,
+            "id": "im_01m86g480z14t0tw2g464dbk03",
+            "label": "DM789 actual App 08-projectless-terminal",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ca20281456f3b9a93d5068c0ba5bfcc863359e3db22c3589e203fa94a2c38ae4",
+            "width": 1179
+          },
+          {
+            "bytes": 73790,
+            "height": 957,
+            "id": "im_01m86g4efzw42c569jg95gfq90",
+            "label": "DM789 actual App 09-legacy-unsupported",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "33efcdc6ea51ea30c83399702e37e6cfdef6486fa035800b0190624d5c4e8af6",
+            "width": 1179
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Final45 tests across3 files passed; final-targeted.txt. Initial8 assertion failures caused by wrong accessible label, plus test typing errors, corrected to real API. No flakes or unchanged reruns.",
+            "name": "npx vitest run src/renderer/src/app/ChatPane.test.tsx src/renderer/src/agents/NewChatFields.test.ts src/renderer/src/agentChat/useAgentChat.test.tsx --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Final typecheck passed all3 TS projects; final-typecheck.txt. Initial test-only type errors preserved in typecheck.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Final lint passed. Intermediate complexity11 failure corrected by extracting failedLoadState, then changed-source targeted/typecheck/lint verification; corrected-lint.txt retained.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No exports added or removed by DM789; accepted timing prerequisite exports belong to DM804.",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Actual App/ChatPane/AgentChat/TerminalPane and real xterm, local FakeDm boundary. Asserted push-only transitions, refusal notices, text send payload, retained fixture session ids, projectless and unsupported legacy behavior.9 PNGs opened and inspected. Harness import timeout and multi-character char-input failure were diagnosed and fixed; original logs retained.",
+            "name": "Actual App Electron capture and interaction",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to sprint acceptance node.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ChatPane.test.tsx tests folder and null folder GUI/terminal/legacy views; actual App screenshots01,03,06,07,08,09 show composer, terminal and narrow layout. Attached folder GUI im_01m86g1gf37b0b35e8zz047cqv and projectless im_01m86g3pp0dxm82md5rkqhfqdb."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ChatPane.test.tsx verifies both setSurface payloads, unchanged pane until record push, both refusal codes and usable GUI composer/status; useAgentChat regressions preserve live timing and exactly-once buffered deltas. Actual App interaction observes same transitions. Attached returned terminal im_01m86g3871fpq5spjgxa4es12f and unsupported notice im_01m86g3efs50h4z12batryvh32."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "NewChatFields.test.ts jsdom radio assertions select Skitarii with both signed in, Claude over terminal-only Codex when OMP unavailable, and preserve user choice through status refresh. Existing explicit folder-default and sign-in fallback assertions retained."
+          }
+        ],
+        "notes": "Visual inspection: all9 PNGs opened. Actual app theme and sidebar; GUI/Terminal controls readable, composer docked and visible, notices inline without replacing terminal. Viewports1266x838 and786x638 CSS pixels (Windows150% capture scaling). No document horizontal overflow observed; narrow terminal facts wrap cleanly. GUI does not autofocus; terminal retains existing focus behavior. Local fixture header version0.4.0 is FakeDm metadata, not installed-version proof. Images1,3-9 attached; busy PNG02 has uncertain add_attachment receipt (parsed response lacked id and failure body was not retained by my loop), so not claimed attached. Source capture corresponds to final committed source, static local bundle, not production build. Capture scaffolding retained as evidence; isolated profile has no credentials. First capture timed out due to requiring Electron by absolute package path (app undefined); fixed to builtin require(electron). Second capture failed because sendInputEvent char was given a multi-character string; fixed to insertText and recorded exact send assertion. No timeout growth or blind retries. Native dm_call args were dropped by transport; eval tool.dm_call with explicit args succeeded. Prerequisites consumed:63132a1a4fcf2fcf456e4ce004ee8ce7bde1942f,85b8f555d6d2f4c22b1fdcc9234c840f0adacfec,a9180a2b (scenario attribution),dc22831fb925a0af314a62b83bec37df84633759 (accepted DM804 timing); conflicts preserved DM801 regressions and explicit attribution. Integrate only final DM789 commit onto accepted prerequisites. Main confirmed end-to-end main-created GUI defaults and real ownership/IPC proof remain DM780/781/782, not claimed here. No independent model/auth calls. Usage is host-measured by orchestrator."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m86ehsx6078yqdv7gxsfj4ma",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Renderer surface regression tests",
+            "location": "src/renderer/src/app/ChatPane.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Verbatim gate outputs including diagnosed failures",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm789-checks-Jy5gBv",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Actual App Electron screenshots, observations and capture source",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm789-capture",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-789",
+        "changedFiles": [
+          "docs/design/chat-shells.md",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agents/ChatHeader.tsx",
+          "src/renderer/src/agents/NewChatFields.test.ts",
+          "src/renderer/src/agents/NewChatFields.tsx",
+          "src/renderer/src/agents/TerminalPane.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/app/ChatPane.test.tsx"
+        ],
+        "commits": [
+          "ce5ef1b8533f489af29e1160654bc6789fa227a7"
+        ],
+        "summary": "Implemented DM789 renderer surface selection and signed-in default picker. Folder/project-less GUI records use AgentChat; terminal/legacy records retain TerminalPane with GUI toggle only for supported registered kinds. Switches wait for chats_changed. Refusals stay inline and preserve usable GUI state, receipt timing, turn count and buffered deltas. Explicit agent selections remain unchanged. Tested source is ce5ef1b8533f489af29e1160654bc6789fa227a7. Backend creation, stop/revoke/resume and IPC wiring remain DM780/781/782 responsibilities; local fixtures are not production process or packaged proof."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T10:05:49.674Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e9a7649a40cbe1f241b56d962a4bc35ca6263c94f21938237d51833d908a781f",
       "ticketId": "tk_01m7x2qsm3gjr2z3c8ya514pjx",
-      "updatedAt": "2026-11-24T09:58:39.271Z",
+      "updatedAt": "2026-11-24T10:05:49.674Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "low",
@@ -4604,7 +4785,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d9398dd026be17aa316be87df8d2ae00420dceb153cb29991ceb6d1d0d73be67",
       "ticketId": "tk_01m7x2qsm2rasj8zxwz583s9xm",
-      "updatedAt": "2026-11-24T09:59:09.535Z",
+      "updatedAt": "2026-11-24T10:04:00.273Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "high",
