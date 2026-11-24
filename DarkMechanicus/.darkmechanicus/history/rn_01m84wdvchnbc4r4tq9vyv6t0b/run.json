@@ -1328,21 +1328,124 @@
       "createdAt": "2026-11-24T07:20:45.238Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Corrected-source run: 6 files, 148 tests passed, --maxWorkers=2 (1.71s). agentChatLaunch, pickChatAgent, terminalEnv, terminalLaunchSpec, terminalLoginSpec, claudeExecutable. Initial run had two deterministic picker test-table defects, corrected before this run.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected-source run exit 0, all three tsconfig projects. Initial run found picker test-row typing and a missing orchestratesRun test option; both corrected.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Corrected-source run exit 0. Initial complexity/describe-length findings corrected by named launch-policy helpers and focused test groups.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected future-consumer export AgentChatLaunchSpec (DM-777 session/process pipeline), plus existing predecessor findings: AgentTodoTask, AgentTodoPhase, AgentChatSnapshot, CALLSIGN_ROLES, AgentStatus, AgentTreeCounts, RAIL_TAB_ORDER, RailTabId. No ignore changes; no rerun.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; targeted suite run.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatLaunch.test.ts exact eight-case win32/darwin fresh/resume argv matrix, real session-probe fixtures, env-only grant assertions, forbidden-flag checks, shared settings path/content and memory-hook parity tests; all passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "pickChatAgent.test.ts: nine passing cases for signed-in omp priority, absent/signed-out omp fallback to Claude, GUI priority/order, codex terminal fallback, and null for absent/signed-out/unknown/unchecked auth."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Exact launch matrix checks firstMessage and no kickoff in argv; literal option-like first prompt is separate, with no replay after resume/kickoffSent/submitted/uncertain delivery."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Both fresh and resumed Claude argv assertions include --forward-subagent-text immediately after --include-partial-messages; tests passed."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Exported canonical windowsAgentProgram(agent, env, platform, shimFs?) and reused it in terminal and GUI launch. Windows tests prove node.exe/script following, Path fallback, and SHIM_HELP refusal without shell. Arbiter-env clause belongs to the arbiter launch ticket, not this ticket."
+          }
+        ],
+        "notes": "Input contract for DM-777: agentChatLaunch takes chat: ChatRecord & {sessionStarted:boolean; kickoffSent:boolean}, agent:AgentView, folder, grant:DarkMechanicusCli, paths:TerminalFiles, platform, env, newSessionId, kickoff; optional reach/repairCheckout/shimFs. Main prepares paths with existing writeTerminalFiles/writeClaudeSettings/writeOmpFiles and validates folder. Main computes Claude sessionStarted with claudeSessionExists; for OMP it copies ompSessionId(paths.omp.sessionDir) to chat.sessionId and sets sessionStarted from non-null. Do not accept these facts from renderer. This pure-builder boundary was explicitly approved by Main. instructionsTextFor exported for common instruction preparation.\nNo process/UI changed: no visual evidence applicable. Settings equality is not proof the memory hook executes in Claude -p mode; documentation explicitly leaves runtime execution unverified here.\nInitial deterministic test/type/lint failures are retained above; changed source was then verified once. No flakes/timeouts or unchanged retries. Deadcode findings remain reported failed as required for downstream epic exports.\nSelective-commit CRLF attribution for claudeExecutable.ts was resolved by normalized HEAD/worktree comparison proving only the SHIM_HELP export change; entire owned path selected. Dependencies remained read-only. Host/orchestrator captures actual usage metrics."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m866vcdpf0a2z6tgypehehhw",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Headless launch implementation and tests",
+            "location": "src/main/agentChat/agentChatLaunch.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Default agent picker and tests",
+            "location": "src/shared/agents/pickChatAgent.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Launch input preparation and trust documentation",
+            "location": "docs/design/chat-shells.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-774",
+        "changedFiles": [
+          "docs/design/chat-shells.md",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/terminals/claudeExecutable.ts",
+          "src/main/terminals/terminalEnv.test.ts",
+          "src/main/terminals/terminalEnv.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/shared/agents/pickChatAgent.test.ts",
+          "src/shared/agents/pickChatAgent.ts"
+        ],
+        "commits": [
+          "091a22c1d17e404a2eda612bf18cc25019e200bd"
+        ],
+        "summary": "Implemented pure main-owned GUI launch specs for Claude stream-json and OMP rpc-ui, shared headless environment and canonical Windows program resolution, settings/instructions reuse, kickoff isolation, and signed-in default-agent selection. Tested revision 091a22c1d17e404a2eda612bf18cc25019e200bd; integration remains the orchestrator responsibility."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-24T07:45:31.889Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1300a73f8f2e41e8e12ccbc1619590314f309389d8f17c8b01d6d97915106936",
       "ticketId": "tk_01m7x2qsm24yea73ddywbtsxcc",
-      "updatedAt": "2026-11-24T07:35:03.251Z",
+      "updatedAt": "2026-11-24T07:45:31.889Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -1528,7 +1631,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:48791a7aa9d353548174d97c36cef24d23bb864ddfd15e5094cafcea63812863",
       "ticketId": "tk_01m7x2qsm395v7k11ms7mtyy6c",
-      "updatedAt": "2026-11-24T07:36:19.924Z",
+      "updatedAt": "2026-11-24T07:43:38.296Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": "medium",
@@ -1657,6 +1760,35 @@
         "label": "Acolyte:DM-810 Parse subagent labels into whitelisted callsigns and resolve callsigns from records",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Recommended eligible fixed model; host cannot independently select worker effort. Actual child Node/npm/Git, Electron resolution and identical lock verified in assigned isolated worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-24T07:45:27.993Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m8688mdsm37zvcdsj61jvm2g",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzrhf0jcx9b7cka77fnt4",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:97b20ffe955783a7e505046c94fbd27e0d30e72cba33ffb3f200bf95185d45ce",
+      "ticketId": "tk_01m7x2qsm2ssa23tph8wede05m",
+      "updatedAt": "2026-11-24T07:45:43.528Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-769 Corrective verification",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Recommended higher effort on fixed inherited model (host cannot select effort independently). Preserve existing scoped correction; parent owns all DM reporting/heartbeats to avoid native argument-loss/lease failure. Previously verified child tooling and matching dependency junction unchanged in owned worktree.",
         "sessionId": null
       }
     }
