@@ -12187,8 +12187,30 @@
     },
     {
       "createdAt": "2026-11-25T19:10:51.740Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T19:46:27.644Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM822: per-event toggles and the focus setting (notifier.ts:17-25, focus check :147), 10-minute dedupe with eviction and a 500-key cap (:84-99), silent = !sound (:130). Tests notifier.test.ts:62, :73, :92, :107 (10 min minus 1 ms vs exactly 10 min), :122, :132, :192."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Click: restore if minimized, show, focus, then push notifications:navigate once (notifier.ts:103-110; tests :155, :168 use the real sendToWindows). Held in the live Set until click/close/failed, disposed safely (:132-139, :157-161; test :177). Control characters replaced, secrets masked, title and body clipped (:77-81; test :140). Native toast appearance and a real click are left to the sprint packaged-journey deploymentVerification; no criterion requires an image."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "adce98633cccd476d78d2853207900e44ebcc5d7",
+          "verification": "Squash of work/dm-822-r1 e42159e8..8529345d onto accepted DM-797 0ddc9c37 with no conflicts. All 3 paths are identical to the candidate ignoring EOL; their blobs are stored CRLF, already tracked for renormalization before the sprint landing (cm_01m89nr6jbsps4aj4s3qtd7qg8). Main ran on the clean integrated HEAD: src/main/notify, src/renderer/src/agentTree and appSettings, 5 files and 91 tests passed on the first run (maxWorkers=2); node, web and fireguard tsc all exit 0. Worker evidence on 8529345d: 15/15, tsc x3, lint 0/0; deadcode shows exactly 4 new findings, all notifications.ts exports consumed by DM-823/DM-824 per the revision 9 ticket text."
+        },
+        "notes": "Tested revision 8529345d; integrated revision adce9863. Earlier attempt at_01m89yz4 expired during a DM slowdown and was abandoned. Retro: the 4 notifications.ts deadcode entries must be consumed by DM-823/DM-824 before the sprint gate; native toast and click-to-land proof belongs in the packaged journey; held() is a deliberate test seam; DM-823 review must confirm preload drops invalid navigate pushes.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -12231,12 +12253,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "notifier.test.ts on 8529345d: 'gates each kind by its own event toggle' (every NOTIFICATION_EVENTS kind off -> skip event_off, others show), 'skips while focused only when whenFocused is skip', 'shows nothing for a kind whose toggle is off and shows the others', 'shows nothing while a window is focused with skip, and shows with notify', 'treats a destroyed focused window as unfocused', 'shows a key once within 10 minutes and again after' (10min-1ms suppressed, other key shows, at 10min shows again), 'holds at most 500 keys, forgetting the oldest first', 'sets silent from the sound setting' ([false,true]), 'shows nothing on an unsupported platform and logs it once'. Fake Notification class + fake windows."
+            "note": "InquisitorDM822: per-event toggles and the focus setting (notifier.ts:17-25, focus check :147), 10-minute dedupe with eviction and a 500-key cap (:84-99), silent = !sound (:130). Tests notifier.test.ts:62, :73, :92, :107 (10 min minus 1 ms vs exactly 10 min), :122, :132, :192."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "notifier.test.ts on 8529345d: 'on click restores the minimized window, shows and focuses it, then pushes the exact target to it' (calls restore,show,focus,send on the first non-destroyed window only; webContents.send called exactly once with ('notifications:navigate', target) via the real sendToWindows), 'does not restore a window that is not minimized', 'holds each live notification until its click, close or failure' (held 3->2->1->0), 'masks a planted grant token, drops control characters and clips title and body' (dmg_ token -> [grant token masked], no \\p{Cc}, title 64 chars, body 180 chars with ellipsis), 'after dispose ...'. No native-toast screenshot: see notes."
+            "note": "Click: restore if minimized, show, focus, then push notifications:navigate once (notifier.ts:103-110; tests :155, :168 use the real sendToWindows). Held in the live Set until click/close/failed, disposed safely (:132-139, :157-161; test :177). Control characters replaced, secrets masked, title and body clipped (:77-81; test :140). Native toast appearance and a real click are left to the sprint packaged-journey deploymentVerification; no criterion requires an image."
           }
         ],
         "notes": "Native toast evidence gap (no attachment). Bundled notifier.ts/chatIpc.ts from b6874699 with esbuild into a throwaway %TEMP% harness and ran node_modules/electron/dist/electron.exe 42.11.18 (ELECTRON_RUN_AS_NODE unset, isolated --user-data-dir, AUMID com.davgor.darkmechanicus.dm822evidence) with the real Electron Notification and BrowserWindow.getAllWindows: Notification.isSupported()=true; two notify calls with one key -> held()=1 (one toast constructed); in the second run held() went to 0 within ~8 s, so Windows delivered close or failed and the release path ran (which of the two was not logged). Capture attempts: Electron desktopCapturer.getSources({types:['screen']}) returned a 0x0 thumbnail; PowerShell System.Drawing CopyFromScreen of the VirtualScreen (1707x1067) produced an all-white image while the toast was live. The agent host session apparently cannot capture the interactive desktop, so the toast's on-screen appearance and a real click are unverified here; left for the packaged-app journey at the sprint deliveryVerification. Harness deleted after the run (not in the repo).\nAttempt history: first claim at_01m89yz43rf39mz0n9j57re6fq expired while a get_epic call hung ~14 min; Main re-claimed as this attempt. Plan data was then read from the rv_01m8998v snapshot file.\nDeadcode consumers (rv_01m8998vazv4mdf8ntqx94nmec): DM-823 'Wire OS notifications into the app': 'startDesktopBridge ... creates the notifier (s1-notifier) with Electron's Notification, BrowserWindow.getAllWindows and appSettings.notifications' (createNotifier), '**notifications:raise handler.** Register it in a new src/main/notify/notifyIpc.ts ... Validate the request strictly' (notificationRaiseSchema, NOTIFICATION_CHANNELS.raise), 'onNavigate validates each push with navigateTargetSchema and drops invalid ones' (navigateTargetSchema, NavigateTarget, NOTIFICATION_CHANNELS.navigate), 'clicks reach the renderer as notifications:navigate'. DM-824: 'the renderer calls window.dm.notifications.raise({folder, kind, epicId, runId})' (notificationRaiseSchema shape).\nDesign choices for review: unsupported logs once per notifier, not per event; control characters become a space (then trimmed) rather than being deleted, so words on separate lines stay apart; dedupe keys are recorded only when a notification is actually shown (a skipped focused/off event does not suppress a later show).\nToolchain note: bash PATH prepends did not make node/npm resolvable for child cmd.exe; checks were run with the Windows Path key prepended via Python subprocess, and ELECTRON_RUN_AS_NODE=1 is set in this host's environment and had to be unset to launch Electron.\nDiscoveries:\n- title: Make the agent host able to capture native Windows toasts for evidence\n  reason: On omp-windows-agent-gui, desktopCapturer returned a 0x0 screen thumbnail and GDI CopyFromScreen returned an all-white frame while a real Electron toast was live (DM-822 harness), so no worker can attach native-notification screenshots; the S1 deploymentVerification asks to inspect notification landing.\n  ticket: DM-822"
@@ -12287,12 +12309,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T19:25:45.145Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cbdcb004fe5e5a6529850bf304d4e80a2a58ab11ddf84b3640a1893409a6c82a",
       "ticketId": "tk_01m7x2qsm3st6br8ndseha9n2j",
-      "updatedAt": "2026-11-25T19:25:45.145Z",
+      "updatedAt": "2026-11-25T19:46:27.644Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12476,7 +12498,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:694aa52c62ee28c6cf5977ba42b77c97632dea6f3066ee19367fbec67cf42686",
       "ticketId": "tk_01m7x2qsm3fsak0pz6wfbrw1zk",
-      "updatedAt": "2026-11-25T19:42:35.775Z",
+      "updatedAt": "2026-11-25T19:43:45.403Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
