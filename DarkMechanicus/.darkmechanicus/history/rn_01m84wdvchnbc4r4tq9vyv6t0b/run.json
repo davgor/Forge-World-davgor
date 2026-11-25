@@ -11265,8 +11265,16 @@
     },
     {
       "createdAt": "2026-11-25T15:41:30.101Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T17:43:50.732Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM812 verified c2 and c3 and the Fix 8/21/22 implementations on be0194c4. The core claim read writes nothing, forged/other-run/superseded/expired tokens do not bind, and the token never reaches storage or pushes. Evidence is honest: the typecheck env failure is an invocation failure, earlier failures were real fixes, and attempts.test at 3db8c82f still covers be0194c4. Rejected for the P1 arbitration fence and the P2 deadcode swap caused by this diff. Keep be0194c4 as the base and all evidence.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 pendingPrompts.ts:35-39: restamp replaces this.current with a new object ({...this.current, callsign}), but decide (:80) and escalate (:67) act only when this.current === the object captured when arbitration started. Any callsign that resolves while the arbiter is deciding (the normal late claim-check / ticket-key path) silently drops the verdict and the escalation, leaving the prompt on 'The Magos is deciding…' with no notification. Fence on the arbitration handle plus prompt id (or keep the captured reference current), and add a pendingPrompts.test.ts case where a restamp happens mid-decision and the verdict and the escalation path are both still applied.",
+          "P2 deadcode: this diff causes the swap (+activityBindings.ts ActivityBinding, -chatStore.ts nodeChatStoreFs) through the new createActivityBindings import in agentChatRig.ts:10 and the ticket-required type import in agentChatSessions.ts:9, both reachable from the renderer integration test. Main decision: keep the required ActivityBindings dependency type, and give ActivityBinding a real consumer in the web program by typing the binding built in claim() as ActivityBinding (imported in agentChatSessions.ts). Keep the rig's runtime createActivityBindings import out of modules the renderer integration test loads if that is needed. Target: deadcode equals the f0c68197 set or that set minus entries that become genuinely consumed, with no new findings, and no .tsprune-ignore changes."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -11414,12 +11422,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T17:07:49.702Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
       "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
-      "updatedAt": "2026-11-25T17:07:49.702Z",
+      "updatedAt": "2026-11-25T17:43:50.732Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11726,6 +11734,35 @@
         "label": "AcolyteDM817",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: preserve DomainError codes across the settings IPC boundary with CommandResult, plus architecture docs. Same Opus worker and worktree dm-817-r1 on 14a2507b; toolchain already verified. Host exposes no effort selector, so effort is omitted.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T17:44:15.622Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m89wxs064ynsc2v71cmhx63v",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
+      "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
+      "updatedAt": "2026-11-25T17:45:01.846Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM812",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: fence pending-prompt arbitration on handle/prompt id so a mid-decision restamp cannot drop the verdict, and give ActivityBinding a real consumer so the deadcode set returns to baseline. Same Opus worker and worktree dm-812-r1 on be0194c4; toolchain already verified. Host exposes no effort selector, so effort is omitted.",
         "sessionId": null
       }
     }
