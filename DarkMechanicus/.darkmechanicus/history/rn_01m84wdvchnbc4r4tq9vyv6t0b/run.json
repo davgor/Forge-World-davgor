@@ -9960,8 +9960,16 @@
     },
     {
       "createdAt": "2026-11-25T10:55:35.518Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T12:00:01.122Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Re-review by InquisitorDM780 confirmed all three revision-8 findings fixed and c1-c3 met on 63cc1deb, with GUI evidence 82/82 on 3cb2d5d0 (the skipped rerun was justified), terminal+records 80/80, typecheck and lint passing on 63cc1deb, and deadcode failing on inherited findings only. Rejected for the repair-chat bypass (same class as Forge) plus a cheap P3 guard. Recorded limit, not a defect here: killPtyTree caching on POSIX and endLeftovers on Windows decide real retry outcomes; the tests inject killTree.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 agentChatSessions.ts:555-557: assertGuiCapable guards forgeSetup but not tooling-repair chats. A claude/omp repair chat (created in toolingRecovery.ts:130) can be switched to gui and auto-started, and runStart never calls assertRecoveryLaunch. That bypasses the live-caller-handoff refusal and the code-checkout directory the terminal path enforces (toolingRecoveryDesktop.ts:46-50, terminalSessions.ts:1061-1068). Refuse chats with repairIncidentId as unsupported, exactly like forgeSetup.",
+          "P3 terminalSessions.ts:1554-1563: a confirmed terminal->gui switch persists gui after stopping only the current owner, while an earlier fenced owner keeps terminalLive true; every GUI start then returns busy_elsewhere. After the stop, refuse to persist (surface unchanged, no push) while terminalLive is still true, or retry the chat's other fenced owners first."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -10138,12 +10146,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m895fja6jqfrz3d7yaw7we5k",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T11:44:18.665Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7ad8ad09f95b181c5e8ec5bdda6d51e3bcad810205c17146a2acede80c74fd3a",
       "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0",
-      "updatedAt": "2026-11-25T11:44:18.665Z",
+      "updatedAt": "2026-11-25T12:00:01.122Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -10983,7 +10991,7 @@
       "submittedBy": "dm CLI"
     }
   ],
-  "revisionId": "rv_01m895fja6jqfrz3d7yaw7we5k",
+  "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
   "rowChecks": [
     {
       "checks": [
@@ -11121,5 +11129,5 @@
   "skillVersion": "1.15.0",
   "startedAt": "2026-11-23T19:02:44.081Z",
   "state": "running",
-  "updatedAt": "2026-11-25T10:54:58.202Z"
+  "updatedAt": "2026-11-25T12:01:12.565Z"
 }
