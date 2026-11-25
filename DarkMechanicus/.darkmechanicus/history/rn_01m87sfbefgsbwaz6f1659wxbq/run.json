@@ -945,7 +945,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T05:02:14.983Z",
+      "updatedAt": "2026-11-25T05:19:24.985Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -958,8 +958,18 @@
     },
     {
       "createdAt": "2026-11-24T23:57:33.277Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T05:20:29.131Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent review (full text saved for the next attempt). Met as-is: the 15-boundary crash matrix, pointer-last order, unimported-record protection, transfer hold recheck, v30 migration, explicit flush ignoring backoff, and the temp read-back. Keep those. Minor follow-ups: sweep orphaned local/staging temps if trivial, otherwise list as a discovery. The 15/30/60/120/240/300 doubling schedule is accepted as 'capped at 5 min'. Integrated targeted run on the merged tree was 375/375 + typecheck; failing tests are not the issue.",
+        "outcome": "rejected",
+        "reasons": [
+          "Correctness (blocker): after a failed commit, exportEntry restores the renamed files OUTSIDE the write lock (finalizer.ts:1002-1012, after db.tx rolled back). A second process can commit the same pending entry in that gap, and the restore then overwrites its committed export, leaving old state plus a new pointer while sync_state holds the new hash. Restore inside the transaction (try/catch around putInPlace + completeEntry inside the db.tx callback); restore outside only when COMMIT itself fails. Add a test that interleaves a second connection.",
+          "Lock hold (c2/c4 risk): plan saves take BEGIN IMMEDIATE twice and re-run the whole export and save hook under the lock (planChanges finalizer.ts:941-958 preview; exportEntry 990-998), including zod parses, FTS reindex, prettyJson of multi-MB snapshots, and re-hashing attachments (up to 20 x 10 MiB). Under 250 ms on the 10,000 fixture is unproven and likely missed. The commit must check, not recompute: entry still pending at the same generation, rows unchanged (cheap stamp/hash compare), on-disk hashes allowed by the intent, then rename and record. Attachment hashing belongs in staging. Prove c4 with the now-integrated DM-959 harness.",
+          "Backoff regression: entries failing on a condition (records not in this checkout, unimported-record conflict) wait 15 s to 5 min even after reconcileRepository imports or acknowledges the epic, because the reconcile flushes in scheduled mode; later records of the same epic wait behind them. savePlan then returns pending and approveWithRedraft fails save_pending. After a reconcile that imports or acknowledges a record, clear next_attempt_at for its entries (or flush them in explicit mode). Restore comments.test.ts:155-159 to its original guarantee (the reconcile after re-checkout exports the waiting comment).",
+          "New refusal path (agent-friction rule): a concurrent write between stage and commit makes the commit return stale, so a save reports pending/save_pending where it was serialized before. Re-stage that entry within the same flush, bounded (at most twice, the same rule DM-962 uses), so a race never surfaces to the caller as pending."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -1074,12 +1084,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T03:43:23.353Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T03:43:23.353Z",
+      "updatedAt": "2026-11-25T05:20:29.131Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1108,7 +1118,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3bb9de10da7c4f6e112907dc24bb999001d4851da46cad6f6971bf75d78dc100",
       "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx",
-      "updatedAt": "2026-11-25T05:04:17.859Z",
+      "updatedAt": "2026-11-25T05:11:41.523Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1137,7 +1147,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
       "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
-      "updatedAt": "2026-11-25T05:08:12.601Z",
+      "updatedAt": "2026-11-25T05:19:16.884Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -1145,6 +1155,35 @@
         "label": "OMP task subagent (DM-969)",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; medium effort per ticket). 3600 s lease because store busy contention delays heartbeats.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:20:55.849Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m88jcph88699ggcm9gf0thzz",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
+      "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
+      "updatedAt": "2026-11-25T05:21:07.271Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "high",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-964) attempt 3",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Rework after rejection (4 review findings). Recommended model/effort by match_capabilities; last try under retryLimit 3, so a fresh worker gets the full review and the previous branch.",
         "sessionId": null
       }
     }
