@@ -3460,12 +3460,183 @@
     },
     {
       "createdAt": "2026-11-25T13:43:56.040Z",
+      "decidedAt": "2026-11-25T14:42:39.906Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningLifecycle.test.ts single-repository tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningWorkflow.test.ts two-repository desktop coordinator tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningLifecycle.test.ts storage/compatibility; docs/verification/sprint-learnings.md; attachments im_01m89jad3yw4adshpgp3bm9hqr, im_01m89jb4me42bbxezn82dqatxs, im_01m89jbfpce1fzndedkqyjz9a0."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "89478d291923bc12f54978b37299ef138b695bca",
+          "verification": "Orchestrator on merge 89478d29: learningLifecycle + src/main/kanban 46/46; typecheck, whole-tree lint, deadcode pass. Tested revision bfd2902310f3db7c987c2a82e56b0e53bc01b6fb."
+        },
+        "notes": "Reviewed d2015ca5+bfd29023: learningLifecycle fixture composing existing harnesses; single-repo story (retry WHY, one idempotent card, claim/dispositions/guardrail/submit, approval publishes once, selection by role/path, replace/retire) plus repo/db storage round trips and ordinary/legacy/pre-v33 compatibility; two-repo story via the real desktop coordinator (conflict refusal with nothing published, kick-back and new attempt, crash after first receipt then recovery with exactly one publication); docs/verification/sprint-learnings.md; real Electron run with footer 'Exported · all committed' confirming the 16b5a7ff export fix. Both new files are in GIT_HEAVY; slowest test 5985ms, under 15000ms.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "8/8 passed in 13.03s at d2015ca5. Slowest test 5985ms (two-repo story), single-repo 2795ms and 3303ms; all under the default 15000ms bound. No timeouts raised.",
+            "name": "vitest learningLifecycle.test.ts + learningWorkflow.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs clean, 29.1s",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "0 problems on the 3 new TS files + vitest.config.ts, ~1s. An earlier max-lines/complexity finding was fixed by splitting the tests into named steps.",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found, 17.6s",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "electron-vite build from d2015ca5, 7.2s",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "25.7s. Ready for review -> Approve and publish -> Done -> Knowledge > Learnings. 0 renderer errors, exit code 0. Footer 'Exported · all committed', exportFailed=false.",
+            "name": "Real Electron smoke (TEMP/dm945-proof/smoke.mjs)",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full suite / coverage / whole-tree lint",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningLifecycle.test.ts single-repository tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningWorkflow.test.ts two-repository desktop coordinator tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningLifecycle.test.ts storage/compatibility; docs/verification/sprint-learnings.md; attachments im_01m89jad3yw4adshpgp3bm9hqr, im_01m89jb4me42bbxezn82dqatxs, im_01m89jbfpce1fzndedkqyjz9a0."
+          }
+        ],
+        "notes": "Single-repo lifecycle (c1+c3) runs through main's real approval coordinator (createLearningApprovals) over the desktop workspace's production operation allow-list (testWorkspace), the same path DM-956 uses. The retry WHY is asserted verbatim: multi-line reasons with indentation, an em dash, quotes, and notes with markdown and a trailing space. Selection was checked in worker claim packets (DM-4/DM-7 on src/core/db get it; DM-5 on the renderer does not) and in orchestrator getContext (reviewer role gets none). After replaceLearning the importer path is selected instead; after retireLearning nothing is selected.\nStorage: repo mode imports into a harness.cloneTracked clone with identical listLearnings, buildLearningIntegrationRecord and the submitted kanban event record (contains draftsHash; portable fix 16b5a7ff). The clone owns no pending integration, and a second reconcile imports nothing. Db mode: no .darkmechanicus directory, every learning outbox entry done.\nLegacy: an ordinary card is claimed, submitted and approved with no learning section, integration or record. A legacy run's first claim has no priorAttempts or learnings, and its run view has learningCard null. A pre-v33 link row (no snapshot, no bases) still claims with snapshot null and branches []; submitting without a learning block is refused ('is a sprint learning card'), and submitting an empty one is refused with invalid_state 'has no stored evidence snapshot'. Nothing is staged.\nTwo-repo (c2) is one story in learningWorkflow.test.ts: 1) the conflict at beta is refused; the card stays ready_for_review with the conflict message, both epic heads and both isolated branches are unchanged, and there is no publication, active learning or plan. 2) Kick back, then a new attempt on the same branches; the stale first approval is refused with approval_required. 3) Crash after alpha's receipt: alpha integrated, beta unmoved, card Ready, nothing published. 4) After a restart, recover() completes that same integration id to published with exactly one publication; a further recover plus a replayed approve leaves 2 integrations (conflicted + published), 1 publication and 1 integration reflog entry per repository.\nBoth new test files are in vitest.config.ts GIT_HEAVY. I also put the core lifecycle test there, because it spawns real Git and the main coordinator. The fixture src/test/learningLifecycle.ts imports src/main modules (coordinator, runner, locks, projectWorkspaceFixture); src/test/twoRepoMachine.ts and crossRepoWorld.ts already do the same.\nReal Electron run (TEMP/dm945-proof/smoke.mjs, copied from dm947-proof): built from d2015ca5 (npm run build), viewport 1440x900@1x, isolated HOME/APPDATA/userData/DARKMECHANICUS_HOME in a temp root. The seed drives real services: rejected DM-1 attempt, report, approveAndAdvance twice (sameCardOnReplay=true), claim, guardrail on learnings/LLP-5/root, and submit. The UI clicks Approve and publish. Card LLP-5 kc_01m89j97wxt57g5sk3k69s9hm1, attempt ka_01m89j97x1ncv9f6dmmc6y4eb2, learning lr_01m89j9d06fnwm10caxsa5kz9c, integration li_01m89j9av0dczd2v3fdg7pspee, epic/x at 0344b36d. Footer read 'Exported · all committed' before and after approval (no 'Export failed'). 0 renderer exceptions, exit code 0. Attachments: im_01m89jad3yw4adshpgp3bm9hqr (a) Ready for review, im_01m89jb4me42bbxezn82dqatxs (b) Done, im_01m89jbfpce1fzndedkqyjz9a0 (c) Learnings with source and integration provenance.\nDelivery Standards: claim pinned to revision 4; revision 5 notices received during work were acknowledged per the rule and not re-fetched.\nDiscoveries:\n- title: Bundled seed scripts warn on import.meta.glob in knowledge/builtin.ts\n  reason: esbuild CJS bundles of core (the DM-943/947/945 smoke seeds) print an empty-import-meta warning for src/core/knowledge/builtin.ts. It is harmless for the seeds (knowledge is loaded lazily), but every real-app proof log carries this noise.\n  ticket: DM-945"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89f5qc8v6d7hw9xktk1xp01",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Lifecycle fixture",
+            "location": "src/test/learningLifecycle.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Single-repo lifecycle + storage + legacy tests",
+            "location": "src/core/services/learningLifecycle.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Two-repo desktop workflow test",
+            "location": "src/main/kanban/learningWorkflow.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real-app verification procedure",
+            "location": "docs/verification/sprint-learnings.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:3fe13d3a1197b8808c72dcccccadccac447032244f9f2965c1e9222f175ebae8",
+            "label": "Screenshot (a) Ready for review im_01m89jad3yw4adshpgp3bm9hqr",
+            "location": "attachment:im_01m89jad3yw4adshpgp3bm9hqr",
+            "remoteOnly": true
+          },
+          {
+            "hash": "sha256:6c15d47dcacd4f04bba70872b4135571c4038f757a4ead7de09acf880001f8f3",
+            "label": "Screenshot (b) Done im_01m89jb4me42bbxezn82dqatxs",
+            "location": "attachment:im_01m89jb4me42bbxezn82dqatxs",
+            "remoteOnly": true
+          },
+          {
+            "hash": "sha256:ea2b29363e05cb0f269d937be1f51f35af0e079c9909cff0a93e8a3f64efc4bc",
+            "label": "Screenshot (c) Learnings provenance im_01m89jbfpce1fzndedkqyjz9a0",
+            "location": "attachment:im_01m89jbfpce1fzndedkqyjz9a0",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/learnings-DM945",
+        "changedFiles": [
+          "src/test/learningLifecycle.ts",
+          "src/core/services/learningLifecycle.test.ts",
+          "src/main/kanban/learningWorkflow.test.ts",
+          "vitest.config.ts",
+          "docs/verification/sprint-learnings.md"
+        ],
+        "commits": [
+          "d2015ca5abff93fc13608035c058a2dbf83a7e1d",
+          "bfd2902310f3db7c987c2a82e56b0e53bc01b6fb"
+        ],
+        "summary": "Lifecycle proof for sprint learnings. A thin fixture (src/test/learningLifecycle.ts) composes the workspace harness, real Git repos, checkpoint seeds, execution helpers and main's real approval coordinator. learningLifecycle.test.ts proves the single-repo story from reject to retire/replace, repo/db storage round trips, and ordinary/legacy compatibility. learningWorkflow.test.ts proves the two-repo conflict, resolve and crash-recovery story with exactly one publication. Both run in the git vitest project. docs/verification/sprint-learnings.md gives the isolated real-app procedure. One real Electron run from d2015ca5 captured Ready for review, Done and Knowledge > Learnings provenance with no Export failed."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "accepted",
+      "submittedAt": "2026-11-25T14:40:58.941Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:426eb813e53ab6609a1f395ffe34ff3eebb1e1d04e3ed78b44b59eab0a8e4ce1",
+      "ticketId": "tk_01m877w6e1jx7p2s3esp93n2q7",
+      "updatedAt": "2026-11-25T14:42:39.906Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-945",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "only eligible model; host supports medium effort",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T14:43:27.316Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m89f5qc8v6d7hw9xktk1xp01",
+      "id": "at_01m89jjpymzzgq5ntbgyk9j2ep",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -3474,16 +3645,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:426eb813e53ab6609a1f395ffe34ff3eebb1e1d04e3ed78b44b59eab0a8e4ce1",
-      "ticketId": "tk_01m877w6e1jx7p2s3esp93n2q7",
-      "updatedAt": "2026-11-25T13:44:25.062Z",
+      "ticketContentHash": "sha256:f651552f614fb8fd8c33340b40104438dfdb1dd3d7f9cc3702861469434a77ac",
+      "ticketId": "tk_01m877qfj6zme1e0n9jg2jvedd",
+      "updatedAt": "2026-11-25T14:43:44.949Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
         "hostId": "skitarii-omp-davgo",
-        "label": "Acolyte:DM-945",
+        "label": "Acolyte:DM-925 acceptance",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "only eligible model; host supports medium effort",
+        "rationale": "only eligible model; host supports medium effort; acceptance node run by a dedicated worker",
         "sessionId": null
       }
     }
@@ -3679,6 +3850,37 @@
       "number": 6,
       "recordedBy": "dm CLI",
       "row": 10,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    },
+    {
+      "checks": [
+        {
+          "detail": "learningLifecycle + src/main/kanban on 89478d29: 46/46.",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "whole tree exit 0",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "No new dead exports found.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "89478d291923bc12f54978b37299ef138b695bca",
+      "createdAt": "2026-11-25T14:42:50.391Z",
+      "id": "rk_01m89jhjwq2tzxdhykqqxdr20v",
+      "number": 7,
+      "recordedBy": "dm CLI",
+      "row": 11,
       "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
     }
   ],
