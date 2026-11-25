@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator: pre-existing flaky test found during DM-964 integration, owned by the orchestrator, fixed before the acceptance gate**\n\n`src/core/commands/agentMail.test.ts` › 'the restricted mailbox-poll mode at a thousand polls' times out at testTimeout 15 s under parallel suite load.\n- epic start 4d3486bb: failed 1 of 2 broad runs (15.8 s; the passing run took 11.3 s)\n- 3a46602c: failed 3 of 3 (17.9–20.4 s)\n- cb3bd616: failed 3 of 4\n- run alone: passes in ~5.5 s on both trees\n\nCause: the test runs 1,000 full workspace opens. Its cost tracks per-open work and CPU contention, so with the sprint's added per-open work under 24-core parallel load it crosses the timeout. Not caused by DM-964.\n\nPlan: profile one poll open on the merged tree and remove the per-open cost the mailbox-poll path shouldn't pay (it must do no reconcile/flush/pruning per the test). Raising the timeout or retrying is not allowed. DM-962's no-op change is expected to remove part of it; re-measured after DM-962.",
+  "createdAt": "2026-11-25T08:04:37.899Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88vrecbtapb70vy8qgqxa7k",
+  "ticketId": null
+}

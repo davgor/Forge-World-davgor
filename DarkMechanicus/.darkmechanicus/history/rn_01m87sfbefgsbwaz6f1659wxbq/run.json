@@ -1642,8 +1642,41 @@
     },
     {
       "createdAt": "2026-11-25T05:20:55.849Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T08:04:15.539Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "finalizer.test.ts 15-boundary failure matrix, commit-failure tests and the new two-connection restore test (fails on attempt-2 code): last-good pointer kept, entry pending, byte-identical retry. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Slow-fs tests (3-ticket and 1,000-ticket with the DM-959 observer): no write, fsync or read-back inside a write tx; one commit tx; 1,000-ticket save hold ~30 ms after batching the search-index deletes (216 ms before). Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Backoff tests (scheduled flush at T+5 s skips; explicit flush retries at once), v29->v30 migration keeps pending entries, reconcile releases backoff, comments.test.ts restored to its original guarantee. Passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/dm964-revamp.jsonl: flush write-tx hold max 4.2/4.3/4.9 ms at 100/1k/10k tickets, against an 11.7 ms baseline and a 250 ms limit. The harness flush exports a Kanban card; the epic-save hold is covered by the 1,000-ticket unit test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "cb3bd61672cd6de08cbef1b3ec2d3bba9b52de98",
+          "verification": "Fetched origin/main (4d3486bb, already contained). Merged work/perf-DM-964 (head 2a3bdfd2c4e4ef9a01d809a22de740cadd2fd3b6) at cb3bd616, no conflicts; typecheck exit 0. src/core/{repo,services,commands,db} plus workspace tests: 175 files, 3,511 tests, with 1 failure in 3 of 4 runs, always agentMail.test.ts 'thousand polls'. That test is NOT caused by DM-964: it fails on 3a46602c (pre-DM-964) in 3/3 broad runs and on epic start 4d3486bb in 1/2, and passes in isolation in ~5.5 s on both trees. It is a pre-existing timeout flake (1,000 workspace opens against testTimeout 15 s under parallel load), recorded as an orchestrator-owned integration fix that must be diagnosed and fixed before the acceptance gate. Every other test passed on every run."
+        },
+        "notes": "Attempt 3 fixed all four review findings (restore inside the tx; check-only commit with the hook run once and attachment hashing in staging; reconcile releases backoff; bounded re-stage), plus a stale-temp sweep. Risks recorded: a save claiming images re-stages once; previewSavedRevision must track markSaved/pinPlanWorkflows (a mismatch costs a re-stage, never a wrong file); 10k command+flush 112 ms against 80 ms on a shared host. Retro discovery: batch the importer's per-ticket search-index deletes (importer.ts 1232/1236/1472/1486); DM-962 is told to take it if its hold test needs it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -1711,22 +1744,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "finalizer.test.ts: the 'fault injection at every write boundary' matrix (15 boundaries), 'failures at the commit, after staging', and 'restores replaced files under the write lock'. The two-connection test fails on attempt 2's code and passes now. Each keeps the last-good pointer and a pending entry, and the retry is byte-identical."
+            "note": "finalizer.test.ts 15-boundary failure matrix, commit-failure tests and the new two-connection restore test (fails on attempt-2 code): last-good pointer kept, entry pending, byte-identical retry. Passed on the integrated tree."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "finalizer.test.ts: 'holds the write lock only to rename and record' and 'holds the write lock briefly for a 1,000-ticket epic save' (DM-959 observer, real save hook). No fsync, write or temp read-back inside any write transaction. The commit reads only tracked records, for the unimported-hash and transfer-hold recheck the ticket requires, plus renames and the export record."
+            "note": "Slow-fs tests (3-ticket and 1,000-ticket with the DM-959 observer): no write, fsync or read-back inside a write tx; one commit tx; 1,000-ticket save hold ~30 ms after batching the search-index deletes (216 ms before). Passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "finalizer.test.ts 'flushOutbox backoff' (scheduled flush skips until next_attempt_at; explicit flush retries at once), dbFlush.test.ts db-mode backoff, migrations.test.ts 'v30 keeps every pending outbox entry'. Backoff release after reconcile: comments.test.ts restored, plus workspace.reconcileFingerprint.test.ts."
+            "note": "Backoff tests (scheduled flush at T+5 s skips; explicit flush retries at once), v29->v30 migration keeps pending entries, reconcile releases backoff, comments.test.ts restored to its original guarantee. Passed."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "docs/reports/forge-performance-data/dm964-revamp.jsonl, stage revamp-lock-holds, tickets 10000: byCaller.flush hold max 4.9 ms, at or under 250 ms (baseline 11.7 ms). That harness flush exports a Kanban card, not an epic save. The 1,000-ticket epic-save commit hold is covered by the unit test, profiled at about 30 ms."
+            "note": "docs/reports/forge-performance-data/dm964-revamp.jsonl: flush write-tx hold max 4.2/4.3/4.9 ms at 100/1k/10k tickets, against an 11.7 ms baseline and a 250 ms limit. The harness flush exports a Kanban card; the epic-save hold is covered by the 1,000-ticket unit test."
           }
         ],
         "notes": "No new error code, capability, argument, lock or wait. The bounded re-stage (at most 2 more commit rounds within one flush) is the loop the orchestrator asked for in fix 4. WAL, synchronous=FULL, claim fencing, idempotency, unimported-record protection, transfer hold, pointer-last order and the merge/size/schema checks on import are unchanged.\nRisks:\n- A save that claims ticket images (markSaved -> claimSavedTicketAttachments) only lists those images after the hook runs. Its first commit finds unstaged image changes, so it re-stages once: two short write transactions, and the hook runs in both (the first rolls back).\n- previewSavedRevision must stay in step with markSaved/pinPlanWorkflows. A mismatch costs a re-stage, never a wrong file.\n- next_attempt_at is absolute: a backward clock jump can stretch a wait past 5 min (review nit 8, unchanged). Only the staged temp is read back, not the renamed target (review minor 6; the ticket allows this).\n- Command plus flush on 10k took 111.9 ms (baseline 80 ms) on a shared host, with 3 write transactions as before. The flush holds themselves fell.\nDevelopment notes: the 1,000-ticket hold test first failed at 211.9 ms. Fixed at the cause (FTS batch delete); the threshold was not changed. No flaky or timed-out run occurred.\n\nDiscoveries:\n- title: Batch the search-index deletes in the importer\n  reason: importer.ts lines 1232, 1236, 1472 and 1486 call indexDocument once per ticket and comment. Each issues 'DELETE FROM search_index WHERE doc_type = ? AND doc_id = ?' on UNINDEXED FTS5 columns, which scans the whole index, the same cost that held a 1,000-ticket save's commit for 201 of 216 ms. A changed-epic reconcile on the 10k fixture held 142.9 ms in this run. indexDocuments (searchIndex.ts) is the batched form.\n  ticket: DM-964"
@@ -1791,12 +1824,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T07:46:57.212Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T07:46:57.212Z",
+      "updatedAt": "2026-11-25T08:04:15.539Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1854,7 +1887,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T07:45:39.037Z",
+      "updatedAt": "2026-11-25T08:03:25.088Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
