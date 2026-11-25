@@ -2081,23 +2081,186 @@
     },
     {
       "createdAt": "2026-11-25T08:17:05.182Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T12:20:21.081Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "importer.transactions.test.ts: an unchanged reconcile makes 0 write transactions (DM-959 observer) and a second connection's PRAGMA data_version is unchanged. dm962-revamp.jsonl: unchanged explicit reconcile 0 write tx at 100/1k/10k. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dm962-revamp.jsonl: 10k changed-epic reconcile max depth-0 hold 33.8 ms (baseline 276.9 ms); lane reconcile hold p50 11.2 ms, max 56.9 ms; 0 of 22 lane reconciles re-prepared under the lock (DM-963: 19 of 23). Unit test: 1,000-ticket changed epic holds 10.2 and 0.5 ms."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "importer.transactions.test.ts: a second connection committing X's sync_state between prepare and apply makes X alone re-prepare outside the lock and apply once, final state equal to a sequential run; an unrelated commit causes no re-prepare. Passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "importer.transactions.test.ts: failure injected in epic 2 of 3 leaves epic 2 all-old while 1 and 3 commit; the result reports it, exactly one repository.reconciled lists epics 1 and 3, and the next reconcile imports epic 2. Passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "55e55060efb728fd818286b1c65e450bfa6f0788",
+          "verification": "Fetched origin/main (4d3486bb, contained). Merged work/perf-DM-962 (head 4c07aae8b98c88bfdc7511c69a019dbc00543855) at 55e55060, no conflicts. src/core/repo, workspace, workspace.reconcileFingerprint, src/core/db, src/core/commands, workspacePool, workspaceOwnerRuntime and src/cli: 97 files, 1824/1824 passed in one run (includes DM-961's unchanged importer.targeted equivalence test). npm run typecheck exit 0."
+        },
+        "notes": "Delivered over 3 workers after lease lapse and two stalls (recorded). New recordGuard.ts captures each planned record's DB dependencies; data_version no longer forces a full in-lock re-prepare. 12-agent CLI soak improved from 115 (DM-963 alone) to 186 calls against a 221 baseline: still below baseline, so the epic's no-added-agent-friction rule is NOT yet met. Remaining time per call is outside the reconcile lock (holds <60 ms). The acceptance node must measure where it goes before the sprint can merge. Two tests changed by design (database.test 2 holds instead of 1; importer.test writer-admission hook).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm run typecheck (node, web, fireguard) on 4c07aae8",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the changed .ts files; whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "5 tests: c1 no-op 0 write tx + data_version unchanged; unrelated commit -> no re-prepare; X's sync_state moved -> X alone re-prepared, applied once; c4 mid-epic failure; 1,000-ticket epic 2 holds (10.2 ms, 0.5 ms)",
+            "name": "importer.transactions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/core/repo, src/core/workspace*, database.test, src/core/commands, workspacePool, workspaceOwnerRuntime, syncLane*: 101 files, 1807 tests on 4c07aae8",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "git project: 14 tests, unchanged file",
+            "name": "importer.targeted.test.ts (equivalence)",
+            "status": "passed"
+          },
+          {
+            "detail": "env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp -> dm962-revamp.jsonl",
+            "name": "revamp harness",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run build in the worktree, only to provide out/ for the harness",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "importer.transactions.test.ts: an unchanged reconcile makes 0 write transactions (DM-959 observer) and a second connection's PRAGMA data_version is unchanged. dm962-revamp.jsonl: unchanged explicit reconcile 0 write tx at 100/1k/10k. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dm962-revamp.jsonl: 10k changed-epic reconcile max depth-0 hold 33.8 ms (baseline 276.9 ms); lane reconcile hold p50 11.2 ms, max 56.9 ms; 0 of 22 lane reconciles re-prepared under the lock (DM-963: 19 of 23). Unit test: 1,000-ticket changed epic holds 10.2 and 0.5 ms."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "importer.transactions.test.ts: a second connection committing X's sync_state between prepare and apply makes X alone re-prepare outside the lock and apply once, final state equal to a sequential run; an unrelated commit causes no re-prepare. Passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "importer.transactions.test.ts: failure injected in epic 2 of 3 leaves epic 2 all-old while 1 and 3 commit; the result reports it, exactly one repository.reconciled lists epics 1 and 3, and the next reconcile imports epic 2. Passed."
+          }
+        ],
+        "notes": "Harness (docs/reports/forge-performance-data/dm962-revamp.jsonl, rev c0c1ed75 build, win32), versus revamp-baseline.jsonl and revamp-DM-963-at3.jsonl:\n- Lane re-prepares under the lock: 0 of 22 lane reconciles, fileReadsUnderLock max 0 (DM-963 at3: 19 of 23).\n- Lane reconcile hold: p50 11.2 ms, max 56.9 ms over 47 transactions (DM-963 at3: p50 814.9, max 1347).\n- Changed-epic reconcile on the 10,000-ticket fixture: 2 write transactions, hold max 33.8 ms (baseline 1 tx; max-hold row 276.9 ms, p50 104.2).\n- Unchanged explicit reconcile: 0 write transactions at 100, 1k and 10k tickets (baseline 1). The heartbeat row's single untagged tx is touchSession, not the reconcile.\n- 12-agent CLI calls during syncs: 186 in 60 s (baseline 221, DM-963 at3 115). Per-command p50 is still about 3.9 s (baseline 3.5-4.0 s).\nEarlier in-session harness run (before the counter fix, not committed): lane max hold 55.9 ms, 187 calls.\nThe decisions comment is on the ticket (cm_01m899ap3v57tchc3g1g4znxvy). No new error codes, arguments, locks, waits or agent-path retries were added; re-prepares run inside the reconcile only.\nRisks: a reader may see some records updated before others during a reconcile (the chosen contract). Each record is all-old or all-new. The equivalence test (importer.targeted.test.ts, git project) passes unchanged.\n\nDiscoveries:\n- title: CLI agent throughput during syncs still below the no-sync baseline\n  reason: The 12-agent row shows 186 calls in 60 s against the 221 baseline, with per-command p50 about 3.9 s (dm962-revamp.jsonl). Reconcile holds are now under 60 ms, so the remaining wall time is outside the reconcile writer lock. Candidates are CLI process start and flush, not measured per phase here.\n  ticket: DM-962"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m88wf84y62b8vcvw0c23te5q",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "per-record freshness guard",
+            "location": "src/core/repo/recordGuard.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "transaction tests (c1 c3 c4 c2-unit)",
+            "location": "src/core/repo/importer.transactions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "revamp harness rows",
+            "location": "docs/reports/forge-performance-data/dm962-revamp.jsonl",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-962",
+        "changedFiles": [
+          "docs/reports/forge-performance-data/dm962-revamp.jsonl",
+          "src/core/db/database.test.ts",
+          "src/core/db/database.ts",
+          "src/core/repo/attachmentImport.ts",
+          "src/core/repo/importer.test.ts",
+          "src/core/repo/importer.transactions.test.ts",
+          "src/core/repo/importer.ts",
+          "src/core/repo/kanbanImport.ts",
+          "src/core/repo/observationImport.ts",
+          "src/core/repo/profileImport.ts",
+          "src/core/repo/reconcileFingerprint.ts",
+          "src/core/repo/reconcilePreparation.ts",
+          "src/core/repo/recordGuard.ts",
+          "src/core/repo/recoveredAttachments.test.ts",
+          "src/core/repo/recoveredAttachments.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/syncLaneCore.ts"
+        ],
+        "commits": [
+          "598b011a9f382d6064d522d8801a6509d89dd64d",
+          "e8f0c7d84ec7b57b9e8f85adceee482d1c99c52d",
+          "e5f248ccc369872b92ec50cc6670fd03ee18b8a5",
+          "56cd546c90d3cf7125dcb01f8b0abc03e63bb638",
+          "b1229019dce05df7a37d6e96c86c8cd80f56ab38",
+          "30004eeae50fe97e257e30be5e68e3cfc6bbb3d5",
+          "8de84dd7dc04b3bfd593b306342a3cf331e5724c",
+          "003ddfbeb141a9c246ef0735a3002c097a3feb9a",
+          "c0c1ed75737ee44245ca0b04f374e8ebec95dac2",
+          "4c07aae8b98c88bfdc7511c69a019dbc00543855"
+        ],
+        "summary": "DM-962: the writer lock is now held only to write.\n(1) No-op: after prepare, a read snapshot decides whether an apply would write anything. That covers staged records, conflicts to store or clear, observations, recovered archives, attachment images, the problems digest, the validated-cache proof, checkout branch, attachment registration, marker head+version, and the DM-957 fingerprint (new optional ReconcileGate.stale). If nothing would be written, the reconcile takes no write transaction. last_reconcile_at stays persisted and advances only inside a write that happens anyway, so reconcileScope's exports-since window only grows (safe).\n(2) databaseRevision is removed. New recordGuard.ts stamps each planned record's sync_state (hashes, generation, conflict), its pending exports, and for an epic its open transfer and pending revisions, in the prepare snapshot.\n(3) Each changed epic (snapshots, state, ticket statuses, its ticket attachments), run (plus evidence attachments), comment, profile and Kanban card applies in its own depth-0 BEGIN IMMEDIATE, epics before runs. Each transaction first checks HEAD, project.json's stamp, the record's own observed files (observeRepository.unchangedUnder) and its stamp. A moved record writes nothing and is re-prepared alone, outside the lock, at most twice. After that it is left unsettled in the marker for the next reconcile, with no caller error. A run or comment of a stale epic waits with the epic. A HEAD move re-prepares everything outside the lock.\n(4) Observation folders, recovered archives and attachment images are read and verified in the prepare snapshot, then written in short per-item transactions.\n(5) One final short transaction stores conflicts, pauses runs on a branch change, records one repository.reconciled event with the full changedEpics, writes the marker and last_reconcile_at, releases backoff and records the fingerprint.\n(6) guardTransactions checks at depth 0 only (earlier commits).\n(7) The sync lane's under-lock body-read counter now counts only reads inside write transactions; prepare's read snapshot counted as locked before.\nWriter-admission test in importer.test.ts: it now hooks the first write transaction rather than any transaction (a read snapshot is not the lock). database.test.ts observer test: a changed-epic reconcile now takes 2 reconcile holds (the epic, then the finish)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T12:18:21.005Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:25d5c96fb6552dd35466ad68044a95e526521a9bd115036534949216c2fd284c",
       "ticketId": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
-      "updatedAt": "2026-11-25T09:21:20.239Z",
+      "updatedAt": "2026-11-25T12:20:21.081Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -2105,6 +2268,35 @@
         "label": "OMP task subagent (DM-962) attempt 2",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Re-claim after lease expiry; recommended model/effort. 7200 s lease, and the orchestrator also sends keepalive heartbeats because the previous worker's spacing lapsed the lease.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T12:21:06.570Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89ae2care5v6z7t4tthkpqx",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6d60c905fcfee60f2e13496b3c38a0c85ebb964cff3dde89846bcb39b4de12a2",
+      "ticketId": "tk_01m87qzajr4dgfxestxg7dbrpv",
+      "updatedAt": "2026-11-25T12:21:17.555Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "low",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-968)",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended effort low for a small docs ticket; only eligible model.",
         "sessionId": null
       }
     }
@@ -2142,6 +2334,48 @@
       "number": 1,
       "recordedBy": "dm CLI",
       "row": 2,
+      "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 55e55060.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "97 files, 1824/1824 (repo, workspace, db, commands, pool, owner runtime, cli) in one run.",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "55e55060efb728fd818286b1c65e450bfa6f0788",
+      "createdAt": "2026-11-25T12:20:32.306Z",
+      "id": "rk_01m89ad0xj6kdr4fn7gaeytzbh",
+      "number": 2,
+      "recordedBy": "dm CLI",
+      "row": 3,
+      "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 55e55060 with all row-1 tickets (DM-959/960/963/964/965/966/967) integrated.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "Same run: 97 files, 1824/1824; plus DM-963 integration run of src/main/desktop (63 files, 1221 passed) at 8e2b1fe4.",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "55e55060efb728fd818286b1c65e450bfa6f0788",
+      "createdAt": "2026-11-25T12:20:43.318Z",
+      "id": "rk_01m89adbnpe3kqxmjnz1tx9yp4",
+      "number": 3,
+      "recordedBy": "dm CLI",
+      "row": 1,
       "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4"
     }
   ],
