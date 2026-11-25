@@ -9252,21 +9252,113 @@
       "createdAt": "2026-11-25T05:07:09.552Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Native Windows Node24.22.3 explicit vitest.mjs equivalent, maxWorkers2: original aee6df437d passed210tests/4files including agentChatSessions, agentProcess, fakeAgentCli, and renderer agentChatSessions.integration. Final ddec93739d passed148tests/2affectedfiles after deterministic lint-only refactoring. Exact commands/output in artifacts.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "All three node/web/fireguard TypeScript projects passed on both original and final tested revisions.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Original aee6df437d had three deterministic complexity/function-length findings; preserved in dm778-first-checks.txt. Fixed by helper extraction, equivalent queue branching, and describe grouping; no suppression or test changes.",
+            "name": "npm run lint",
+            "status": "failed"
+          },
+          {
+            "detail": "Final ddec93739d after source correction: oxlint src scripts resources/skitarii/extension exited0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No module exports added/removed; existing exported interface methods extended. Conditional ticket gate not triggered.",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Whole suite left to acceptance node.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Full coverage left to acceptance node.",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Build left to acceptance node.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts native GUI input scenarios, both Claude and OMP: accepted sends immediately persist/push user_message, two text turns have distinct assistant IDs; send during [slow] produces exactly queued counts[1,0], snapshot count clears, and wire inputs assert Claude user/user vs OMP prompt/follow_up. Passed on final ddec93739d."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Native GUI interrupt/resume scenarios for both protocols assert [slow] ends with turn_stopped/idle, correct protocol interrupt, old deadline cannot kill later turn, and FAKE_AGENT_LOG second process argv ends with --resume plus original UUID. Both real five-second [hung] watchdog tests assert force kill timing, dead PID, revoked grant, retained failed status and successful same-session restart. Passed final ddec93739d. Transport tests verify immediate cold/pending force escalation, retained cleanup promise, idempotence and no kill after end."
+          }
+        ],
+        "notes": "Implementation scope only DM778; transport extension explicitly approved by Main and recorded in cm_01m88j5esd934pnhnztrevtp7j. No changes to CLI security/namespace paths, terminal claims, composite cleanup barriers or closed-dispose admission. All210 original targeted tests passed first run; no test flakes, timeouts, retries or raised deadlines. Only deterministic lint defects required correction; original failures preserved. Final148 affected tests and all3types/lint passed. Actual native Windows child shell PATH and lockfile dependency loads were preflighted; offline dependency junction preserved, no packages installed. Native test fixtures are opt-in for real UUID persistence; ordinary golden replay remains unchanged. No visible UI changes, so no visual attachments required. No module-level exports added/removed. No LSP tool exposed: grep located all AgentProcess/startAgentProcess references before signature change; existing default-call wrappers unaffected, recording rig forwards force options. Host usage metrics are not estimated; orchestrator owns host session accounting. Integration revision must be recorded by Main after independent review."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88hkfkg6cj0681bxdrrnngs",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Final corrected revision exact commands and passing output",
+            "location": "local://dm778-final-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original 210-test/typecheck passes and preserved deterministic lint failure",
+            "location": "local://dm778-first-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Documented input and interrupt lifecycle contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-778-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentProcess.ts",
+          "src/main/agentChat/agentProcess.test.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "docs/reports/agent-chat-protocols.md"
+        ],
+        "commits": [
+          "aee6df437d8619e63bf4a0ec3f9bee3f8a644e04",
+          "ddec93739d96588af30a888a243d730dfa09f0fa"
+        ],
+        "summary": "Implemented send(ref,{text}) and interrupt(ref), write-time masked user echo, Claude queued user counts, OMP follow_up/queue_update counts, and lazy same-session resume. Five-second interrupt watchdog immediately force-stops the retained process tree, preserves failed status/resumability and DM777 composite cleanup. Approved optional main-only transport force escalation handles already-pending graceful stop without new kills after exit. Final tested revision ddec93739d96588af30a888a243d730dfa09f0fa; independent review/integration remain Main-owned."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T05:25:19.730Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:db48ec315a5435f90753dab73509ad9e037c7443fb494042e32aff36c50a2688",
       "ticketId": "tk_01m7x2qsm2k3cwtn0kthxj173r",
-      "updatedAt": "2026-11-25T05:08:42.226Z",
+      "updatedAt": "2026-11-25T05:25:19.730Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
