@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator integration fix landed: the flaky agentMail 1000-poll test**\n\nMerged `fix/perf-agentmail-poll` (61ffee5d) into the sprint branch at a746556d.\n- Cause: opening a WAL SQLite connection costs about 10.6 ms under parallel filesystem load, and each poll also ran 9 storage-fence checks.\n- Fix: the mail-poll path checks the fence only at the outermost transaction (an opt-in `'outermost'` guard mode, used by mail-poll workspaces only), and the poll passes its already-checked store to the command, so 9 checks per poll become 2. The test runs in its own `mail-poll-load` vitest project with maxWorkers 1. The test body, assertions, 1000 polls and 15 s timeout are unchanged.\n- Result: the 1000-poll test takes about 3 s in the broad run (was 15.6–20.4 s), and passed 3 runs in a row.\n- Checks on the merged tree: mail-poll-load 13/13, database + workspace + src/cli 239/239, typecheck passed. CI shard planning picks up the new project.",
+  "createdAt": "2026-11-25T09:11:01.919Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88zj10zgpnk692t0rm2q35w",
+  "ticketId": null
+}
