@@ -10371,8 +10371,40 @@
     },
     {
       "createdAt": "2026-11-25T12:20:24.041Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T14:01:55.817Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM781: agentChatIpc.ts:88-95 registers exactly the six agentChat:* request channels through the guardIpc-wrapped ipc; strict schemas, chatFolder, answer(); pushes validated (:98-102). Tests agentChatIpc.test.ts:58,74-84,88-97,108,143 cover exact set, untrusted senders, extra keys incl. confirmed/force, unregistered folders, invalid pushes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "wireAgentChats builds one manager with lazy mutual isLive (agentChatWiring.ts:42-49); bootstrap exposes it on ChatProcesses. agentChatWiring.test.ts:263-276 uses real TerminalSessions and real GUI manager; preload channels equal registered set (:397-404)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "busy/dispose cover both owners (agentChatWiring.ts:53-57) into disposeBeforeQuit with the 5 s bound; deletion stops GUI then terminal then removes the record. Tests :230-246 (quit waits for dead CLI), :280-300 (deletion order, start refused while deleting)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Native Cancel-default dialog passed only from the explicit setSurface IPC (agentChatIpc.ts:80-83); modal to the requesting window; close/error/destroyed window = no. Wiring tests :304-391 cover cancel, close, error, approve, owner replaced while waiting, duplicates, force flags. Inspected native captures im_01m89etrjzzzek9vrgmxj8tq80 (dialog), im_01m89evfsnj5wqn556q2xmjhyk (after Cancel), im_01m89ewvaa8nq02tjbcxzzv4m9 (after approve, same-session --resume), checked by Main and InquisitorDM781 against observations JSON."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "41e441fad75fe4c8ffbfd9532f2b21eab8c2fee0",
+          "verification": "Fast-forwarded sprint/agent-gui-s1 d53474ac..41e441fa (reviewed candidate, unchanged). Main bg_95 on clean integrated HEAD: 6 files 122 tests passed first run 13.05s (agentChatIpc, agentChatWiring, chatIpc, terminalSessions, chatRecords, preload); node/web/fireguard tsc all exit 0. Worker evidence: GUI sessions 85/85 in partitions, renderer integration 40/40 in disjoint partitions (full-file run recorded failed at 170 s bound), lint and build pass; deadcode fails on 272 inherited findings, no new unconsumed exports."
+        },
+        "notes": "Tested revision 41e441fa = integrated revision 41e441fa. Review P3 findings recorded as discoveries in cm_01m89g4dpc0yrbmxx1h8vk4zdr (GUI processes not stopped on folder untrack/agent removal; integration file must be confirmed whole at sprint acceptance; no checked-in native-dialog harness; ownerIsAppWindow overclaims). Deadcode remains a sprint-gate failure, not waived.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -10482,22 +10514,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatIpc.test.ts on 9ce598eb/41e441fa: registers exactly the 6 invoked AGENT_CHAT_CHANNELS once each through guardIpc; another page, a subframe and no frame get 'unauthorized' on every channel with no handler/confirm reached; extra keys (executable, args, cwd, env, confirmed, force) => invalid_input on every channel; malformed/missing => invalid_input; folder outside the registry => unauthorized before the manager; push sends only schema-valid events on agentChat:event."
+            "note": "InquisitorDM781: agentChatIpc.ts:88-95 registers exactly the six agentChat:* request channels through the guardIpc-wrapped ipc; strict schemas, chatFolder, answer(); pushes validated (:98-102). Tests agentChatIpc.test.ts:58,74-84,88-97,108,143 cover exact set, untrusted senders, extra keys incl. confirmed/force, unregistered folders, invalid pushes."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "bootstrap.ts createChatProcesses -> createChatOwners -> wireAgentChats builds exactly one createAgentChatSessions; terminals get lazy agentChatLive, GUI gets terminalLive/terminalOwner/stopTerminal and chats_changed onChatChanged; agentChats exposed on ChatProcesses and served by startAgentChats. agentChatWiring.test.ts (real TerminalSessions with fake PTYs + real AgentChatSessions with fake CLI, wired by wireAgentChats): terminal attach refused busy_elsewhere while GUI live and GUI start refused (also via IPC) while terminal live; preload test asserts invoked + listened channels equal registered set + event."
+            "note": "wireAgentChats builds one manager with lazy mutual isLive (agentChatWiring.ts:42-49); bootstrap exposes it on ChatProcesses. agentChatWiring.test.ts:263-276 uses real TerminalSessions and real GUI manager; preload channels equal registered set (:397-404)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agentChatWiring.test.ts: disposeBeforeQuit with wiring.busy/dispose holds quit (preventDefault) while a GUI chat starts, then release/quit run only after the fake CLI process is dead; terminal dispose waits for PTY exit and revokes gr_1. endingAgentChats deletion: record removal sees the GUI process dead and its grant revoked; a GUI start during deletion is refused. Bootstrap uses endingAgentChats(records, terminals, agentChats)."
+            "note": "busy/dispose cover both owners (agentChatWiring.ts:53-57) into disposeBeforeQuit with the 5 s bound; deletion stops GUI then terminal then removes the record. Tests :230-246 (quit waits for dead CLI), :280-300 (deletion order, start refused while deleting)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Tests (agentChatWiring.test.ts, real IPC handlers behind guardIpc + real native-confirmation builder with injected showMessageBox): dialog modal to the requesting window with buttons ['Cancel','Stop terminal and switch'], defaultId/cancelId 0, text on interruption + same session; Cancel, closed dialog (-1), dialog error and a gone window refuse with no kill/revoke/persist/push; after a Cancel a fresh approved request stops only that owner, revokes gr_1, persists gui once with the same sessionId and pushes one chats_changed; owner replaced while the dialog waits => busy, new owner untouched; duplicate request while waiting => busy, one dialog; confirmed/force keys => invalid_input with no dialog. Visual: isolated production build 41e441fa, attachments im_01m89exkdjpvhyy7d59hcy1ymc (terminal RUNNING), im_01m89etrjzzzek9vrgmxj8tq80 (native #32770 dialog owned by the app window; UIA/GetWindowLong show Cancel is the BS_DEFPUSHBUTTON), im_01m89evfsnj5wqn556q2xmjhyk (after Cancel: still RUNNING, 'The terminal was left running.', same PID/session), im_01m89ew7p0z27kna101s5axhdz (fresh second request dialog), im_01m89ewvaa8nq02tjbcxzzv4m9 (after approve: GUI surface; terminal PID dead; GUI CLI launched with --resume <same session id>, sameSession true). I opened and inspected each PNG; observations in local://dm781-r1-capture-observations.json.txt. Buttons were clicked by the harness (BM_CLICK) in a disposable fake-session fixture only; no live user consent automated."
+            "note": "Native Cancel-default dialog passed only from the explicit setSurface IPC (agentChatIpc.ts:80-83); modal to the requesting window; close/error/destroyed window = no. Wiring tests :304-391 cover cancel, close, error, approve, owner replaced while waiting, duplicates, force flags. Inspected native captures im_01m89etrjzzzek9vrgmxj8tq80 (dialog), im_01m89evfsnj5wqn556q2xmjhyk (after Cancel), im_01m89ewvaa8nq02tjbcxzzv4m9 (after approve, same-session --resume), checked by Main and InquisitorDM781 against observations JSON."
           }
         ],
         "notes": "Tested revision: 41e441fad75fe4c8ffbfd9532f2b21eab8c2fee0 (vitest ipc/wiring, typecheck, lint, deadcode, build, capture); 9ce598eb for the sessions/integration partitions (41e441fa only removes the `export` keyword from one interface in agentChatIpc.ts). Integrated revision: none yet (Main owns integration). Development-only runs on uncommitted code were used to find errors and are not evidence. Why the renderer integration test changed: DM-781 changed AgentChatSessions.deleteChat to (ref, remove) so production deletion stops the GUI process before the record goes; typecheck failed on 7 call sites, fixed by one helper passing remove = () => store.deleteChat(chat), the same store delete the method did internally; no assertion changed or removed. Environment note: an early dev run failed with 'spawnSync cmd.exe ENOENT' because my shell replaced Path; fixed by using a Windows-form PATH including System32 (not a code issue). The capture dialog image is the PrintWindow render of the owned dialog composited over the app window render (window frame included, 1302x856); the GUI-side images are webContents.capturePage at 1280x800.\n\nDiscoveries:\n- title: Split or speed up agentChatSessions.integration.test.ts\n  reason: The single renderer integration file needs ~180s of test time on this Windows host (88.04s + 92.10s across its two disjoint partitions), so any per-file bound under ~3 minutes kills it mid-run and reports a bare 'Vitest caught 1 unhandled error'. Seen in local://dm781-r1-vitest-integration-diag.txt (killed after 38/40, all passing). CI sharding or local bounds will keep hitting this.\n  ticket: DM-781\n- title: Reusable native-dialog capture harness for Windows evidence\n  reason: The repo has no checked-in way to capture Electron native message boxes; desktop CopyFromScreen returned a blank image and UIA InvokePattern did not activate the #32770 buttons, while PrintWindow + BM_CLICK on the owned dialog worked. The working harness is only in local://dm781-r1-capture-*.txt; later native-consent tickets (e.g. the sprint deployment journey) will need the same.\n  ticket: DM-781"
@@ -10584,12 +10616,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T13:40:52.616Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:eb91a8fee522ce249430db822894b26e5eaf76d039fb86ff3ab4c4eca15a1c7c",
       "ticketId": "tk_01m7x2qsm2aryyzp79f7kk46vk",
-      "updatedAt": "2026-11-25T13:40:52.616Z",
+      "updatedAt": "2026-11-25T14:01:55.817Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -10597,6 +10629,64 @@
         "label": "AcolyteDM781",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Sole eligible model recommended by match_capabilities; host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-781-r1 at accepted row-7 integration d53474ac with offline node_modules junction; Node 24.22.3 and pinned Vitest/TypeScript/Electron imports resolve in the worker cwd.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T14:03:08.234Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89g8wjarkz4t05xpdvb32pg",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
+      "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
+      "updatedAt": "2026-11-25T14:03:08.234Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM782",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Sole eligible model recommended by match_capabilities (recommended effort medium); host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-782-r1 at accepted row-8 integration 41e441fa with offline node_modules junction; Node/Vitest/TypeScript/Electron resolve in the worker cwd.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T14:03:40.885Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89g9wenjth5pr3cdanz4bcj",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
+      "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
+      "updatedAt": "2026-11-25T14:03:40.885Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM791",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Sole eligible model recommended by match_capabilities (recommended effort medium); host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-791-r1 at accepted row-8 integration 41e441fa with offline node_modules junction; Node/Vitest/TypeScript/Electron resolve in the worker cwd.",
         "sessionId": null
       }
     }
@@ -11581,6 +11671,27 @@
       "number": 7,
       "recordedBy": "dm CLI",
       "row": 7,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main bg_95 on clean integrated 41e441fa: 6 files 122 tests passed first run 13.05s, maxWorkers=2 (agentChatIpc, agentChatWiring, chatIpc, terminalSessions, chatRecords, preload). GUI sessions 85/85 and renderer integration 40/40 evidenced in disjoint partitions on the same source (local://dm781-r1-*); the full-file integration run is recorded failed at its 170 s bound.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main bg_95 41e441fa: node/web/fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "41e441fad75fe4c8ffbfd9532f2b21eab8c2fee0",
+      "createdAt": "2026-11-25T14:02:20.626Z",
+      "id": "rk_01m89g7e2jc282f6rz6agdc0rt",
+      "number": 8,
+      "recordedBy": "dm CLI",
+      "row": 8,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
