@@ -625,7 +625,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-25T04:53:49.521Z",
+      "updatedAt": "2026-11-25T04:58:57.724Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -638,8 +638,36 @@
     },
     {
       "createdAt": "2026-11-24T23:55:27.963Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T04:59:11.798Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "gitChanges.test.ts covers every record path class, the ignored roots, 13 unknown-path cases, every FullReason, a dirty-at-import path re-targeted after a revert, and recheck merged only into a targeted result. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "git.test.ts against real temp repos with the project nested two levels inside a parent repo: diffPaths and statusPaths report modified, added, deleted and renamed (delete+add) paths, plus untracked and ignored ones, relative to .darkmechanicus/, and never the parent's files. A history rewrite gives not_ancestor. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "git.test.ts compares the .git/index bytes and a .git file snapshot before and after both calls (identical), with a control showing a plain git status would rewrite the index. The calls run with GIT_OPTIONAL_LOCKS=0. Passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "05627802c553c58b10cf5d7796bf4c685df0e6a4",
+          "verification": "Fetched origin/main (still 4d3486bb, already contained). Merged work/perf-DM-960 (head a1d01e640d63f17d4910852153fc8397514c5b3b) into sprint/performance-revamp-s1 at 05627802. On the integrated tree, git, gitChanges, meta, branchEpics, storage and workspace.reconcileFingerprint tests: 6 files, 135/135 passed in one run. npm run typecheck exit 0. oxlint on git.ts, gitChanges.ts, types.ts and meta.ts exit 0."
+        },
+        "notes": "Contract for DM-961: diffPaths/statusPaths (porcelain v2 --branch, one snapshot giving head, branch and paths); IMPORTER_VERSION=1; trackedChanges(marker, status, recordedBranch, isAncestor, diff, recheck?), pure, full with 10 reasons (adds ignored_path) or targeted sets; meta keys reconcile_base_commit, reconcile_importer_version and reconcile_dirty_paths (cap 5,000), with readReconcileMarker returning null parts -> no_marker. Implements the orchestrator's marker decision (cm_01m884hjp1vqqy1x9b08andx83). Deviations recorded in cm_01m88gqb1m8…: porcelain v2, --ignored=matching, branch taken from the status. Known risk: deadcode may flag trackedChanges, readReconcileMarker and RECONCILE_DIRTY_PATHS_LIMIT until DM-961 calls them; DM-961 adds the caller in this sprint.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -682,17 +710,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/repo/gitChanges.test.ts: every path class (epic files incl. comments/observations/attachments/snapshots, runs incl. scorecards, kanban cards and events, profiles, project observations, recovered attachments, whole-directory entries), ignored local/, knowledge/ and .gitignore, 13 unknown-path cases, and each fallback reason (no_marker x4, importer_version, not_ancestor, branch_changed x4, unborn_head, not_work_tree, git_failed x4, project_record, unknown_path, ignored_path). Also dirtyAtImport re-targeting after a revert, and recheck merged into targeted results but not full ones. meta.test.ts covers readReconcileMarker and the cap."
+            "note": "gitChanges.test.ts covers every record path class, the ignored roots, 13 unknown-path cases, every FullReason, a dirty-at-import path re-targeted after a revert, and recheck merged only into a targeted result. Passed on the integrated tree."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/core/repo/git.test.ts, real temp repos with the project nested two levels below a parent repo ('Forge Wörld/Member'): diffPaths reports committed M, A, D and a rename as D+A; statusPaths reports working-tree .M, staged A., .D, staged rename as A.+D., untracked '?' (new Kanban card and its events) and ignored local/, never the parent repo's outside.txt; all paths relative to .darkmechanicus/. The C1->C2 single-epic change is targeted to exactly that epic; an untracked card is targeted in the nested layout; a different letter case on Windows gives the same result; a project at the repo root also works; a history rewrite gives full with not_ancestor; an unknown commit gives git_failed; unborn HEAD gives head null; outside any repo gives not_work_tree."
+            "note": "git.test.ts against real temp repos with the project nested two levels inside a parent repo: diffPaths and statusPaths report modified, added, deleted and renamed (delete+add) paths, plus untracked and ignored ones, relative to .darkmechanicus/, and never the parent's files. A history rewrite gives not_ancestor. Passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "git.test.ts 'GitAdapter.diffPaths and statusPaths are read-only': a stale index entry (mtime bumped) is set up, .git/index bytes and the .git file snapshot are compared before and after statusPaths, diffPaths and statusPaths again: identical. The control step shows a plain `git status` does rewrite the index, so the check can detect a write."
+            "note": "git.test.ts compares the .git/index bytes and a .git file snapshot before and after both calls (identical), with a control showing a plain git status would rewrite the index. The calls run with GIT_OPTIONAL_LOCKS=0. Passed."
           }
         ],
         "notes": "Deviations from the previous attempt's design, all recorded in a ticket comment:\n(1) statusPaths uses porcelain v2 with --branch instead of v1, so HEAD's commit and branch come from the same snapshot as the paths. trackedChanges therefore takes the branch from status and has no separate currentBranch input.\n(2) It adds --ignored=matching and the reason ignored_path: a record path that git ignores (for example a parent .gitignore matching *.png attachments) cannot be tracked by git, so the result is full.\n(3) Orchestrator-approved additions: the third meta key reconcile_dirty_paths with a 5,000 cap, the marker.dirtyPaths re-targeting, and the `recheck` input.\n(4) The optional-locks setting goes through the `--no-optional-locks` flag (GIT_OPTIONAL_LOCKS=0 was already in the environment). The commands run with a second `-C .darkmechanicus` inside the adapter's root.\n(5) knowledge/** is ignored after checking importer.ts: reconcile never reads knowledgeDir.\nLimits: only db-mode layouts put records outside the repo. DM-961 should call these only in repo mode. diffPaths/statusPaths use the adapter's root (the workspace repoRoot); for a Forge member, the root is the member folder, which is what the nested tests use.\nTooling: the store answered `busy` for long stretches (minutes) on heartbeat_attempt, get_project and add_comment. Retries eventually succeeded; the lease never lapsed. Background eval tasks lose the tool bridge when their cell ends, so heartbeats had to run in the foreground.\n\nDiscoveries:\n- title: deadcode baseline for DM-960 exports until DM-961 uses them\n  reason: trackedChanges, readReconcileMarker and RECONCILE_DIRTY_PATHS_LIMIT have no production caller until DM-961 lands, so `npm run deadcode` (ts-prune) may flag them at sprint acceptance if DM-961 has not been integrated. Not run here.\n  ticket: DM-960"
@@ -747,12 +775,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T04:54:55.666Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:351b77da27bf74f3a1011fcc6d68c84dcd9e29ddc2a906d2411656743e4c56e4",
       "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz",
-      "updatedAt": "2026-11-25T04:54:55.666Z",
+      "updatedAt": "2026-11-25T04:59:11.798Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -781,7 +809,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T04:52:28.279Z",
+      "updatedAt": "2026-11-25T04:55:06.039Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
