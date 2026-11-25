@@ -10791,8 +10791,17 @@
     },
     {
       "createdAt": "2026-11-25T14:03:40.885Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T14:43:44.794Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent review InquisitorDM791 recommended accept on the code as written; the CRLF load failure appeared only when Main verified integration on the sprint branch. The sprint integration branch was rewound to accepted 41e441fa (unaccepted fast-forward, no uncommitted work). Diagnosis tree removed. Typecheck passed on the integrated SHA. Keep the harness design and all evidence; this is a narrow correction.",
+        "outcome": "rejected",
+        "reasons": [
+          "Integration failure reproduced at e7e17b62 on a normal Windows checkout (core.autocrlf=true, scripts checked out w/crlf): `vitest run scripts/e2e-agent-chat.test.mjs` fails to load with `SyntaxError: Invalid or unexpected token`, 0 tests. In an isolated tree at the same SHA, converting only scripts/e2e-agent-chat.mjs to LF makes the suite load, while converting only the test file does not. The CRLF-sensitive part is the harness, almost certainly its `#!/usr/bin/env node` line, the only shebang among scripts/*.mjs. The worker's tree had LF working files, so its 16/17 pass did not exercise the checkout the sprint, CI and other users get. Fix: remove the shebang (the harness runs as `node scripts/e2e-agent-chat.mjs`) or otherwise make it load under CRLF, and verify in a CRLF working tree.",
+          "Non-hermetic Windows shim test: with the harness loading, `runs through cmd.exe and reports signed in` failed with `'node' is not recognized` under a standard invocation whose Node was not on the cmd.exe child Path. The test should not depend on the caller's Path: give the cmd.exe child env Node's own folder (dirname(process.execPath)) ahead of the existing case-insensitive Path key.",
+          "Isolation gap from independent review (P3; c1 promises an isolated profile): app.getPath('home') still returns the real user profile, which bootstrap uses as the cwd for sign-in terminals and for home-path display. Call app.setPath('home', process.env.HOME) in the launch wrapper, as scripts/first-prompt-smoke.mjs:152 does."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -10901,12 +10910,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T14:20:48.648Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
       "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
-      "updatedAt": "2026-11-25T14:20:48.648Z",
+      "updatedAt": "2026-11-25T14:43:44.794Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -10914,6 +10923,35 @@
         "label": "AcolyteDM791",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Sole eligible model recommended by match_capabilities (recommended effort medium); host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-791-r1 at accepted row-8 integration 41e441fa with offline node_modules junction; Node/Vitest/TypeScript/Electron resolve in the worker cwd.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T14:44:11.363Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m89jm1z3y649gn1xfcn41fh8",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
+      "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
+      "updatedAt": "2026-11-25T14:44:58.675Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM791",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after a reproduced CRLF load failure on integration, a non-hermetic cmd.exe test and the home-path isolation gap. Same Opus worker and worktree dm-791-r1 on e7e17b62; toolchain already verified there. Host exposes no effort selector, so effort is omitted.",
         "sessionId": null
       }
     }
