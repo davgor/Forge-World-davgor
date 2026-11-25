@@ -13164,21 +13164,124 @@
       "createdAt": "2026-11-25T20:31:04.461Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2ec40703 clean tree: 257/257 passed on the first run, exit 0 (local://dm-813-r5-vitest.txt). The 12 new cases are 6 brace rows on win32 and on linux.",
+            "name": "npx vitest run src/main/magos/arbitrationRules.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "2ec40703: tsc --noEmit node, web and fireguard all exit 0 on the first run (local://dm-813-r5-typecheck.txt)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "2ec40703: oxlint exit 0 on the first run (local://dm-813-r5-lint.txt)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "2ec40703: exits 1 on inherited findings, as the baseline does; this diff adds no finding. Compared with local://dm-812-r2-deadcode.txt: 271 -> 274; the 3 extra are notificationSettings.ts ALWAYS_ASK_LIMIT, NOTIFICATION_EVENTS and notificationSettingsSchema from DM-817, already in base e42159e8, a file this diff does not touch (local://dm-813-r5-deadcode.txt).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Unchanged and passing: 'arbitrationExclusion precedence' on win32 and linux runs every reason in order, then null; chats are full ChatRecords. 257/257 on 2ec40703."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'outside-folder detection' win32 and linux tables keep every earlier row (drive, UNC, POSIX absolute, ~, env vars, .., quote/escape joins, dangling links, EACCES/EPERM/ELOOP, cd/pushd/popd, over-deep inputs) and add brace expansions around a quoted space, an escaped space, U+00A0, a quoted tab, a quoted newline, and `tee {.,' '}claude/settings.local.json < src/payload.json`. All give outside_folder; in-folder rows stay null."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The always-ask table is unchanged and passing."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 16, 20 and 23, review P2 and P3, and every P1 form were confirmed by re-review and are unchanged. The remaining fix 18/19 bypass (brace expansion around whitespace) is closed by the BRACE_EXPANSION change and tested on both platforms, including the fix 19 write to .claude/settings.local.json, which is never arbitrated (outside_folder)."
+          }
+        ],
+        "notes": "No visible UI change; no screenshots. All reporting writes used claim at_01m8a6f78dh36d9tvrxr75shmz. The tested revision is 2ec40703. Fail-closed trade-offs from the previous attempt still apply: unquoted backslash paths in win32 shell commands escalate, bare */** wildcard segments escalate as control_file, and any brace expansion with a comma or .. in a shell string, now including whitespace inside, escalates. 8cb75750 is a short hash of a commit on work/dm-813-r1.\n\nDiscoveries:\n- title: Decide whether Write/Edit file content should be scanned as path tokens\n  reason: Main routed this to the retro. Because every string in tool.input is walked (ticket text and fix 18), code content with $, ${...}, // comments, regex escapes, brace lists like {a, b} or * escalates, so the arbiter will rarely decide code-writing approvals.\n  ticket: DM-813\n- title: Reduce bare-wildcard over-escalation in the control-file rule\n  reason: globNamesControl treats any wildcard segment that could match a control name as a control file, so `rg --glob '**/*.ts'`, `ls *` and `cp x *.md` escalate. A matcher that knows which shell runs the command could narrow this without failing open.\n  ticket: DM-813"
+      },
       "failure": null,
       "fencingToken": 4,
       "id": "at_01m8a6f78dh36d9tvrxr75shmz",
       "kind": "work",
       "number": 4,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Arbitration rules module",
+            "location": "src/main/magos/arbitrationRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Arbitration rules table tests",
+            "location": "src/main/magos/arbitrationRules.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on 2ec40703",
+            "location": "local://dm-813-r5-vitest.txt, local://dm-813-r5-typecheck.txt, local://dm-813-r5-lint.txt, local://dm-813-r5-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Earlier attempts' logs (kept)",
+            "location": "local://dm-813-r1-*.txt, local://dm-813-r4-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-813-r1",
+        "changedFiles": [
+          "src/main/magos/arbitrationRules.ts",
+          "src/main/magos/arbitrationRules.test.ts"
+        ],
+        "commits": [
+          "7f22884b926bc4a1da01c0bd4048a7fa51d24560",
+          "238d13ef48ce9108d59b322aea93192ffb11b199",
+          "15d454a65672e8c20a6454a5604baa0a59b9c5bc",
+          "8cb75750",
+          "d9d9aa87081965520f1056ce4a9b5b54043b399f",
+          "6402ce4473ec9d940dfbd3897a16cf865a8d38da",
+          "2ec407032c14469d1c8c41cac7f8e88938666f60"
+        ],
+        "summary": "Final retry on top of 6402ce44, closing the last re-review bypass. BRACE_EXPANSION is now /\\{[^{}]*(,|\\.\\.)[^{}]*\\}/: whitespace of any kind (space, tab, newline, U+00A0) may sit inside the braces. Bash expands braces around quoted or escaped whitespace, and the check runs on the quote- and escape-removed readings, so `cat {.,' '}./secret`, `cat {.,\\ }./secret`, a no-break space, a quoted tab, a quoted newline, and `tee {.,' '}claude/settings.local.json < src/payload.json` now all escalate. Audit of other places where whitespace or the token split could hide an expansion: (1) GLOB (/[*?[\\]]|\\{[^{}]*(,|\\.\\.)/) already allowed whitespace and applies per path segment, so `.{c,` keeps the control-file rule; (2) TOKEN_SPLIT and SHELL_WORD_SPLIT split on \\s, which in JS includes NBSP. That is safe here because brace detection now runs on the whole unquoted string, not on tokens, and bash itself does not split on NBSP, so splitting there only adds tokens to check; (3) SHELL_COMMAND_SPLIT splits commands on { }, but it only feeds the cd/pushd check, while brace detection runs on the full string; (4) path-keyed values deliberately skip the shell readings (they name one path, not a command) and are resolved and realpath-checked directly. The `tee .../claude` row reports outside_folder rather than control_file: the brace rule fires on the whole string, and per-token control detection does not see `.claude` across the split. Either reason is never arbitrated. P2 (realpath/lstat) and P3 (ChatRecord) were confirmed closed by re-review and are unchanged."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T20:35:13.500Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T20:31:04.461Z",
+      "updatedAt": "2026-11-25T20:35:13.500Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
