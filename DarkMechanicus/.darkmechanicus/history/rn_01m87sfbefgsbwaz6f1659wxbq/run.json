@@ -1426,8 +1426,41 @@
     },
     {
       "createdAt": "2026-11-25T05:08:02.436Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T06:37:17.793Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "dm969-before.jsonl vs dm969-after.jsonl (built desktop, CDP click-to-paint, idle). After p95: 10k plan 197.7 ms, 10k ticket 40.1 ms, real-store copy plan 275.1 ms, ticket 40.6 ms, all under 500 ms. Before p95: 402.5, 94.3, 371.2 and 55.9 ms. The after rows come from a run that completed. An earlier after-run failed in the 'views during sync' scenario (not a DM-969 criterion); see notes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "workspaceLoad.test.ts: with draftChanged false, no draft getPlan, draft listTickets or validatePlan call; WorkspaceData unchanged; reads in one parallel round after getEpic. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "events.test.ts: the optional ticketId filter returns exactly that ticket's events in order, and omitting it is unchanged. panelTabs.history and ticketData tests show the History tab uses it. No index or migration was needed: the plan uses events_epic(epic_id, seq), 217/4,180 rows, 0.6 ms on the real-store copy."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "workspaceOwnerRuntime.test.ts: moved-folder, storage-change, hard-link and binding-change rejections still fire on every request, and unchanged settled stamps read project.json zero times (counting fs). Reviewed StampedReads: stamp taken before and after each read, with git's racy 2 s rule."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "3a46602c409f3646c760ea586417dde7bf035527",
+          "verification": "Fetched origin/main (4d3486bb, already contained). Merged work/perf-DM-969 (head 4e3e5488) into sprint/performance-revamp-s1 at 3a46602c, with no conflicts. On the integrated tree, workspaceLoad, workspaceActions, ticketData, panelTabs.history, the 3 TicketEditor suites, events, workspaceOwnerRuntime, importer.targeted and forge-performance sinks: 11 files, 140/140 passed in one run. npm run typecheck exit 0. oxlint on the changed files exit 0."
+        },
+        "notes": "Flake handling (flake rule): the worker's first full after-run (678d0ee6) stopped with 'A sync did not import its changed epic state.' in the 10k 'views during sync' scenario, and a second run passed. Under the rule that run counts as failed, and it is not used as evidence for any DM-969 criterion. Diagnosis: DM-963's worker hit the same assertion and found the cause, a harness race. The heartbeat a sync sample fires can still be queued when the next sample stages its change, and it imports that change first, so the explicit reconcile finds nothing. Faster view loads (this ticket) start the next sample sooner and expose the race. DM-963's harness change makes startSync wait for the previous sync to settle. Action: the orchestrator confirms at DM-963 integration that the fix also covers the queued-heartbeat case, and the acceptance node runs the matrix once clean. Discoveries for the retro: trim getTransfer and getRun on epic open (1.7 MB of the 4.2 MB real-store open payload). Plan-open queue wait rose slightly (parallel reads) while end-to-end fell.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -1485,22 +1518,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/performance-revamp.md 'DM-969' table, dm969-after.jsonl: p95 plan/ticket 10k 197.7/40.1 ms, real-store 275.1/40.6 ms (before 402.5/94.3, 371.2/55.9). Caveat: first after-run failed a sync-import harness check in an unrelated scenario; see notes."
+            "note": "dm969-before.jsonl vs dm969-after.jsonl (built desktop, CDP click-to-paint, idle). After p95: 10k plan 197.7 ms, 10k ticket 40.1 ms, real-store copy plan 275.1 ms, ticket 40.6 ms, all under 500 ms. Before p95: 402.5, 94.3, 371.2 and 55.9 ms. The after rows come from a run that completed. An earlier after-run failed in the 'views during sync' scenario (not a DM-969 criterion); see notes."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/renderer/src/epic/workspaceLoad.test.ts 'reads no draft plan, draft tickets or draft validation for a draft equal to the saved plan' (+ wantsDraft ordering test); workspaceActions.test.ts on-demand read"
+            "note": "workspaceLoad.test.ts: with draftChanged false, no draft getPlan, draft listTickets or validatePlan call; WorkspaceData unchanged; reads in one parallel round after getEpic. Passed on the integrated tree."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/core/services/events.test.ts 'listEvents ticket filter' (incl. without-filter unchanged); ticketData.test.ts 3,000/40 single call; panelTabs.history.test.tsx request shape"
+            "note": "events.test.ts: the optional ticketId filter returns exactly that ticket's events in order, and omitting it is unchanged. panelTabs.history and ticketData tests show the History tab uses it. No index or migration was needed: the plan uses events_epic(epic_id, seq), 217/4,180 rows, 0.6 ms on the real-store copy."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "src/main/desktop/workspaceOwnerRuntime.test.ts: warm-owner rejections (project change, hard link, binding, moved, storage change) and 'checks identity without reading an unchanged project.json'"
+            "note": "workspaceOwnerRuntime.test.ts: moved-folder, storage-change, hard-link and binding-change rejections still fire on every request, and unchanged settled stamps read project.json zero times (counting fs). Reviewed StampedReads: stamp taken before and after each read, with git's racy 2 s rule."
           }
         ],
         "notes": "Decisions: (1) An unchanged draft is still read when the Draft view is shown or remembered (chosenView 'draft'), otherwise a refresh would fall back to Saved; View draft reads it on demand. (2) No events index: query plan already uses events_epic. (3) Racy-stamp guard: files written within 2 s are always re-read. (4) Step 5 (component hotspot) not done: render share fell with the single-round load; no component change made.\nRisks: plan queue wait rose (19.5->34.8 ms p50 on 10k) because reads now arrive together; end-to-end still fell. Before-run host CPU was higher on the 10k rows (57% vs 30%), so part of that gain is load. Moved-folder test uses a realpath mock (Windows refuses renaming a folder with an open DB); the existing alias/junction test still covers a real moved path. TicketEditor tests now wait for the Draft view after View draft (the view arrives after the on-demand read).\nFlake/failure: first after-run (678d0ee6, 05:21Z) stopped with 'A sync did not import its changed epic state.' in the 10k ticket-during-sync scenario; the rerun passed. Per policy this is a failure, not established green; it was not diagnosed (out of this ticket's reconcile scope, no reconcile/export/queue code changed). Rows kept in dm969-after-failed-run.jsonl.\nDiscoveries:\n- title: Diagnose the revamp harness 'A sync did not import its changed epic state' failure\n  reason: A full revamp run at 678d0ee6 (DM-969 branch, no reconcile changes) stopped in the 10,000-ticket ticket-during-sync scenario on this check; the next run passed. Either the staged change or the reconcile scope misses an import intermittently; dm969-after-failed-run.jsonl holds the partial rows.\n  ticket: DM-969\n- title: Trim getTransfer and getRun payloads on epic open\n  reason: On the real-store copy the 134-ticket epic's open transfers getTransfer 1.1 MB (the packet built from the saved plan, used only for mismatch names) and getRun 0.6 MB (attempts 390 KB) beside the 1.2 MB plan; these now dominate the 4.2 MB plan payload.\n  ticket: DM-969"
@@ -1579,12 +1612,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T06:33:34.992Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
       "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
-      "updatedAt": "2026-11-25T06:33:34.992Z",
+      "updatedAt": "2026-11-25T06:37:17.793Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",

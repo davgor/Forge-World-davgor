@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator: known harness race, to be fixed before the acceptance matrix**\n\nThe revamp harness's sync scenario can stop with 'A sync did not import its changed epic state.' The heartbeat fired by one sample may still be queued when the next sample stages its change; it imports that change first, so the sample's explicit reconcile finds nothing.\n- DM-963 hit this and fixed it (`laneSettled` wait in `startSync`).\n- DM-969's after-run hit it once without the lane.\n\nThe orchestrator checks at DM-963 integration that the wait covers every reconcile the sample can leave behind (lane sync and queued heartbeat). The acceptance node runs the full matrix ONCE; any failure is diagnosed, never rerun for green.",
+  "createdAt": "2026-11-25T06:37:30.848Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88prxv0zn9etx6446sbmd1q",
+  "ticketId": null
+}
