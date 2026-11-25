@@ -406,8 +406,36 @@
     },
     {
       "createdAt": "2026-11-24T22:55:58.545Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T02:03:43.505Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "forgeService.test.ts 'after a restart shows a member with a validated local import as ready and syncing until its reconcile resolves': ready+syncing while the reconcile is held, ready without syncing after. The cold-member test (local DB removed) keeps 'preparing', and hasValidatedCache answers false. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ForgeOpen.test.tsx 'shows a ready member under a Syncing badge until its reconcile finishes and nothing for a cold member' passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "4 PNG screenshots attached by the worker (im_01m8862x5wvx2hespqxk7fsnym, im_01m88639c4nndj558kbgkjfdhf, im_01m88678b61zg33wv967q0ynjz, im_01m886djg1wsmnx5da4gh5rxx8): the Kanban board and an epic plan at 1280x800 and 900x700 during a member sync after a restart, on an isolated temp Forge World built from a git archive of the committed store. The orchestrator opened all four, and an independent reviewer agent found each passes on content, badge and no overlap."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "1c9205770f8d211b530e100dd4bd1193f1ee8629",
+          "verification": "Merged work/perf-DM-967 (head e44a14dc5e050c09238af16df949818b6d640492, change e3f57c1e796671c6d09b5f37a478b90c4ce8001e) into sprint/performance-revamp-s1 at 1c920577. On the integrated tree, 11 targeted vitest files (forgeService, bootstrap, ForgeOpen, workspaceOwnerRuntime, forgeBootstrap, forgeHealth, forgeResolver, forgeService.setup, forgeProvisioningWork, workspacePool, workspace.reconcileFingerprint): 134/134 passed in one run. npm run typecheck exit 0. oxlint on the 8 changed files: exit 0."
+        },
+        "notes": "Reviewed the source. forgeService.prepareMember queues a read-only `hasValidatedCache` on the member's owner ahead of its reconcile, and seeds `prepared` when it answers true and the identity still matches. memberStatus readiness = local manifest trust plus prepared, so the Forge pull's validate step does not gate member views. defersOpenReconcile covers hasValidatedCache, so the check never imports. No agent-path changes.\n\nVisual review found a pre-existing layout defect, not caused by DM-967: at 900x700 the epic header and run panel stretch to about 380 px, the title truncates to 'Per…', and the graph is squeezed. That goes to the retro. Worker discovery: `npm ci` in a fresh worktree leaves node_modules/electron without its binary (confirmed: dm-perf-s1 has no electron.exe), so any ticket launching the desktop must run `node node_modules/electron/install.js` first. Restart-to-usable on the fixture was about 1.0 s after merging DM-957 (8.6 s before).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "attachments": [
           {
@@ -497,17 +525,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "forgeService.test.ts 'after a restart shows a member with a validated local import as ready and syncing until its reconcile resolves': with the reconcile held, memberStatus equals {ready, syncing:true, error:null}; after it resolves, {ready, syncing:false}. Cold gate: 'reports preparing until the local member owner reconciles…' now strips the member's local db (never imported here) and asserts the owner probe answers false and memberStatus stays preparing until the reconcile."
+            "note": "forgeService.test.ts 'after a restart shows a member with a validated local import as ready and syncing until its reconcile resolves': ready+syncing while the reconcile is held, ready without syncing after. The cold-member test (local DB removed) keeps 'preparing', and hasValidatedCache answers false. Passed on the integrated tree."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "ForgeOpen.test.tsx 'shows a ready member under a Syncing badge until its reconcile finishes and nothing for a cold member': ready+syncing renders the children plus status 'Syncing…'; ready alone renders the same editor and no status; preparing renders no children. The existing test 'keeps a ready local editor editable…' was updated to the badge text."
+            "note": "ForgeOpen.test.tsx 'shows a ready member under a Syncing badge until its reconcile finishes and nothing for a cold member' passed on the integrated tree."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Built desktop (merged head e44a14dc, v0.83.0) launched from the worktree with its own user-data dir, HOME and DARKMECHANICUS_HOME and CDP port 9467, on an isolated temp Forge World (git-archive copy of the committed DarkMechanicus store; never the live store). It was restarted after a first cold import. The Forge pull was kept in progress by a silent local HTTPS proxy. memberStatus was {ready, syncing:true} at every capture, and ready was reached 1.0 s after the restart. Attachments: dm967-kanban-syncing-1280x800.png (im_01m8862x5wvx2hespqxk7fsnym), dm967-kanban-syncing-900x700.png (im_01m88639c4nndj558kbgkjfdhf), dm967-epic-plan-syncing-1280x800.png (im_01m88678b61zg33wv967q0ynjz), dm967-epic-plan-syncing-900x700.png (im_01m886djg1wsmnx5da4gh5rxx8). I inspected each: a 'Syncing…' badge in the top forge-status bar, with the board or plan fully rendered below it and no overlap. At 900x700 the Kanban scrolls horizontally, and the epic header wraps its run strip (layout that predates this change)."
+            "note": "4 PNG screenshots attached by the worker (im_01m8862x5wvx2hespqxk7fsnym, im_01m88639c4nndj558kbgkjfdhf, im_01m88678b61zg33wv967q0ynjz, im_01m886djg1wsmnx5da4gh5rxx8): the Kanban board and an epic plan at 1280x800 and 900x700 during a member sync after a restart, on an isolated temp Forge World built from a git archive of the committed store. The orchestrator opened all four, and an independent reviewer agent found each passes on content, badge and no overlap."
           }
         ],
         "notes": "Restart timing on the isolated fixture (about 3,800 portable files): before the merge, the member became ready+syncing about 8.6 s after boot. The owner's first open of this store runs the ~8 s reconcile path (measured: open 16 ms, probe 1 ms, reconcileRepository 8.2 s). After merging DM-957 (fingerprint gate), ready+syncing arrives about 1.0 s after boot. Env notes: this host's shell has ELECTRON_RUN_AS_NODE=1, so it has to be unset to launch Electron. npm ci in the worktree left node_modules/electron without dist, so I ran node install.js from the local Electron cache. The temp fixture and screenshots under dm-perf-dm-967-shots are deleted after submit; the attachments hold the images.\n\nDiscoveries:\n- title: npm ci leaves the Electron binary missing in agent worktrees\n  reason: After npm ci in C:/Users/davgo/AppData/Local/Temp/dm-perf-dm-967, node_modules/electron had no dist/ or path.txt, and the built app could not launch until node node_modules/electron/install.js ran. That step uses the cached zip. Screenshot or desktop-launch tickets in worktrees will hit this.\n  ticket: DM-967"
@@ -563,12 +591,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T01:55:37.731Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e353a9dc6294f97cf94c8bf9b420153a8c0e0fa35177c94ca725be86794d2635",
       "ticketId": "tk_01m87qzajrd1z41n4h1xyqdqvh",
-      "updatedAt": "2026-11-25T01:55:37.731Z",
+      "updatedAt": "2026-11-25T02:03:43.505Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -626,7 +654,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:351b77da27bf74f3a1011fcc6d68c84dcd9e29ddc2a906d2411656743e4c56e4",
       "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz",
-      "updatedAt": "2026-11-25T01:55:30.324Z",
+      "updatedAt": "2026-11-25T01:59:59.786Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
