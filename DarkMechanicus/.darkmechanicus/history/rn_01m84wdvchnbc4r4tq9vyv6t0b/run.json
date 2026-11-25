@@ -10930,21 +10930,115 @@
       "createdAt": "2026-11-25T14:44:11.363Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "fe66dd94, clean tree, both script files w/crlf (i/lf, attr text=auto; 450 and 211 CR lines), --maxWorkers=2, 180 s bound: 1 file, 17 passed, 1 skipped (the POSIX sh-shim execution test, which runs only off Windows). This includes the win32 cmd.exe `auth status` test with the hermetic Path. local://dm-791-r2-vitest.txt",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "fe66dd94 CRLF checkout: exit 0. local://dm-791-r2-typecheck.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "fe66dd94 CRLF checkout: oxlint exit 0. local://dm-791-r2-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected inherited failure: exit 1. The sorted file-symbol set (235) is identical to local://dm781-r1-v2-deadcode.txt. No new exports: the .mjs exports, including the new wrapperSource, are not in the tsconfig projects ts-prune scans. local://dm-791-r2-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "fe66dd94 CRLF checkout: electron-vite build exit 0. out/ is gitignored and the tree stayed clean. local://dm-791-r2-build.txt",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "fe66dd94 CRLF checkout after the build. Declared 15-min bound; wall time 1.96 s; exit 0; verdict.ok true. setup 630 ms. app ready 843 ms: claude kind, v2.1.329, connectedVia found; folder e2e-repo; auth signed_in. quit exitCode 0 in 153 ms. fake processes exited: no protocol or TUI pids; the log holds 2 auth-status calls, which are excluded. isolated state removed: no leftover dm-e2e-agent-chat-* roots. Output dirs deleted after copying to local. local://dm-791-r2-e2e.txt",
+            "name": "node scripts/e2e-agent-chat.mjs --out <dir> --steps ready",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "On fe66dd94 with CRLF script files, after `npm run build`, `node scripts/e2e-agent-chat.mjs --out %TEMP%\\dm791-r2-e2e-1795618094 --steps ready` exited 0 with verdict.ok true (local://dm-791-r2-e2e-verdict.json, sha256 e996e46b…). The run used an isolated temp root (user-data, HOME/USERPROFILE/APPDATA/LOCALAPPDATA, CLAUDE_CONFIG_DIR, DARKMECHANICUS_HOME) and Electron home set to the isolated HOME through the wrapper. The fake was seeded as the claude-kind agent through upsert (connectedVia found) and reported signed_in through the cmd.exe .cmd shim. app ready passed once (the runner has no retries). No protocol or TUI fake pid was alive after quit, and the temp root was removed. The verdict is attached as a local artifact. No screenshot exists because no step failed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "`npx vitest run scripts/e2e-agent-chat.test.mjs` on the CRLF checkout of fe66dd94 (the configuration that failed to load on integration): 17 passed, 1 POSIX-only skipped. Covered: the Windows .cmd text is CRLF and matches the claudeExecutable SHIM_TARGET, resolving to fake-claude.js beside it; `cmd.exe /d /s /c \"<shim>\" auth status` prints {\"loggedIn\":true}, with Node first on the child Path; the POSIX shim; step deadlines; verdict shape; env isolation; wrapperSource ordering of setPath('home') before require; pid log parsing; ESRCH/EPERM liveness. local://dm-791-r2-vitest.txt"
+          }
+        ],
+        "notes": "Root cause of the rejection: the shebang plus CRLF line endings made the module unparseable. Attempt 1's worktree had LF working files, so its run never covered this. For the CRLF verification I did not create a throwaway worktree. In dm-791-r1 I deleted only the two script files and ran `git checkout --` on them; system core.autocrlf=true then wrote them CRLF (ls-files --eol shows w/crlf, and each log header records it). The tree was clean at fe66dd94 for every check. No extra worktree or node_modules junction was created, so none needed removal. The shared node_modules junction was not touched. The Electron log shows two Chromium 'GPU state invalid after WaitForGetOffsetInRange' errors in the same second as the quit; the app still exited 0. Known adjacent gaps (Forge resolver / resumeContextChat stored surface) are untouched."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m89jm1z3y649gn1xfcn41fh8",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Built-app CDP e2e harness",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Harness unit tests",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:e996e46b81f20d3e0be324df995cb299c89aa18198d1c243d9b2e815495d6987",
+            "label": "Real 'app ready' run verdict (fe66dd94, CRLF checkout)",
+            "location": "local://dm-791-r2-e2e-verdict.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Real run log with checkout/eol header, Electron main log, fake-agent log",
+            "location": "local://dm-791-r2-e2e.txt; local://dm-791-r2-e2e-electron-main.txt; local://dm-791-r2-e2e-fake-agent.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Check logs with checkout/HEAD/eol header",
+            "location": "local://dm-791-r2-vitest.txt; local://dm-791-r2-typecheck.txt; local://dm-791-r2-lint.txt; local://dm-791-r2-deadcode.txt; local://dm-791-r2-build.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-791-r1",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "e7e17b627cd4bfa0f50559941624fe62e1f42f91",
+          "fe66dd94c9ebcbc8987eb9e989848e77569b53a9"
+        ],
+        "summary": "Corrective attempt for the rejected attempt 1 (e7e17b62). Commit fe66dd94 makes three fixes. (1) The `#!/usr/bin/env node` shebang is removed from scripts/e2e-agent-chat.mjs. Under a CRLF checkout (core.autocrlf=true) it stopped Node from parsing the module, so the Vitest file loaded 0 tests. The ticket runs the script as `node scripts/e2e-agent-chat.mjs`, so the shebang is not needed. (2) The win32 cmd.exe shim test is hermetic: it puts dirname(process.execPath) ahead of the existing Path key, found case-insensitively, in the child env, so `node` resolves even when the caller's Path lacks it. (3) Reviewer P3: the Electron wrapper is now built by an exported wrapperSource({repo, main, home}). It calls app.setPath('home', <isolated HOME>) before requiring out/main/index.js, as first-prompt-smoke.mjs does, and a unit test asserts that order. Everything else is unchanged from attempt 1: built app over CDP, isolated per-run temp root, fake CLI seeded as the built-in claude agent through createAgentRegistry.upsert, 10 s zero-retry step deadlines with failure screenshot and stderr tail, verdict JSON, and the protocol/TUI pid liveness check. All checks ran on fe66dd94 with the script files checked out CRLF."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T14:48:48.849Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
       "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
-      "updatedAt": "2026-11-25T14:44:58.675Z",
+      "updatedAt": "2026-11-25T14:48:48.849Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
