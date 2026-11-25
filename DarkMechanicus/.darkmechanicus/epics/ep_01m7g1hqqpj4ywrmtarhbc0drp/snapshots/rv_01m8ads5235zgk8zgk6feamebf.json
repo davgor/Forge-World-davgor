@@ -1,0 +1,1548 @@
+{
+  "baseRevisionId": "rv_01m84w0d4jjf2tcf31ra3t6e21",
+  "bundle": {
+    "edges": [
+      {
+        "from": "tk_01m8a85gyzfvj2qtxd605nswrq",
+        "to": "tk_01m8a85h06a590656157pwh1dd"
+      },
+      {
+        "from": "tk_01m8a85gyzfvj2qtxd605nswrq",
+        "to": "tk_01m8a85h06cxeqeg901fd9wqad"
+      },
+      {
+        "from": "tk_01m8a85h06cxeqeg901fd9wqad",
+        "to": "tk_01m8a85h063mz3fxjm1e63pss0"
+      },
+      {
+        "from": "tk_01m8a85gyzfvj2qtxd605nswrq",
+        "to": "tk_01m8a85h0651hzrcqr296jr05x"
+      },
+      {
+        "from": "tk_01m8a85h071cjw1jdbxxz92s9n",
+        "to": "tk_01m8a85h07dz6cdzyakhvvnv6v"
+      },
+      {
+        "from": "tk_01m8a85h071cjw1jdbxxz92s9n",
+        "to": "tk_01m8a85h074q4ettjs0ae3kj4b"
+      }
+    ],
+    "epic": {
+      "intent": "## Outcome\nNotify the person when Dark Mechanicus or an agent needs them, or reaches a milestone they care about, so they don't have to watch the app. There are two channels:\n- **OS notifications** when the app is not focused;\n- **Telegram**, through the bot already paired in the app.\n\nA notification is navigation and information only. It never answers, approves, grants a retry, reviews a card or changes authority. The one exception already on main stays: replying in Telegram to an `ask_human` question answers it.\n\n## Replanned 2026-11-25 (supersedes revision 3)\nThe person refocused this epic on OS-driven and Telegram notifications. Revision 3's in-app inbox and badge store, its provider-hook ingress for Claude and Codex, and its redacted-preview lifecycle store are dropped. Its launch gate on the Hybrid epic `ep_01m6q23ddmdxpzw7pqgyc5hyb7` is removed: that epic no longer exists in this Forge World. The provenance note in this epic's state, which mentions Hybrid, is historical only.\n\n## Confirmed decisions (person, 2026-11-25)\n1. **OS notifications build on the Agent GUI epic's notifier** (`ep_01m7wwrct94nzbeskqarzqevc9`): DM-817 and DM-822 are accepted, and DM-823, DM-825 and DM-829 are in that epic's Sprint 1. This epic does not edit or duplicate them. It adds the missing triggers, the second channel and the shared queue.\n2. **Telegram is hybrid.** Events that block on the person (checkpoint ready, run failed, a ticket out of retries, a card ready for review, an escalated approval, an agent waiting for an answer) go automatically. Informational milestones (release published, epic complete, a long task finished) go only when an orchestrator or planner decides to call the new `notify_human` command.\n3. **Telegram actions:** notices plus the existing reply-to-answer for `ask_human`. No approve buttons.\n4. **Events:** agent question, escalated approval, checkpoint ready, run failed or retries exhausted, card ready for review. Excluded: \"chat went quiet\" stall alerts, and native permission prompts from plain-terminal Claude or Codex chats.\n5. **`notify_human`:** orchestrators and planners only. Duplicate keys are suppressed for 24 hours, with a cap of 6 agent notices per folder per hour. Notices also reach the OS when the app is unfocused.\n6. **Privacy:** Telegram gets a short masked preview by default, with a generic-only option. Masking uses the existing secret masker.\n7. **Platforms:** native proof is needed on both packaged macOS and packaged Windows.\n8. **Two sprints.** Sprint 1 ships the Telegram side now, without GUI work. Sprint 2 starts after the GUI notifier is on main.\n\n## User journeys\n1. The person is away. A sprint report is submitted → Telegram: \"DarkMechanicus — Checkpoint ready: <epic>\". When they return to the app, they approve it there.\n2. An orchestrator publishes v0.85.0 → it calls `notify_human` with key `release:v0.85.0` → one Telegram message, plus an OS alert if the app is unfocused (Sprint 2). A retry with the same key sends nothing.\n3. An agent calls `ask_human` → Telegram question (existing) → the person replies → the agent reads the answer.\n4. The app is in the background and a GUI worker's approval is escalated → OS alert \"Acolyte:DM-12 needs you\" plus a Telegram notice → clicking the alert lands on the chat prompt. The approval stays in the app.\n5. A Kanban card reaches Ready for review → Telegram notice, plus an OS alert when unfocused → clicking lands on the card.\n\n## Design\n- **One queue.** The `notices` table sits beside `questions` in `<dm home>/human-questions/questions.sqlite`, written by core (`notify_human`) and by main (the workflow feed and GUI attention). Each channel tracks its own state column (`telegram`, `os`). The same queue keeps dedupe, masking and expiry in one place.\n- **Workflow feed in main.** It polls every tracked, initialized folder's event feed, starting from its head, so history is never replayed and collapsed or unopened folders are covered. Titles come from workspace reads, never from event payload text. A new `kanban.submitted` event makes card review observable.\n- **Channels.** Telegram (existing bot) sends one-way notices. The OS channel goes through the GUI notifier's focus rule, settings and click landing. Availability is a per-channel heartbeat. `notify_human` refuses with `operation_unavailable` when no channel is up, so the agent keeps the update in chat.\n\n## Scope / non-goals\nOut of scope:\n- an in-app inbox or new badges (the GUI epic owns needs-you badges);\n- hooks for plain-terminal Claude or Codex permission prompts;\n- stall alerts;\n- approving, retrying, reviewing or checkpointing from Telegram or a notification;\n- notifications for events that happen while the app is fully quit;\n- remote push other than Telegram;\n- Linux native proof.\n\n## Standards\nOnly the project Definition of Done gates acceptance: no extra tests-first or Fireguard requirement. Each ticket runs the tests named in its Tests section. The six DoD checks run once per sprint, at its acceptance.\n",
+      "ownerRole": null,
+      "successCriteria": [
+        {
+          "id": "s1",
+          "text": "While the desktop runs, Telegram receives one masked notice within 10 s of a checkpoint becoming ready, a run failing, a ticket exhausting its retries or a Kanban card reaching Ready for review in any tracked folder; history at startup sends nothing."
+        },
+        {
+          "id": "s2",
+          "text": "Orchestrator and planner agents can send a one-way notice with `notify_human`; duplicate keys within 24 h are suppressed, a 7th notice in an hour per folder is refused, and workers and reviewers are refused."
+        },
+        {
+          "id": "s3",
+          "text": "Replying to an `ask_human` question in Telegram still answers it; no notification path approves, grants a retry, reviews a card, approves a checkpoint or sends terminal input."
+        },
+        {
+          "id": "s4",
+          "text": "On packaged macOS and Windows with the app unfocused, each blocking event, escalated approval, agent wait and agent notice raises one OS notification, and clicking it lands on the card, chat, epic or checkpoint."
+        },
+        {
+          "id": "s5",
+          "text": "Preview text is masked, control-character free and bounded; Generic only sends no folder, title or body text to Telegram; the person can turn blocking events and agent notices off per channel."
+        },
+        {
+          "id": "s6",
+          "text": "Agent guidance and the notifications runbook describe when to notify and what each channel sends; each sprint's Definition of Done passes on its combined increment."
+        }
+      ],
+      "title": "Notifications: OS alerts and Telegram for human attention and agent milestones"
+    },
+    "formatVersion": 1,
+    "policies": {
+      "leaseSeconds": 3600,
+      "maxConcurrency": 3,
+      "onTicketFailure": "pause_run",
+      "retryLimit": 3
+    },
+    "rationale": "## Evidence (inspected 2026-11-25)\n- **Revision 3 of this epic:** 12 tickets in one sprint, centered on an in-app inbox, provider-hook ingress (Claude, Codex, OMP) and a lifecycle store. It was gated on Hybrid `ep_01m6q23d…`, which no longer exists in this Forge World (32 epics listed; no match).\n- **Agent GUI epic `ep_01m7wwrct94nzbeskqarzqevc9`, in progress.** Sprint 1 already plans OS notifications:\n  - DM-817 (settings store) and DM-822 (notifier: focus check, 10-minute dedupe, masking, click-to-land) are accepted.\n  - DM-823 (bootstrap and approval/question/stall wiring, Windows app id), DM-824 (renderer-reported checkpoint and run-failed raise), DM-825 (landing) and DM-829 (Settings section) are in backlog.\n  - The branch `origin/sprint/agent-gui-s1` does not yet contain `src/main/notify`, and `main` (48d39f89, v0.84.0) has no OS notification code.\n- **Telegram on main** (`src/main/telegram.ts`, `src/core/humanQuestions.ts`): a paired private bot. It sends only `ask_human` questions (queued, then sending, then sent) and routes replies as answers. `Config.routes` has no writer since bb4730d4: dead code.\n- **Event sources:**\n  - `report.submitted` (`reports.ts:318`);\n  - `run.failed` (`runs.ts:542`);\n  - `run.paused` with reason `ticket_failed:<key>` (`attempts.ts:812`);\n  - card submission sets `ready_for_review` (`kanban/attempts.ts:458`), but it writes only `kanban_events`, not the event feed. Hence the new `kanban.submitted` event.\n- **macOS:** Electron `^42.6.0` uses `UNNotification`, which needs a code-signed app. Releases use `identity: \"-\"`. Whether a downloaded ad-hoc DMG shows banners is unproven, hence the bounded GO/NO-GO ticket (https://dev.to/alex_truhniy/testing-macos-notifications-in-electron-42-during-local-development-2c97 is secondary evidence, quoting the Electron 42 release note).\n\n## Decisions and rejected alternatives\n- **Build on the GUI notifier rather than duplicate it, or move its tickets here (person's choice).** The cost is that Sprint 2 depends on GUI Sprint 1 landing. This is recorded as a Sprint 2 entry criterion, because there are no cross-epic edges.\n- **Hybrid Telegram (person's choice):** blocking events automatic, milestones agent-driven. Agent-only would miss checkpoints when an orchestrator forgets. Always-on with away detection was replaced by the agent's judgment.\n- **One shared notice queue in questions.sqlite.** Rejected: per-channel ad-hoc senders, which give two dedupe and masking paths. Rejected: renderer-observed raises (DM-824), which miss folders not open in the renderer and duplicate the main feed. Sprint 2 removes DM-824's path if it has landed. **Recommendation to the GUI epic owner: drop DM-824.**\n- **Rejected: Telegram approve buttons.** They loosen a human-only control and need an auth and expiry design.\n- **Rejected from revision 3: provider hooks, PTY heuristics, the inbox store.** Not needed for the two chosen channels; the GUI epic covers the GUI-chat attention signals.\n- **Rejected: replaying missed events after restart.** It floods. Baselining at head is simple and stated as a non-goal.\n- **Rate cap of 6 per folder per hour, and 24-hour dedupe:** this bounds a runaway agent. The cap's error tells it to keep updates in chat.\n\n## Sequencing\n**Sprint 1** (deployable alone, with no GUI dependency):\n- notify_human comes first;\n- then the feed, Telegram delivery and guidance run in parallel;\n- the settings ticket follows Telegram delivery, because both edit `telegram.ts`.\n- Critical path: notice → tgsend → tgset → acceptance.\n\n**Sprint 2:**\n- macproof (independent; earliest risk) and dispatch run in parallel;\n- waits and settings2 follow dispatch.\n- Critical path: dispatch → waits → acceptance.\n\nThe two sprints are justified because each ships separately usable behavior: Sprint 1 is Telegram alerts now, Sprint 2 is OS alerts once the GUI notifier exists. Merging them would hold Telegram on another epic.\n\n## Risks and mitigations\n- **GUI Sprint 1 slips or changes contracts:** Sprint 2 is blocked by its entry criterion, and its tickets re-verify paths at claim.\n- **macOS signing NO-GO:** the investigation ticket fixes ad-hoc signing, or escalates for a human decision (Developer ID); no silent pass.\n- **No Windows host:** native proof stays unmet and the person is told; nothing synthetic substitutes.\n- **Leaking content to Telegram:** masking before storage, bounded text, titles read in main only, Generic only, per-category off switches. Masking cannot prove that arbitrary prose is non-sensitive; the runbook says so.\n- **Agent spam:** guidance plus the cap and dedupe.\n- **Merge conflicts with the GUI epic** in `bootstrap.ts`, preload and `api.ts`: Sprint 1 keeps its edits to small additive hunks; Sprint 2 lands after GUI Sprint 1.\n\n## Tooling readiness\n- **Host:** this macOS arm64 machine has the checkout `/Users/davidgorden/src/DarkMechanicus` (origin verified, main at 48d39f89).\n- **Node and npm:** not on PATH in this planning shell, so UNVERIFIED. The orchestrator confirms the CI runtime (Node 24) and `npm ci` in the worker shell before the first claim.\n- **Windows host** for Sprint 2 proof: UNVERIFIED.\n- **Telegram:** a real bot is optional; the fake API in `telegram.test.ts` covers logic.\n- **macOS notification permission:** native consent, granted by the person.\n\n## Acceptance\nEach sprint's acceptance node covers every work ticket with a specific check, runs the six DoD commands once, then merges, releases and reports per the project's sprint delivery standard. The checkpoint stays human.",
+    "relations": [],
+    "sprints": [
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": 3,
+        "deploymentVerification": "Install the published release from this sprint. On Windows use Updates > Check for updates, then Restart now. On macOS download the DMG. Then, in the sidebar footer, open Notifications and pair or enable Telegram with Preview set to Masked preview.\n1. In an orchestrator chat in a tracked folder, ask it to send a test notice with notify_human, key `test:1`. You get one Telegram message with the folder, title and body. Ask it to repeat the same key: no second message arrives.\n2. When the next Kanban card reaches Ready for review, or a sprint report is submitted, you get one Telegram message naming the card or epic.\n3. Switch Preview to Generic only and send another notice with a new key. The message reads only 'Dark Mechanicus: Agent update'.\n4. Reply to an ask_human question in Telegram. The agent receives your answer.\nNothing in Telegram can approve anything.",
+        "entryCriteria": [
+          {
+            "id": "n1",
+            "text": "Work starts from current main in the verified code checkout; Node, npm and the lockfile install are confirmed in the worker shell before claim."
+          },
+          {
+            "id": "n2",
+            "text": "A Telegram bot token and paired private chat that the person owns are available for the delivered-release check, or the check uses the test suite's fake Telegram API and states that limit."
+          }
+        ],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "notify_human, the workflow feed and Telegram notice delivery work end to end on the combined increment, with masking, dedupe, the cap and no history replay."
+          },
+          {
+            "id": "x2",
+            "text": "Telegram preview and category settings work, and question text is masked."
+          },
+          {
+            "id": "x3",
+            "text": "Agent guidance and the runbook are updated and SKILLS_VERSION is bumped."
+          },
+          {
+            "id": "x4",
+            "text": "The combined increment passes the six DoD checks; its PR is merged to main, the release containing it is confirmed, and the report names the version and the person's verification steps."
+          }
+        ],
+        "goal": "Telegram tells the person when work needs them and when agents reach milestones: checkpoint ready, run failed, retries exhausted and card ready for review arrive automatically; orchestrators and planners send deduplicated, rate-capped notices with notify_human; previews are masked or generic.",
+        "id": "sp_01m7g1hqqp2mgn2a9358vcwqs7",
+        "ordinal": 1,
+        "ticketIds": [
+          "tk_01m8a85gyzfvj2qtxd605nswrq",
+          "tk_01m8a85h06a590656157pwh1dd",
+          "tk_01m8a85h06cxeqeg901fd9wqad",
+          "tk_01m8a85h063mz3fxjm1e63pss0",
+          "tk_01m8a85h0651hzrcqr296jr05x",
+          "tk_01m7g1hqqphx3t5966etb408mr"
+        ]
+      },
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": 3,
+        "deploymentVerification": "Install the published release on macOS (DMG) and on Windows (Updates > Check for updates). On macOS, allow notifications when asked.\n1. Put Dark Mechanicus in the background or minimize it. Trigger a Kanban card to Ready for review, or have an orchestrator call notify_human. One OS notification appears. Clicking it brings the app forward on the card or folder.\n2. With the app focused, using the default setting, no OS notification appears, but Telegram still receives blocking events.\n3. In a GUI epic chat, let a worker approval escalate to you. The OS alert reads '<agent> needs you', and the click lands on that prompt. You still approve in the app.\n4. Open Settings > Notifications & approvals. The OS toggles, including card review, retries exhausted and agent notices, and the Telegram subsection are all in one place.",
+        "entryCriteria": [
+          {
+            "id": "n1",
+            "text": "Agent GUI epic Sprint 1 notification tickets DM-817, DM-822, DM-823, DM-825 and DM-829 are merged on main; the starting commit is recorded."
+          },
+          {
+            "id": "n2",
+            "text": "A macOS arm64 host and a Windows x64 host can install the published release for native proof; the person grants the macOS notification permission when it is first asked."
+          }
+        ],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "The macOS notification signing verdict is GO on the released DMG."
+          },
+          {
+            "id": "x2",
+            "text": "Every notice category reaches the OS when the app is unfocused, once, with correct click targets, and Telegram receives the blocking events."
+          },
+          {
+            "id": "x3",
+            "text": "Escalated approvals, GUI questions and terminal waits reach both channels without tool arguments or terminal input."
+          },
+          {
+            "id": "x4",
+            "text": "One Settings section manages both channels and the runbook documents them."
+          },
+          {
+            "id": "x5",
+            "text": "The combined increment passes the six DoD checks, is merged and released, and native packaged proof on macOS and Windows is attached."
+          }
+        ],
+        "goal": "OS notifications on packaged macOS and Windows join Telegram: blocking events, escalated approvals, agent waits and agent notices raise one alert when the app is unfocused, clicks land on the source, and one Settings section manages both channels.",
+        "id": "sp_01m8a85h07j4exhmxy4c2g9bqs",
+        "ordinal": 2,
+        "ticketIds": [
+          "tk_01m8a85h07pnv0jt2etmnya2wv",
+          "tk_01m8a85h071cjw1jdbxxz92s9n",
+          "tk_01m8a85h07dz6cdzyakhvvnv6v",
+          "tk_01m8a85h074q4ettjs0ae3kj4b",
+          "tk_01m8a85h07kct782xn9z1yqzxj"
+        ]
+      }
+    ],
+    "tickets": [
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m8a85gyzfvj2qtxd605nswrq",
+            "id": "c1",
+            "text": "On the combined increment, `notify_human` queues, suppresses a duplicate key, refuses the 7th agent notice within an hour and refuses a worker session; the stored rows show masked text."
+          },
+          {
+            "covers": "tk_01m8a85h06a590656157pwh1dd",
+            "id": "c2",
+            "text": "An end-to-end fixture shows exactly one Telegram send each for a card ready for review, a submitted sprint report, a `ticket_failed` pause and a run failure, and none for history that existed before startup."
+          },
+          {
+            "covers": "tk_01m8a85h06cxeqeg901fd9wqad",
+            "id": "c3",
+            "text": "Notices are sent without force_reply, a reply to a notice changes nothing, and an `ask_human` reply still answers its question."
+          },
+          {
+            "covers": "tk_01m8a85h063mz3fxjm1e63pss0",
+            "id": "c4",
+            "text": "Generic-only sends only the category label, turning a category off skips its notices, and the inspected settings screenshot is attached."
+          },
+          {
+            "covers": "tk_01m8a85h0651hzrcqr296jr05x",
+            "id": "c5",
+            "text": "The skills, runbook and SKILLS_VERSION changes are present and consistent with the shipped command name and limits."
+          },
+          {
+            "id": "c6",
+            "text": "All six project Definition of Done commands pass on the combined increment; the PR is merged, and the published release containing the merge is confirmed with its version and artifacts."
+          }
+        ],
+        "body": "## Responsibility\nVerify every covered ticket independently on the combined epic increment, not from worker summaries. Run the six project Definition of Done checks from `get_project` once, on that increment. Then follow the sprint delivery standard:\n- open the sprint PR;\n- resolve CI failures causally (never rerun to green);\n- merge to protected main;\n- confirm the Deploy run and the published release that contains the merge.\n\nThen report the exact version and the sprint deploymentVerification steps.\n\n## End-to-end check\nUse the dev app with an isolated `userData` and dm home, and the fake Telegram API from `src/main/telegram.test.ts`, or a real bot the person owns if one is available; record which.\n- Drive a fixture folder through a submitted Kanban card, a submitted sprint report, a `ticket_failed` pause and a `run.failed`. Confirm exactly one Telegram send per event and no sends for pre-existing history.\n- Call `notify_human` as an orchestrator: queued; the same key: duplicate; the 7th within an hour: refused. As a worker: refused.\n\n## Evidence\nCommands and results, the tested and integrated SHAs, the PR URL, the merge SHA, the CI and Deploy runs, the release version and its artifacts. Attach the inspected settings screenshot from the settings ticket. Checkpoint approval stays human.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Independently verify accepted evidence, combined behavior and the project Definition of Done without repeating provider implementation."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "css",
+            "ui"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [
+          "Independent per-criterion evidence",
+          "Six project DoD check results",
+          "Feature-branch increment and sprint report",
+          "Genuine attached Windows UI/native notification screenshots"
+        ],
+        "id": "tk_01m7g1hqqphx3t5966etb408mr",
+        "key": "DM-592",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "README.md",
+            "location": "README.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": ".ai-instructions.md",
+            "location": ".ai-instructions.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "skills/reviewer.md",
+            "location": "skills/reviewer.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "skills/graph-planner.md",
+            "location": "skills/graph-planner.md",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "title": "Sprint 1 acceptance: verify Telegram notifications and notify_human, then deliver the release"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run src/core/notices.test.ts` passes, covering masking, control/bidi stripping, length limits, the 24-hour dedupe, the 7th-in-an-hour refusal and `operation_unavailable`."
+          },
+          {
+            "id": "c2",
+            "text": "The capability and roles tests show orchestrators and planners may call `notify_human` and workers and reviewers get `unauthorized`."
+          },
+          {
+            "id": "c3",
+            "text": "`get_capabilities` returns `notifications.available` and the guidance, and the MCP tool lists `NOTICE_GUIDANCE`."
+          }
+        ],
+        "body": "## Outcome\nAn orchestrator or planner agent can send the person a one-way notice with `notify_human`, for example \"v0.85.0 released\" or \"Epic complete, checkpoint ready\". Each notice is masked, bounded, deduplicated and rate-capped, then queued for every available channel. Delivery happens in the Telegram ticket, and in Sprint 2 for the OS.\n\n## Rules\n- **Capability.** Add `human.notify` to `CAPABILITIES`, `PLANNER_SHARED` and `AGENT_ONLY` in `src/core/authz.ts`. Planners and orchestrators hold it. Workers, reviewers and the desktop do not.\n- **Command.** Add `notifyHuman` to `COMMAND_SCHEMAS` in `src/core/commandSchemas.ts`, next to `askHuman` at l.190:\n  - `title`: trimmed, 1–80 chars;\n  - `body`: trimmed, 1–500 chars;\n  - `key`: optional, `^[A-Za-z0-9._:-]{1,80}$`.\n  Map it to `human.notify` in `src/core/commands/capabilities.ts`. Register it in `src/core/commands/questions.ts` using the same `authorize` pattern, with `beforeInit: true`. Add the typed method in `src/shared/domain/api.ts` (l.438 area).\n- **MCP.** Add a `notify_human` tool in `src/mcp/tools/questions.ts`. Its description is a new `NOTICE_GUIDANCE` constant in `src/core/notices.ts`: send only milestones the person would want while away (release published, epic or sprint delivered, a long requested task finished); never routine progress or anything that needs an answer (use `ask_human` for that); notices are one-way.\n- **Store.** Add a new `src/core/notices.ts` that reuses `questionStore(home)` from `src/core/humanQuestions.ts` and adds the table `notices(id TEXT PRIMARY KEY, repo TEXT NOT NULL, source TEXT NOT NULL CHECK (source IN ('agent','workflow')), category TEXT NOT NULL, key TEXT, title TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL, telegram TEXT NOT NULL DEFAULT 'queued', message INTEGER)`. Export:\n  - `enqueueNotice(db, {repo, source, category, key, title, body})`, the shared sanitizer and insert. Both agent and workflow sources use it.\n  - `notifyHuman(home, repo, input)` for agents: checks availability, dedupe and the cap, then calls `enqueueNotice` with `source 'agent'` and `category 'agent_notice'`.\n- **Sanitize before storing.**\n  - Mask with `maskSecretText` (`src/core/storedSecrets.ts:70`).\n  - Remove C0/C1 control characters, ANSI escapes and the bidi controls U+202A–U+202E and U+2066–U+2069.\n  - Collapse whitespace in the title.\n  - Clip to the limits.\n- **Dedupe.** The same `(repo, key)` within 24 hours returns `{noticeId: <existing>, state: 'duplicate'}` and inserts nothing.\n- **Cap.** More than 6 agent notices per repo in a rolling hour fails `capacity_exceeded`, with a message telling the agent to keep updates in the conversation. Workflow notices are exempt.\n- **Availability.** With no available channel, the command fails `operation_unavailable` with the message \"No notification channel is available. Leave the update in the conversation.\" In Sprint 1 a channel is available only through Telegram's existing `channel` heartbeat: `available(db)` in `humanQuestions.ts`, which needs exporting.\n- **Discovery.** Next to `humanQuestions` in the `getCapabilities` view (`src/core/commands/repository.ts:37`, type `src/shared/domain/views.ts:40`), add `notifications: { available, guidance: NOTICE_GUIDANCE }`.\n- The command returns `{noticeId, state: 'queued' | 'duplicate'}`.\n\n## Non-goals\nNo delivery code: Telegram sends are in a separate ticket. No reply handling, since notices are one-way.\n\n## Tests\n- New `src/core/notices.test.ts`:\n  - masking of a planted `dmg_` grant token;\n  - control, ANSI and bidi stripping, and the length limits;\n  - a duplicate key within 24 hours, and the same key again after 24 hours;\n  - the 7th agent notice in an hour is refused, while workflow notices are not capped;\n  - `operation_unavailable` with no channel.\n- Extend `src/core/commands/capabilities.test.ts` and `src/mcp/roles.test.ts`: orchestrator and planner may call it; worker and reviewer get `unauthorized`.\n- Extend `src/mcp/tools/questions.test.ts`: the tool is listed with `NOTICE_GUIDANCE`.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Spans authz, command schema, MCP tool and a shared SQLite store with security-relevant masking and caps."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "security",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "src/core/notices.ts",
+          "src/core/notices.test.ts"
+        ],
+        "id": "tk_01m8a85gyzfvj2qtxd605nswrq",
+        "key": "DM-988",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/authz.ts",
+            "location": "src/core/authz.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/commandSchemas.ts",
+            "location": "src/core/commandSchemas.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/commands/questions.ts",
+            "location": "src/core/commands/questions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/commands/capabilities.ts",
+            "location": "src/core/commands/capabilities.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/humanQuestions.ts",
+            "location": "src/core/humanQuestions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/storedSecrets.ts",
+            "location": "src/core/storedSecrets.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/mcp/tools/questions.ts",
+            "location": "src/mcp/tools/questions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/commands/repository.ts",
+            "location": "src/core/commands/repository.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/domain/views.ts",
+            "location": "src/shared/domain/views.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/domain/api.ts",
+            "location": "src/shared/domain/api.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Call notify_human with title 'v1 released', body containing a dmg_ grant token, key 'release:v1'",
+            "expectedResult": "Returns state queued; stored body shows the token masked",
+            "startingCondition": "Telegram channel heartbeat available; orchestrator session",
+            "verificationMethod": "notices.test.ts asserts the stored row"
+          },
+          {
+            "action": "Call notify_human again with key 'release:v1'",
+            "expectedResult": "Returns state duplicate with the first noticeId; row count unchanged",
+            "startingCondition": "A notice with key 'release:v1' was queued 1 minute ago",
+            "verificationMethod": "notices.test.ts"
+          },
+          {
+            "action": "Call notify_human a 7th time",
+            "expectedResult": "Fails capacity_exceeded; no row inserted",
+            "startingCondition": "6 agent notices queued for the repo in the last hour",
+            "verificationMethod": "notices.test.ts"
+          },
+          {
+            "action": "Call notify_human",
+            "expectedResult": "Fails unauthorized",
+            "startingCondition": "Worker session",
+            "verificationMethod": "capabilities.test.ts / roles.test.ts"
+          }
+        ],
+        "title": "Add the notify_human command with a masked, deduplicated, rate-capped notice queue"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run src/main/notify/attentionFeed.test.ts` passes: no history replay, one notice per kind, no duplicates on re-poll, negatives queue nothing, folder isolation, masked titles."
+          },
+          {
+            "id": "c2",
+            "text": "`npx vitest run src/core/services/kanban/attempts.test.ts` passes with one `kanban.submitted` event per submission."
+          },
+          {
+            "id": "c3",
+            "text": "The feed starts and stops with the desktop bridge beside Telegram, as the bootstrap wiring shows."
+          }
+        ],
+        "body": "## Outcome\nWhile the desktop runs, main watches every tracked, initialized and available folder. For each new blocking workflow event it queues exactly one workflow notice. No UI is involved, and history is never replayed.\n\n## Rules\n- **New `src/main/notify/attentionFeed.ts`** exporting `startAttentionFeed({folders, workspace, home, now})`, which returns `stop()`.\n  - Folder list and workspace access follow `telegramLifecycle` in `src/main/desktop/bootstrap.ts:916`.\n  - On first sight of a folder, set its cursor to `getEventHead`. Then poll `listEvents({sinceSeq, limit: 200})` every 5 s on an `unref`'d timer, one folder at a time.\n  - A folder error is logged and skipped. It never stops other folders.\n- **Mapping.** Read titles from the workspace (`getEpic`, and the Kanban card read the desktop command list allows, `src/shared/desktop/api.ts` l.~400–480). Never use free text from event payloads.\n  - `report.submitted` (`src/core/services/reports.ts:318`) → category `checkpoint_ready`, title `Checkpoint ready: <epic title>`. The key is `checkpoint:<runId>:<report id or revision from the payload>`; check the payload fields.\n  - `run.failed` (`src/core/services/runs.ts:542`) → `run_failed`, `Run failed: <epic title>`, key `run_failed:<runId>`.\n  - `run.paused` whose `payload.reason` starts with `ticket_failed:` (`src/core/services/attempts.ts:812`) → `retries_exhausted`, `<ticket key> used all its attempts: <epic title>`, key `exhausted:<runId>:<ticket key>`.\n  - New `kanban.submitted` → `card_review`, `Ready for review: <card key> <card title>`, key `card_review:<attemptId>`.\n  - Each body is the folder basename. Insert with `enqueueNotice(... source 'workflow' ...)` from the notify_human ticket.\n- **Card event.** In `submitKanbanCard` (`src/core/services/kanban/attempts.ts:428`, next to the `ready_for_review` update at l.458), add `appendEvent(ctx, {kind: 'kanban.submitted', payload: {cardId, key, attemptId}})`. Check that `src/core/services/activityEntries.ts` and the renderer's `routeEvents` tolerate or label the new kind, so the activity feed does not break.\n- **Bootstrap.** Wire start and stop beside `startTelegram` in `telegramLifecycle`. The feed runs whether or not Telegram is paired, because Sprint 2's OS channel consumes the same queue.\n- **Non-goal:** events that happen while the app is closed are not notified after restart, since the baseline is the head. Record this in the docs ticket.\n\n## Tests\n- New `src/main/notify/attentionFeed.test.ts`, using a stub workspace and a temp home:\n  - a baseline at head sends nothing for history;\n  - each of the four kinds queues one notice with the right category, key and title;\n  - a repeated poll does not duplicate;\n  - a `run.paused` with any other reason and `run.canceled` queue nothing;\n  - one failing folder does not block another;\n  - a planted secret in the epic title is masked.\n- Extend `src/core/services/kanban/attempts.test.ts`: submitting appends exactly one `kanban.submitted` event with `cardId`, `key` and `attemptId`.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Main-side polling across folders with no-replay baselining, plus one new core event."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "electron",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "src/main/notify/attentionFeed.ts",
+          "src/main/notify/attentionFeed.test.ts"
+        ],
+        "id": "tk_01m8a85h06a590656157pwh1dd",
+        "key": "DM-989",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/bootstrap.ts",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/services/kanban/attempts.ts",
+            "location": "src/core/services/kanban/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/services/reports.ts",
+            "location": "src/core/services/reports.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/services/runs.ts",
+            "location": "src/core/services/runs.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/services/attempts.ts",
+            "location": "src/core/services/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/services/activityEntries.ts",
+            "location": "src/core/services/activityEntries.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/desktop/api.ts",
+            "location": "src/shared/desktop/api.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/workspaceClient.ts",
+            "location": "src/main/desktop/workspaceClient.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Start the feed and poll twice",
+            "expectedResult": "No notices queued",
+            "startingCondition": "Folder with 50 historical report.submitted events; feed not started",
+            "verificationMethod": "attentionFeed.test.ts"
+          },
+          {
+            "action": "Append run.paused with reason ticket_failed:DM-9",
+            "expectedResult": "One retries_exhausted notice 'DM-9 used all its attempts: Notifications', key exhausted:<runId>:DM-9",
+            "startingCondition": "Feed baselined; stub workspace returns epic title 'Notifications'",
+            "verificationMethod": "attentionFeed.test.ts"
+          },
+          {
+            "action": "submitKanbanCard",
+            "expectedResult": "Card lane ready_for_review and exactly one kanban.submitted event with cardId/key/attemptId",
+            "startingCondition": "Kanban card claimed",
+            "verificationMethod": "attempts.test.ts"
+          },
+          {
+            "action": "Poll",
+            "expectedResult": "Second folder's new run.failed still queues one notice",
+            "startingCondition": "Two folders, first throws on listEvents",
+            "verificationMethod": "attentionFeed.test.ts"
+          }
+        ],
+        "title": "Queue one notice per new checkpoint, run failure, exhausted retry and card ready for review across tracked folders"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run src/main/telegram.test.ts` passes: a notice is sent once without force_reply, replies to it change nothing, expiry and disable-cancel work, and `sending` is recovered at startup."
+          },
+          {
+            "id": "c2",
+            "text": "`Config.routes`, `Route` and `reply()` are gone, and a stored config that still has `routes` loads without error."
+          }
+        ],
+        "body": "## Outcome\nThe paired Telegram bot delivers queued notices one-way, from both agents and workflow events, next to the existing `ask_human` questions. The dead Kanban reply-route code is removed.\n\n## Rules\n- **Delivery.** In `TelegramHost.tick` (`src/main/telegram.ts:164`), after `deliverQuestion`, send the oldest notice with `telegram='queued'`. Use the same transactional `queued → sending → sent | delivery_unknown` pattern as `deliverQuestion` (l.137–162):\n  - text: `<folder basename>\\n\\n<title>\\n<body>`;\n  - **no** `force_reply`;\n  - store `message`.\n  - Crash recovery at start: `sending` becomes `delivery_unknown`, as for questions at l.179.\n  - A notice older than 1 hour when picked becomes `expired` and is not sent.\n- **Disable.** When the channel publishes disabled (`publishChannel`, `src/core/humanQuestions.ts:34`), also mark queued notices `cancelled`, so turning Telegram back on does not flood.\n- **Replies.** A reply to a notice message is ignored. Only `questions` rows route answers (l.115–125).\n- **Dead code.** Nothing writes `Config.routes`: its writer was removed in bb4730d4. Remove:\n  - `Route`, `routes`, `reply()` and the route fallback in `routeReply`;\n  - `routes: {}` in `pair()`;\n  - the now-unused `FolderList`/`WorkspaceFor` parameters of `startTelegram` and their call in `bootstrap.ts:917`, if nothing else needs them.\n  Existing encrypted configs that still carry `routes` must still parse; ignore the field.\n- Questions keep their current behavior: masked text is added in the settings ticket, not here.\n\n## Tests\n- Extend `src/main/telegram.test.ts` with the fake Telegram API already used there:\n  - a queued notice is sent once without `force_reply`, and a second tick sends nothing;\n  - a reply to the notice's message changes no question;\n  - a notice older than 1 hour is expired;\n  - disabling cancels queued notices;\n  - startup recovery of `sending`.\n- The existing case at l.70 asserts routing to a Kanban card. Rewrite it to keep only the pairing and private-chat assertions, because that path no longer exists.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Follows the existing deliverQuestion pattern in one module."
+          },
+          "skills": [
+            "typescript",
+            "node",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "Updated src/main/telegram.ts and tests"
+        ],
+        "id": "tk_01m8a85h06cxeqeg901fd9wqad",
+        "key": "DM-990",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/telegram.ts",
+            "location": "src/main/telegram.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/telegram.test.ts",
+            "location": "src/main/telegram.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/humanQuestions.ts",
+            "location": "src/core/humanQuestions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/bootstrap.ts",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run tick twice",
+            "expectedResult": "sendMessage called once without reply_markup; row telegram=sent with message id",
+            "startingCondition": "Paired bot; one queued workflow notice",
+            "verificationMethod": "telegram.test.ts fake API"
+          },
+          {
+            "action": "Fake update replies to message 77",
+            "expectedResult": "No question row changes; nothing posted anywhere",
+            "startingCondition": "Notice sent as message 77",
+            "verificationMethod": "telegram.test.ts"
+          },
+          {
+            "action": "Tick",
+            "expectedResult": "Row becomes expired; no send",
+            "startingCondition": "Notice queued 2 hours ago",
+            "verificationMethod": "telegram.test.ts"
+          }
+        ],
+        "title": "Deliver queued notices through the paired Telegram bot and remove dead Kanban reply routing"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run src/main/telegram.test.ts src/preload/index.test.ts src/renderer/src/App.footer.test.tsx` passes, covering generic mode, category skip, question masking, strict IPC validation and accessible controls."
+          },
+          {
+            "id": "c2",
+            "text": "A screenshot of the Notifications dialog in the dev app shows the Preview radio group and both category checkboxes for a paired fake status, captured and inspected by the worker and attached as evidence."
+          }
+        ],
+        "body": "## Outcome\nThe person controls what Telegram receives:\n- Preview, either **Masked preview** (the default) or **Generic only**;\n- **Blocking events** (checkpoint ready, run failed, retries exhausted, card ready for review) on or off;\n- **Agent notices** on or off.\n`ask_human` question text sent to Telegram is masked as well.\n\n## Rules\n- **Config.** Store `preview: 'masked' | 'generic'` and `events: {blocking: boolean, agent: boolean}` in the encrypted `Config` (`src/main/telegram.ts:11`). A missing value means masked, true, true.\n- **IPC.** Add a new handler `telegram:setOptions` in `registerTelegramIpc`. Validate strictly with zod: exact keys only, otherwise throw. Extend `telegram:status` to return the options. Add `setTelegramOptions` and the status type to `src/shared/desktop/api.ts:268` and `src/preload/index.ts:133`, and to the renderer fakes `src/renderer/src/__mocks__/fakeDm.ts` and `src/renderer/src/epic/__mocks__/fakeBackend.ts`.\n- **Filter at send time.**\n  - Notices whose category is turned off become `skipped`.\n  - **Generic** sends only `Dark Mechanicus: <category label>` (for example `Checkpoint ready`, `Card ready for review`, `Agent update`), with no folder, title or body.\n  - Generic questions send `An agent needs your answer. Open Dark Mechanicus or reply here.` Reply routing still works.\n  - Masked questions pass `maskSecretText` and lose control characters.\n- **UI.** In `src/renderer/src/sidebar/Notifications.tsx`, add a labelled radio group \"Preview\" and two labelled checkboxes, enabled only when paired. Update the dialog description so it says Telegram also receives blocking events and agent notices.\n\n## Tests\n- Extend `src/main/telegram.test.ts`:\n  - generic mode sends only the category label;\n  - turning a category off skips its notice;\n  - a planted `dmg_` token in an `ask_human` question is masked;\n  - `setOptions` refuses extra keys and bad values.\n- Extend `src/preload/index.test.ts`: `setTelegramOptions` invokes its channel.\n- Extend `src/renderer/src/App.footer.test.tsx` (jsdom, FakeDm): the controls render with stored values, every control has an accessible name, and changing one calls `setTelegramOptions` with the full object.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Config fields, one guarded IPC channel and form controls following existing patterns."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "electron",
+            "testing",
+            "ui"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "Telegram options IPC and UI",
+          "notifications-dialog.png evidence"
+        ],
+        "id": "tk_01m8a85h063mz3fxjm1e63pss0",
+        "key": "DM-991",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/telegram.ts",
+            "location": "src/main/telegram.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/sidebar/Notifications.tsx",
+            "location": "src/renderer/src/sidebar/Notifications.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/shared/desktop/api.ts",
+            "location": "src/shared/desktop/api.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/preload/index.ts",
+            "location": "src/preload/index.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/__mocks__/fakeDm.ts",
+            "location": "src/renderer/src/__mocks__/fakeDm.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+            "location": "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/App.footer.test.tsx",
+            "location": "src/renderer/src/App.footer.test.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Queue a checkpoint_ready notice and tick",
+            "expectedResult": "Telegram text is exactly 'Dark Mechanicus: Checkpoint ready'",
+            "startingCondition": "Paired; preview generic",
+            "verificationMethod": "telegram.test.ts"
+          },
+          {
+            "action": "Queue an agent_notice and tick",
+            "expectedResult": "Row telegram=skipped; nothing sent",
+            "startingCondition": "Agent notices off",
+            "verificationMethod": "telegram.test.ts"
+          },
+          {
+            "action": "Tick",
+            "expectedResult": "Sent text has the token masked",
+            "startingCondition": "ask_human question contains a dmg_ token; preview masked",
+            "verificationMethod": "telegram.test.ts"
+          },
+          {
+            "action": "Toggle 'Agent notices' off",
+            "expectedResult": "setTelegramOptions called with the full options object",
+            "startingCondition": "Renderer with FakeDm paired status",
+            "verificationMethod": "App.footer.test.tsx"
+          }
+        ],
+        "title": "Let the person choose Telegram preview privacy and event categories, and mask question text"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`skills/collaboration.md`, `skills/orchestrator.md` and `skills/planner.md` state who may notify, when (release, delivered sprint, epic complete), when not to, and the key convention; `SKILLS_VERSION` is bumped and its tests pass."
+          },
+          {
+            "id": "c2",
+            "text": "`docs/runbooks/notifications.md` covers pairing, previews, categories, the cap and dedupe, the closed-app gap and the no-approval rule, and is linked from `docs/runbooks/mcp-setup.md`."
+          }
+        ],
+        "body": "## Outcome\nAgents know when to call `notify_human`, and the person has a runbook for Telegram notifications.\n\n## Rules\n- **`skills/collaboration.md`:** next to the `ask_human` paragraph (l.11), add the `notify_human` rule:\n  - orchestrators and planners only;\n  - send a notice for a published release, a delivered sprint or completed epic, or a long task the person asked about finishing while they are away;\n  - never for routine progress or a question;\n  - one notice per milestone, with a stable `key` such as `release:v0.85.0`;\n  - workers and reviewers ask their orchestrator.\n- **`skills/orchestrator.md`:** after confirming a release in sprint delivery, send `notify_human` with key `release:<version>`. At epic closeout send `epic_complete:<epicId>`.\n- **`skills/planner.md`:** mention the command only for long planning hand-offs.\n- Bump `SKILLS_VERSION` in `src/core/version.ts` and update its tests.\n- **Check startup text:** check `src/main/agents/cliInstructions.ts` and the hosted chat startup policy text that mention notifications, and add `notify_human` wherever `ask_human` is described.\n- **Runbook:** new `docs/runbooks/notifications.md` covering:\n  - pairing;\n  - what is sent (masked versus generic, the categories);\n  - the 6-per-hour cap and dedupe;\n  - nothing is sent for events that happen while the app is closed;\n  - Telegram never approves anything.\n  Link it from `docs/runbooks/mcp-setup.md`, which already mentions Telegram.\n\n## Tests\nExtend the existing skills and instructions tests that pin `SKILLS_VERSION` or startup text: find them with `rg -l SKILLS_VERSION src`. No new tests: this ticket changes documentation only, apart from the version.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Guidance and runbook text with a version bump."
+          },
+          "skills": [
+            "documentation"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "documentation"
+        },
+        "expectedArtifacts": [
+          "docs/runbooks/notifications.md"
+        ],
+        "id": "tk_01m8a85h0651hzrcqr296jr05x",
+        "key": "DM-992",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "skills/collaboration.md",
+            "location": "skills/collaboration.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "skills/orchestrator.md",
+            "location": "skills/orchestrator.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "skills/planner.md",
+            "location": "skills/planner.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/version.ts",
+            "location": "src/core/version.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/agents/cliInstructions.ts",
+            "location": "src/main/agents/cliInstructions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "docs/runbooks/mcp-setup.md",
+            "location": "docs/runbooks/mcp-setup.md",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run the tests that pin SKILLS_VERSION",
+            "expectedResult": "Pass with the bumped version",
+            "startingCondition": "Updated skills",
+            "verificationMethod": "npx vitest run on the pinned test files"
+          },
+          {
+            "action": "Read docs/runbooks/notifications.md",
+            "expectedResult": "Every listed topic present and links resolve",
+            "startingCondition": "Runbook written",
+            "verificationMethod": "Agent review of the file plus link check"
+          }
+        ],
+        "title": "Teach agents when to send notify_human and document Telegram notifications"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m8a85h07pnv0jt2etmnya2wv",
+            "id": "c1",
+            "text": "The macOS GO verdict holds on the released DMG of this sprint: codesign output and an inspected banner screenshot are attached."
+          },
+          {
+            "covers": "tk_01m8a85h071cjw1jdbxxz92s9n",
+            "id": "c2",
+            "text": "On packaged macOS and Windows with the app unfocused, a card-review notice and an agent notice each show one OS banner, and clicking lands on the card or folder; with the app focused and the default setting, nothing shows. Inspected screenshots are attached."
+          },
+          {
+            "covers": "tk_01m8a85h07dz6cdzyakhvvnv6v",
+            "id": "c3",
+            "text": "On packaged macOS and Windows, an escalated GUI approval and a terminal wait_for_human each raise one OS alert and one Telegram notice with no tool arguments; clicking lands on the prompt or chat; no terminal input is sent."
+          },
+          {
+            "covers": "tk_01m8a85h074q4ettjs0ae3kj4b",
+            "id": "c4",
+            "text": "A screenshot of the packaged Settings > Notifications & approvals section shows the new OS toggles and the Telegram subsection; the runbook matches the observed behavior."
+          },
+          {
+            "id": "c5",
+            "text": "All six project Definition of Done commands pass on the combined increment; the PR is merged, and the published release containing the merge is confirmed with its version and artifacts."
+          }
+        ],
+        "body": "## Responsibility\nVerify every covered ticket independently on the combined increment. Run the six project Definition of Done checks once. Then open the sprint PR, resolve CI failures causally, merge to protected main and confirm the published release. Report its version and the deploymentVerification steps. Checkpoint approval stays human.\n\n## Native proof (published release, isolated userData and dm home, non-sensitive fixtures)\nOn **macOS arm64 (DMG)** and **Windows x64 (Setup)**, with the app unfocused or minimized:\n- a card ready for review, a `notify_human` notice, an escalated GUI approval and a terminal `wait_for_human` each show one OS notification;\n- clicking each one lands on the card, folder, chat prompt or chat.\n\nWith the app focused and the default setting, no OS alert appears.\n\nCapture and inspect PNG screenshots of every banner and landing, get an independent image review, and attach them with `add_attachment` (`purpose: evidence`). Record the artifact names, the app version and the OS versions. Notification show or click calls alone are not proof. A missing host or permission leaves the criterion unmet.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "level": "multi_step",
+            "rationale": ""
+          },
+          "skills": [],
+          "tools": [
+            "repo_read",
+            "repo_write"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m8a85h07kct782xn9z1yqzxj",
+        "key": "DM-993",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "normal",
+        "references": [],
+        "tags": [],
+        "title": "Sprint 2 acceptance: verify native OS notifications on packaged macOS and Windows, then deliver the release"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The evidence records `codesign -dvv` of the released DMG app, the probe's logged `show`/`failed`/`click` events and an inspected banner screenshot, giving a GO or NO-GO verdict."
+          },
+          {
+            "id": "c2",
+            "text": "On NO-GO, a signing change is either merged and re-probed to GO, or escalated with evidence and options for a human decision, with no purchase or enrollment."
+          }
+        ],
+        "body": "## Outcome\nA bounded GO/NO-GO answer, with evidence: can the released macOS DMG show and click an Electron notification under the current release signing? If the answer is NO-GO, the signing change that makes it work.\n\n## Why\nElectron 42 (`package.json` pins `^42.6.0`) moved macOS to `UNNotification`. That API needs a code-signed app: an unsigned or linker-signed app emits `failed` (UNErrorDomain error 1) instead of showing anything. The release uses `\"identity\": \"-\"` (ad-hoc signing, `package.json:151`), and `.github/workflows/deploy.yml:133` checks it with `codesign --verify`. Whether a real ad-hoc signature is accepted by Notification Center for a *downloaded* DMG is unproven here.\n\n## Steps (budget: 3 hours of host time, macOS arm64)\n1. Download the latest released arm64 DMG and inspect it with `codesign -dvv` (flags, authority). Record the result.\n2. Build the smallest probe that uses the same electron-builder mac config. It shows one `Notification` and logs `show`, `click`, `close` and `failed`. Package it with the repo's mac target and install it from the DMG the way a person would, including quarantine.\n3. Grant notification permission when macOS asks (native consent: the person does this if the agent cannot). Then capture a screenshot of the banner and the event log.\n4. **GO** when `show` fires and the banner is visible. **NO-GO** when `failed` fires. In that case, change the mac signing step (for example an explicit post-sign `codesign --force --deep --sign -` that removes `linker-signed`), re-probe, and keep the change only if it turns the result to GO.\n5. If only a Developer ID would work, stop. Report the evidence and the options to the orchestrator for a human decision. Do not buy or enroll in anything.\n\n## Source locations\n`package.json` (`build.mac`), `.github/workflows/deploy.yml`, `docs/runbooks/auto-update.md` (mac update path), `src/main/macUpdate.ts`.\n\n## Tests\nNone permanent: the probe is throwaway and deleted after evidence. If signing config changes, the existing deploy workflow `codesign --verify` step must still pass in CI.\n\n**Entry prerequisite.** The Agent GUI epic (`ep_01m7wwrct94nzbeskqarzqevc9`) Sprint 1 notification tickets are on `main`: DM-817 (settings store), DM-822 (`src/main/notify/notifier.ts`, `src/shared/desktop/notifications.ts`), DM-823 (bootstrap wiring and Windows AppUserModelId), DM-825 (click landing) and DM-829 (Settings section). Re-verify every path named here against `main` at claim, and record the commit you started from.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Native signing behavior on a downloaded DMG is unproven; a wrong call silently drops every macOS alert."
+          },
+          "skills": [
+            "electron",
+            "macos",
+            "codesign"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "network"
+          ],
+          "workType": "investigation"
+        },
+        "expectedArtifacts": [
+          "macOS notification GO/NO-GO evidence with screenshots"
+        ],
+        "id": "tk_01m8a85h07pnv0jt2etmnya2wv",
+        "key": "DM-994",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "package.json",
+            "location": "package.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": ".github/workflows/deploy.yml",
+            "location": ".github/workflows/deploy.yml",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "docs/runbooks/auto-update.md",
+            "location": "docs/runbooks/auto-update.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/macUpdate.ts",
+            "location": "src/main/macUpdate.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "url",
+            "label": "Electron 42 UNNotification signing note",
+            "location": "https://dev.to/alex_truhniy/testing-macos-notifications-in-electron-42-during-local-development-2c97",
+            "remoteOnly": true
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Probe shows one Notification after permission is granted",
+            "expectedResult": "show event logged and banner visible",
+            "startingCondition": "Released arm64 DMG installed from download with quarantine",
+            "verificationMethod": "Screenshot + event log inspected"
+          },
+          {
+            "action": "Apply explicit ad-hoc re-sign in the build and re-probe",
+            "expectedResult": "show fires, or verdict escalated with evidence",
+            "startingCondition": "Probe reports failed UNErrorDomain error 1",
+            "verificationMethod": "Second probe log and screenshot"
+          }
+        ],
+        "title": "Prove released macOS builds can show and click notifications, and fix release signing if they cannot"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run src/main/notify/osChannel.test.ts` passes: per-category title/target/key, focused skip, expiry and exactly-once across ticks."
+          },
+          {
+            "id": "c2",
+            "text": "The notifier and landing tests show a `card` target landing on the card, and `notices.test.ts` shows `notify_human` available with only the OS heartbeat."
+          },
+          {
+            "id": "c3",
+            "text": "There is one source for checkpoint and run-failed alerts: if DM-824's renderer raise existed, it and its tests are removed and `npm run deadcode` passes."
+          }
+        ],
+        "body": "## Outcome\nOne main-owned dispatcher delivers each queued notice to two channels:\n- the GUI's OS notifier, when the window is unfocused and settings allow it;\n- Telegram, as built in Sprint 1.\n\nNew kinds `card_review`, `retries_exhausted` and `agent_notice` are added. A click lands on the card, epic, checkpoint or chat.\n\n## Rules\n- **OS consumer.** Add a new `src/main/notify/osChannel.ts`.\n  - It reads notices with `os='queued'`, which needs a new column `os TEXT NOT NULL DEFAULT 'queued'` added by `questionStore` migration-safe DDL.\n  - It maps each notice category to the notifier event `{kind, key, title, body, target}` and calls `notifier.notify` (DM-822). It marks the row `sent`, `skipped` (focused or turned off) or `unsupported`.\n  - Notices older than 1 hour are `expired`.\n- **Targets.**\n  - `checkpoint_ready` → `{kind:'checkpoint', folder, epicId}`;\n  - `run_failed` and `retries_exhausted` → `{kind:'epic', folder, epicId}`;\n  - `card_review` → a new `{kind:'card', folder, cardId}`, added to `navigateTargetSchema` with a landing in `src/renderer/src/app/landing.ts`;\n  - `agent_notice` → the folder.\n  - To build targets, store `epicId`, `cardId` and `chatId` on the notice row. Add nullable columns and extend `enqueueNotice`.\n- **Settings.** Extend the DM-817 settings schema with event toggles for `card_review`, `retries_exhausted` and `agent_notice`, with safe defaults (on, on, on).\n- **Channel availability.** The desktop publishes an `os` channel heartbeat (channel row id 2, the same pattern as `publishChannel`) while the notifier is supported. `notify_human` then counts as available when either channel is up.\n- **Single source.** If GUI DM-824's renderer-reported `notifications:raise` for `checkpoint_ready`/`run_failed` is on `main`, remove it and its preload member. The main attention feed is the single source: it covers folders that are not open in the renderer and avoids duplicate alerts.\n- The Telegram consumer is unchanged.\n\n## Tests\n- New `src/main/notify/osChannel.test.ts`, with a stub notifier and a temp store:\n  - each category produces the right title, target and key;\n  - focused plus skip marks the row skipped;\n  - an expired row is not shown;\n  - one row is shown once across ticks.\n- Extend the notifier and landing tests for the `card` target.\n- Extend `src/core/notices.test.ts`: availability with only the `os` heartbeat.\n- If DM-824 is removed, delete its tests, including the `runNotifications` ones.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n\n**Entry prerequisite.** The Agent GUI epic (`ep_01m7wwrct94nzbeskqarzqevc9`) Sprint 1 notification tickets are on `main`: DM-817 (settings store), DM-822 (`src/main/notify/notifier.ts`, `src/shared/desktop/notifications.ts`), DM-823 (bootstrap wiring and Windows AppUserModelId), DM-825 (click landing) and DM-829 (Settings section). Re-verify every path named here against `main` at claim, and record the commit you started from.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Joins the Sprint 1 queue to the GUI notifier, settings and landing contracts across main, shared and renderer."
+          },
+          "skills": [
+            "typescript",
+            "electron",
+            "react",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "src/main/notify/osChannel.ts",
+          "osChannel.test.ts"
+        ],
+        "id": "tk_01m8a85h071cjw1jdbxxz92s9n",
+        "key": "DM-995",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/notices.ts",
+            "location": "src/core/notices.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/notify/attentionFeed.ts",
+            "location": "src/main/notify/attentionFeed.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "notifier.ts (DM-822)",
+            "location": "src/main/notify/notifier.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "notifications.ts (DM-822)",
+            "location": "src/shared/desktop/notifications.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "notificationSettings.ts (DM-817)",
+            "location": "src/shared/desktop/notificationSettings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/app/landing.ts",
+            "location": "src/renderer/src/app/landing.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/desktop/bootstrap.ts",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run the OS consumer",
+            "expectedResult": "notifier.notify called once with target {kind:'card',folder,cardId}; row os=sent",
+            "startingCondition": "Window unfocused; card_review notice queued with cardId",
+            "verificationMethod": "osChannel.test.ts"
+          },
+          {
+            "action": "Run the OS consumer on a run_failed notice",
+            "expectedResult": "Row os=skipped; notifier not called",
+            "startingCondition": "Window focused; whenFocused=skip",
+            "verificationMethod": "osChannel.test.ts"
+          },
+          {
+            "action": "Orchestrator calls notify_human",
+            "expectedResult": "Returns queued",
+            "startingCondition": "Telegram unpaired; OS heartbeat published",
+            "verificationMethod": "notices.test.ts"
+          }
+        ],
+        "title": "Dispatch queued notices to OS notifications when unfocused, with card, epic and checkpoint click targets"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`agentChatWiring.test.ts` shows an escalated approval and a question each queue exactly one notice with key `prompt:<id>`, a chat target and no tool arguments."
+          },
+          {
+            "id": "c2",
+            "text": "The wait-watcher test shows a marker for a known pid queues one chat-targeted notice, an unknown pid gets the folder target, and re-scans do not duplicate."
+          },
+          {
+            "id": "c3",
+            "text": "An `ask_human` question raises one OS alert and no second Telegram message."
+          }
+        ],
+        "body": "## Outcome\nEvery wait that blocks on the person reaches both channels:\n- escalated tool approvals and questions in GUI chats (DM-823 `onAttention`);\n- `wait_for_human` waits in hosted terminal chats;\n- queued `ask_human` questions.\nThe OS gets an unfocused alert, and Telegram gets a notice. Questions already go to Telegram, so they get no duplicate notice there.\n\n## Rules\n- **GUI attention.** In the `onAttention` wiring (`src/main/agentChat/agentChatWiring.ts` from DM-823), enqueue a workflow notice for `approval_needed` and `question` with `chatId`, `promptId` and the key `prompt:<promptId>`. Replace DM-823's direct `notifier.notify` call with the queue, so there is one path and one dedupe.\n  - The title follows DM-823 (`<callsign or chat title> needs you`).\n  - The body is `wants to run: <tool title>` or `has a question`: never raw tool arguments.\n- **Terminal waits.** `openHumanWait` (`resources/skitarii/extension/humanWaitLease.ts:27`) writes `human-questions/active-waits/<id>` containing the waiting process pid.\n  - Main watches that directory.\n  - It resolves the pid to a hosted terminal chat through the terminal process registry under `src/main/terminals/`; verify the pid-to-chat lookup there.\n  - It enqueues an `agent_question` notice with target `{kind:'chat', folder, chatId}`, title `<chat title> is waiting for you` and no body text.\n  - An unresolved pid gets the folder target and a generic title.\n  - The marker's removal resolves nothing: notices are one-shot.\n- **`ask_human`.** When a `questions` row becomes `sent` or `queued`, the OS channel alerts once (key `question:<id>`). Telegram does not send a second message: mark the row's `telegram='skipped'` at insert.\n- Never send input to a terminal, approve anything or change a prompt from these paths.\n\n## Tests\n- Extend `src/main/agentChat/agentChatWiring.test.ts`: an escalated approval and a question each enqueue exactly one notice with the right key, target and no tool arguments.\n- New watcher test with a temp `active-waits` directory: a marker for a known pid queues one chat-targeted notice; an unknown pid gets the generic folder target; a re-scan does not duplicate.\n- Extend `src/main/terminals/skitariiHumanWait.test.ts` if the pid lookup lives there.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n\n**Entry prerequisite.** The Agent GUI epic (`ep_01m7wwrct94nzbeskqarzqevc9`) Sprint 1 notification tickets are on `main`: DM-817 (settings store), DM-822 (`src/main/notify/notifier.ts`, `src/shared/desktop/notifications.ts`), DM-823 (bootstrap wiring and Windows AppUserModelId), DM-825 (click landing) and DM-829 (Settings section). Re-verify every path named here against `main` at claim, and record the commit you started from.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Resolves terminal wait markers to chats and replaces a direct notifier call without double alerts."
+          },
+          "skills": [
+            "typescript",
+            "electron",
+            "node",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "Wait watcher module and tests"
+        ],
+        "id": "tk_01m8a85h07dz6cdzyakhvvnv6v",
+        "key": "DM-996",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "agentChatWiring.ts (DM-823)",
+            "location": "src/main/agentChat/agentChatWiring.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "resources/skitarii/extension/humanWaitLease.ts",
+            "location": "resources/skitarii/extension/humanWaitLease.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/main/terminals/skitariiHumanWait.test.ts",
+            "location": "src/main/terminals/skitariiHumanWait.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/humanQuestions.ts",
+            "location": "src/core/humanQuestions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/core/notices.ts",
+            "location": "src/core/notices.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "onAttention approval_needed fires twice for the same promptId",
+            "expectedResult": "One notice queued; its body has no tool arguments",
+            "startingCondition": "GUI chat escalates a tool approval",
+            "verificationMethod": "agentChatWiring.test.ts"
+          },
+          {
+            "action": "Create active-waits/<uuid> containing 4242",
+            "expectedResult": "One agent_question notice targeting that chat",
+            "startingCondition": "Hosted terminal chat pid 4242 known to the registry",
+            "verificationMethod": "watcher test with temp dir"
+          },
+          {
+            "action": "ask_human queues a question",
+            "expectedResult": "Question sent once on Telegram; the OS consumer shows one alert; no Telegram notice row sent",
+            "startingCondition": "Telegram paired",
+            "verificationMethod": "telegram.test.ts + osChannel.test.ts"
+          }
+        ],
+        "title": "Send escalated approvals, GUI questions and terminal human waits to the OS and Telegram"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "`npx vitest run` on the NotificationSettings, form and footer tests passes, with accessible names for every control."
+          },
+          {
+            "id": "c2",
+            "text": "The worker captures and inspects a screenshot of Settings > Notifications & approvals in the dev app, showing the new toggles and the Telegram subsection, and attaches it as evidence."
+          },
+          {
+            "id": "c3",
+            "text": "`docs/runbooks/notifications.md` describes OS behavior, the macOS permission and signing result, the Windows app id, and what each channel receives."
+          }
+        ],
+        "body": "## Outcome\nThere is one place to manage notifications: Settings > **Notifications & approvals** (DM-829) shows the OS event toggles, including the new card-review, retries-exhausted and agent-notice toggles, and a Telegram subsection with pairing, enable, preview and categories. The sidebar footer **Notifications** link opens that section. The runbook covers both channels.\n\n## Rules\n- Move the Telegram controls from `src/renderer/src/sidebar/Notifications.tsx` into a `TelegramSettings` component rendered inside `src/renderer/src/settings/NotificationSettings.tsx` (DM-829). The footer link navigates to the section instead of opening its own dialog. Delete the old dialog.\n- Add labelled checkboxes for the three new OS event kinds to the DM-829 form (`notificationSettingsForm.ts`).\n- Update `docs/runbooks/notifications.md`:\n  - OS behavior (only when unfocused by default, one alert per event, click lands on the source);\n  - the macOS permission prompt and the signing result from the mac-proof ticket;\n  - the Windows app id;\n  - the shared queue;\n  - what Telegram versus the OS receives.\n\n## Tests\n- Extend `NotificationSettings.test.tsx` and `notificationSettingsForm.test.ts`: the new toggles render and save; the Telegram subsection renders paired and unpaired states with accessible names.\n- Update `src/renderer/src/App.footer.test.tsx`: the footer link opens the Settings section.\n\n## Targeted checks (the full Definition of Done runs once, at the sprint acceptance)\n- `npx vitest run <each test file you touched>`\n- `npm run typecheck` and `npm run lint`\n- `npm run deadcode` if you add or remove exports.\nWork in the verified code checkout `/Users/davidgorden/src/DarkMechanicus` (origin https://github.com/davgor/DarkMechanicus.git) on the epic worktree, never in the Forge World ticket folder. Code must stay Windows-safe: `path.join`, CRLF, `.cmd` shims.\n\n**Entry prerequisite.** The Agent GUI epic (`ep_01m7wwrct94nzbeskqarzqevc9`) Sprint 1 notification tickets are on `main`: DM-817 (settings store), DM-822 (`src/main/notify/notifier.ts`, `src/shared/desktop/notifications.ts`), DM-823 (bootstrap wiring and Windows AppUserModelId), DM-825 (click landing) and DM-829 (Settings section). Re-verify every path named here against `main` at claim, and record the commit you started from.\n",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text",
+            "images"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Moves existing controls into the DM-829 form and adds three toggles."
+          },
+          "skills": [
+            "typescript",
+            "react",
+            "ui",
+            "testing",
+            "documentation"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [
+          "settings-notifications-telegram.png evidence",
+          "Updated runbook"
+        ],
+        "id": "tk_01m8a85h074q4ettjs0ae3kj4b",
+        "key": "DM-997",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "src/renderer/src/sidebar/Notifications.tsx",
+            "location": "src/renderer/src/sidebar/Notifications.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "NotificationSettings.tsx (DM-829)",
+            "location": "src/renderer/src/settings/NotificationSettings.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "notificationSettingsForm.ts (DM-829)",
+            "location": "src/renderer/src/settings/notificationSettingsForm.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "docs/runbooks/notifications.md",
+            "location": "docs/runbooks/notifications.md",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Open Settings > Notifications & approvals",
+            "expectedResult": "OS toggles including card review, retries exhausted and agent notices plus the Telegram subsection render",
+            "startingCondition": "Dev app with FakeDm paired Telegram",
+            "verificationMethod": "NotificationSettings.test.tsx + screenshot"
+          },
+          {
+            "action": "Click Notifications",
+            "expectedResult": "The Settings section opens; no separate dialog",
+            "startingCondition": "Sidebar footer",
+            "verificationMethod": "App.footer.test.tsx"
+          }
+        ],
+        "title": "Manage OS and Telegram notifications in one Settings section and document both channels"
+      }
+    ]
+  },
+  "contentHash": "sha256:ce818371dee23e070ecb9dcc14d71b836bc05065460a01bfdcd44b76356f4e69",
+  "createdAt": "2026-11-25T22:38:49.924Z",
+  "epicId": "ep_01m7g1hqqpj4ywrmtarhbc0drp",
+  "format": "darkmechanicus.plan-snapshot",
+  "formatVersion": 1,
+  "number": 4,
+  "revisionId": "rv_01m8ads5235zgk8zgk6feamebf",
+  "savedAt": "2026-11-25T22:38:49.924Z"
+}
