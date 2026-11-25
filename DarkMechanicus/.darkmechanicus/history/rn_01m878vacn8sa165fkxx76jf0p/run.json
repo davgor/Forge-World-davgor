@@ -2393,12 +2393,156 @@
     },
     {
       "createdAt": "2026-11-25T08:43:23.876Z",
+      "decidedAt": "2026-11-25T09:51:08.637Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningOperationRecord.test.ts: real repo-mode workspace prepare flush writes the untracked record; real native merge-apply with prepared/receipt flushes succeeds; record preserved (revision 3), HEAD names branch, index matches tree, status shows only the record."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningCheckout.test.ts + learningOperationRecord.test.ts: unrelated untracked/staged/modified, sibling records, tracked/staged record, prepared-tree record/ancestor collisions (incl. Windows aliases), forged/serialized allowances (zero Git calls), other checkout and db mode all fail closed with no change."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 3d2da97e: vitest src/main/git, src/main/kanban, learningIntegrations, learningBranches 903 passed/28 pre-existing skips; typecheck, whole-tree lint, deadcode pass. No ignore/export suppression, commit/reset/stash, retries or schema change."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "3d2da97e93f59b7c13cea83e66821058aed31be3",
+          "verification": "Orchestrator on merge 3d2da97e: 67 files 903 passed/28 skipped; typecheck exit 0; whole-tree lint exit 0; deadcode clean. Tested revision d7bb263a36e3705e844baf79718a5360bc528fb7."
+        },
+        "notes": "Reviewed d7bb263a: learningCheckout.ts clean-checkout guard (refuses all dirty/staged/untracked except one in-memory minted allowance; refuses tracked/staged record and prepared-tree collisions at record or ancestors, Windows case-insensitive); learningOperationRecord.ts derives the record path only from live workspace root/storage mode and this machine's owned open operation (db mode/other checkout strict); allowance never serialized into the plan, recovery re-derives. Real path is .darkmechanicus/learnings/integrations/<li>.json (ticket text's path is historical). Carried to DM-956/coordinator: call learningOperationRecord() on every apply/recover and pass as cleanCheckout.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "5 files, 53/53 passed on the final source (d7bb263a). An earlier run found 2 test-expectation defects, now fixed: the Windows alias case named a nested file whose folder was not the ancestor, and the dirty-path message order. No source behaviour was changed to pass.",
+            "name": "vitest targeted (learningCheckout, learningOperationRecord, learningIntegration, core learningIntegrations, learningBranches)",
+            "status": "passed"
+          },
+          {
+            "detail": "6 changed .ts files, 0 findings (after splitting one >50-line test and reducing matching() to 4 params)",
+            "name": "oxlint changed files",
+            "status": "passed"
+          },
+          {
+            "detail": "all three tsc projects clean",
+            "name": "npm run typecheck (node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports. The two new shared types are main-only, so they are baselined in .tsprune-ignore the same way the DM-948/949 types are.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / whole-tree lint / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningOperationRecord.test.ts: real repo-mode workspace prepare flush writes the untracked record; real native merge-apply with prepared/receipt flushes succeeds; record preserved (revision 3), HEAD names branch, index matches tree, status shows only the record."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningCheckout.test.ts + learningOperationRecord.test.ts: unrelated untracked/staged/modified, sibling records, tracked/staged record, prepared-tree record/ancestor collisions (incl. Windows aliases), forged/serialized allowances (zero Git calls), other checkout and db mode all fail closed with no change."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 3d2da97e: vitest src/main/git, src/main/kanban, learningIntegrations, learningBranches 903 passed/28 pre-existing skips; typecheck, whole-tree lint, deadcode pass. No ignore/export suppression, commit/reset/stash, retries or schema change."
+          }
+        ],
+        "notes": "Fresh copy, so DM-729/29217034/validateRecordTree do not exist on f363b799. The case-fold record/ancestor guard is built directly in learningCheckout.ts. Each path segment is matched against real `git ls-tree -z <tree>` names, folded on win32 only; POSIX stays case-sensitive. The untracked/staged check uses `git ls-files --stage :(icase,literal)<path>` on win32, which the installed Git 2.54 supports for ls-files; ls-tree icase is not used. Prepared/receipt progress in the consumer test is simulated by a direct DB state update + learning_integration outbox + flushPortableState, because the DM-729 coordinator does not exist yet. The coordinator must call learningOperationRecord() for each apply and recover and pass the result as cleanCheckout. It must also still validate Core.current() inside persistPrepared (not in scope here). Ticket body path '.darkmechanicus/learnings/learning_integration/<id>.json' differs from the actual DM-935 path '.darkmechanicus/learnings/integrations/<id>.json'; the code uses ownedPaths().learningIntegrationFile. Delivery Standards notices showed revision 5 while this claim pins 4; I followed revision 4 and made no get_project call."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88xzdv48yz1n423yaybg1f1",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Native clean-checkout preflight",
+            "location": "src/main/git/learningCheckout.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Main operation-record binding",
+            "location": "src/main/kanban/learningOperationRecord.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Native consumers (real Git)",
+            "location": "src/main/git/learningCheckout.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real RepositoryWorkspace + Git consumers",
+            "location": "src/main/kanban/learningOperationRecord.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM952",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "src/shared/git/learningIntegration.ts",
+          "src/main/git/learningApply.ts",
+          "src/main/git/learningCheckout.ts",
+          "src/main/git/learningCheckout.test.ts",
+          "src/main/kanban/learningOperationRecord.ts",
+          "src/main/kanban/learningOperationRecord.test.ts"
+        ],
+        "commits": [
+          "d7bb263a36e3705e844baf79718a5360bc528fb7"
+        ],
+        "summary": "Repo-mode learning approval now coexists with native Git integration. New native clean-checkout preflight (src/main/git/learningCheckout.ts) runs in apply and recovery before each target's canonical change when the caller passes cleanCheckout. It refuses every staged, modified, conflicting or untracked path except one main-issued untracked record allowance. It also refuses a tracked or staged record, and a prepared tree whose entry at the record path or any of its folders is not a folder (case-folded on Windows by walking real ls-tree names, no :(icase) on ls-tree). The allowance object is minted in-process (WeakSet); forged, JSON-copied or spread copies are refused before any Git command. It is never stored in the persisted plan, and recovery re-derives it. Main binding learningOperationRecord(workspace, integrationId) (src/main/kanban/learningOperationRecord.ts) derives .darkmechanicus/learnings/integrations/<li>.json from the live workspace root, its repo storage mode and this machine's open owned operation. Db mode and foreign or unknown operations return {record:null}, and other checkouts stay strict."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "accepted",
+      "submittedAt": "2026-11-25T09:48:50.199Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:99a3beac8fe7856c389576bbc23ec002222b6ee433cfc7ac19a51fb611da4be6",
+      "ticketId": "tk_01m877wwr8yfnes9ez940q0jwn",
+      "updatedAt": "2026-11-25T09:51:08.637Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-952",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T09:51:18.664Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m88xzdv48yz1n423yaybg1f1",
+      "id": "at_01m891vs486s4t9prrxxmktcek",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -2407,16 +2551,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:99a3beac8fe7856c389576bbc23ec002222b6ee433cfc7ac19a51fb611da4be6",
-      "ticketId": "tk_01m877wwr8yfnes9ez940q0jwn",
-      "updatedAt": "2026-11-25T08:44:09.392Z",
+      "ticketContentHash": "sha256:3f1a0adde856b884c49f3c9621cef341a766448cafbb75e5fd8cc895cf57e20d",
+      "ticketId": "tk_01m877x845mthesaqg0ngrh8zq",
+      "updatedAt": "2026-11-25T09:51:34.582Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
         "hostId": "skitarii-omp-davgo",
-        "label": "Acolyte:DM-952",
+        "label": "Acolyte:DM-955",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (only eligible model)",
+        "rationale": "only eligible model; host supports medium effort only (ticket plans high)",
         "sessionId": null
       }
     }
