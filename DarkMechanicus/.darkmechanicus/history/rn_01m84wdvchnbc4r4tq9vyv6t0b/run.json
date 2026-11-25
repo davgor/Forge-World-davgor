@@ -9765,8 +9765,17 @@
     },
     {
       "createdAt": "2026-11-25T08:46:43.877Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T10:52:27.106Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent reviewer InquisitorDM780 verified c1-c3 as written, with 79/79 GUI and 53/53 terminal+records tests on fa41da6e (clean tree), typecheck and lint passed, deadcode failed on inherited findings with no new exports. Rejected for the three defects above, which DM-781's IPC wiring would expose; fixing them belongs in DM-780's scope. Keep fa41da6e as the corrective base, and keep every original failure and pass record.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 agentChatSessions.ts:565-567: setSurface(ref,'terminal') throws busy when the live terminal already owns the chat. Switching to the surface that already owns the chat needs no stop; persist 'terminal' (one push) with no stop/revoke. Several start paths (bootstrap.ts:978 Forge setup, forgeAgents.ts:23, agentContextDelivery.ts:42) start terminals for gui-default chats, so the user would be unable to reach the running terminal once DM-781 wires IPC.",
+          "P2 chatRecords.ts:162-165: Forge setup chats (forgeSetupOnboarding.ts:317, bootstrap.ts:977) now default to gui, and agentChatSessions.runStart ignores forgeSetup, bypassing the terminal-only setup-action gate (terminalSessions.ts:1326-1328), the no-new-session rule and the authorized-checkout verification (terminalSessions.ts:1025-1038). Main decision: Forge setup chats stay terminal at creation, and the GUI start and setSurface('gui') refuse forgeSetup chats as unsupported, so the existing guarded terminal path keeps those checks.",
+          "P2/P3 terminalSessions.ts:562-576 with wireLive:887: one failed tree kill or revocation caches the rejected retirement and keeps isLive true until app restart, for ordinary exits as well as handoffs. Keep the required fence (surface unchanged, no push), but clear the cached failure so a later stop/start retries cleanup and releases ownership on success. Add regressions for retry-after-failure on both a handoff and an ordinary exit."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -9933,12 +9942,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m88vaj1bb7q9s7t552b08mdv",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T09:33:13.945Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c9b12e68b33be60ffddff6b661aebde27be601cd31fdf46f2e4863852b9d4a11",
       "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0",
-      "updatedAt": "2026-11-25T09:33:13.945Z",
+      "updatedAt": "2026-11-25T10:52:27.106Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
