@@ -13373,21 +13373,140 @@
       "createdAt": "2026-11-25T20:39:34.800Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "26/26 on 5bec671f, clean tree (dm-818-r1-final-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/promptArbitration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "13/13 on 5bec671f",
+            "name": "npx vitest run src/main/agentChat/pendingPrompts.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "54/54 on 5bec671f",
+            "name": "npx vitest run src/main/agentChat/claudeProtocol.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "3 partitions on 5bec671f: -t ^claude 34 passed, ^omp 29 passed, complement 38 passed (dm-818-r1-final-vitest-sessions.txt). Earlier failures kept: on 16c3bb7d, 31 fake-CLI tests failed from my own invocation (PATH and Path both exported; diagnosis in the log); then 1 real failure: the existing seam test asserted the gate input was already 'deciding', which a51d581f fixed. All were rerun on new SHAs, never on unchanged code.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exit 0 on 5bec671f",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exit 0 on 5bec671f. It failed on a51d581f with 9 findings (function length/complexity/params, no-useless-spread, unsafe optional chain); 5bec671f fixed them by refactoring. The failure log is kept.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited): exit 1 on 5bec671f, with the base findings in dm-812-r2-deadcode.txt plus later-base entries (DM-817 notificationSettings x3, DM-822 notifications, ClaudeCommand, CALLSIGN_ROLES). Two entries are new from this diff. (1) claudeProtocol.ts summaryMayBeClipped is used by promptArbitration.ts, whose production consumer is DM-821's bootstrap wiring. (2) pendingPrompts.ts ArbiterOutcome is now imported only as a type by tests; it was already exported before this diff. ts-prune does not flag createPromptArbitration. .tsprune-ignore is untouched.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'claude Magos verdicts over the fake CLI'. (1) A Start-run orchestrator chat with [worker_approval] and a stub runner that allows: the transcript has exactly approval_request plus approval_decision{allow_once, decidedBy magos, reason 'Routine test run.'}, the Bash tool_call completes with 'tests', and the golden allow line is written. (2) The real arbiterRunner with the fake CLI's arbiter mode and FAKE_ARBITER_VERDICT=deny stores deny with decidedBy magos and reason 'fake deny', and writes the control_response with behavior deny. Unit: promptArbitration.test.ts 'verdicts' allow_once/deny call the answer path with a masked reason. Claude only: DM-813 makes OMP unsupported_kind."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "promptArbitration.test.ts: 'an escalation (verdict|invalid|timeout|error) keeps the prompt pending and notifies'; a throwing runner and failing context fail closed; 'escalating exclusions' covers every escalated reason; 'exclusions (fix 7 mapping)' gives off for disabled. Fake CLI: 'a hanging real arbiter escalates at a 500 ms bound and the prompt stays pending for the person' (FAKE_ARBITER_VERDICT=hang, reason 'Arbiter timed out.', onAttention once, then the person answers with decidedBy person)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Person wins: promptArbitration.test 'the person answers first' (runner cancelled, late allow gives no answer and no attention) and sessions 'lets the person win a hanging arbiter'. Exit: sessions 'chat exit cancels a deciding arbiter' and unit 'chat exit cancels its running arbiter and a queued one never starts'; dispose: 'dispose cancels every queued and running arbiter'. Non-Magos: the existing 10-fake-minute tests for claude/omp approval and question now run behind the real gate, assert startArbiter is never called, state is off with reason null in every push, and onAttention fires once. Capacity: 'the fourth concurrent arbiter waits in FIFO order until one finishes', and 'one chat runs one arbiter'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 7: OFF_REASONS mapping; unit tests per reason, and the New chat [approval]/[question] tests show off and no Magos line in pushes plus onAttention. The card's off rendering is covered by the existing PendingPromptCard.test 'no line when off'; there is no renderer change, so no new capture. Fix 17: unit 'a 4,001-character Bash command escalates as too large with zero spawns' and 'masked input JSON exceeds 4,000 characters is refused by buildArbiterRequest without a spawn'. Fix 27: 'disabled still notifies a question as a question (fix 27), reading settings fresh per prompt' plus the off-reason tests asserting onAttention. Main's requirements: (a) fail closed on clipped input. The unit test shows a 1,000-character command is never decided; the fake-CLI test 'an outside-folder path after character 1,000 of a Bash command is never decided by the arbiter' sends a real control_request through claudeProtocol. The visible outside path escalates outside_folder; the same path after char 1,000 is clipped from prompt.tool.input and escalates too large with zero spawns; a short inside command is then decided by the Magos. (b) no_tool_input, control_file and never_arbitrate each escalate with exclusionText and onAttention, with no spawn (unit). (c) allowedRoots is passed to arbitrationExclusion from deps.allowedRoots?(chat), defaulting to folder only. DM-821 owns the production wiring (see notes)."
+          }
+        ],
+        "notes": "Dependency on DM-821 for (c) and bootstrap. DM-821's saved ticket (rv_01m8998v) says: '**`wireAgentChats`** ... gains these deps: `settings: () => appSettings.notifications()` ...; `readContext` and `ticketKeyOfAttempt`, bound to `workspaces.get(folder)`; ... `arbiterRoot: join(userData, 'agents', 'arbiter')`'; 'Bootstrap wiring passes the main-side settings, context reads, bindings and arbiter root to the session manager'; 'Quit: `dispose()` cancels every running arbiter'. Its Fix 20 says: 'Add an input `allowedRoots` to `arbitrationExclusion`: the canonical folder plus the worktree paths of its repository from `git worktree list --porcelain`, read in main by s1-arbiterboot'. Until DM-821 lands, createPromptArbitration is not wired in bootstrap, so the running app does not arbitrate yet. When wired, allowedRoots defaults to the folder only, which fails closed: worktree paths escalate as outside_folder. The renderer already shows 'deciding' and 'escalated'; there are no UI changes, so no screenshots. Not done: record_attempt_metrics; the orchestrator reads host session files. No claim token was written to files or logs.\n\nDiscoveries:\n- title: Pass untruncated tool input to the arbitration gate instead of failing closed\n  reason: claudeProtocol summaryInput clips each top-level string to 1,000 characters (4,096 for path keys), so DM-818 now escalates every approval whose command reaches 1,000 characters as too large. That is safe, but long routine commands never reach the arbiter. Carrying the masked untruncated input to arbitrationExclusion and buildArbiterRequest in main only, never to the renderer, would let the arbiter decide them under fix 17's 4,000-character bound.\n  ticket: DM-818\n- title: Test environment must keep exactly one PATH key on Windows\n  reason: Exporting both PATH and Path in the shell that runs Vitest empties the Path that cmd.exe children see, so all 31 fake-CLI tests in agentChatSessions.test.ts failed with misleading errors (signed_out became failed, 'receive is not a function'). A guard in src/test/hermeticEnv.ts, or one clear assertion in the rig, would surface this immediately.\n  ticket: DM-818"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8a6ysmgkfcdqn7zk189y7h9",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Prompt arbitration module",
+            "location": "src/main/agentChat/promptArbitration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Prompt arbitration tests (26)",
+            "location": "src/main/agentChat/promptArbitration.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final check logs on 5bec671f",
+            "location": "local://dm-818-r1-final-vitest-units.txt, local://dm-818-r1-final-vitest-sessions.txt, local://dm-818-r1-final-typecheck-lint.txt, local://dm-818-r1-final-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Kept earlier logs (16c3bb7d invocation failure + seam assertion failure, a51d581f lint failure)",
+            "location": "local://dm-818-r1-vitest-sessions-first-failure.txt, local://dm-818-r1-vitest-sessions-claude-failure-16c3bb7d.txt, local://dm-818-r1-vitest-sessions.txt, local://dm-818-r1-vitest-units.txt, local://dm-818-r1-typecheck-lint.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-818-r1",
+        "changedFiles": [
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/agentChat/promptArbitration.test.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/main/agentChat/pendingPrompts.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/claudeProtocol.ts"
+        ],
+        "commits": [
+          "16c3bb7d8ec9d6b2da9b6254b7432e8283d5ed31",
+          "a51d581f1256242f2ea5ffa90b9d2d356d8b4b06",
+          "5bec671ff474e991633bf8c894dc3be896c220d3"
+        ],
+        "summary": "New src/main/agentChat/promptArbitration.ts exports createPromptArbitration(deps) → {arbitrate, dispose}; arbitrate is the GUI session manager's `arbitrate` seam (AgentChatSessionsDeps.arbitrate now returns an ArbitrationGate). Flow: settings read fresh via deps.settings() per prompt; arbitrationExclusion with chat, agent kind, folder, platform and allowedRoots (deps.allowedRoots?(chat), default [] = folder only); fix 7 mapping: disabled/not_magos_chat/project_less/unsupported_kind → state off, no Magos line, onAttention; question/always_ask/outside_folder and every other reason (no_tool_input, control_file, never_arbitrate) → escalated with exclusionText + onAttention. Requirement (a): fail closed — a tool input that summaryInput may have clipped (claudeProtocol.summaryMayBeClipped, any string at its 1,000/4,096 clip limit) escalates 'Input too large to review; decide this yourself.' with no spawn; fix 17: buildArbiterRequest {tooLarge} escalates the same way with no spawn. Otherwise the prompt is published 'deciding', readContext({chat,prompt}) gives {ticket, standards} (errors → nulls), buildArbiterRequest + arbiterLaunch + startArbiter (60 s default) run in deps.arbiterRoot; FIFO queue with ≤1 arbiter per chat and MAX_ARBITERS=3 app-wide (a cancelled runner keeps its slot until its cleanup settles). Allow/deny go through PendingPrompts → the session's answerEntry with decidedBy 'magos' (masked, 500-char reason); escalate/invalid/timeout/error escalate and call onAttention; the person's answer, withdrawal, exit and dispose cancel the arbiter and a late verdict stores nothing (DM-812 handle+id fence). One info log line per outcome (chatId, promptId, decision, cause; no input or reason). pendingPrompts.ts gains the ArbitrationGate union (off|escalated|deciding + awaitingPerson) so exclusions publish their state directly with no 'deciding' flicker. Interface alignment with DM-821's saved ticket: readContext returns {ticket, standards} (readArbiterContext), arbiterRoot is a dep (`arbiterRoot: join(userData,'agents','arbiter')`). Bootstrap wiring is not in this ticket: DM-821 owns it."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T22:24:50.709Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T22:19:17.777Z",
+      "updatedAt": "2026-11-25T22:24:50.709Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14869,7 +14988,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3dd5c398429caa35be65245b95b5d08b5d751acdb9a227ebd7e67fd41fa78c4b",
       "ticketId": "tk_01m7x2qsm3f5n81b81he4sxjyw",
-      "updatedAt": "2026-11-25T22:18:16.533Z",
+      "updatedAt": "2026-11-25T22:24:14.574Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
