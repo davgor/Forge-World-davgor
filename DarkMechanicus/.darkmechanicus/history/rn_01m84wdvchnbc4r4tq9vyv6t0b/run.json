@@ -10164,23 +10164,201 @@
     },
     {
       "createdAt": "2026-11-25T12:02:59.609Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T12:18:48.466Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM780 verified on d53474ac: same-session Claude/OMP resume, Main-only confirmation seam, generation fencing (stale owner cannot stop replacement), duplicate single stop/push, cleanup barrier, and retry-after-failure release (terminalSessions.test.ts handoff/exit retry cases; agentChatSessions.test.ts confirmed handoff). GUI persistence refused while terminalLive stays true (test :338-346)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Busy/queued/pending and unsupported refusals retained; same-surface terminal switch persists without stop (test :182-190); Forge setup and tooling-repair chats refuse GUI start/send/switch with no side effects (table test :192-210); no inferred terminal activity, missing callback refuses busy."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatRecords.ts:165 kind defaults with Forge setup kept terminal (chatRecords.test.ts:56-87); busy_elsewhere in both directions retained."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "d53474ac2b217f258fd16f7c4a6b01d3adefd549",
+          "verification": "Fast-forwarded sprint/agent-gui-s1 3e292862..d53474ac (reviewed candidate, no merge alteration). Main bg_75 on clean integrated HEAD: 7 row-7 files 150 tests passed first run 26.72s (terminalSessions, edges, chatRecords, TurnActivityLine, AgentChat, cssBalance, styles); node/web/fireguard tsc all exit 0. Worker evidence: terminal+records 80/80, GUI 85/85 (29+29+27), typecheck, lint pass; deadcode fails on 276 inherited findings, no new exports."
+        },
+        "notes": "Tested revision d53474ac = integrated revision d53474ac. Five attempts: expired awaiting human decision; provider usage limit; two review rejections fixed via revisions 8 and 9. Recorded limits: real killPtyTree retry outcome not exercised (cm_01m899f5hd25dn430c1qvmd8cn); native dialog and bootstrap wiring belong to DM-781; discoveries in cm_01m898cmcv6k426h1pd16cv1as. Deadcode remains a sprint-gate failure, not waived.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Tested SHA d53474ac with a clean tree and --maxWorkers=2. Each run was bounded at 180s; no timeout was raised and no test was skipped. terminalSessions.test.ts + terminalSessions.edges.test.ts + chatRecords.test.ts: 80/80 in 3.75s. agentChatSessions.test.ts ran in the approved disjoint name partitions: ^claude 29 (105.33s), ^omp 29 (104.87s), ^(?!claude|omp) 27 (40.54s). 29+29+27 = 85, which is exactly the full manifest (82 + 2 repair + 1 fenced-owner), with nothing missed. No check failed, so nothing was rerun. Logs: local://dm780-r9-vitest-*.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "All three tsc projects passed on d53474ac, EXIT=0, 35.66s. local://dm780-r9-typecheck.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint passed on d53474ac, EXIT=0. local://dm780-r9-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "EXIT=1, 29.14s, 276 findings on d53474ac. All inherited: the sorted symbol set (line numbers stripped) is identical to r8's local://dm780-r8-deadcode-63cc1deb.txt, so there are no new exports. The changes sit in a private method and inside setSurface. Prior disposition is cm_01m88naqw4crbsvqb4e1qe2bkm, and DM-781 is the consumer of the interface members. No .tsprune-ignore change. local://dm780-r9-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM780 verified on d53474ac: same-session Claude/OMP resume, Main-only confirmation seam, generation fencing (stale owner cannot stop replacement), duplicate single stop/push, cleanup barrier, and retry-after-failure release (terminalSessions.test.ts handoff/exit retry cases; agentChatSessions.test.ts confirmed handoff). GUI persistence refused while terminalLive stays true (test :338-346)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Busy/queued/pending and unsupported refusals retained; same-surface terminal switch persists without stop (test :182-190); Forge setup and tooling-repair chats refuse GUI start/send/switch with no side effects (table test :192-210); no inferred terminal activity, missing callback refuses busy."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatRecords.ts:165 kind defaults with Forge setup kept terminal (chatRecords.test.ts:56-87); busy_elsewhere in both directions retained."
+          }
+        ],
+        "notes": "Tested and final revision: d53474ac2b217f258fd16f7c4a6b01d3adefd549 on work/dm-780-r1, clean tree. Main granted the heavy-check slot and I released it. Main owns the independent review, integration and acceptance.\n\nliveTerminalRig stub change: its stopTerminal stub now sets terminalLive = false when it resolves. This matches the real TerminalSessions.stop(ref, generation) contract, which resolves only after the confirmed owner's close, tree kill and revocation have all succeeded and the owner has left manager.retiring. The old no-op stub left terminalLive true after a successful stop, a state that is only real when another owner is still fenced; under the new recheck it would have misdescribed every success test. It does not hide the fenced case: that regression uses mockImplementationOnce(async () => {}), so the stop really resolves while terminalLive stays true. It asserts stopTerminal was called exactly once with 'terminal-1', the switch rejected busy, and terminalLive is still true. The cleanup-failure test still uses mockRejectedValueOnce.\n\nLimit (required): real retry outcomes depend on processTree.killPtyTree, which these tests do not exercise because they inject killTree. On POSIX, sharedKill caches the settled result of a kill made after the PTY exited, so a retry returns that cached answer instead of killing again. On Windows the settled kill is dropped, but once the PTY has exited stopPtyTree calls endLeftovers, which returns true without inspecting the tree. The tests therefore prove the manager's retry and fencing contract, not the platform kill outcome; the same limit is written in docs/reports/agent-chat-protocols.md.\n\nNo UI change, so no screenshots. I claim no real native dialog, bootstrap wiring, released package, sign-in or vendor turn. Usage metrics are left to Main's host-session reading; none are estimated.\n\nDiscoveries:\n- title: Bypassing terminal start paths for GUI-default chats\n  reason: Still open from r8. The Forge resolver (forgeAgents.ts:23) and peer-mail resumeContextChat (agentContextDelivery.ts:42) call terminals.start/paste directly for chats that may default to 'gui', without updating the stored surface. The stored surface and the live owner can then disagree until a same-surface switch fixes it. Outside DM-780's scope.\n  ticket: DM-780\n- title: Tooling-repair chats can be stored with surface 'gui'\n  reason: toolingRecovery.ts:130 creates repair chats through store.createChat with no surface, and they read as 'terminal' through the legacy fallback. If a future caller routes repair creation through ChatRecords.createChat, a claude/omp repair chat would default to 'gui' and then hit the GUI refusal on open. Rev 9's refusal keeps that safe, but a terminal default like the one for forgeSetup in ChatRecords.createChat would keep the stored surface consistent. Not changed, because revision 9 scoped the fix to the refusal guard.\n  ticket: DM-780"
+      },
       "failure": null,
       "fencingToken": 5,
       "id": "at_01m899cwwsfe9fbpp7p91eq2kj",
       "kind": "work",
       "number": 5,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revision-9 check summary (SHA, commands, counts, partition coverage, explanation of the stub change, kill-tree limit)",
+            "location": "local://dm780-r9-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest terminal+edges+records (80 passed)",
+            "location": "local://dm780-r9-vitest-terminal-records.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^claude (29 passed)",
+            "location": "local://dm780-r9-vitest-gui-claude.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^omp (29 passed)",
+            "location": "local://dm780-r9-vitest-gui-omp.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI complement (27 passed)",
+            "location": "local://dm780-r9-vitest-gui-complement.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run typecheck",
+            "location": "local://dm780-r9-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run lint",
+            "location": "local://dm780-r9-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run deadcode (inherited failure, same set as r8)",
+            "location": "local://dm780-r9-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prior revision-8 evidence (preserved)",
+            "location": "local://dm780-r8-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prior revision-7 evidence (preserved)",
+            "location": "local://dm780-r7-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Surface ownership, Forge/repair, cleanup-retry and live-owner contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-780-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatRecords.test.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/terminals/terminalSessions.edges.test.ts",
+          "src/main/terminals/terminalSessions.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "9fc8a1412d8c96402ae01571fc0a737dbe370c66",
+          "fa41da6e76ffb974d7f4cd491981ac2b44512996",
+          "3cb2d5d0e299e681b0f9d305adfb69d405843693",
+          "63cc1debdfaa398bf6f90c98b7144c0c002d1bc9",
+          "d53474ac2b217f258fd16f7c4a6b01d3adefd549"
+        ],
+        "summary": "Revision-9 corrective work on base 63cc1deb. Earlier commits (9fc8a141, fa41da6e, 3cb2d5d0, 63cc1deb) and their r7/r8 evidence are preserved. Commit d53474ac makes the two binding fixes from the second review. (1) Tooling-repair chats: AgentChatSessions.assertGuiCapable now refuses records with repairIncidentId as {code:'unsupported'}, exactly as it already does for forgeSetup. GUI start (and therefore send) and setSurface(ref,'gui') reject before any auth, grant, spawn, store write, push or confirmation, so repair chats stay on the guarded terminal path, which enforces assertRecoveryLaunch, the live-caller handoff and the repair checkout. (2) No GUI takeover while a terminal owner is still live: once the confirmed stopTerminal(ref, generation) resolves, setSurface checks terminalLive(ref) again. If any terminal owner of the chat is still live (for example an earlier owner held back by a failed cleanup), it refuses {code:'busy'}; the surface stays unchanged and nothing is written or pushed. The protocol report documents both rules and the platform kill-tree limit. Nothing new is exported, there are no new DomainError codes and no renderer change. DM-781 owns the native dialog and the bootstrap/IPC wiring."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T12:15:36.588Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1f5effcb9176c10fd6be4d06456247164f5d1fc255cd3947a58aa7d31792447b",
       "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0",
-      "updatedAt": "2026-11-25T12:04:39.724Z",
+      "updatedAt": "2026-11-25T12:18:48.466Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11151,6 +11329,27 @@
       "number": 6,
       "recordedBy": "dm CLI",
       "row": 6,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main bg_75 on clean integrated d53474ac: 7 files 150 tests passed first run 26.72s, maxWorkers=2. DM-780 terminal/edges/records plus DM-805 TurnActivityLine/AgentChat/cssBalance/styles. GUI agentChatSessions 85/85 evidenced on identical d53474ac by worker (local://dm780-r9-*), independently reviewed.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main bg_75 d53474ac: node/web/fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "d53474ac2b217f258fd16f7c4a6b01d3adefd549",
+      "createdAt": "2026-11-25T12:19:12.944Z",
+      "id": "rk_01m89aakdg3gtspss97p4rgb8e",
+      "number": 7,
+      "recordedBy": "dm CLI",
+      "row": 7,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
