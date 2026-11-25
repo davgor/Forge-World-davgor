@@ -236,21 +236,108 @@
       "createdAt": "2026-11-24T22:55:46.818Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/core/repo/storage.test.ts: 6 new tests (counting adapter: first call inline, repeated calls within 10 s run git 0 more times; index stamp change refreshes in background and next call reports new count; HEAD move refreshes; >10 s age refreshes; failed refresh keeps last count) + real temp repo test (modified tracked record reported dirty after refresh; staged file reported on next call after index change). Single run, all passed at b1fc21bd7396ae12ecb327f542f67946998f61d4",
+            "name": "DM-966 storage.test.ts cache tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/core/repo/storage.test.ts src/core/repo/git.test.ts src/core/repo/branchEpics.test.ts src/core/workspace.test.ts src/core/workspace.dbMode.test.ts src/core/workspace.gitFor.test.ts src/core/workspace.storageMigration.test.ts src/mcp/tools/discovery.test.ts src/core/commands/capabilities.test.ts src/core/services/runs.test.ts -> 10 files, 281 tests passed, single run",
+            "name": "targeted vitest (touched files and getStorageStatus callers)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "whole-tree lint left to the acceptance node; npx oxlint on the 10 changed files exit 0",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (new exports createRecordStatusCache/RecordStatusCache are used by workspace.ts and commands/types.ts)",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "storage.test.ts 'computes the first call inline, then serves repeated calls within 10 s without running git': counting adapter runs stays 1 across calls at +1,+4,+10s-from-start(<=10 s age) with unchanged stamps."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "storage.test.ts 'refreshes in the background when the index stamp changes...' (held git proves the call does not wait; next call after refresh reports 3), 'refreshes when HEAD moves to another commit', and the real-repo test (git add changes index -> next call after refresh reports 2)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "StorageStatusView unchanged (no new field); all pre-existing storage.test.ts tests pass unmodified, plus workspace/discovery/capabilities tests calling getStorageStatus."
+          }
+        ],
+        "notes": "Reuse of the targeted-reconcile change detection's status output is not implemented (DM-960/961 not on sprint branch; orchestrator decision). Integration seam: after DM-961 lands, its detector can write cache.last = {key: JSON.stringify([git.indexStamp(), git.head()]), atMs, count} when its porcelain output covers .darkmechanicus. Trade-off: a working-tree edit that changes neither index nor HEAD (e.g. Dark Mechanicus flushing record files) shows only after the cached count is >10 s old and a refresh completed, so the footer can lag up to ~2 poll intervals (~20 s) behind such writes, versus ~10 s before. No added agent friction: no new error codes, waits, locks or retries; the background refresh runs the same read-only git status (GIT_OPTIONAL_LOCKS=0) outside the command.\n\nDiscoveries:\n- title: Refresh the storage footer when a background record-status refresh completes or records are flushed\n  reason: With DM-966's cache, record-file writes by Dark Mechanicus (flush) change neither the git index nor HEAD, so the footer's 'N record files to commit' appears only after the cached count ages past 10 s and a later poll reads the refreshed value (up to ~20 s). Keying the cache also on meta last_flush_at, or pushing a folder token bump when a refresh changes the count, would remove the lag.\n  ticket: DM-966"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m87wbf42742vs5spfqntrn2g",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "storage status cache + tests",
+            "location": "src/core/repo/storage.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-966",
+        "changedFiles": [
+          "src/core/repo/storage.ts",
+          "src/core/repo/storage.test.ts",
+          "src/core/repo/git.ts",
+          "src/core/repo/types.ts",
+          "src/core/commands/types.ts",
+          "src/core/commands/repository.ts",
+          "src/core/workspace.ts",
+          "src/test/repoEnv.ts",
+          "src/test/workspaceHarness.ts",
+          "src/core/repo/branchEpics.test.ts"
+        ],
+        "commits": [
+          "b1fc21bd7396ae12ecb327f542f67946998f61d4"
+        ],
+        "summary": "getStorageStatus now serves the uncommitted record-file count (the only git process it ran) from a per-workspace cache (RepositoryWorkspace.recordStatus, exposed on WorkspaceCore) keyed by GitAdapter.indexStamp() (new: stat of the checkout's index file, no git spawned) plus head() (branch+commit read from .git files, as gitCheckoutStamp uses). A call with a cached entry returns it at once and starts one single-flight background refresh when the key changed or the entry is older than 10 s; only the first call (empty cache) waits for git. A failed refresh keeps the last count and the next call retries. Result shape and footer text unchanged; no asOf field added. Callers without a cache (none in production besides the command) ask git every time as before. createGitAdapter's branchCommit body moved to readBranchCommit (no behavior change) to stay under the 50-line function lint limit. Reuse of the targeted-reconcile status output (DM-960/961) left out per orchestrator decision."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T00:10:53.843Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d25c6ea51eb2644e823e779f115ecf757a59d7059526199c26809a77395c444c",
       "ticketId": "tk_01m87qzajrnv5cqr46yjev2fxw",
-      "updatedAt": "2026-11-24T23:59:46.053Z",
+      "updatedAt": "2026-11-25T00:10:53.843Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -279,7 +366,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e353a9dc6294f97cf94c8bf9b420153a8c0e0fa35177c94ca725be86794d2635",
       "ticketId": "tk_01m87qzajrd1z41n4h1xyqdqvh",
-      "updatedAt": "2026-11-24T23:51:04.378Z",
+      "updatedAt": "2026-11-25T00:10:12.712Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -308,7 +395,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-24T23:59:20.500Z",
+      "updatedAt": "2026-11-25T00:07:26.335Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -337,7 +424,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:351b77da27bf74f3a1011fcc6d68c84dcd9e29ddc2a906d2411656743e4c56e4",
       "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz",
-      "updatedAt": "2026-11-25T00:00:28.751Z",
+      "updatedAt": "2026-11-25T00:09:57.816Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
