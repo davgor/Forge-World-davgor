@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T21:38:28.999Z",
+      "updatedAt": "2026-11-25T21:42:24.337Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13602,8 +13602,35 @@
     },
     {
       "createdAt": "2026-11-25T20:46:31.506Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T21:43:41.010Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM828: Settings footer link with gear icon and aria-current (SidebarFooter.tsx:95-100), wired in App.tsx:351-352 and shellActions.ts:207-210; MainPane renders SettingsView with h1 Settings (App.tsx:291, SettingsView.tsx:18-20). Tests App.sidebar.test.tsx:305-323 and SidebarFooter.test.tsx:278-295. Main reran App.sidebar on integrated 4230e71d: passes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "{kind:settings} is a valid persisted pane (selection.ts:9, :40, :117); chooseView returns settings ahead of the folder, epic, kanban and metrics views (chooseView.ts:31, :63-65). Tests selection.test.ts:257-271 and chooseView.test.ts:161-172. Every select action leaves Settings, so the person cannot get trapped; an invalid stored value falls back to EMPTY_SELECTION."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fixes 4 and 30 are plan edges. The reviewer mapped every required edge to the revision 9 prerequisites (DM-807 to DM-789; DM-828 to DM-807, DM-798, DM-802 and DM-789; DM-817 to DM-782; DM-825 to DM-828; DM-802 to DM-783). None is missing."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "4230e71d8c1d635fbaa4cdd61561fe3f3e8b3b34",
+          "verification": "Squash of work/dm-828-r1 e67aa0d8..b1928153 onto accepted DM-787 293fd60b with no conflicts; all 12 paths match the candidate ignoring EOL. Main ran on the clean integrated HEAD: App.sidebar, chooseView, selection, SidebarFooter and EpicAgentPanel, 5 files and 124 tests passed on the first run (maxWorkers=2). This closes the reviewer P2: App.sidebar had last run on 9dbe9e29. node, web and fireguard tsc all exit 0."
+        },
+        "notes": "Tested revisions: selection.test on b1928153; chooseView, SidebarFooter and App.sidebar on 9dbe9e29 (behaviour-identical extraction since); Main integration run on 4230e71d. Integrated revision 4230e71d. Correction to the worker evidence: deadcode is failed (inherited), not passed. It exits 1 on the base backlog and this diff adds no new finding. Accepted departures: the link sits below the export line to keep the DM-272 c4 order; the old settings-invalid assertion now uses an unknown kind; resolvePane split. Retro P3: the settings icon reads as a sun or brightness glyph, not a toothed gear.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -13678,17 +13705,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "App.sidebar.test.tsx 'DM-828 c1: the Settings screen from the sidebar footer': clicking Settings shows the h1 'Settings' and 'Nothing to set yet.', the link gets aria-current=page, and leaving for an epic clears both. SidebarFooter.test.tsx 'DM-828 c1: the Settings link': calls onOpenSettings once, has a gear svg, and carries aria-current only while open. Visual evidence from the real App shell through AppHarness fakes in Electron at b1928153, fresh page per size: im_01m8a8pdf2qsdryaz72q9pefxw and im_01m8a8qbfesskpa7r74zk6gxqb at 1024x768, im_01m8a8r4nx5p97bkxnakmev8ge and im_01m8a8sa62hhwrh970xjt710ve at 1600x1000. observations.json asserts h1, aria-current, the empty text and no horizontal overflow."
+            "note": "InquisitorDM828: Settings footer link with gear icon and aria-current (SidebarFooter.tsx:95-100), wired in App.tsx:351-352 and shellActions.ts:207-210; MainPane renders SettingsView with h1 Settings (App.tsx:291, SettingsView.tsx:18-20). Tests App.sidebar.test.tsx:305-323 and SidebarFooter.test.tsx:278-295. Main reran App.sidebar on integrated 4230e71d: passes."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "selection.test.ts 'DM-828 c2: a stored Settings pane': JSON round-trip passes isSelection, and resolveSelection keeps the pane with and without a folder. An unknown kind is rejected. chooseView.test.ts 'DM-828 c2: the Settings view': settings wins over folder, epic, kanban and metrics, shows with no folder, and still waits for folders."
+            "note": "{kind:settings} is a valid persisted pane (selection.ts:9, :40, :117); chooseView returns settings ahead of the folder, epic, kanban and metrics views (chooseView.ts:31, :63-65). Tests selection.test.ts:257-271 and chooseView.test.ts:161-172. Every select action leaves Settings, so the person cannot get trapped; an invalid stored value falls back to EMPTY_SELECTION."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Red-team fixes 4 and 30 only add plan dependency edges (s1-settingspage requires s1-sourcelink, chatpane and s1-todocard; s1-landing requires s1-settingspage). Workers may not edit the plan, so there is no code change for them. This ticket's 'stated tests' (the four Tests bullets) are all implemented and passing. The plan edges are Main's to confirm."
+            "note": "Fixes 4 and 30 are plan edges. The reviewer mapped every required edge to the revision 9 prerequisites (DM-807 to DM-789; DM-828 to DM-807, DM-798, DM-802 and DM-789; DM-817 to DM-782; DM-825 to DM-828; DM-802 to DM-783). None is missing."
           }
         ],
         "notes": "Main asked for captures of each settings section and a validation error. Neither exists in this ticket by spec: the sections array is empty until s1-settingsform. Earlier attachments from e121b11b (im_01m8a7txn50fa55j0xg5swe0y1, im_01m8a7xe27qkjjmf3tnryym086, im_01m8a7ybqcr8jfhtypmhmjtgx6, im_01m8a7zc2g27hj0ch1vw9ph3v0) are superseded. On that SHA, Settings sat above the export line. The deadcode baseline no longer lists agentTreeModel.ts AgentStatus, which comes from a base difference, not this diff."
@@ -13751,12 +13778,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T21:13:01.683Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2fa6f568c3be57c0fdd8441c039c45d18292c669ad3b9c5ef8802e4d5ba62ff9",
       "ticketId": "tk_01m7x2qsm3b562zd1y1vk18e49",
-      "updatedAt": "2026-11-25T21:13:01.683Z",
+      "updatedAt": "2026-11-25T21:43:41.010Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14079,7 +14106,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T21:36:40.652Z",
+      "updatedAt": "2026-11-25T21:42:27.611Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14300,7 +14327,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:36:52.393Z",
+      "updatedAt": "2026-11-25T21:43:17.474Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14308,6 +14335,35 @@
         "label": "AcolyteDM826",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: update the existing reveal-thread test queries to callsign headings and add a lost-thread callsign test. Same Opus worker and worktree, rebased onto 293fd60b. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T21:44:22.431Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8aane4z65qfgnagfatqax64",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:3dd5c398429caa35be65245b95b5d08b5d751acdb9a227ebd7e67fd41fa78c4b",
+      "ticketId": "tk_01m7x2qsm3f5n81b81he4sxjyw",
+      "updatedAt": "2026-11-25T21:44:22.431Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM829",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 4230e71d. The host exposes no effort selector.",
         "sessionId": null
       }
     }
