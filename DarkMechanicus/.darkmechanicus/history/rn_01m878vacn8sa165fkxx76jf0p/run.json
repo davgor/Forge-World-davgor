@@ -2670,8 +2670,36 @@
     },
     {
       "createdAt": "2026-11-25T10:13:27.328Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T12:35:00.845Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "approveLearningCard.test.ts single- and two-repo approval -> Done with guardrail in every target and exactly one publication; finalization failure leaves Ready with nothing published; real isolated Electron proof (attachment im_01m89an0616rda703ask07wv2r) returned Done with canonical merge and one active learning."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "approveLearningCard.test.ts: crash after first receipt + restart resumes from stored plan and Git heads, no second operation, no republication, replay no-op; quit mid-approval leaves no live Git process and next launch completes; imported operations never recovered; plan absent from portable records and deleted once published/aborted."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "approveLearningCard.test.ts conflict: integration conflicted with failure, card message, card stays Ready, branches unmoved, nothing published; ordinary cards refused by this path and still approve via approveKanbanCard. Orchestrator on 8b5aded4: 130 files 2089 passed/32 pre-existing skips, typecheck, whole-tree lint, deadcode pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "8b5aded4248d95a22c135de05660fa8a60f218ab",
+          "verification": "Orchestrator on 8b5aded4 (DM-956 merge 4667ad40 + test-only integration fixes): vitest src/main/kanban, desktop, git, preload, learningIntegrations, quitDisposal 129 files passed/1 skipped, 2089 tests passed/32 skipped; npm run typecheck exit 0; npm run lint exit 0; npm run deadcode clean. Tested revision bc6934cf9930eaef6428a30e1db1d874b8d1caf0."
+        },
+        "notes": "Reviewed bc6934cf: core learningApproval.ts + main approveLearningCard.ts coordinator (single-flight per card; human prepare bound to latest submitted attempt of a Ready learning card; native apply with machine-local plan in meta learning_integration_plan:<li>, receipts persisted and flushed, requireLocalIntegrationAuthority before each canonical step, cleanCheckout from learningOperationRecord; final Done+publish+published in one transaction), IPC/preload/shared API, bootstrap composition with one shared Git runner/locks, startup recovery of locally owned planned operations only, untrack/quit drain. Integration found two gaps fixed by the orchestrator in 8b5aded4: src/main/desktop/ipc.test.ts preload-channel test did not register dm:approveLearningCard (1 failure); approveLearningCard.test.ts recovery test exceeded max-lines-per-function (whole-tree lint). Assertions unchanged. Orchestrator inspected attachment im_01m89an0616rda703ask07wv2r claims via worker report; outcomes read from app/Git per worker (Done, merge on epic/x, one reflog entry, one active learning, replay no-op, exit 0). Historical 14-file list/10-minute budget/Node binary path not applicable (fresh copy, comment cm_01m893410e6r9q63pdm20s22nr). Discoveries for retro: startup recovery opens every tracked folder; untrack drain lacks a dedicated test.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "attachments": [
           {
@@ -2731,17 +2759,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "approveLearningCard.test.ts covers single and two-repository approval to Done: guardrail in each target, one integration reflog entry each, exactly one publication, one active learning, no plan left. The finalization-failure case stays Ready with nothing published, then retries once. The isolated Electron proof via window.dm.approveLearningCard returned Done with one published learning (state.json, im_01m89an0616rda703ask07wv2r)."
+            "note": "approveLearningCard.test.ts single- and two-repo approval -> Done with guardrail in every target and exactly one publication; finalization failure leaves Ready with nothing published; real isolated Electron proof (attachment im_01m89an0616rda703ask07wv2r) returned Done with canonical merge and one active learning."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Crash after the first receipt in a two-repo project: restart builds a new workspace and recovers from the stored plan and Git heads; beta is integrated, alpha is not rewritten (1 reflog entry each), 1 integration, 1 publication. A replay or second recover changes nothing. Quit dispose aborts at once with 0 live Git processes, and the next launch completes. Imported/inert operations are not recovered. The plan is machine-local and absent from portable files."
+            "note": "approveLearningCard.test.ts: crash after first receipt + restart resumes from stored plan and Git heads, no second operation, no republication, replay no-op; quit mid-approval leaves no live Git process and next launch completes; imported operations never recovered; plan absent from portable records and deleted once published/aborted."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Conflict test: the integration is conflicted with failure_json naming the files, the card stays Ready for review with a card message, targets are unmoved, isolated branches keep their commits, no plan and nothing published. Ordinary card: the coordinator/prepare refuse it (invalid_state) and approveKanbanCard still moves it to Done."
+            "note": "approveLearningCard.test.ts conflict: integration conflicted with failure, card message, card stays Ready, branches unmoved, nothing published; ordinary cards refused by this path and still approve via approveKanbanCard. Orchestrator on 8b5aded4: 130 files 2089 passed/32 pre-existing skips, typecheck, whole-tree lint, deadcode pass."
           }
         ],
         "notes": "Tested source: bc6934cf9930eaef6428a30e1db1d874b8d1caf0 (branch work/learnings-DM956, base learnings/sprint-1 a49adc4f). Not pushed. Delivery Standards revision 4 (pinned); revision 5 notices seen and not applied.\nDesign (approved by Main): (1) core prepareLearningIntegration also binds the latest SUBMITTED attempt of a Ready-for-review sprint learning card (still human kanban.review, still re-validates drafts hash + verified manifests; older/superseded attempts give approval_required, ordinary cards give invalid_state; publication still requires Done). (2) The exact native plan (absolute checkouts + identity token) is stored machine-locally in meta key learning_integration_plan:<li> in the same tx as the move to integrating. It is never exported (test proves it is absent from flushed portable files) and is deleted on published/conflicted/superseded-abort. Manifest targets record state/resultCommit.\nFlow: main coordinator src/main/kanban/approveLearningCard.ts -> utility-process ops (workspaceOperations learningApprovalOperations: prepare, recordLearningPlan, recordLearningReceipt, recordLearningConflict, finishLearningApproval). Each op runs requireLocalIntegrationAuthority and flushes before returning. The coordinator runs native applyLearningIntegration (persistPrepared/onApplied/cleanCheckout from learningOperationRecord) or recoverLearningIntegration from the stored plan. finishLearningApproval does approve to Done, publishApprovedLearningDrafts and published state in one tx. Single-flight per (folder, card): an identical request joins, a different one is refused. Startup recovery runs for each initialized+available tracked folder and covers only local operations with a stored plan. Untrack calls release(folders) before forget/pool.close. Quit adds approvals to busy/dispose (abort now, await flights + counted Git onExit) and to close before stores. bootstrap shares one Git runner + OperationLocks between git:* handlers and approvals (handlers gained optional operations dep).\nIsolated Electron proof (TEMP/dm956-smoke/smoke.mjs, DM-946 recipe; isolated HOME/APPDATA/DARKMECHANICUS_HOME/userData, grant env stripped; built out/ from bc6934cf; viewport 1440x900@1x). Scenario: repo-mode TEMP project, sprint learning card LP-4 seeded through real core services, guardrail committed on isolated learnings/LP-4/root, card in Ready for review, records committed. window.dm.approveLearningCard(folder, exact reviewed input) returned {ok:true, lane:'done'}; getKanbanCard lane done; epic/x head 38b014d is a merge with parents [ef74471 (old head), 6e294de (guardrail)]; guardrail file present; isolated branch tip unchanged; no prepared refs left; exactly one 'learning integration' reflog entry; listLearnings: exactly 1 active learning; a replay returned Done and still 1 learning; renderer errors none; app exit code 0. Status afterwards shows only the new untracked portable records (integration + learning), as expected in repo mode. Persisted outcomes are read separately in TEMP/dm956-smoke/out/state.json. DM-943's review button was NOT exercised.\nDeviations: the ticket names Node C:/Users/davgo/AppData/Local/Temp/node-v24.22.3/... but that binary does not exist on this machine, so every check ran with system Node v24.16.0. Untrack's release() shares the drain() path that the quit test proves; it has no dedicated test.\nDiscoveries:\n- title: Pinned Node v24.22.3 binary missing\n  reason: The ticket's verification commands name C:/Users/davgo/AppData/Local/Temp/node-v24.22.3/node-v24.22.3-win-x64/node.exe; it is absent, and checks used system Node v24.16.0.\n  ticket: DM-956\n- title: Startup learning recovery opens every tracked folder's workspace\n  reason: To list pending operations, recovery calls pool.get for each initialized, available tracked folder at launch, which starts a utility owner per folder (limited by the pool's OWNER_LIMIT and idle retirement). A cheaper pre-check could avoid opening idle projects.\n  ticket: DM-956"
@@ -2800,12 +2828,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T12:25:47.304Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:87380d8caff72af1aff360d6a47b8062d335c02345ed4fbb0e9773a32f988b1b",
       "ticketId": "tk_01m877x845vxs1et2tzxtkvkb0",
-      "updatedAt": "2026-11-25T12:25:47.304Z",
+      "updatedAt": "2026-11-25T12:35:00.845Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -2813,6 +2841,64 @@
         "label": "Acolyte:DM-956",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T12:35:46.391Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89b8xjq76yskf3v8pm0sqdx",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:76885d8dfb0d9ab70ad7bbb354c9c941f702df38c0d1fb96ba09aa47d3051d9a",
+      "ticketId": "tk_01m877w6e1xtg50tv1s25frk5n",
+      "updatedAt": "2026-11-25T12:36:41.054Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-943",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "only eligible model; host supports medium effort",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T12:35:57.772Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89b98pc3q33eq7jfz9h1vnz",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:04fc68dbb72526bcd3366299f54cff18efb341ba80abc905c0e3341c2ea0967a",
+      "ticketId": "tk_01m877w6e11nd0j7mtqjhtj0w8",
+      "updatedAt": "2026-11-25T12:36:41.110Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-944",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "only eligible model; host supports medium effort",
         "sessionId": null
       }
     }
