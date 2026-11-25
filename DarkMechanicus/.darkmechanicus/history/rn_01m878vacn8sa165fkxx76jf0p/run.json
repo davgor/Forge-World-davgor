@@ -2299,12 +2299,106 @@
     },
     {
       "createdAt": "2026-11-25T08:36:55.920Z",
+      "decidedAt": "2026-11-25T08:42:31.261Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Verifier inspection: learningTransition.ts:172-256, refTransaction.ts:52-103, learningApply.ts:67-171, runner.ts:102-120; WRITE_TIMEOUT_MS/KILL_GRACE_MS unchanged vs origin/main."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Run once on f363b799: learningIntegration.test.ts 18/18 (39.6s; multi-repo crash/repeated recovery 7400ms < unchanged 15000ms); oxlint 7 native files clean; typecheck 3 projects pass. Orchestrator's own run on the same commit: src/main/git 845 passed/28 pre-existing skips."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "f363b7994eb2c9dcc70b3936f5b43c043afe69ac",
+          "verification": "Verification-only; no new commits. Frozen source f363b799 already integrated and verified (src/main/git 845 passed, typecheck, lint, deadcode)."
+        },
+        "notes": "Independent verifier (not the DM-949 author) confirmed frozen commit f363b799 / tree c687c2aa with no edits. Inspection with file:line references confirms both transactions are held until actual exit, recovery checks content, identity is revalidated, CAS/persist-first/receipt replay are in place, and runner timeouts are unchanged. Three low-severity, non-blocking points are recorded for the retro: diff reads lack --ignore-submodules=none; identity is not re-checked between in-lock writes; removeOwned skips identity. Historical eecb23d9/21-consumer evidence is absent in the fresh copy; prior DM-809 failure stays recorded as failed history.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Ran once. 18/18 passed, 1 file, 39.61s duration (tests 39.14s). Cases: FF 906ms; non-FF merge 1423ms; no-change deterministic 1165ms; FF/non-FF/no-change multi-repo 3184ms; conflicts 3994ms; unsafe inputs 876ms; owned worktree with branch 1084ms; card lock 898ms; moved inputs 913ms; persist-first+receipts 2176ms; checked-out move keeps HEAD 1974ms; concurrent CAS 1443ms; competing ref/HEAD blocked until write exits 2057ms; cancellation holds until exit 2699ms; exact restored bytes vs dirty/staged/partial 3892ms; removed/rebound-clone foreign 1408ms; receipt replay 1642ms; multi-repo crash repeated recovery 7400ms against an unchanged {timeout:15_000} bound (test.ts:620). The fresh copy has 18 cases, not the historical 21.",
+            "name": "npx vitest run src/main/git/learningIntegration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on learningIntegration.ts, learningApply.ts, learningTransition.ts, refTransaction.ts, runner.ts, learningIntegration.test.ts, src/shared/git/learningIntegration.ts: exit 0, no diagnostics, ~1.2s",
+            "name": "oxlint (native changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc node + web + fireguard projects: exit 0, no errors, 39.1s",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node (DM-719).",
+            "name": "full suite/coverage/deadcode/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Verifier inspection: learningTransition.ts:172-256, refTransaction.ts:52-103, learningApply.ts:67-171, runner.ts:102-120; WRITE_TIMEOUT_MS/KILL_GRACE_MS unchanged vs origin/main."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Run once on f363b799: learningIntegration.test.ts 18/18 (39.6s; multi-repo crash/repeated recovery 7400ms < unchanged 15000ms); oxlint 7 native files clean; typecheck 3 projects pass. Orchestrator's own run on the same commit: src/main/git 845 passed/28 pre-existing skips."
+          }
+        ],
+        "notes": "Frozen source: commit f363b7994eb2c9dcc70b3936f5b43c043afe69ac, tree c687c2aa535de31457f1d72fb1cd26752111af73 (branch work/learnings-DM954, worktree clean, no edits). Prior history stays explicit: eecb23d9/8f69c6d0/11e7c34f do not exist in this fresh copy. The DM-809 20/21 stat-only result and the missing full-file result on its final head are recorded as prior failed history, not as successes. The natively accepted engine here is DM-948/DM-949.\nInspection (c1):\n(a) learningTransition.ts:217-225 opens update-ref --stdin 'update HEAD|branch new old' without --no-deref. That locks the symbolic HEAD and the branch (refTransaction.ts:4-10), timeoutMs:null (refTransaction.ts:52). ownedWrite (learningTransition.ts:172-188) uses timeoutMs:null plus onExit and captures the runner rejection. It then awaits `gone` (line 181) before it returns or throws, so a rejection is never treated as containment. In transition (237-256), one 120000ms AbortController deadline is combined with the caller signal (244-246). The catch calls held.abort() only after the write has exited (249-251). Success calls held.commit() after the write has exited (255). commit and abort both await settled+exited (refTransaction.ts:85-103). A refused prepare awaits exited before it throws (78-83).\n(b) classify (learningTransition.ts:142-164) does not use stat-only diff-files. It uses diff-index --cached against oldHead (146), porcelain `git diff --name-only` (147), and range paths hashed by content via hash-object --stdin-paths (101-116). stateOf (127-132) accepts the exact old/new blob and rejects anything else (other, unmerged 'U', non-file) as blocking (157-160). Index/file divergence on exact sides is aligned (161). All reads use kind 'read', so GIT_OPTIONAL_LOCKS=0 (runner.ts:119-120).\n(c) verifyIdentity (learningApply.ts:83-87, via locateLive 67-76) checks live top-level + common dir + owned token. It is called at transition 240 before hold, then under the held refs at moveWorktree 194 / checkUnheld 212, before the worktree writes. run() calls locateLive at learningApply.ts:128.\n(d) persistPrepared is awaited before run (learningApply.ts:170-171). The exact expected-old CAS is at learningTransition.ts:224. Receipt replay: complete targets emit the exact tuple without Git writes (learningApply.ts:129-136). The only --detach/--force uses are on preparation-owned detached worktrees (learningIntegration.ts:240,253). Canonical paths have no switch/reset/stash/force. `git diff origin/main -- src/main/git/runner.ts` changes only the timeoutMs type (number|null), onStdout, converse/GitConversation and stdin.write. WRITE_TIMEOUT_MS=120_000 and KILL_GRACE_MS=2000 are unchanged (runner.ts:102-103).\nObservations (no blocking defect found):\n- (1) classify's porcelain diff/diff-index pass no explicit --ignore-submodules=none (learningTransition.ts:146-147). A user diff.ignoreSubmodules or submodule.*.ignore setting could hide a dirty submodule outside the range. read-tree -m -u does not touch paths outside the range, and an in-range submodule dir is classified 'other' and blocks, so impact is low. The ticket's historical text named this flag.\n- (2) After the first verify under the held refs, the later owned writes (update-index then read-tree then refresh, 204-207) and held.commit are not re-verified. The ref transaction is bound to the absolute gitDir resolved at 239, so path rebinding cannot redirect it.\n- (3) removeOwned (learningApply.ts:143-149) deletes only the owned prepared ref with expected-old and does not re-verify identity.\nDiscoveries:\n- title: Pin --ignore-submodules=none in learning transition content classification\n  reason: learningTransition.ts:146-147 uses porcelain diff/diff-index without --ignore-submodules=none, so user submodule ignore config could mask out-of-range submodule dirt. Low impact because out-of-range paths are untouched.\n  ticket: DM-954"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88xkjzga8e1xsm8ejxd2g5j",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/learnings-DM954",
+        "changedFiles": [],
+        "commits": [],
+        "summary": "Verification only: the native containment engine at f363b799 (tree c687c2aa) passes inspection, the complete native test file (18/18), changed-file oxlint and all three typechecks. No commits."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "accepted",
+      "submittedAt": "2026-11-25T08:41:40.103Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:15835acd4843aa4aa1d027d334ea8103ac4650a5bd635f3a09187f3b4230e2e8",
+      "ticketId": "tk_01m877x83a65f95w90zst2a99m",
+      "updatedAt": "2026-11-25T08:42:31.261Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-954 verifier",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended model/effort; independent verifier distinct from DM-949 implementer",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T08:43:23.876Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m88xkjzga8e1xsm8ejxd2g5j",
+      "id": "at_01m88xzdv48yz1n423yaybg1f1",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -2313,16 +2407,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:15835acd4843aa4aa1d027d334ea8103ac4650a5bd635f3a09187f3b4230e2e8",
-      "ticketId": "tk_01m877x83a65f95w90zst2a99m",
-      "updatedAt": "2026-11-25T08:37:35.246Z",
+      "ticketContentHash": "sha256:99a3beac8fe7856c389576bbc23ec002222b6ee433cfc7ac19a51fb611da4be6",
+      "ticketId": "tk_01m877wwr8yfnes9ez940q0jwn",
+      "updatedAt": "2026-11-25T08:44:09.392Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
         "hostId": "skitarii-omp-davgo",
-        "label": "Acolyte:DM-954 verifier",
+        "label": "Acolyte:DM-952",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended model/effort; independent verifier distinct from DM-949 implementer",
+        "rationale": "recommended by match_capabilities (only eligible model)",
         "sessionId": null
       }
     }
