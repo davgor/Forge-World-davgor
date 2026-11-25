@@ -2410,23 +2410,313 @@
     },
     {
       "createdAt": "2026-11-25T14:49:56.539Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T21:50:53.658Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/performance-revamp.md Integrated columns + revamp-final.jsonl (one complete run after a harness-defect restart, failed rows kept)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dm958-c2-targeted-reconcile.jsonl: real-store copy, git pull of one card -> scope kanbanCards [that card], imported only it; following unchanged reconcile read 0 records."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Built CLI list_kanban_cards p50/p95 482/1326 ms on 10k (<2 s); unchanged automatic reconcile read 0 record bodies."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "10k changed-epic reconcile: 2 write tx, max 83 ms; lane holds max 115 ms; 0 re-prepares under lock; unchanged explicit reconcile 0 write tx."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "10k during sync p95: plan 97.8, ticket 35.6, kanban 19.6 ms (baseline 484/466/443)."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Flush holds <= 8.6 ms on 10k; finalizer suites pass in PR CI test shards."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "20 real Skitarii turns with the integrated extension (temp store copy, schema v30 safety): 4 get_project spawns ~60 s apart, ~145 ms each, max overlap 1 (per-spawn wrapper timestamps; 1 s sampling too coarse). Attachment im_01m8a53am8g84b3frnnxwa3xys."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "Footer storage status now keyed by index stamp + HEAD + last_flush_at with no age refresh (464db629); storage.test proves 0 git runs over 60 s idle and one per stamp change. Original measurement (4 runs/60 s) preceded the fix."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "Integrated-build screenshots during sync after restart at 1280x800 and 900x700: im_01m89rjt925q4tmyq6dqn7nbbj, im_01m89rk6hv3jvsm98abhjgrbmf, im_01m89rkmdfacgj2hg6bfs4b53j, im_01m89rm43j4dqdwgn7r3wykg0s."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "Docs reviewed against code; three corrections applied (464db629); explicit reconcile documented as full after the code fix (19528c71)."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "12 built-CLI agents 60 s, fixed 3.5 s sync rate: committed fixture 374 calls (baseline 221), all ok, no database-is-locked, no new codes; uncommitted 203 (full-scan path; base bimodal 202-528). Concurrency suites unchanged and passing."
+          },
+          {
+            "criterionId": "c12",
+            "met": true,
+            "note": "DoD passes at 83ff2d38: lint, typecheck, deadcode, build, coverage locally/CI; test in PR CI (all shards green)."
+          },
+          {
+            "criterionId": "c13",
+            "met": false,
+            "note": "Idle real-store click-to-paint p95 plan 475 ms, ticket 69 ms (<500 ms, host at 96% CPU). No during-sync click-to-paint row exists in the harness, so the during-sync half is unmeasured."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "epic/performance-revamp",
+          "commit": "ed5f626a78a7046f97dc9fd2ff7b73539c77785e",
+          "verification": "Squash of sprint 83ff2d38 (identical tree), PR #94 21/21 green, coverage 95.06%; increment check passed."
+        },
+        "notes": "c13 during-sync half unmeasured; surfaced at checkpoint.",
+        "outcome": "accepted",
+        "reasons": [],
+        "requiredChecks": [
+          "lint",
+          "typecheck",
+          "test",
+          "coverage",
+          "deadcode",
+          "build"
+        ]
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 42362,
+            "height": 550,
+            "id": "im_01m8a53am8g84b3frnnxwa3xys",
+            "label": "c7 rerun: get_project spawn start/exit timeline over 20 Skitarii turns (temp store copy, integrated cli.js) - max concurrent 1",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d8923d7c5fc8b095ddbc2a2c650869cb7ca486afaf54db51d717140d23b09072",
+            "width": 1430
+          },
+          {
+            "bytes": 136400,
+            "height": 1200,
+            "id": "im_01m89rjt925q4tmyq6dqn7nbbj",
+            "label": "DM-958 c9: Forge member Kanban during sync after restart, 1280x800, integrated build",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "62d381a525e894f1dab4734c706a2dcb2a43b1070ed92a9e452c87128f5e3be6",
+            "width": 1920
+          },
+          {
+            "bytes": 117435,
+            "height": 1050,
+            "id": "im_01m89rk6hv3jvsm98abhjgrbmf",
+            "label": "DM-958 c9: Forge member Kanban during sync after restart, 900x700, integrated build",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8b3e5807382dc79be19ec674a8b81fe5671f06433494441f5a9e6d61cd7df766",
+            "width": 1515
+          },
+          {
+            "bytes": 220459,
+            "height": 1200,
+            "id": "im_01m89rkmdfacgj2hg6bfs4b53j",
+            "label": "DM-958 c9: Forge member epic plan during sync after restart, 1280x800, integrated build",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0262df0d31f7a1dc3b0bcb6a5223e8f14c2b6fed5897b2d32b2d02edff8939d7",
+            "width": 1920
+          },
+          {
+            "bytes": 188423,
+            "height": 1050,
+            "id": "im_01m89rm43j4dqdwgn7r3wykg0s",
+            "label": "DM-958 c9: Forge member epic plan during sync after restart, 900x700, integrated build",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8faf93b94302ff336c561b8232b112a032bea224894d20113a69a0e2030149e4",
+            "width": 1515
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npm run lint passed in the acceptance run; PR #94 CI lint green at 83ff2d38.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0 at 83ff2d38; PR CI build/type green.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "PR #94 CI at 83ff2d38: all 10 app test shards + fireguard-unit + test aggregate green (Standards rev 6: verify tests in PR CI). Earlier local gate runs failed (NSIS setup error; 5 load timeouts) - causes fixed: chunked equivalence test + realpath reuse (2ffac098), forge fixture git-child wait + test storage (51a18340, 37caab5b).",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage at 83ff2d38 exit 0: branches 95.06% (30174/31741), statements 97.81%; 893 files, 15088 tests. Earlier 94.9% failure fixed by real branch tests (044e30f6).",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode passed; PR CI deadcode green.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run build passed; PR CI build green.",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "PR #94 fireguard shards 1/2, 2/2 and aggregate green at 83ff2d38 (earlier AST empty-test finding fixed in 1df47a9a).",
+            "name": "fireguard",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/performance-revamp.md Integrated columns + revamp-final.jsonl (one complete run after a harness-defect restart, failed rows kept)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dm958-c2-targeted-reconcile.jsonl: real-store copy, git pull of one card -> scope kanbanCards [that card], imported only it; following unchanged reconcile read 0 records."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Built CLI list_kanban_cards p50/p95 482/1326 ms on 10k (<2 s); unchanged automatic reconcile read 0 record bodies."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "10k changed-epic reconcile: 2 write tx, max 83 ms; lane holds max 115 ms; 0 re-prepares under lock; unchanged explicit reconcile 0 write tx."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "10k during sync p95: plan 97.8, ticket 35.6, kanban 19.6 ms (baseline 484/466/443)."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Flush holds <= 8.6 ms on 10k; finalizer suites pass in PR CI test shards."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "20 real Skitarii turns with the integrated extension (temp store copy, schema v30 safety): 4 get_project spawns ~60 s apart, ~145 ms each, max overlap 1 (per-spawn wrapper timestamps; 1 s sampling too coarse). Attachment im_01m8a53am8g84b3frnnxwa3xys."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "Footer storage status now keyed by index stamp + HEAD + last_flush_at with no age refresh (464db629); storage.test proves 0 git runs over 60 s idle and one per stamp change. Original measurement (4 runs/60 s) preceded the fix."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "Integrated-build screenshots during sync after restart at 1280x800 and 900x700: im_01m89rjt925q4tmyq6dqn7nbbj, im_01m89rk6hv3jvsm98abhjgrbmf, im_01m89rkmdfacgj2hg6bfs4b53j, im_01m89rm43j4dqdwgn7r3wykg0s."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "Docs reviewed against code; three corrections applied (464db629); explicit reconcile documented as full after the code fix (19528c71)."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "12 built-CLI agents 60 s, fixed 3.5 s sync rate: committed fixture 374 calls (baseline 221), all ok, no database-is-locked, no new codes; uncommitted 203 (full-scan path; base bimodal 202-528). Concurrency suites unchanged and passing."
+          },
+          {
+            "criterionId": "c12",
+            "met": true,
+            "note": "DoD passes at 83ff2d38: lint, typecheck, deadcode, build, coverage locally/CI; test in PR CI (all shards green)."
+          },
+          {
+            "criterionId": "c13",
+            "met": false,
+            "note": "Idle real-store click-to-paint p95 plan 475 ms, ticket 69 ms (<500 ms, host at 96% CPU). No during-sync click-to-paint row exists in the harness, so the during-sync half is unmeasured."
+          }
+        ],
+        "notes": "c13 during-sync half unmeasured (harness has no such row) - surfaced for the checkpoint. Retro discoveries: Fireguard sharding (taken as DM-986 in the retro epic), harness never committed fixtures (fixed default), ticket-history query does no index (doc corrected), forge sync git process count (reduced)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89jyk1v8q3brtnxg4jkqgs8",
+      "increment": {
+        "base": {
+          "commit": null,
+          "kind": "none"
+        },
+        "branch": "epic/performance-revamp",
+        "checks": [
+          {
+            "detail": "Names the epic branch epic/performance-revamp.",
+            "name": "Epic branch",
+            "status": "passed"
+          },
+          {
+            "detail": "Commit ed5f626 exists.",
+            "name": "Commit exists",
+            "status": "passed"
+          },
+          {
+            "detail": "Commit ed5f626 is reachable from epic/performance-revamp.",
+            "name": "On the epic branch",
+            "status": "passed"
+          },
+          {
+            "detail": "The epic branch has no start commit and no earlier sprint has a verified increment, so there is no base to place the commit after.",
+            "name": "After the base commit",
+            "status": "skipped"
+          },
+          {
+            "detail": "The sprint revision contains all recorded ticket commits.",
+            "name": "Integrated tickets",
+            "status": "passed"
+          }
+        ],
+        "commit": "ed5f626a78a7046f97dc9fd2ff7b73539c77785e",
+        "parent": "4d3486bbaade5a811489e61cd36403bb08dbf714",
+        "passed": true,
+        "reasons": [],
+        "verifiedAt": "2026-11-25T21:50:35.489Z"
+      },
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "epic/performance-revamp",
+        "changedFiles": [],
+        "commits": [
+          "ed5f626a78a7046f97dc9fd2ff7b73539c77785e"
+        ],
+        "summary": "Sprint 1 acceptance: integrated sprint squashed onto epic/performance-revamp as ed5f626a (one parent 4d3486bb, tree identical to sprint/performance-revamp-s1 83ff2d38). PR #94 21/21 checks green."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T21:50:35.597Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:33db7fee6ec54159f0921440e0085ff6d761280afe7e8eb71e47a23bb4457de1",
       "ticketId": "tk_01m87qmc9xrr3q83nmme7r3d61",
-      "updatedAt": "2026-11-25T14:50:07.019Z",
+      "updatedAt": "2026-11-25T21:50:53.658Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
