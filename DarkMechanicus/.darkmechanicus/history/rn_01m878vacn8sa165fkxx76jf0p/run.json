@@ -1835,21 +1835,107 @@
       "createdAt": "2026-11-25T05:13:27.617Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "13 files passed: migrations, ledgerMigration, learningImport, portable.learning, learningIntegrations, learningPublication, kanban/learningCards, learnings, learningBranches, capabilities, savePermissions, grants, crossRepoBoundary; incl. 11 new learningIntegrations, 9 new learningImport authority, 1 new v35 migration tests",
+            "name": "targeted vitest: learning/import/portable/migration/permission files",
+            "status": "passed"
+          },
+          {
+            "detail": "4 failures on capability vocabulary (learning.manage present but not in test expectations). authz.ts and authz.test.ts are byte-identical to base a0a9741a; DM-950 changes no capability. Pre-existing on base, outside scope (see Discoveries).",
+            "name": "src/core/authz.test.ts",
+            "status": "failed"
+          },
+          {
+            "detail": "0 errors on the 7 changed files",
+            "name": "oxlint changed files",
+            "status": "passed"
+          },
+          {
+            "detail": "all three tsc projects clean",
+            "name": "npm run typecheck (node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / whole-tree lint / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningImport.test.ts 'local execution authority across imports': changed same-identity import of a locally owned pending op makes it inert (guard refuses approval_required, not enumerated, re-import does not restore); unchanged own export keeps authority and file carries no owner/machine fields; new import inert on another machine. 'changed integration records that rewrite identity' it.each rejects drafts/run/targets/landed result commit/attempt changes, keeping the local row and its authority. Existing DM-935 conflict/later-revision tests still pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningIntegrations.test.ts: guard refuses imported/foreign/closed/hash-mismatched ops; automatic replay without recover -> approval_required and all agent roles -> unauthorized, nothing written; human recover creates new local 'prepared' op (all targets pending at bases, no imported progress carried), old op aborted with superseded_by + failure code superseded_by_local_preparation, both exports queued; recover/ordinary replay idempotent; drafts mismatch, unknown attempt, moved isolated branch (Git re-verification) refused; listLocalPendingLearningIntegrations returns only this machine's open ops."
+          },
+          {
+            "criterionId": "c3",
+            "met": false,
+            "note": "Scoped per orchestrator decision: the DM-728 state machine/publication executor does not exist on this base, so 'complete inherited exact-attempt/receipt/head/atomic publication' cannot be exercised beyond what exists. Existing approval/publication/import/portable/permission tests pass, lint and all three typechecks pass, deadcode passes. src/core/authz.test.ts has 4 pre-existing failures on base (untouched files), so the permission test set is not fully green."
+          }
+        ],
+        "notes": "Exact source binding: prepare reads approval (accepted latest attempt, lane done), staging drafts hash (and its recomputed content hash), link run/sprint/evidence hash, submitted evidence.learning (draftsHash + every manifest passed), re-runs verifyLearningManifests read-only, then rechecks all of it plus assertCurrent inside the storing transaction. Pre-v35 rows migrate with owner NULL (inert); this is conservative: integrations that existed before upgrade need human re-preparation. No caller wiring added (no executor exists yet): later execution code must call requireLocalIntegrationAuthority, and desktop startup should call listLocalPendingLearningIntegrations. No Git writes, renderer or Kanban behaviour changes.\n\nDiscoveries:\n- title: authz.test.ts capability vocabulary out of date for learning.manage\n  reason: On base a0a9741a, src/core/authz.test.ts fails 4 tests because CAPABILITIES/HUMAN_ONLY_CAPABILITIES/desktop now include 'learning.manage' (DM-933) but the exact-set expectations do not.\n  ticket: DM-933\n- title: Wire learning integration preparation and startup recovery into desktop flows\n  reason: prepareLearningIntegration and listLocalPendingLearningIntegrations exist with tests but no IPC/command or approval-flow caller, since no integration executor exists yet on this base.\n  ticket: DM-950"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88hz0t1d7fctq7qzqtsq2zt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Authority service",
+            "location": "src/core/services/learningIntegrations.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Authority tests",
+            "location": "src/core/services/learningIntegrations.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "v35 migration",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM950",
+        "changedFiles": [
+          "src/core/db/migrations.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/repo/learningImport.ts",
+          "src/core/repo/learningImport.test.ts",
+          "src/core/services/learningPublication.ts",
+          "src/core/services/learningIntegrations.ts",
+          "src/core/services/learningIntegrations.test.ts"
+        ],
+        "commits": [
+          "fe6d84dcf68c40d44f0879328e8234735fca6806"
+        ],
+        "summary": "Machine-local execution authority for learning integrations. v35 adds learning_integrations.owner_machine_id/superseded_by (local only, never exported). Import stores new integrations inert, clears local ownership on any CHANGED same-identity import, keeps it on an unchanged own export, and rejects changes to card/attempt/start, manifest run/sprint/draftsHash/targets or landed result commits. New learningIntegrations service: requireLocalIntegrationAuthority (executor guard), listLocalPendingLearningIntegrations (read-only startup enumeration, this machine's open ops only), prepareLearningIntegration (human kanban.review only; creates a new locally owned 'prepared' op after re-validating accepted latest attempt, staged drafts hash, link snapshot, submitted verified manifests and read-only Git re-verification; recover:true supersedes an inert open op as aborted/superseded_by_local_preparation; replay idempotent; enqueues learning_integration outbox)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T05:42:56.079Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0778e850790f4703ce8e4b906c14b5cf83fd4506a4b560e4767b3393e460a144",
       "ticketId": "tk_01m877wwqdf4ram23dje6b49rd",
-      "updatedAt": "2026-11-25T05:36:47.620Z",
+      "updatedAt": "2026-11-25T05:42:56.079Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1878,7 +1964,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:43a44738fcb9a8f52205b3f2782ba1d4768de6d06b97c3559ca49d859e4906d9",
       "ticketId": "tk_01m877whhxp3p8xk08qgakbmkb",
-      "updatedAt": "2026-11-25T05:37:23.843Z",
+      "updatedAt": "2026-11-25T05:42:50.218Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
