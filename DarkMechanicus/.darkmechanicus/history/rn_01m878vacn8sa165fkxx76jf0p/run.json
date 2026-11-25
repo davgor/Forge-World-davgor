@@ -1976,8 +1976,36 @@
     },
     {
       "createdAt": "2026-11-25T05:36:48.140Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T08:36:07.844Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningIntegration.test.ts: persist-before-first-change (rejected persist leaves targets unchanged); checked-out branch keeps .git/HEAD bytes, clean status, untracked file, reflog."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningIntegration.test.ts: concurrent movement -> target_moved with no change; competing update-ref/symbolic-ref blocked until actual exit; restored bytes accepted, dirty/staged refused; removed path and same-object clone refused untouched; receipt replay single reflog move; idempotent repeat recovery; crash preserves dirty/untracked/linked worktree/worker branches."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge f363b799: vitest src/main/git 845 passed/28 skipped (pre-existing skips), multi-repo scenario under unchanged 15000ms; typecheck, whole-tree lint, deadcode pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "f363b7994eb2c9dcc70b3936f5b43c043afe69ac",
+          "verification": "Orchestrator on merge f363b799: vitest src/main/git 61 files 845 passed/28 skipped; typecheck exit 0; whole-tree lint exit 0; deadcode clean. Tested revision 728f09854880cf3aee1473f28361d2834e83a8bf."
+        },
+        "notes": "Reviewed 728f0985: applyLearningIntegration/recoverLearningIntegration (learningApply.ts), held update-ref --stdin HEAD+branch transaction (refTransaction.ts) committed/aborted only after read-tree actually exits (onExit), content-based recovery checks, live common-dir/identity revalidation, additive runner converse/onStdout/timeoutMs:null (WRITE_TIMEOUT_MS and kill grace unchanged). No switch/detach/reset/stash/force. Folds in DM-951/DM-953 safety requirements per comment cm_01m88k9ak9p90pzewj6mhx7pxb. Multi-repo crash/repeated-recovery scenario written from ticket text (original fixture absent in fresh copy), 5867ms under unchanged 15000ms. Carried forward: coordinator must persist the exact plan (incl. identity token) in learning_integrations.manifest_json and enqueue learning_integration outbox.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -2010,17 +2038,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Persist-before-first-change ordering and the persist-rejection leaving targets unchanged are covered by 'awaits persistPrepared before the first canonical change…'. 'moves a checked-out target… HEAD keeps naming the branch' checks .git/HEAD bytes, a clean status, files, the untracked file kept and the HEAD reflog. The held branch+HEAD transaction and exact old CAS are in learningTransition.ts/refTransaction.ts."
+            "note": "learningIntegration.test.ts: persist-before-first-change (rejected persist leaves targets unchanged); checked-out branch keeps .git/HEAD bytes, clean status, untracked file, reflog."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "'holds the exact expected-old CAS when another Git process moves the checked-out target' (moved at the transition: target_moved, no file, index or reflog change). Delayed-exit consumer: competing update-ref and symbolic-ref stay blocked until the owned read-tree actually exits, on success and on cancellation (no new Git work after the abort). Restored-content recovery is accepted, while partial bytes, a modified tracked file and a staged file are rejected with no change. A removed path and a rebound clone with the same objects are refused, with the clone unchanged. The lost receipt replays the exact tuple with a single reflog move. Idempotent resume is covered. The multi-repo crash (after alpha, then after beta, then a full re-run) also covers a linked worktree, dirty and untracked work preserved, and worker branches untouched."
+            "note": "learningIntegration.test.ts: concurrent movement -> target_moved with no change; competing update-ref/symbolic-ref blocked until actual exit; restored bytes accepted, dirty/staged refused; removed path and same-object clone refused untouched; receipt replay single reflog move; idempotent repeat recovery; crash preserves dirty/untracked/linked worktree/worker branches."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "The multi-repository crash/repeated-recovery scenario passes in 5867ms under the unchanged 15000ms bound (test timeout 15000 plus an elapsed-time assertion). No retries, skips or weakened workload. The engine does no redundant immutable Git work: the range diff is computed once per transition, and mutable ref/worktree truth is re-read under the held locks. The targeted file, changed-file lint, all three typechecks and deadcode pass."
+            "note": "Orchestrator on merge f363b799: vitest src/main/git 845 passed/28 skipped (pre-existing skips), multi-repo scenario under unchanged 15000ms; typecheck, whole-tree lint, deadcode pass."
           }
         ],
         "notes": "Worktree C:/Users/davgo/AppData/Local/Temp/dm-learnings-DM949 is clean at 728f0985; not pushed. Ticket-body history (7db51a78, the original DM-727 scenario) does not exist in this fresh copy, so I wrote the multi-repository crash/repeated-recovery scenario from the ticket text: 3 repositories (fast-forward unchecked target, merge on a checked-out canonical target, a target checked out in a linked worktree), crash after the first receipt, crash after the second, then two recoveries. Design: identity is a random token at <common>/darkmechanicus/learning-prep/<cardId>.identity plus the live common dir; a clone at the same path lacks the token. Index alignment for exactly restored files uses `update-index --index-info` under the held refs before `read-tree -m -u`. Prettier --check fails on these files, but it also fails on the untouched base versions, so it is not an enforced check; I did not reformat. I followed pinned Delivery Standards revision 4 throughout; later revision-5 notices did not change this claim.\n\nDiscoveries:\n- title: Coordinator must persist the full DM-949 plan including identity\n  reason: recoverLearningIntegration needs the exact plan passed to persistPrepared (targets with identity.commonDir/token). The coordinator ticket must store it durably, likely in learning_integrations.manifest_json, and enqueue the learning_integration outbox entry noted by DM-935.\n  ticket: DM-949"
@@ -2075,12 +2103,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T08:32:47.749Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:43a44738fcb9a8f52205b3f2782ba1d4768de6d06b97c3559ca49d859e4906d9",
       "ticketId": "tk_01m877whhxp3p8xk08qgakbmkb",
-      "updatedAt": "2026-11-25T08:32:47.749Z",
+      "updatedAt": "2026-11-25T08:36:07.844Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -2266,6 +2294,35 @@
         "label": "Acolyte:DM-946",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T08:36:55.920Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88xkjzga8e1xsm8ejxd2g5j",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:15835acd4843aa4aa1d027d334ea8103ac4650a5bd635f3a09187f3b4230e2e8",
+      "ticketId": "tk_01m877x83a65f95w90zst2a99m",
+      "updatedAt": "2026-11-25T08:37:35.246Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-954 verifier",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended model/effort; independent verifier distinct from DM-949 implementer",
         "sessionId": null
       }
     }
