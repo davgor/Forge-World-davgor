@@ -8044,8 +8044,40 @@
     },
     {
       "createdAt": "2026-11-25T00:35:51.331Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T01:09:06.898Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM811 verified first task-bearing frame extraction independently of thread creation, five ordering/ambiguity/dedupe regressions and corrected fixture; Claude prior reviewed extraction preserved. Integration tests passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Reviewer confirms transient private full-token internalEvents only, public masking and strict schema rejection intact; dedupe retains only thread IDs. Integration preload push validation also passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Reviewer verified unchanged validated persistence/reload/dedupe, token rejection, malformed/tail/write-failure paths and historical helper; integration activityBindings/hostTranscripts tests passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix22 allocation verified against saved Design: DM811 transient extraction and safe binding store complete; DM812 verifier/run ownership/forged-token-no-bind and downstream requester policy remain separately required, not waived or claimed here."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "fff3d9c31c174ab4f6d6f67eb36c303f3671557c",
+          "verification": "Main squash-integrated reviewed96a3f04b via selective namespace; bg42/artifact1480 atfff3d9c31c:5files222tests passed once4.95s, including bothtranslators/bindings/hostattribution/preload. Reused reviewer-inspected source-pinned383tests/all3types/lint from local://dm811-r3-checks.txt. Owned merge-index residue reconciled only for2namednewfiles."
+        },
+        "notes": "Independent InquisitorDM811 recommends accept c1-c4, no remaining findings. Original lifecycle/progress rejection and launch/deadcode failures retained. Full sprint gate, liveCLI session integration and downstream verification not claimed.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -8083,22 +8115,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Corrective ompProtocol tests exercise lifecycle(no task) then progress(one/repeated token), exact one event, repeat/lifecycle/completion dedupe; absent and ambiguous distinct attempts/secrets yield none and cannot be replaced by later task text. Corrected worker_claim fixture now supplies raw task only on progress. All383 tests pass including original Claude Agent/Task coverage."
+            "note": "InquisitorDM811 verified first task-bearing frame extraction independently of thread creation, five ordering/ambiguity/dedupe regressions and corrected fixture; Claude prior reviewed extraction preserved. Integration tests passed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Final tests retain masked public items/deltas/prompts/events and AgentChatEvent rejection of thread_claim. New ordering tests additionally assert no secrets in public events or stored thread items. Claude worker approval attribution/answer/completion still passes. Only transient internalEvents carries full token per fix22."
+            "note": "Reviewer confirms transient private full-token internalEvents only, public masking and strict schema rejection intact; dedupe retains only thread IDs. Integration preload push validation also passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Final targeted run reruns activityBindings persistence/dedupe/reload/folder-chat isolation/token refusal/write-failure tests and all9 hostTranscripts tests. Original implementation unchanged; all pass."
+            "note": "Reviewer verified unchanged validated persistence/reload/dedupe, token rejection, malformed/tail/write-failure paths and historical helper; integration activityBindings/hostTranscripts tests passed."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Reviewer-confirmed DM811 allocation: transient token+attemptId extraction, public boundary safety, token-free binding persistence and ambiguity handling are implemented/tested. DM812 verification/run ownership/forged-token-no-bind and downstream arbiter requester policy remain their saved tickets and are not claimed here."
+            "note": "Fix22 allocation verified against saved Design: DM811 transient extraction and safe binding store complete; DM812 verifier/run ownership/forged-token-no-bind and downstream requester policy remain separately required, not waived or claimed here."
           }
         ],
         "notes": "Final tested source:96a3f04b8732b544d294850ac0d33b0c0e1b69f1 on work/dm-811-r1, parent5f60915a3f0e043d0ec6ae9de1de62ada673a2bd, original base432b6b53be1c0e36eeb6a62c3ad7933448f8ad93. Final log records exact source hash and Nodev24.22.3. This attempt corrects the reviewer-demonstrated c1 loss rather than rerunning the rejected revision. Original lifecycle fixture incorrectly supplied task early; corrected fixture reflects lifecycle-before-progress ordering. New claimTasksSeen stores ids only and records the first raw task inspection, not thread creation; it preserves absent/ambiguous initial results and prevents replay rebinding.\n\nNew evidence:383 tests/7 files, typecheck and lint passed once on final source. Original tests are superseded by final run, not relied on as proof of corrected ordering. Reused evidence only for original failure history, inherited deadcode and original packet/allocation. Original c2/c3/c4 independent review was reported verified by Main; final worker checks also rerun those tests. No new exports in correction; deadcode not rerun. Original planned helper re-export finding was resolved by behavioral coverage, not suppression.\n\nInherited deadcode findings retained: src/main/agentChat/agentChatLaunch.ts AgentChatLaunchSpec; claudeProtocol.ts ClaudeCommand and claudeInitLines; ompProtocol.ts encodeOmpCommand; src/shared/agents/agentChat.ts AgentChatSnapshot; src/shared/agents/callsign.ts CALLSIGN_ROLES; src/core/storedSecrets.ts maskSecretText, holdsSecretText, redactedJson, storableJson; src/main/agents/claimTokenMask.ts CLAIM_TOKEN_MASK, maskClaimTokens; src/renderer/src/agentTree/agentTreeModel.ts AgentStatus, AgentTreeCounts; src/renderer/src/components/RightRail.tsx RAIL_TAB_ORDER, RailTabId. Main owns integration cleanup before acceptance.\n\nCorrection touches only5 files: ompProtocol.ts, ompReducer.ts, ompProtocol.test.ts, omp/worker_claim.out.jsonl and protocol report. Commit namespace candidate showed precise changes and reports no remaining changes. Original16-file implementation includes disclosed CRLF-heavy scoped source changes; correction introduced no additional EOL churn. No fakeCLI implementation changes, no UI change, no downstream credential verification implemented. Host usage remains measured from session, never estimated."
@@ -8198,12 +8230,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T00:49:55.085Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:344f25eb7e40a8c19cb5d8dbea6401fa56bc78b8a0b31b81bf9ff8e9268e9f18",
       "ticketId": "tk_01m7x2qsm39wp2cyqej1c3zqm6",
-      "updatedAt": "2026-11-25T00:49:55.085Z",
+      "updatedAt": "2026-11-25T01:09:06.898Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
