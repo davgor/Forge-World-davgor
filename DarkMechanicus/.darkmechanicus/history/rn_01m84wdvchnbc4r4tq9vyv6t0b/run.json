@@ -8595,21 +8595,133 @@
       "createdAt": "2026-11-25T02:21:00.097Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Final source753c0c701d:135/135 tests in agentChatSessions.test.ts, fakeAgentShim.test.ts, agentChatLaunch.test.ts and terminalLaunchSpec.test.ts; maxWorkers2;72.98s. Native Windows Node24.22.3. Exact log local://dm777-final-source-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source: node, web and fireguard TypeScript projects all passed; local://dm777-final-source-checks.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source oxlint passed without disables; local://dm777-final-source-checks.txt.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Retained failure in local://dm777-final-gates.txt. New AgentChatSessions type consumed by saved DM-778, DM-779, DM-780; existing AgentChatLaunchSpec now used by manager. Remaining reported exports predate this ticket. No ignore changes; no unchanged rerun.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node under saved ticket standards; no visible UI surface changed.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Native Claude and OMP tests verify init commands, grant-before-spawn/bind sequence, ordered stored/pushed text items, one kickoff across repeated start/restart, submitted first prompt and routing priority. Todo tests verify latest thread lists, push delivery, retention after exit, restart reset and no phases/todo events in userData."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Both native protocols cover signed-out, moved-folder-during-auth and terminal-owner refusals; revoke on crash, stop, deletion, disposal and binding failure. Disposal measured under5000ms and process.kill(pid,0) throws afterward. Additional tests cover held-auth cancellation, hourly renewal/minute watch, keep-awake release and signed-out orchestrator pause."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The exact test never stores or pushes the session token passes for Claude and OMP. A planted real-shaped dmg_ env token is emitted through [leak] and stderr before [crash]; every line of every userData file and every recorded push, including final failure detail, is scanned before teardown and excludes the token."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Todo amendment implemented and tested. Native Windows generated CRLF npm shim executes version/auth and all session scenarios; paths with spaces/apostrophes and argv preservation are asserted. POSIX exec-node quoting/argument contract inspected on Windows, not claimed executed; POSIX-host permission/execution checks remain in portable tests for CI."
+          }
+        ],
+        "notes": "Tested and committed revision753c0c701d379539f9ae0157486fd8b14e2c0f39 from integration1e9abda32a9f54d08d4b89f3bf9418bce0b9df16. Commit namespace reported no remaining edits. No predecessor cherry-picks. Initial failures are preserved in local://dm777-verification-history.json:19 tests passed/8 failed (seven OMP pre-spawn shim rejections, one missing fixture reach-grant env token). Main explicitly authorized the narrow OMP shared-resolver fix; native .exe and other agent kinds retain behavior. Corrected tests passed135/135 before refactor. Initial typecheck failures were unsupported findLast and fixture env indexing; corrected without changing ES target. Initial lint failed new closure/method/group limits; private-method and test-group refactor plus launch-input grouping fixed causes. Final-source tests/types/lint all passed afterward; no unchanged reruns, timeout increases, retries or narrowed assertions. Deadcode remains failed honestly; new AgentChatSessions contract is for DM-778 sessionsend, DM-779 approvals, DM-780 surface. AgentChatLaunchSpec was an existing export and now has a production consumer; other findings are outside this ticket. Full sweep and native POSIX execution remain acceptance-node responsibilities. No app UI was changed, so no screenshot evidence is claimed. Usage is measured from host session records by Main, not estimated here."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88837t1vj7gtvbdgyfbfy96",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "GUI lifecycle",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Disk-backed native session rig",
+            "location": "src/main/agentChat/__mocks__/agentChatRig.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Session integration tests",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Portable fixture launcher",
+            "location": "src/main/agentChat/__mocks__/fakeAgentShim.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final-source verification stdout and stderr",
+            "location": "local://dm777-final-source-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Initial and corrected check history",
+            "location": "local://dm777-verification-history.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Pre-refactor gates including deadcode findings",
+            "location": "local://dm777-final-gates.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-777-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/__mocks__/fakeAgentShim.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/fakeAgentShim.test.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts"
+        ],
+        "commits": [
+          "753c0c701d379539f9ae0157486fd8b14e2c0f39"
+        ],
+        "summary": "Implemented main-owned GUI chat start, protocol initialization, first-turn persistence/push, cancellation, grant renewal/revocation, folder watches, keep-awake, stop/delete/dispose and per-thread ephemeral todos. Every public/stored event is deeply masked, including bounded stderr status detail. Added disk-backed native Windows Claude/OMP integration rig and generated portable launchers. Main authorized the narrow shared Windows resolver correction to follow safe OMP npm shims without a shell. Final committed source passes 135 targeted tests, all three typechecks and lint. Deadcode remains reported failed with an expected new contract export for saved downstream consumers; no ignore entries. Independent review/integration remains Main's responsibility."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T03:36:30.542Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c09876663b5cf2dac7aa09b0cc6b72160a19856ebf26505039179f6fcdc3602e",
       "ticketId": "tk_01m7x2qsm2qaq5r5ts2h3rg6r2",
-      "updatedAt": "2026-11-25T02:26:55.957Z",
+      "updatedAt": "2026-11-25T03:36:30.542Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
