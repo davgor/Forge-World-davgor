@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Db hold observer API (DM-959, for DM-962/DM-964): `openDatabase(path, { onTransaction })` with `onTransaction(hold: TransactionHold)` where `TransactionHold = { tag: 'reconcile'|'flush'|'command'|null, outcome: 'commit'|'rollback', acquireMs, holdMs }`. Called once per depth-0 WRITE tx after COMMIT/ROLLBACK returns; nested savepoints and `tx(fn,'read')` are not reported; observer throws are swallowed; absent observer = untimed original path. `acquireMs` = BEGIN IMMEDIATE incl. busy waits/retries; `holdMs` = BEGIN returned to COMMIT/ROLLBACK returned. Tagging: `tagTransactions(tag, fn)` (AsyncLocalStorage; innermost scope wins; a plain call while no observed connection is open). Workspace already wraps reconcile() in 'reconcile', flush() in 'flush', command execution in 'command', and passes `OpenWorkspaceOptions.onTransaction` to its Db. Pool: `WorkspacePool` option `slowLog.warn` gets `Slow workspace operation <name>: queue wait N ms, run M ms` when queue+run > 1 s (no arguments). Baseline: docs/reports/performance-revamp.md + forge-performance-data/revamp-baseline.jsonl, measured at 2065b5b7 (= 4d3486bb + instrumentation/harness).",
+  "createdAt": "2026-11-25T05:05:22.745Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88hg79sy166mkx4z3gc5tpm",
+  "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt"
+}

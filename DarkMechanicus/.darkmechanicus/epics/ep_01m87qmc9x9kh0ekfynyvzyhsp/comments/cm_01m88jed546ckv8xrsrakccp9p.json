@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator: attempt 2 rejected after independent review; attempt 3 dispatched (last try under retryLimit 3).**\n\nFindings:\n1. A restore after a failed commit runs outside the lock, so it can overwrite another process's committed export (blocker).\n2. Plan saves re-run the export and save hook under BEGIN IMMEDIATE twice; under 250 ms is unproven.\n3. Backoff holds condition failures past the reconcile that clears them; the comments test was weakened to match.\n4. A concurrent write turns a save into pending.\n\nKept: the crash matrix, pointer-last order, unimported-record protection, the v30 migration and explicit-flush semantics. Accepted: the 15/30/60/120/240/300 s schedule.",
+  "createdAt": "2026-11-25T05:21:51.780Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88jed546ckv8xrsrakccp9p",
+  "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff"
+}

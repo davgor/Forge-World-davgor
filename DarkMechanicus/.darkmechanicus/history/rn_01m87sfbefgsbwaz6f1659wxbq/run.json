@@ -609,23 +609,159 @@
     },
     {
       "createdAt": "2026-11-24T23:54:56.188Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T05:07:27.473Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/revamp-baseline.jsonl (44 rows) and docs/reports/performance-revamp.md. They hold p50/p95/max for plan, ticket and kanban, idle and during sync, at 100/1k/10k (10k sync p95: plan 484, ticket 466, kanban 443 ms); click-to-paint, including a real-store copy; write-lock holds by caller (10k reconcile max 277 ms); unchanged-reconcile counters; and built-CLI latency with 12-agent per-code counts (221 ok). All measured at 4d3486bb behaviour, with the revision, host and CPU load recorded. The orchestrator read the report."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "forge-performance.test.mjs sink tests, database.test.ts observer tests (one hold record per depth-0 tx, none for savepoints, tagged reconcile/flush/command) and the workspacePool.test.ts slow-op log test (queue wait and run, no arguments) passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "database.ts: with no onTransaction, tx takes its original untimed path; tagTransactions just calls fn while no observed connection is open. The existing database.test.ts tests pass unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "b7e91ec1d73329fdfc9104a493234802f0c3797b",
+          "verification": "Fetched origin/main (4d3486bb, already contained). Merged work/perf-DM-959 (head 8b2432e0; baseline measured at 2065b5b7 = 4d3486bb + instrumentation/harness only) into sprint/performance-revamp-s1 at b7e91ec1. On the integrated tree: forge-performance.test.mjs, database.test.ts, workspacePool.test.ts, workspace.reconcileFingerprint.test.ts, workspace.test.ts and gitChanges.test.ts, 160/160 passed in one run. npm run typecheck exit 0. oxlint on database.ts, workspace.ts, bootstrap.ts, workspacePool.ts and scripts/spike: exit 0."
+        },
+        "notes": "Observer API for DM-962/964: openDatabase(path,{onTransaction}) -> {tag,outcome,acquireMs,holdMs}; tagTransactions(tag,fn); Workspace tags reconcile/flush/command and takes OpenWorkspaceOptions.onTransaction. Harness rerun: `env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp <out.jsonl> [<project to copy>]`. The baseline targets the acceptance node must beat: 10k during sync, plan/ticket/kanban p95 484/466/443 ms (target <300); reconcile hold max 277 ms (target <=250); 12 CLI agents ~4 s p50 per call. The first full-matrix start failed on a harness defect (fixed in 2065b5b7), then ran once clean; the failure was a harness bug, not a flaky product check, and is recorded in the report. Discoveries go to the retro: an explicit unchanged reconcile re-reads everything (1.5 s, 277 ms hold), and agents see ~4 s per call during sync.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "4 files, 111 tests passed on the merged tree 8b2432e0 (forge-performance.test.mjs, database.test.ts, workspacePool.test.ts, workspace.reconcileFingerprint.test.ts)",
+            "name": "forge-performance sink, observer and slow-log tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Ran once to completion, exit 0, 2026-11-25 04:55:12Z to 05:01:10Z at 2065b5b7, with no failed or timed-out scenario. An earlier start at 739a862d failed on the 1k fixture because of a harness defect (liveness probe lost after renderer reloads); it was diagnosed and fixed in 2065b5b7. Six smoke dry runs before that each failed on a harness defect that was then fixed.",
+            "name": "revamp native matrix (baseline)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx tsc --noEmit -p tsconfig.node.json on the merged tree; whole npm run typecheck left to the acceptance node",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Targeted npx oxlint on the changed files was clean; whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "npm run build ran in the worktree for the native matrix (at the e3026bb0 tree; the later commits change only scripts/spike and docs). The build check is left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/revamp-baseline.jsonl (44 rows) and docs/reports/performance-revamp.md. They hold p50/p95/max for plan, ticket and kanban, idle and during sync, at 100/1k/10k (10k sync p95: plan 484, ticket 466, kanban 443 ms); click-to-paint, including a real-store copy; write-lock holds by caller (10k reconcile max 277 ms); unchanged-reconcile counters; and built-CLI latency with 12-agent per-code counts (221 ok). All measured at 4d3486bb behaviour, with the revision, host and CPU load recorded. The orchestrator read the report."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "forge-performance.test.mjs sink tests, database.test.ts observer tests (one hold record per depth-0 tx, none for savepoints, tagged reconcile/flush/command) and the workspacePool.test.ts slow-op log test (queue wait and run, no arguments) passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "database.ts: with no onTransaction, tx takes its original untimed path; tagTransactions just calls fn while no observed connection is open. The existing database.test.ts tests pass unchanged."
+          }
+        ],
+        "notes": "Tested revision: matrix at 2065b5b7 (app behaviour = 4d3486bb); targeted tests at the merged tree 8b2432e0 (sprint/performance-revamp-s1 merged in). Host: Intel Core Ultra 9 275HX, 24 cores, 32 GB, Windows 11, NVMe SSD, temp not on OneDrive. The host was shared with six workers and the person's app; per-row CPU busy is recorded. Real store: tracked files plus a read-only VACUUM INTO snapshot, copied into a temp dir; the live store was never opened for writing. All temp resources were deleted. The harness disables Chromium window occlusion and backgrounding in the profiler's own Electron only; an occluded window otherwise stops requestAnimationFrame and click to paint never resolves. The renderer sidebar shows the portable record's epic title ('Test epic'), not the fixture's direct DB UPDATE, so the harness reads the title through getEpic.\nDiscoveries:\n- title: Explicit unchanged reconcile re-reads all records and holds the write lock\n  reason: On the 10,000-ticket fixture an explicit reconcile with nothing changed took 1.5 s with 424 text body reads, 10 binary reads, 9,874 realpaths and 23,899 stats, and held BEGIN IMMEDIATE for 277 ms, longer than the 104 ms import of a changed epic (revamp-baseline.jsonl revamp-unchanged-reconcile and revamp-lock-holds rows). Only the automatic heartbeat is fingerprint-gated.\n  ticket: DM-959\n- title: Twelve CLI agents see about 4 s per call during a sync\n  reason: revamp-cli-agents row: 221 calls in 60 s, all ok, but 3.5 to 4 s p50 and up to 12.7 s per call, while a lone dm call takes about 240 ms. Process start plus workspace open per call contends with the desktop sync.\n  ticket: DM-959"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zqs9w5069rdcbvehrbbqr",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revamp baseline JSONL",
+            "location": "docs/reports/forge-performance-data/revamp-baseline.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Performance revamp baseline report",
+            "location": "docs/reports/performance-revamp.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-959",
+        "changedFiles": [
+          "docs/reports/forge-performance-data/revamp-baseline.jsonl",
+          "docs/reports/performance-revamp.md",
+          "scripts/spike/forge-performance-fixture.ts",
+          "scripts/spike/forge-performance-main.ts",
+          "scripts/spike/forge-performance-owner.ts",
+          "scripts/spike/forge-performance-renderer.ts",
+          "scripts/spike/forge-performance-revamp.ts",
+          "scripts/spike/forge-performance-sinks.ts",
+          "scripts/spike/forge-performance-taps.ts",
+          "scripts/spike/forge-performance.test.mjs",
+          "scripts/spike/forge-performance.ts",
+          "src/core/db/database.test.ts",
+          "src/core/db/database.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspacePool.test.ts",
+          "src/main/desktop/workspacePool.ts"
+        ],
+        "commits": [
+          "8843d6cf85f9470222c9ccf0a2cf1cb2085481eb",
+          "adb2f559f4c72bf50087344157b5f3a48394914a",
+          "e3026bb0b640c2264c0dc6d9abc61328560a4a58",
+          "5686ca9daa464be0fb05373e7e4cb8484b104177",
+          "bdff18e6bcff11bd7637db42245f73275d84291f",
+          "739a862d19ba391b6c2d839c3375d3a6c7eba042",
+          "2065b5b7c96de4910821dcf254fd96be3d1e6e93",
+          "144629461cb037c6fb04cc63d188e1c76cfe10d2",
+          "8b2432e05fee61a9d3c6ab1ce81916a68fe90302"
+        ],
+        "summary": "This adds instrumentation and a revamp measurement matrix, and records the baseline. It changes no app behaviour.\nAPI for DM-962 and DM-964 (src/core/db/database.ts): `openDatabase(path, { onTransaction })`, where `onTransaction(hold: TransactionHold)` receives `{ tag: 'reconcile'|'flush'|'command'|null, outcome: 'commit'|'rollback', acquireMs, holdMs }`. It is called once per depth-0 WRITE transaction, after COMMIT or ROLLBACK returns. Nested savepoints and `tx(fn,'read')` are not reported. Anything the observer throws is swallowed. With no observer, `tx` runs the original untimed path. `acquireMs` is BEGIN IMMEDIATE, including busy waits and begin retries. `holdMs` runs from BEGIN returning to COMMIT/ROLLBACK returning. `tagTransactions(tag, fn)` tags transactions through AsyncLocalStorage; the innermost scope wins, and while no observed connection is open it only calls `fn`. Workspace tags reconcile() as 'reconcile', flush() as 'flush' and command execution as 'command', and passes `OpenWorkspaceOptions.onTransaction` to its Db. In workspacePool.ts, the `slowLog.warn` option (wired to the logger in bootstrap.ts) logs `Slow workspace operation <name>: queue wait N ms, run M ms` when queue wait plus run exceeds 1 s; arguments are never logged.\nHarness: `node --import tsx scripts/spike/forge-performance.ts revamp <out.jsonl> [<project to copy>]`; `DM_REVAMP_SMOKE=1` runs a quick shake-out. This session's native fixes: reload the shell before click to paint; reveal the epic row by its imported title, expanding collapsed buckets; hit-test click targets (the sidebar footer and workspace header overlay rows and nodes); keep the occluded profiler window producing frames; bound each paint wait at 30 s with page diagnostics; reinstall the liveness sink after reloads.\nBaseline: the full matrix ran once to completion (exit 0, 04:55 to 05:01Z) at 2065b5b7, which is epic start 4d3486bb plus instrumentation and harness only. It covers the 100, 1,000 and 10,000-ticket fixtures and a temp copy of the DarkMechanicus store. An earlier start at 739a862d failed on the 1,000 fixture because of a harness defect (the reloads dropped the liveness probe), fixed in 2065b5b7. The numbers come from before the sprint branch (DM-960/965/966/967) was merged into this branch (8b2432e0); the report says so. Key numbers on 10k tickets: plan, ticket and kanban views load in 63, 14 and 10 ms p50 idle, and 395, 398 and 363 ms p50 during a sync, almost all of it queue wait. The changed-epic reconcile holds the lock 104 ms; the explicit unchanged reconcile holds it 277 ms and takes 1.5 s with 424 text reads and 23,899 stats. A lone CLI call takes about 240 ms. 12 agents for 60 s made 221 calls, all ok, at about 4 s p50 and up to 12.7 s."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T05:06:05.717Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-25T03:42:05.087Z",
+      "updatedAt": "2026-11-25T05:07:27.473Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -638,23 +774,149 @@
     },
     {
       "createdAt": "2026-11-24T23:55:27.963Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T04:59:11.798Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "gitChanges.test.ts covers every record path class, the ignored roots, 13 unknown-path cases, every FullReason, a dirty-at-import path re-targeted after a revert, and recheck merged only into a targeted result. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "git.test.ts against real temp repos with the project nested two levels inside a parent repo: diffPaths and statusPaths report modified, added, deleted and renamed (delete+add) paths, plus untracked and ignored ones, relative to .darkmechanicus/, and never the parent's files. A history rewrite gives not_ancestor. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "git.test.ts compares the .git/index bytes and a .git file snapshot before and after both calls (identical), with a control showing a plain git status would rewrite the index. The calls run with GIT_OPTIONAL_LOCKS=0. Passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "05627802c553c58b10cf5d7796bf4c685df0e6a4",
+          "verification": "Fetched origin/main (still 4d3486bb, already contained). Merged work/perf-DM-960 (head a1d01e640d63f17d4910852153fc8397514c5b3b) into sprint/performance-revamp-s1 at 05627802. On the integrated tree, git, gitChanges, meta, branchEpics, storage and workspace.reconcileFingerprint tests: 6 files, 135/135 passed in one run. npm run typecheck exit 0. oxlint on git.ts, gitChanges.ts, types.ts and meta.ts exit 0."
+        },
+        "notes": "Contract for DM-961: diffPaths/statusPaths (porcelain v2 --branch, one snapshot giving head, branch and paths); IMPORTER_VERSION=1; trackedChanges(marker, status, recordedBranch, isAncestor, diff, recheck?), pure, full with 10 reasons (adds ignored_path) or targeted sets; meta keys reconcile_base_commit, reconcile_importer_version and reconcile_dirty_paths (cap 5,000), with readReconcileMarker returning null parts -> no_marker. Implements the orchestrator's marker decision (cm_01m884hjp1vqqy1x9b08andx83). Deviations recorded in cm_01m88gqb1m8…: porcelain v2, --ignored=matching, branch taken from the status. Known risk: deadcode may flag trackedChanges, readReconcileMarker and RECONCILE_DIRTY_PATHS_LIMIT until DM-961 calls them; DM-961 adds the caller in this sprint.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm run typecheck (node, web, fireguard) exit 0 at head a1d01e64",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 10 changed files: exit 0, no findings. Whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/core/repo/git.test.ts src/core/repo/gitChanges.test.ts src/core/meta.test.ts src/core/repo/branchEpics.test.ts: 4 files, 100 tests passed in 5.5 s on the merged tree (head a1d01e64), first run after the final change",
+            "name": "DM-960 targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. New exports (diffPaths/statusPaths types, trackedChanges, IMPORTER_VERSION, readReconcileMarker, RECONCILE_DIRTY_PATHS_LIMIT) have no production caller until DM-961; ts-prune may report trackedChanges/readReconcileMarker/RECONCILE_DIRTY_PATHS_LIMIT until then",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "gitChanges.test.ts covers every record path class, the ignored roots, 13 unknown-path cases, every FullReason, a dirty-at-import path re-targeted after a revert, and recheck merged only into a targeted result. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "git.test.ts against real temp repos with the project nested two levels inside a parent repo: diffPaths and statusPaths report modified, added, deleted and renamed (delete+add) paths, plus untracked and ignored ones, relative to .darkmechanicus/, and never the parent's files. A history rewrite gives not_ancestor. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "git.test.ts compares the .git/index bytes and a .git file snapshot before and after both calls (identical), with a control showing a plain git status would rewrite the index. The calls run with GIT_OPTIONAL_LOCKS=0. Passed."
+          }
+        ],
+        "notes": "Deviations from the previous attempt's design, all recorded in a ticket comment:\n(1) statusPaths uses porcelain v2 with --branch instead of v1, so HEAD's commit and branch come from the same snapshot as the paths. trackedChanges therefore takes the branch from status and has no separate currentBranch input.\n(2) It adds --ignored=matching and the reason ignored_path: a record path that git ignores (for example a parent .gitignore matching *.png attachments) cannot be tracked by git, so the result is full.\n(3) Orchestrator-approved additions: the third meta key reconcile_dirty_paths with a 5,000 cap, the marker.dirtyPaths re-targeting, and the `recheck` input.\n(4) The optional-locks setting goes through the `--no-optional-locks` flag (GIT_OPTIONAL_LOCKS=0 was already in the environment). The commands run with a second `-C .darkmechanicus` inside the adapter's root.\n(5) knowledge/** is ignored after checking importer.ts: reconcile never reads knowledgeDir.\nLimits: only db-mode layouts put records outside the repo. DM-961 should call these only in repo mode. diffPaths/statusPaths use the adapter's root (the workspace repoRoot); for a Forge member, the root is the member folder, which is what the nested tests use.\nTooling: the store answered `busy` for long stretches (minutes) on heartbeat_attempt, get_project and add_comment. Retries eventually succeeded; the lease never lapsed. Background eval tasks lose the tool bridge when their cell ends, so heartbeats had to run in the foreground.\n\nDiscoveries:\n- title: deadcode baseline for DM-960 exports until DM-961 uses them\n  reason: trackedChanges, readReconcileMarker and RECONCILE_DIRTY_PATHS_LIMIT have no production caller until DM-961 lands, so `npm run deadcode` (ts-prune) may flag them at sprint acceptance if DM-961 has not been integrated. Not run here.\n  ticket: DM-960"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zrravnw0rkmewhf0gbpw7",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "gitChanges module",
+            "location": "src/core/repo/gitChanges.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "git adapter diffPaths/statusPaths",
+            "location": "src/core/repo/git.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "reconcile marker meta keys",
+            "location": "src/core/meta.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-960",
+        "changedFiles": [
+          "src/core/meta.ts",
+          "src/core/meta.test.ts",
+          "src/core/repo/git.ts",
+          "src/core/repo/git.test.ts",
+          "src/core/repo/gitChanges.ts",
+          "src/core/repo/gitChanges.test.ts",
+          "src/core/repo/types.ts",
+          "src/core/repo/branchEpics.test.ts",
+          "src/test/repoEnv.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "89c826eb561d87cbb37d73d51db9478e3ef948ed",
+          "1ff9443203dbbb0966fea016f28b077a98a2c6f9",
+          "5d009355b3ae68a79585a08f0d749f6086f06763",
+          "2ce65616d3b71d00704630fccbe1da994dc1b4d6",
+          "a1d01e640d63f17d4910852153fc8397514c5b3b"
+        ],
+        "summary": "DM-960: read-only git change detection for a git-targeted reconcile. Integrated sprint/performance-revamp-s1 up to 1c920577 (includes d25279cd, DM-957 fingerprint, DM-965/966/967).\n\nContract for DM-961:\n- GitAdapter.diffPaths(from,to) -> {ok:true,paths:GitPathChange[]} | {ok:false,reason:'not_work_tree'|'git_failed'}. Runs `git --no-optional-locks -C .darkmechanicus diff --name-status -z --no-renames --no-color --relative <from> <to> -- .` from the root. Paths are relative to .darkmechanicus/ with forward slashes. A rename is reported as D plus A. Throws unsafe_path only for option-like or NUL refs.\n- GitAdapter.statusPaths() -> {ok:true,head:string|null,branch:string|null,paths} | failure. Runs `git status --porcelain=v2 -z --branch --no-renames -uall --ignored=matching -- .` in .darkmechanicus/, strips the `rev-parse --show-prefix` prefix (handles the nested Forge World member layout and a different letter case on Windows), and reads HEAD and branch from the same snapshot (null head = unborn, null branch = detached). Status codes: XY pair for tracked entries, '?' untracked, '!' ignored.\n- src/core/repo/gitChanges.ts: IMPORTER_VERSION = 1 (bump whenever import semantics change). trackedChanges({marker, status, recordedBranch, isAncestor, diff, recheck?}) is pure and returns {kind:'full',reason} or {kind:'targeted',epics,runs,kanbanCards,profiles (Sets),projectObservations,recoveredAttachments (booleans)}. Reasons: no_marker, importer_version, not_ancestor, branch_changed, unborn_head, not_work_tree, git_failed, project_record, unknown_path, ignored_path. Path mapping follows ownedPaths: epics/<epicId>/**, history/<runId>/**, kanban/<cardId>/**, profiles/<name>.json, observations/**, recovered-attachments/**. local/**, knowledge/** (not imported by reconcile) and .gitignore are ignored. project.json -> project_record. Any other path, or an invalid id or profile name -> unknown_path. A record path git ignores -> ignored_path. diff may be null only when marker.baseCommit === status.head. recordedBranch is META_KEYS.checkoutBranch as stored ('' = detached, null = never recorded, which forces full).\n- src/core/meta.ts (beside DM-957's reconcileFingerprint): META_KEYS.reconcileBaseCommit 'reconcile_base_commit', reconcileImporterVersion 'reconcile_importer_version', reconcileDirtyPaths 'reconcile_dirty_paths' (JSON list of .darkmechanicus-relative paths that the status reported at the last import). RECONCILE_DIRTY_PATHS_LIMIT = 5000: DM-961 stores nothing when there are more paths, and a longer stored list reads as null. readReconcileMarker(db) -> {baseCommit, importerVersion, dirtyPaths}: each part is null when missing or malformed, and any null makes the result full with reason no_marker. Writing these keys is DM-961's job.\n- marker.dirtyPaths are re-targeted even after a revert. The optional `recheck` (record ids and the two folder flags) is merged into a targeted result and never affects a full one; DM-961 fills it from the database (exports since the last import, stored conflicts and rejections), as the orchestrator decided.\nStub adapters (repoEnv, workspaceHarness, branchEpics.test) return git_failed. reconcileRepository is unchanged."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T04:54:55.666Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:351b77da27bf74f3a1011fcc6d68c84dcd9e29ddc2a906d2411656743e4c56e4",
       "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz",
-      "updatedAt": "2026-11-25T03:10:30.384Z",
+      "updatedAt": "2026-11-25T04:59:11.798Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -683,7 +945,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T03:34:33.501Z",
+      "updatedAt": "2026-11-25T05:19:24.985Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -696,8 +958,18 @@
     },
     {
       "createdAt": "2026-11-24T23:57:33.277Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T05:20:29.131Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent review (full text saved for the next attempt). Met as-is: the 15-boundary crash matrix, pointer-last order, unimported-record protection, transfer hold recheck, v30 migration, explicit flush ignoring backoff, and the temp read-back. Keep those. Minor follow-ups: sweep orphaned local/staging temps if trivial, otherwise list as a discovery. The 15/30/60/120/240/300 doubling schedule is accepted as 'capped at 5 min'. Integrated targeted run on the merged tree was 375/375 + typecheck; failing tests are not the issue.",
+        "outcome": "rejected",
+        "reasons": [
+          "Correctness (blocker): after a failed commit, exportEntry restores the renamed files OUTSIDE the write lock (finalizer.ts:1002-1012, after db.tx rolled back). A second process can commit the same pending entry in that gap, and the restore then overwrites its committed export, leaving old state plus a new pointer while sync_state holds the new hash. Restore inside the transaction (try/catch around putInPlace + completeEntry inside the db.tx callback); restore outside only when COMMIT itself fails. Add a test that interleaves a second connection.",
+          "Lock hold (c2/c4 risk): plan saves take BEGIN IMMEDIATE twice and re-run the whole export and save hook under the lock (planChanges finalizer.ts:941-958 preview; exportEntry 990-998), including zod parses, FTS reindex, prettyJson of multi-MB snapshots, and re-hashing attachments (up to 20 x 10 MiB). Under 250 ms on the 10,000 fixture is unproven and likely missed. The commit must check, not recompute: entry still pending at the same generation, rows unchanged (cheap stamp/hash compare), on-disk hashes allowed by the intent, then rename and record. Attachment hashing belongs in staging. Prove c4 with the now-integrated DM-959 harness.",
+          "Backoff regression: entries failing on a condition (records not in this checkout, unimported-record conflict) wait 15 s to 5 min even after reconcileRepository imports or acknowledges the epic, because the reconcile flushes in scheduled mode; later records of the same epic wait behind them. savePlan then returns pending and approveWithRedraft fails save_pending. After a reconcile that imports or acknowledges a record, clear next_attempt_at for its entries (or flush them in explicit mode). Restore comments.test.ts:155-159 to its original guarantee (the reconcile after re-checkout exports the waiting comment).",
+          "New refusal path (agent-friction rule): a concurrent write between stage and commit makes the commit return stale, so a save reports pending/save_pending where it was serialized before. Re-stage that entry within the same flush, bounded (at most twice, the same rule DM-962 uses), so a race never surfaces to the caller as pending."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -812,12 +1084,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T03:43:23.353Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T03:43:23.353Z",
+      "updatedAt": "2026-11-25T05:20:29.131Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -825,6 +1097,93 @@
         "label": "OMP task subagent (DM-964) attempt 2",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Re-claim after lease expiry under store busy contention; recommended model/effort by match_capabilities; 3600 s lease so busy retries cannot lapse it (heartbeats still every <=4 min).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:00:15.176Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88h6ty8pfx9tewfxjb0fyd6",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:3bb9de10da7c4f6e112907dc24bb999001d4851da46cad6f6971bf75d78dc100",
+      "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx",
+      "updatedAt": "2026-11-25T05:11:41.523Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "high",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-961)",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; high effort for a deep, large ticket). 3600 s lease because store busy contention delays heartbeats; heartbeats still every <=4 min.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:08:02.436Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88hn384f9fp6tf60fwp04br",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
+      "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
+      "updatedAt": "2026-11-25T05:19:16.884Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "medium",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-969)",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; medium effort per ticket). 3600 s lease because store busy contention delays heartbeats.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:20:55.849Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m88jcph88699ggcm9gf0thzz",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
+      "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
+      "updatedAt": "2026-11-25T05:21:07.271Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "high",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-964) attempt 3",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Rework after rejection (4 review findings). Recommended model/effort by match_capabilities; last try under retryLimit 3, so a fresh worker gets the full review and the previous branch.",
         "sessionId": null
       }
     }
