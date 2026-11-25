@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Main requirement from the DM-813 review (InquisitorDM813). `claudeProtocol.ts:62-66` `summaryInput` cuts every string in the tool input to 1,000 characters before it reaches `prompt.tool.input`. So `arbitrationExclusion` (DM-813), and DM-814's oversized-input check (fix 17), only ever see the truncated command, while the CLI runs the whole thing: anything past character 1,000 of a Bash command is never scanned. Before DM-818 routes prompts to the arbiter, either pass the untruncated input to the exclusion check, or treat any truncated input as excluded (fail closed). Add a test for each. Also confirm:\n- DM-813's new reasons `no_tool_input`, `control_file` and `never_arbitrate` all go to escalation through the fix 7 mapping.\n- `allowedRoots` (folder plus registered worktrees, fix 20) is actually passed through by DM-818/DM-821.",
+  "createdAt": "2026-11-25T20:04:14.801Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m8a4y3ahc61djbgsnqa0v0e9",
+  "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6"
+}

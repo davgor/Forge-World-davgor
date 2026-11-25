@@ -12059,8 +12059,17 @@
     },
     {
       "createdAt": "2026-11-25T19:10:03.043Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T20:02:58.410Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM813 verified c1, c3, fixes 16, 20 and 23, the 187-test evidence and the deadcode attribution on 15d454a6. Main decision: scanning Write and Edit content follows the ticket text and fix 18 and is an accepted fail-closed tradeoff, so it goes to the retro and does not change in this attempt. The 1,000-character truncation in claudeProtocol summaryInput predates this patch and is routed to DM-818. Keep 15d454a6 as the base and all evidence.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 arbitrationRules.ts:211-219, :45. scanText splits on quote characters and checks the pieces separately, but the shell rejoins them. `cat '.'./secret` passes as inside, and `.clau''de/settings.local.json`, `.cla\\ude/...` and `cp x .c*/settings.local.json` all get past fix 19's control-file rule. A bare `cd`, `cd -` or `pushd` followed by a relative path also escapes the folder. Fix: also scan a copy with quotes and shell escapes removed; treat glob characters in a dot-leading segment as a control file; treat cd or pushd with no argument or with `-` as outside. Add these forms to both platform tables.",
+          "P2 arbitrationRules.ts:308-318. realPrefix treats every realpath error as 'does not exist' and walks up to the parent. A committed dangling symlink (for example one pointing at ~/.ssh/authorized_keys) therefore counts as inside, and a Write follows it outside the folder. EACCES, EPERM and ELOOP are handled the same way. Fix: when realpath fails, lstat the entry. If it exists, or the error is not ENOENT, count it as outside. Test a dangling link and a non-ENOENT error.",
+          "P2 arbitrationRules.ts:18. ArbitrationInput.chat is narrowed to Pick<ChatRecord,'role'|'runId'>, but the ticket names ChatRecord. DM-888 fix 65 registers registerNeverArbitrate((input) => mustEscalateForDesktop(input.prompt, desktopStateFor(input.chat))) and needs the chat's identity, and later sprints must add exclusions without editing this module. Use chat: ChatRecord."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -12169,12 +12178,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T19:20:50.839Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T19:20:50.839Z",
+      "updatedAt": "2026-11-25T20:02:58.410Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12498,7 +12507,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:694aa52c62ee28c6cf5977ba42b77c97632dea6f3066ee19367fbec67cf42686",
       "ticketId": "tk_01m7x2qsm3fsak0pz6wfbrw1zk",
-      "updatedAt": "2026-11-25T19:43:45.403Z",
+      "updatedAt": "2026-11-25T20:04:14.856Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12527,7 +12536,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fc70a63a2c916c11d2537e1689c8edc35861d319f63b7179693d366d49625e61",
       "ticketId": "tk_01m7x2qsm32a9ra8hkpbff1p9d",
-      "updatedAt": "2026-11-25T19:42:06.125Z",
+      "updatedAt": "2026-11-25T20:03:24.741Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12535,6 +12544,35 @@
         "label": "AcolyteDM798",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD 0ddc9c37. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T20:03:24.642Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m8a4wjb2y256sj8e2vptt0tx",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
+      "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
+      "updatedAt": "2026-11-25T20:04:41.304Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM813",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: shell quoting, escape and glob bypasses, the dangling-symlink realpath fallback, and a ChatRecord input type. Same Opus worker and worktree dm-813-r1 on 15d454a6, toolchain verified. The host exposes no effort selector.",
         "sessionId": null
       }
     }
