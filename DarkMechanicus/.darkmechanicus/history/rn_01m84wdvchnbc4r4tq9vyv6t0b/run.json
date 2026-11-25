@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T20:59:40.330Z",
+      "updatedAt": "2026-11-25T21:05:28.791Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13416,7 +13416,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:01:12.617Z",
+      "updatedAt": "2026-11-25T21:04:41.800Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13445,7 +13445,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2fa6f568c3be57c0fdd8441c039c45d18292c669ad3b9c5ef8802e4d5ba62ff9",
       "ticketId": "tk_01m7x2qsm3b562zd1y1vk18e49",
-      "updatedAt": "2026-11-25T21:02:04.070Z",
+      "updatedAt": "2026-11-25T21:05:01.337Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13458,8 +13458,45 @@
     },
     {
       "createdAt": "2026-11-25T20:49:19.525Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T21:07:19.133Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "InquisitorDM787 re-review: the Agents rail and badge, the epicAgentNodes signature, AgentChat with rail left at none, and the read-only thread view. The 7 acceptance captures were opened and checked, including a real 1024x768 viewport with the rail collapsed and a working scorecard selector; no plan graph, plan list or scorecard appears."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Roots are named only from the record via rootCallsignOf (epicAgentsView.ts:75-88). Bindings come from epicId, the legacy runId, transferEpicId and conversation.epicId, with dedupe (:27-40, :89-93). Labels never produce Magos or a root. epicAgentsView.test.ts 11/11."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Centre chat plus a right rail remembered per epic. Terminal actions use the DM-780 confirmed setSurface. The relay goes to the owning chat with the exact marker and never the label, and only for GUI owners (ThreadView gates on owner.surface === gui). A terminal owner worker thread is read-only with no Send/start (EpicAgentPanel.test.tsx:155-173). 8/8."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "Start planner and the no_agent text are shown. agentChatId/agentThreadId with select_agent; default is the active orchestrator, then the newest chat. Reducer test at workspaceState.test.ts:221-229, 31/31."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "Fix 1: callsign naming through chatAgentNodes. Fix 5: withoutTodoCalls in the thread view. Fix 10: rewritten criteria c5-c7. The test case passes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "293fd60bdbd796c6821e558ee59da7bfb79ad2eb",
+          "verification": "Fast-forward of sprint/agent-gui-s1 from e67aa0d8 to the reviewed candidate 293fd60b (same SHA; it was rebased onto e67aa0d8). New files are i/lf; files that were already CRLF keep CRLF until the planned renormalization. Main ran on the clean integrated HEAD: src/renderer/src/epic, AgentChat.test.tsx and src/renderer/src/agentTree, 42 files and 522 tests, all passing on the first run (maxWorkers=2). node, web and fireguard tsc all exit 0. Worker evidence on 293fd60b: all targeted tests, tsc x3 and lint pass; deadcode adds nothing new from DM-787."
+        },
+        "notes": "Tested and integrated revision 293fd60b. Attempt 1 (940d3e8f) was rejected for P2: the relay composer under a terminal-surface owner could start a hidden GUI process. P3s were fixed in the same attempt. Retro: only watched chats show live status (no per-chat status feed in main); Attempts and Orchestrator strips still render under the Agent stage; needs-you is not yet supplied; useTranscripts keeps stale entries in memory (filtered from the tree).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -13594,27 +13631,27 @@
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Unchanged since attempt 1, where the review confirmed it. epicAgentsView.test.ts 11/11 on 293fd60b: Magos only for orchestrator plus runId, Lexmechanic for planner, stamped callsigns, a label never yields Magos or a root, Inquisitor nested under Acolyte, legacy bindings listed once."
+            "note": "Roots are named only from the record via rootCallsignOf (epicAgentsView.ts:75-88). Bindings come from epicId, the legacy runId, transferEpicId and conversation.epicId, with dedupe (:27-40, :89-93). Labels never produce Magos or a root. epicAgentsView.test.ts 11/11."
           },
           {
             "criterionId": "c6",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx 8/8: the rail follows the chat region; worker selection sets aria-selected and shows the thread with the relay note; the relay sends the exact marker to the owning chat and never the label; collapse is remembered per epic; a terminal chat shows Open terminal and Switch to GUI. New: a terminal owner's worker thread shows no Send or textbox, its Open terminal opens chat_orch, and agentChat.send and start are never called. Visual: agent-tool, agent-worker, agent-worker-sent, agent-terminal, agent-terminal-owner-worker and agent-narrow-1024 (rail collapsed by default at a real 1024x768)."
+            "note": "Centre chat plus a right rail remembered per epic. Terminal actions use the DM-780 confirmed setSurface. The relay goes to the owning chat with the exact marker and never the label, and only for GUI owners (ThreadView gates on owner.surface === gui). A terminal owner worker thread is read-only with no Send/start (EpicAgentPanel.test.tsx:155-173). 8/8."
           },
           {
             "criterionId": "c7",
             "met": true,
-            "note": "Start planner and no_agent covered by jsdom (EpicAgentPanel.test.tsx). The new workspaceState.test.ts test 'selects an agent chat or one of its threads, and a missing thread selects the chat itself' dispatches select_agent with a threadId, without one (null), and with explicit null. agent-empty.png."
+            "note": "Start planner and the no_agent text are shown. agentChatId/agentThreadId with select_agent; default is the active orchestrator, then the newest chat. Reducer test at workspaceState.test.ts:221-229, 31/31."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "All amendment items as in attempt 1, now on e67aa0d8 with AgentChat kept at the default rail 'none'. Acceptance cover: agent-tool.png and agent-worker.png show Magos with named Acolyte/Inquisitor nodes, the centre chat, tool cards and the relay note. observations.json reports railRightOfStage true and planGraph, planList and scorecard false in every agent state, using the corrected scorecard selector section[aria-labelledby=es-title]; its scorecard-selector-probe confirms that selector matches once Scorecard is opened."
+            "note": "InquisitorDM787 re-review: the Agents rail and badge, the epicAgentNodes signature, AgentChat with rail left at none, and the read-only thread view. The 7 acceptance captures were opened and checked, including a real 1024x768 viewport with the rail collapsed and a working scorecard selector; no plan graph, plan list or scorecard appears."
           },
           {
             "criterionId": "c8",
             "met": true,
-            "note": "Fix 1: names come only from rootCallsignOf and stamped callsigns (chatAgentNodes). Fix 5: the worker thread view renders withoutTodoCalls(threadTranscript(items)). Fix 10: c5-c7 verified as above."
+            "note": "Fix 1: callsign naming through chatAgentNodes. Fix 5: withoutTodoCalls in the thread view. Fix 10: rewritten criteria c5-c7. The test case passes."
           }
         ],
         "notes": "Recapture: isolated Electron 42 renderer running the actual EpicWorkspace and EpicAgentPanel at 293fd60b with FakeBackend/fakeOrchestration fixtures. It is not a packaged release, and node:crypto createHash is stubbed for the fixture bundle only. Each state opens a fresh window after clearing localStorage, and the content size is corrected until innerWidth/innerHeight equal the target, then reloaded. Observations: 1440x900 rail 280px, expanded, right of the centre; 1024x768 rail collapsed (40px strip, Agents badge 4) by the default below 1100px; the terminal-owner worker has no Send, actions [Open terminal, Switch to GUI], 0 sends and 0 starts; the GUI relay sent one message with thread id th2 and no label text. All seven PNGs were opened and inspected. The capture script failed three times before success, for harness reasons only, and each first failure is kept in the capture folder: ERR_FAILED from a partition-less reload, the app quitting on window-all-closed, and a 1024x770 viewport from display scaling, which is now corrected and asserted. No product code changed for these. Unchanged limits from attempt 1: the run-level Attempts and Orchestrator messages strips still render below the stage (existing layout), and needs_you is not yet supplied (s1-needsyou). Token and active-time usage are not self-reported; the orchestrator reads host session files.\nDiscoveries:\n- title: Epic tree shows only watched chats' subagents and status\n  reason: Per the ticket, EpicAgentPanel subscribes only to the active-run orchestrator and the selected root. Other roots now show idle with no subagents rather than a stale snapshot (the P3 fix). A lightweight per-chat status feed from main would let every root show live status; AgentChatApi has none today.\n  ticket: DM-787"
@@ -13697,12 +13734,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T21:02:30.016Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:694aa52c62ee28c6cf5977ba42b77c97632dea6f3066ee19367fbec67cf42686",
       "ticketId": "tk_01m7x2qsm3fsak0pz6wfbrw1zk",
-      "updatedAt": "2026-11-25T21:02:30.016Z",
+      "updatedAt": "2026-11-25T21:07:19.133Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13710,6 +13747,35 @@
         "label": "AcolyteDM787",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: gate the relay composer on GUI surface, drop transcripts no longer watched, add a select_agent reducer test, and correct the capture. Same Opus worker and worktree, rebased onto sprint HEAD e67aa0d8. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T21:08:14.465Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8a8k90127322qvzspttev71",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
+      "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
+      "updatedAt": "2026-11-25T21:08:14.465Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM788",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD 293fd60b. Host exposes no effort selector.",
         "sessionId": null
       }
     }
