@@ -11739,8 +11739,40 @@
     },
     {
       "createdAt": "2026-11-25T17:44:15.622Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T18:08:07.619Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM812 (two rounds): threads (agentChatSessions.ts:256-260), approval requests (:262-266) and pending prompts (:211-213) stamped from records via resolveCallsign; bound key wins over label; Magos override becomes Servitor-1 (tests :880,:893,:903,:919). Pending-prompt restamp now keeps the arbiter verdict/escalation (fence on handle + prompt id; 4 new pendingPrompts tests)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "rootCallsignOf gives Magos only to an orchestrator chat with runId; New chat main thread null; claim check never runs in New/project-less chats (tests :933, :988)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Bindings file holds attempt id, no secret, and no push/userData file holds it (test :1013); callsigns and Servitor ordinals reload on lazy resume with a fresh manager (test :1026)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 8 (bootstrap.ts bindings wiring, optional ticketKeyOfAttempt), Fix 21 (unattributed prompt gets null, test :948), Fix 22 (read-only claimedAttemptOf attempts.ts:542-554 with no settleLeases or writes; desktop-only workspace operation; bind only on matching run; forged/other-run/superseded/expired never bind, attempts.test.ts:919-966, test :972)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "e42159e87d40b38a56bcea52ac98142d9625af19",
+          "verification": "Squash of work/dm-812-r1 f0c68197..04237bbd onto accepted DM-817 1d073d77; bootstrap.ts auto-merged with DM-817 settings wiring; every other path identical to the reviewed candidate ignoring EOL (6 blobs stored CRLF, tracked by cm_01m89nr6jbsps4aj4s3qtd7qg8); DM-817 files untouched. Main on clean integrated HEAD: 6 files 150 tests passed first run (pendingPrompts, agentChatWiring, attempts, settingsIpc, appSettings, preload); node/web/fireguard tsc all exit 0. Worker evidence at 04237bbd: sessions 96/96 and renderer integration 40/40 in disjoint partitions, typecheck, lint; deadcode = baseline minus nodeChatStoreFs, nothing new."
+        },
+        "notes": "Tested revision 04237bbd; integrated revision e42159e8 (bootstrap.ts merged with DM-817). Attempt 1 (be0194c4) rejected for a P1 arbitration fence defect and a deadcode swap caused by its imports; both fixed and re-reviewed. Open: ticketKeyOfAttempt production wiring belongs to the arbiter-boot ticket; renderer integration test pulls main modules into the web deadcode graph (retro). Deadcode remains a sprint-gate failure, not waived.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -11788,22 +11820,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Unchanged from attempt 1 and passing on 04237bbd in agentChatSessions.test.ts ('callsigns from a verified worker claim', 'callsigns that a label cannot raise'). Late verified callsigns now also reach an arbitrated prompt without losing its verdict (pendingPrompts.test.ts 'applies a verdict to a prompt whose callsign was restamped mid-decision...')."
+            "note": "InquisitorDM812 (two rounds): threads (agentChatSessions.ts:256-260), approval requests (:262-266) and pending prompts (:211-213) stamped from records via resolveCallsign; bound key wins over label; Magos override becomes Servitor-1 (tests :880,:893,:903,:919). Pending-prompt restamp now keeps the arbiter verdict/escalation (fence on handle + prompt id; 4 new pendingPrompts tests)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Confirmed in review of attempt 1; passing on 04237bbd ('claude/omp stamps the Magos only on a Start-run orchestrator's own approval')."
+            "note": "rootCallsignOf gives Magos only to an orchestrator chat with runId; New chat main thread null; claim check never runs in New/project-less chats (tests :933, :988)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Confirmed in review of attempt 1; passing on 04237bbd ('callsigns across a restart': no secret in bindings, pushes or userData; same callsigns and Servitor ordinal after a fresh manager's lazy resume)."
+            "note": "Bindings file holds attempt id, no secret, and no push/userData file holds it (test :1013); callsigns and Servitor ordinals reload on lazy resume with a fresh manager (test :1026)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 8/21/22 confirmed in review of attempt 1 and passing on 04237bbd. Review defect P1 is fixed: the fence is the handle plus the prompt id, and the 4 new pendingPrompts cases pass (verdict, escalate, rejected arbiter, reused id still fenced). Review defect P2 is fixed: deadcode has no new entries against the baseline."
+            "note": "Fix 8 (bootstrap.ts bindings wiring, optional ticketKeyOfAttempt), Fix 21 (unattributed prompt gets null, test :948), Fix 22 (read-only claimedAttemptOf attempts.ts:542-554 with no settleLeases or writes; desktop-only workspace operation; bind only on matching run; forged/other-run/superseded/expired never bind, attempts.test.ts:919-966, test :972)."
           }
         ],
         "notes": "Tested and final revision 04237bbd7bdeaa6cfbdc8235e96996321464aa56 on work/dm-812-r1, clean tree. No first failures in this attempt; all attempt-1 evidence and logs (local://dm-812-r1-*.txt) are kept. No visible UI change. Usage metrics were not self-reported; the orchestrator reads host session files.\n\nDiscoveries:\n- title: Keep main-only test rigs out of the web tsconfig deadcode graph\n  reason: The renderer integration test imports main modules (agentChatSessions.ts, agentChatRig.ts), so ts-prune on tsconfig.web.json changes which main exports look dead whenever those modules change imports (attempt 1 swapped ActivityBinding/nodeChatStoreFs; this attempt drops nodeChatStoreFs from the set).\n  ticket: DM-812\n- title: Add an OMP worker_approval golden fixture for attributed and unattributed subagent approvals\n  reason: Only Claude has worker_approval goldens; the OMP Fix 21 test builds its fixture in-test from a copied fixture directory.\n  ticket: DM-812\n- title: Wire ticketKeyOfAttempt in production\n  reason: It defaults to null until s1-arbiterboot supplies it, so a bound worker shows its label key unverified in the real app.\n  ticket: DM-812"
@@ -11877,12 +11909,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T17:57:57.776Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
       "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
-      "updatedAt": "2026-11-25T17:57:57.776Z",
+      "updatedAt": "2026-11-25T18:08:07.619Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12916,6 +12948,27 @@
       "number": 9,
       "recordedBy": "dm CLI",
       "row": 9,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main on clean integrated e42159e8 (DM-817 1d073d77 + DM-812): 6 files 150 tests passed first run, maxWorkers=2 (pendingPrompts, agentChatWiring, attempts, settingsIpc, appSettings, preload). DM-812 sessions 96/96 and renderer integration 40/40 evidenced in partitions on 04237bbd, identical outside the auto-merged bootstrap.ts.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main e42159e8: node/web/fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "e42159e87d40b38a56bcea52ac98142d9625af19",
+      "createdAt": "2026-11-25T18:08:53.092Z",
+      "id": "rk_01m89yavv4e9avkbb8q4kjhstz",
+      "number": 10,
+      "recordedBy": "dm CLI",
+      "row": 10,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
