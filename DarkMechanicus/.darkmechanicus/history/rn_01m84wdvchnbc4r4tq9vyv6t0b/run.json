@@ -8747,21 +8747,139 @@
       "createdAt": "2026-11-25T03:50:18.848Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Final55e2737e22:415/415 tests in9 affected files; maxWorkers2;73.01s. Includes original lifecycle/launcher coverage, new native renderer integration, OMP translator, fake CLI and renderer suites. local://dm777-r2-final-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source node, web and fireguard projects all passed; local://dm777-r2-final-checks.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Final source oxlint passed, no disables; local://dm777-r2-final-checks.txt.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Prior result retained per Main; exports unchanged, no rerun. New AgentChatSessions contract consumers DM-778/779/780; remaining findings predate DM777. Exact list local://dm777-final-gates.txt; no ignore changes.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node under saved standards. Native POSIX execution remains CI/acceptance responsibility; Windows executes its own generated launcher.",
+            "name": "Full suite, coverage and build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Original native Claude/OMP init, ordered persistence/push, kickoff-once and submitted-first-prompt tests pass. New real-renderer integration retains3 distinct OMP responses after process restart and new manager/reopened store; translator namespace test correlates delta/stream_end IDs without altering provider tool/session IDs. Todo memory-only tests still pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "All refusal/revocation/PID-death tests pass. New regressions prove three concurrent restarts reserve one new owner/grant; stop/delete/dispose wait separately for native close delivery and held revocation; missing close rejects at5s without reporting cleanup/deleting chat; rejected live Claude init settles failed with revoked grant/dead PID. Real reducers clear pending cards on stop/independent exit for both protocols."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The exact never stores or pushes the session token tests pass for native Claude and OMP, including [leak] then [crash], every line under temp userData, every recorded push and failure status.detail. Masking remains on all public/stored events including pending:null."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Todo amendment and generated-launcher regression coverage remain passing. Native Windows version/auth and session scenarios execute spaced launchers with preserved argv. POSIX exec-node quoting contract inspected only on Windows; native POSIX execution assertions remain portable CI/acceptance work."
+          }
+        ],
+        "notes": "Correction commit55e2737e220ec15bd6c95f66e8aed1b8f8c3c73f directly follows preserved rejected candidate753c0c701d379539f9ae0157486fd8b14e2c0f39, both atopintegration1e9abda32a9f54d08d4b89f3bf9418bce0b9df16. Commit namespace reports nothing remaining. Detailed five-finding mapping is local://dm777-r2-verification.json. New integration tests use real native children plus controlled callback/revocation gates and actual reduceAgentChat, not a replacement reducer. No-close deliberately expects failure at the existing5s bound; no deadline was raised. First corrective tests passed415/415; first typecheck failed TS6142 because a main-located consumer test imported JSX-dependent renderer code, fixed by moving unchanged integration assertions under renderer/web compilation. First lint failed start complexity11/10, fixed by a shared assertOpen fence used before reservation and after waiting. Final changed-source415 tests/types/lint passed; initial diagnostics preserved in local://dm777-r2-first-gates.txt. No unchanged reruns, retries, timeout increases, skipped assertions or compiler/lint weakening. Prior first-attempt failures and135-test evidence remain local://dm777-verification-history.json. Deadcode retained failed as directed; exports unchanged. No visible UI changes or screenshot claims. Main records real host usage and independently reviews/integrates."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m88d6rz08rcvenwz2p8gzgaw",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Corrected session lifecycle",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Native session and real renderer regression proof",
+            "location": "src/renderer/src/agentChat/agentChatSessions.integration.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP namespace correlation regression",
+            "location": "src/main/agentChat/ompProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final corrective checks stdout/stderr",
+            "location": "local://dm777-r2-final-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Five-finding evidence and preserved first failures",
+            "location": "local://dm777-r2-verification.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First corrective gate diagnostics",
+            "location": "local://dm777-r2-first-gates.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First corrective415-test passing output",
+            "location": "local://dm777-r2-first-tests.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-777-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/__mocks__/fakeAgentShim.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/fakeAgentShim.test.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/renderer/src/agentChat/agentChatSessions.integration.test.ts"
+        ],
+        "commits": [
+          "753c0c701d379539f9ae0157486fd8b14e2c0f39",
+          "55e2737e220ec15bd6c95f66e8aed1b8f8c3c73f"
+        ],
+        "summary": "Corrected all five independent-review findings while preserving candidate753c0c7. OMP synthesized identifiers now have process-generation uniqueness across restarts/reopened stores without altering provider correlations. Concurrent restart callers share an atomic reservation while the prior owner remains tracked. Stop/delete/dispose await precreated close-and-revocation completion; missing close fails closed at the existing five-second bound. Rejected Claude initialization settles startup and stops/revokes its child. Finalization pushes pending:null to attached consumers. Native tests prove persisted history and real renderer reducer behavior, ownership, delayed close/revocation, failed initialization and prompt teardown. Final source55e2737e22 passes415 tests across9files, all3typechecks and lint. Prior failed deadcode result retained, no export/ignore changes. Main owns independent review/integration."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T04:26:01.309Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c09876663b5cf2dac7aa09b0cc6b72160a19856ebf26505039179f6fcdc3602e",
       "ticketId": "tk_01m7x2qsm2qaq5r5ts2h3rg6r2",
-      "updatedAt": "2026-11-25T03:52:54.857Z",
+      "updatedAt": "2026-11-25T04:26:01.309Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
