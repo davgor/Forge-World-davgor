@@ -10928,8 +10928,30 @@
     },
     {
       "createdAt": "2026-11-25T14:44:11.363Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T14:52:20.802Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM791 re-review on fe66dd94: built app launched with isolated profile/userData, HOME/APPDATA/config roots under one temp root, Electron home set via app.setPath before main loads (wrapperSource test test.mjs:165-175), DM_SESSION_TOKEN stripped, CDP on 127.0.0.1. Real --steps ready run (local://dm-791-r2-e2e-verdict.json): app ready passed once in 843 ms with the fake seeded as built-in claude via a real .cmd shim, quit exit 0, no protocol/TUI fake pid alive, isolated root removed, ok:true, run in a w/crlf checkout."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/e2e-agent-chat.test.mjs passes 17, 1 skipped (POSIX shim only, it.runIf). Windows .cmd shim matches SHIM_TARGET and resolves to fake-claude.js; cmd.exe auth status returns loggedIn true with Node prepended to the existing Path key. Verified by Main on the integrated CRLF checkout."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "fe66dd94c9ebcbc8987eb9e989848e77569b53a9",
+          "verification": "Fast-forwarded sprint/agent-gui-s1 41e441fa..fe66dd94 (reviewed candidate). Main on clean integrated HEAD with both scripts checked out w/crlf (the setting that failed attempt 1): vitest scripts/e2e-agent-chat.test.mjs 17 passed, 1 skipped, first run; node/web/fireguard tsc all exit 0. Worker evidence at fe66dd94: lint and build pass; deadcode fails on 235 inherited findings, script exports are outside ts-prune scope."
+        },
+        "notes": "Tested revision fe66dd94 = integrated revision fe66dd94. Attempt 1 (e7e17b62) was rejected after Main integration verification reproduced a CRLF load failure (shebang) that LF-only worker evidence and the first review missed; the sprint branch was rewound to 41e441fa before this attempt. Remaining P3: the harness test copies the SHIM_TARGET regex instead of importing resolveClaudeExecutable (recorded for DM-792 in cm_01m89j9zez5acq7xnrn3w199c4). Deadcode remains a sprint-gate failure, not waived.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -10972,12 +10994,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "On fe66dd94 with CRLF script files, after `npm run build`, `node scripts/e2e-agent-chat.mjs --out %TEMP%\\dm791-r2-e2e-1795618094 --steps ready` exited 0 with verdict.ok true (local://dm-791-r2-e2e-verdict.json, sha256 e996e46b…). The run used an isolated temp root (user-data, HOME/USERPROFILE/APPDATA/LOCALAPPDATA, CLAUDE_CONFIG_DIR, DARKMECHANICUS_HOME) and Electron home set to the isolated HOME through the wrapper. The fake was seeded as the claude-kind agent through upsert (connectedVia found) and reported signed_in through the cmd.exe .cmd shim. app ready passed once (the runner has no retries). No protocol or TUI fake pid was alive after quit, and the temp root was removed. The verdict is attached as a local artifact. No screenshot exists because no step failed."
+            "note": "InquisitorDM791 re-review on fe66dd94: built app launched with isolated profile/userData, HOME/APPDATA/config roots under one temp root, Electron home set via app.setPath before main loads (wrapperSource test test.mjs:165-175), DM_SESSION_TOKEN stripped, CDP on 127.0.0.1. Real --steps ready run (local://dm-791-r2-e2e-verdict.json): app ready passed once in 843 ms with the fake seeded as built-in claude via a real .cmd shim, quit exit 0, no protocol/TUI fake pid alive, isolated root removed, ok:true, run in a w/crlf checkout."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "`npx vitest run scripts/e2e-agent-chat.test.mjs` on the CRLF checkout of fe66dd94 (the configuration that failed to load on integration): 17 passed, 1 POSIX-only skipped. Covered: the Windows .cmd text is CRLF and matches the claudeExecutable SHIM_TARGET, resolving to fake-claude.js beside it; `cmd.exe /d /s /c \"<shim>\" auth status` prints {\"loggedIn\":true}, with Node first on the child Path; the POSIX shim; step deadlines; verdict shape; env isolation; wrapperSource ordering of setPath('home') before require; pid log parsing; ESRCH/EPERM liveness. local://dm-791-r2-vitest.txt"
+            "note": "scripts/e2e-agent-chat.test.mjs passes 17, 1 skipped (POSIX shim only, it.runIf). Windows .cmd shim matches SHIM_TARGET and resolves to fake-claude.js; cmd.exe auth status returns loggedIn true with Node prepended to the existing Path key. Verified by Main on the integrated CRLF checkout."
           }
         ],
         "notes": "Root cause of the rejection: the shebang plus CRLF line endings made the module unparseable. Attempt 1's worktree had LF working files, so its run never covered this. For the CRLF verification I did not create a throwaway worktree. In dm-791-r1 I deleted only the two script files and ran `git checkout --` on them; system core.autocrlf=true then wrote them CRLF (ls-files --eol shows w/crlf, and each log header records it). The tree was clean at fe66dd94 for every check. No extra worktree or node_modules junction was created, so none needed removal. The shared node_modules junction was not touched. The Electron log shows two Chromium 'GPU state invalid after WaitForGetOffsetInRange' errors in the same second as the quit; the app still exited 0. Known adjacent gaps (Forge resolver / resumeContextChat stored surface) are untouched."
@@ -11033,12 +11055,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T14:48:48.849Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
       "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
-      "updatedAt": "2026-11-25T14:48:48.849Z",
+      "updatedAt": "2026-11-25T14:52:20.802Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
