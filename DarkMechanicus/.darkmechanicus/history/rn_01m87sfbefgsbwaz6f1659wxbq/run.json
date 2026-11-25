@@ -135,8 +135,36 @@
     },
     {
       "createdAt": "2026-11-24T22:55:39.620Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T00:15:45.299Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skitariiProjectStandards.test.ts 'shares one get_project among 20 concurrent context events...': 1 run call for 20 events; 0 for a burst within 60 s; 1 after the window. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skitariiDmClient.test.ts 'an absolute lifetime': a child sending DM_WRITER_BUSY every second is SIGKILLed at exactly 30 s and settles timeout; an agent call without lifetime keeps DM_RUN_LIMITS renewal unchanged. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "skitariiProjectStandards.test.ts 'injects guidance under 10 minutes old when a refresh fails': 2-min-old guidance injected on process_failed; failure notice once older than 10 min. Passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "da3f7fd68a0067f984e231d463e2aad34b80f19c",
+          "verification": "Merged work/perf-DM-965 (8c282eb93d8b5482932c15fdd3aa96e69c159cb6) into sprint/performance-revamp-s1. On the integrated tree: 6 Skitarii extension test files, 149/149 passed in one run; npm run typecheck passed (node, web, fireguard); oxlint on the 5 changed files: exit 0."
+        },
+        "notes": "Reviewed the source diff: single-flight via a shared in-flight promise, a 60 s cache of successful reads (including the no-standards case), and a stale fallback under 10 min. The absolute lifetime timer is never refreshed by DM_WRITER_BUSY. Agent dm_call passes no options, so DM_RUN_LIMITS is unchanged and nothing is added to agent paths. Project authority still comes only from the pinned client. Known tradeoff: a saved standards change reaches a running chat up to 60 s later (planned).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -179,17 +207,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/main/terminals/skitariiProjectStandards.test.ts 'shares one get_project among 20 concurrent context events, and spawns none for a burst within 60 s': fake client resolving after 500 ms, 20 events -> run called once with ('get_project', {}, undefined, {lifetimeMs: 30000}) and 20 identical injections; a second burst at 59.999 s -> still 1 call; at 60 s -> exactly one refresh."
+            "note": "skitariiProjectStandards.test.ts 'shares one get_project among 20 concurrent context events...': 1 run call for 20 events; 0 for a burst within 60 s; 1 after the window. Passed on the integrated tree."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/terminals/skitariiDmClient.test.ts 'the DM client run: an absolute lifetime': fake child sent DM_WRITER_BUSY every 1 s; at 29.999 s not killed, at 30 s kill('SIGKILL') and settles {source:'client', code:'timeout'}. A parallel agent run without lifetime keeps renewing past 120 s and is killed only 60 s after contention stops (DM_RUN_LIMITS unchanged)."
+            "note": "skitariiDmClient.test.ts 'an absolute lifetime': a child sending DM_WRITER_BUSY every second is SIGKILLed at exactly 30 s and settles timeout; an agent call without lifetime keeps DM_RUN_LIMITS renewal unchanged. Passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/terminals/skitariiProjectStandards.test.ts 'injects guidance under 10 minutes old when a refresh fails...': good read, then at 2 min a refresh returns process_failed -> the cached guidance is injected (old custom message replaced), not the failure notice; once the read is 10 min old a failing refresh injects the failure notice."
+            "note": "skitariiProjectStandards.test.ts 'injects guidance under 10 minutes old when a refresh fails': 2-min-old guidance injected on process_failed; failure notice once older than 10 min. Passed."
           }
         ],
         "notes": "Decisions recorded in ticket comment cm_01m87ys631sg8pv5nkbjw2xt11. The existing harness test for save delivery now advances the extension's Date.now past the 60 s cache window between saves (the cache intentionally delays visibility of a standards save in a running chat by up to 60 s; revision notices still flow to claims). The single-flight and cache are per chat (per attachProjectStandards); world launches do not attach standards today, unchanged. Observed during this attempt: this very chat repeatedly received the 'could not read the current Delivery Standards' notice and DM calls returned 'busy' on the live store, the symptom this ticket addresses."
@@ -216,12 +244,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-24T23:41:40.060Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:26cbb714abfb40e563282a23e83319509021712a9e5ca9b27bcbc19419d5dd8c",
       "ticketId": "tk_01m87qzajrx7txrxedvbjt17g8",
-      "updatedAt": "2026-11-24T23:41:40.060Z",
+      "updatedAt": "2026-11-25T00:15:45.299Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -453,7 +481,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T00:00:39.175Z",
+      "updatedAt": "2026-11-25T00:15:33.802Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -482,7 +510,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T00:01:09.328Z",
+      "updatedAt": "2026-11-25T00:11:27.389Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
