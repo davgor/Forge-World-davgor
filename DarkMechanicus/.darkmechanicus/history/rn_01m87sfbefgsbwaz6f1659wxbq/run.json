@@ -625,7 +625,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-25T01:50:34.844Z",
+      "updatedAt": "2026-11-25T03:42:05.087Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -654,7 +654,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:351b77da27bf74f3a1011fcc6d68c84dcd9e29ddc2a906d2411656743e4c56e4",
       "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz",
-      "updatedAt": "2026-11-25T01:59:59.786Z",
+      "updatedAt": "2026-11-25T03:10:30.384Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -683,7 +683,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T01:48:55.812Z",
+      "updatedAt": "2026-11-25T03:34:33.501Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -698,21 +698,126 @@
       "createdAt": "2026-11-24T23:57:33.277Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run on merged tree a406adc1: part of 13 files / 427 tests passed (single run, no rerun)",
+            "name": "finalizer.test.ts + finalizer.edges.test.ts + finalizer.kanban.test.ts + dbFlush.test.ts + attachmentFiles.test.ts + migrations.test.ts (named ticket tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/core: 6485 passed, 1 failure (outbox row-shape test lacking the new column), fixed in 66e4a3e9 and re-run green; src/main + src/mcp: 4212 passed, 55 skipped",
+            "name": "src/core regression (targeted to touched modules)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) on merged tree",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node; npx oxlint on all 11 changed source/test files passed",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (new exports: attachmentBytesToWrite, sha256Of, FlushMode; all used)",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "finalizer.test.ts 'fault injection at every write boundary': 15 boundaries (staged write, fsync and verify of snapshot, intent, state and pointer; each rename) keep the last-good pointer and R1 snapshot, leave the entry pending (attempts 1) with no temps, and a retry yields files byte-identical to a reference. Also 'failures at the commit, after staging' (commit statement fails after renames: files restored; hook fails at commit: nothing renamed) and finalizer.edges read-back tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "finalizer.test.ts 'holds the write lock only to rename and record': a recording Db wrapper plus memoryFs with 200 ms fsync. All 4 fsyncs happen before the last BEGIN; write spans contain only renames and tracked-file reads (no writeFile, fsync or temp read-back); renames are snapshot, intent, state, pointer last; every write hold < 200 ms and the total is under fsyncs x 200 ms."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "finalizer.test.ts 'backoff': a failure at T gives next_attempt_at T+15 s; a scheduled flush at T+5 s skips it; an explicit flush retries and clears it. Delays are 15,30,60,120,240,300,300 s; later same-epic entries are held back. dbFlush.test.ts covers db mode. comments.test.ts: flushPortableState retries an entry still in backoff. migrations.test.ts 'v30 keeps every pending outbox entry': v29 with 3 pending entries migrates to 30, all pending, next_attempt_at null."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "harness not yet integrated; orchestrator measures at integration (`git log sprint/performance-revamp-s1 --grep DM-959` is empty at 1c920577)."
+          }
+        ],
+        "notes": "Tested revision: 3fdd01fa (work/perf-DM-964, contains sprint head 1c920577 and d25279cd). Deviation from the proposed design: card attachment pruning (file removals) moved into the commit transaction as ordered remove changes, which are cheap and must precede card.json. A change committed between stage and commit is not counted as a failure (no attempts increment, no backoff); it holds back only later entries of the same entity for that pass. Behaviour change visible to callers: after a failure, the flush that follows the next mutation leaves the entry for up to 5 min. An explicit Flush or flush_portable_state retries at once. Two workspace tests (reconcileFingerprint, comments) were adapted: the injected fault moved from writeFile to rename (writeFile now hits the staged temp), and the clock advances past backoff. Hold-time test uses a test-local recording Db wrapper and a memoryFs with a 200 ms fsync (cross-ticket decision 1). database.ts is untouched. Temps live under local/ (never tracked or reconciled), so a crash leaves at most inert files under local/staging/; they are not swept automatically.\nDiscoveries:\n- title: Sweep stale finalizer temp files under local/staging/\n  reason: A process killed between staging and its finally-block cleanup leaves <entry>-<n>-<name>.tmp-<pid> files in local/staging/ (src/core/repo/finalizer.ts stageChanges). They are machine-local and inert, but nothing removes them on later flushes.\n  ticket: DM-964"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zwjpx2f0xybj7hztv32tw",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "finalizer stage/commit split",
+            "location": "src/core/repo/finalizer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "schema v30 migration",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-964",
+        "changedFiles": [
+          "src/core/db/migrations.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/repo/finalizer.ts",
+          "src/core/repo/attachmentFiles.ts",
+          "src/core/workspace.ts",
+          "src/core/repo/finalizer.test.ts",
+          "src/core/repo/finalizer.edges.test.ts",
+          "src/core/repo/dbFlush.test.ts",
+          "src/core/services/outbox.test.ts",
+          "src/core/workspace.reconcileFingerprint.test.ts",
+          "src/core/commands/comments.test.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "dfa205f71181174a3f71cc63e85b1cd499d82046",
+          "e45d2195a81061f3588fbf133a68f9e3e16d4a75",
+          "66e4a3e9d4cf1da81e514d1f0ee07f0cda978b9c",
+          "5a6534f6d5044cb0ef6a5535dad16a3446445b2f",
+          "a406adc119a124b98d8689dd1c1402173abf957a",
+          "3fdd01fa8712eb9e9fa4b5d7653d9278399f9cec"
+        ],
+        "summary": "Repo-mode outbox entries are now exported in two steps. Stage, outside the write lock: the export runs in a read transaction (a snapshot save is previewed in BEGIN IMMEDIATE and rolled back, with no file I/O but tracked-file reads) and collects ordered file changes; the temps are written under local/staging/, fsynced and read back. Commit, in one short BEGIN IMMEDIATE: the export runs again at the same frozen time, re-checking that the entry still waits, the transfer hold and the unimported-hash/export-intent rules. It must collect an identical change list; then the temps are renamed in today's order (snapshot, intent, state, pointer last), the export is recorded and the entry completed. If the changes differ, the temps are dropped and the entry stays pending for the next flush. A failed commit puts the replaced tracked files back. Backoff: schema v30 adds outbox.next_attempt_at, set on failure to now + min(15 s x 2^(n-1), 5 min) and cleared on success. Workspace.safeFlush passes 'scheduled', which skips an entry until its time; flush_portable_state, desktop Flush and every other flush caller keep the 'explicit' default and ignore backoff. Storage status still reads last_error. No new error code, capability, argument, lock or wait. Branch merged with sprint head 1c920577 (contains d25279cd)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T03:43:23.353Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T01:52:16.603Z",
+      "updatedAt": "2026-11-25T03:43:23.353Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
