@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-968 worker: what the docs say where the code differs from ticket text**\n\n- **The desktop's explicit Reconcile is git-targeted, not full.** `Workspace.reconcile()` passes `{ full: true }`, so CLI/MCP `reconcile_repository` reads everything. The desktop routes `reconcileRepository` (the Reconcile button and Forge `validateSource`) to the sync lane in `explicit` mode. `syncLaneCore.reconcileOnLane` calls `reconcileRepository(..., reconcileGate(..., false))` with no `{ full }`, so it is ungated but targeted. Comments in `workspaceClient.ts`, `syncLaneCore.ts` and `workspaceOwnerRuntime.test.ts` call it \"ungated and full\". Because the code wins, the docs describe it as targeted, and the ADR records it as a consequence. Reported as a discovery.\n- **Postgres call sites:** the ADR keeps the plan's 866 sites in 112 files as the plan's count. It adds a narrower recount on the integrated branch: 488 `get/all/run/exec/tx` calls on database receivers, in 93 non-test files.\n- **Report:** integrated-branch cells and the Integrated branch run section are left empty for the acceptance node. The per-ticket table copies only committed JSONL rows.",
+  "createdAt": "2026-11-25T12:48:33.188Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m89c0ad4da9vks2fzn09a4sx",
+  "ticketId": "tk_01m87qzajr4dgfxestxg7dbrpv"
+}

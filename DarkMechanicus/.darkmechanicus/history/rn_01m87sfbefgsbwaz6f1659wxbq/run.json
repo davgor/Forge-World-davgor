@@ -2275,21 +2275,106 @@
       "createdAt": "2026-11-25T12:21:06.570Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Documentation-only ticket; left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Every described behaviour was checked against src on 05434baa: gitChanges.ts, reconcileScope.ts, recordGuard.ts, reconcilePreparation.ts, importer.ts (reconcileOutsideLock, applyRecord, finishReconcile, unchangedResult), finalizer.ts (exportEntry, recordFailure, releaseBackoff, sweepOrphanedStaging), workspacePool.ts, syncLane*.ts, forgeService.prepareMember, ForgeOpen.tsx, storage.ts, projectStandards.ts, database.ts. After the merge with c047542c (unexporting only), every cited symbol still exists in src (rg). No code touched, so no oxlint.",
+            "name": "docs read against merged code (test case 1)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/architecture.md (commit 2b2e0a80): the Reconcile / import bullet (3 phases, consistency contract), Git-targeted reconcile (fallbacks, marker, cap, recheck), Finalizer (staging, commit, restore, re-stage, backoff), Desktop sync lane (coalescing, owner protection), and Desktop 'Forge World members render from the local database'. All are matched to the merged code. One divergence is documented as built: the desktop's explicit Reconcile on the lane is targeted."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/decisions/0007-targeted-reconcile.md (commit 29b0479f): Context (2026-11-24 measurements and DM-959 baseline), Decision, Alternatives (Postgres: no measured SQLite limit, 866 sites in 112 files per the plan plus a 488-in-93 recount, a server per machine, fencing to re-prove; same-thread async: reads still queue and no consistent snapshot), Consequences."
+          }
+        ],
+        "notes": "Docs only; no tests, build or code changes. DM-959 is integrated on the sprint branch (b7e91ec1); this ticket has no harness criterion. Integrated-branch report cells are left empty for the acceptance node, and nothing was estimated. The architecture doc now describes the DM-963 sync-lane line and the DM-964 Flush/Finalizer lines once; step 6 points to the Finalizer. The orchestrator note 'explicit reconcile is full' holds for the CLI/MCP path only. Decision comment: cm_01m89c0ad4da9vks2fzn.\n\nDiscoveries:\n- title: Make the desktop's explicit Reconcile on the sync lane a full read, or correct its comments\n  reason: syncLaneCore.reconcileOnLane calls reconcileRepository(deps, reconcileGate(..., mode !== 'explicit')) with no { full: true }, so the desktop Reconcile button and Forge validateSource run a git-targeted reconcile. workspaceClient.ts:43, syncLaneCore.ts:83 and workspaceOwnerRuntime.test.ts:215 say 'ungated and full', and Workspace.reconcile() (CLI/MCP) does pass full. A person's Reconcile no longer re-reads records git cannot see changed (for example a change and revert that raced the status read), and Forge validation before a conversion is narrower than intended.\n  ticket: DM-968\n- title: Test the 250 ms reconcile/finalizer hold target at integration\n  reason: Per-ticket rows on a shared host show DM-964's d33e5076 explicit unchanged reconcile holding 115.8 ms and DM-963's f27dadd2 lane holding up to 1,347 ms before DM-962. Only the c0c1ed75 rows show every hold under 60 ms. The integrated run is the only evidence for s3.\n  ticket: DM-968"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89ae2care5v6z7t4tthkpqx",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Architecture: targeted lock-light sync",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Decision 0007: targeted reconcile, Postgres rejected",
+            "location": "docs/decisions/0007-targeted-reconcile.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Report: integrated-branch columns and per-ticket summary",
+            "location": "docs/reports/performance-revamp.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-968",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/decisions/0007-targeted-reconcile.md",
+          "docs/reports/performance-revamp.md"
+        ],
+        "commits": [
+          "2b2e0a80b1cda2b9e52011319b4ef399c554b339",
+          "29b0479ff9604e7cf9fcb40657614874137d662b",
+          "b8466e9d7fb448b840338d466998c970ef3dd6a2",
+          "05434baa305afdd7d90883808a1a07281795dea6"
+        ],
+        "summary": "DM-968 documents what the integrated sprint branch does, read from the merged code (sprint head c047542c, merged at 05434baa). The docs describe that code, not the ticket text. (1) docs/architecture.md: Storage decision gains lock-hold expectations (read snapshots are deferred BEGIN; the 250 ms target is a test, not a lock), the Db hold observer (onTransaction/tagTransactions), the 1 s slow-op log, the depth-0 guardTransactions fence, and a link to 0007. Command-layer step 6 Flush is shortened and points to the Finalizer. Reconcile/import is rewritten as prepare in a read snapshot, then a no-op check (no write transaction, ReconcileGate.stale), then one short transaction per record (recordGuard stamps, unchangedUnder, at most OUTSIDE_PREPARES=2 re-prepares outside the lock, one closing transaction and one repository.reconciled event). It states the all-old-or-all-new contract. The fingerprint bullet is corrected: the second check is now in the no-op read snapshot. A new Git-targeted reconcile bullet covers the porcelain v2 status and the diff only when HEAD moved, path mapping, recheck, all 12 fallbacks, the three marker keys, the 5,000-path cap, IMPORTER_VERSION=1, and who reads everything. The Finalizer is rewritten: staging, check-only commit, in-lock restore, MAX_RESTAGES=2, orphan temp sweep, and backoff (15 s doubling to 5 min, explicit flush ignores it, releaseBackoff). The sync lane is merged from DM-963's line into one description (worker thread, modes, coalescing, OWNER_LIMIT 2 / PROCESS_LIMIT 3, PROTECTED_MS 60 s). Profile and Kanban 'same reconcile transaction' wording is fixed. New Desktop bullets cover the Forge cached view with the Syncing badge (DM-967), the storage-status cache (DM-966) and the one-pass epic open, listEvents ticketId and stamped identity (DM-969). A Skitarii bullet covers the get_project single-flight, 60 s cache, 10 min stale fallback and 30 s lifetime (DM-965). (2) New docs/decisions/0007-targeted-reconcile.md: context with the 2026-11-24 intent measurements and the DM-959 baseline, the decision, rejected alternatives (Postgres port, same-thread async reconcile, cache-only), and consequences. The consequences cite measured direction from committed rows, the per-record visibility, the fallbacks, the three recorded risks (wall-clock anchor, change and revert racing the status read, up to three processes) and the desktop explicit-Reconcile finding. (3) docs/reports/performance-revamp.md: Integrated-branch columns are added to the fixture, changed-reconcile and 12-agent tables (the other tables already had them). An empty 'Integrated branch run' section is added for the acceptance node, with s1 to s4 slots. A per-ticket harness table copies only committed JSONL rows (dm964, DM-963 at3, dm962, dm961, the sync-lane probe). No number was invented. Code-versus-text finding: the desktop's explicit Reconcile on the sync lane is git-targeted, not full (see notes)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T12:49:10.442Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6d60c905fcfee60f2e13496b3c38a0c85ebb964cff3dde89846bcb39b4de12a2",
       "ticketId": "tk_01m87qzajr4dgfxestxg7dbrpv",
-      "updatedAt": "2026-11-25T12:21:17.555Z",
+      "updatedAt": "2026-11-25T12:49:10.442Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "low",
