@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator decision (DM-960 → DM-961 contract): import marker covers uncommitted and reverted changes**\n\nProblem the worker raised: commit + importer version alone misses a record file that was dirty at the last import and later reverted (`git checkout -- f`, stash). Then diff(marker, HEAD) is empty and status is clean, but the DB holds the reverted content.\n\nDecision:\n1. A third meta key, `reconcileDirtyPaths`: the JSON list of record paths, relative to `.darkmechanicus/`, that the last import's status reported. `trackedChanges` takes it as `dirtyAtImport` and re-targets those paths. A missing or invalid value → full (`no_marker`). Over a documented cap, DM-961 stores null, which forces full.\n2. `trackedChanges` also takes an optional `recheck` set of record ids, merged into a targeted result and ignored for a full one. DM-961 computes it from the database: records whose sync_state changed by export since the last import (covers an export written after the import and reverted before the next reconcile), plus stored conflicts and rejections.\n3. Rejected alternative: write the marker only when status was clean at import. Every DM export leaves files dirty until they are committed, so Forge members would almost always fall back to a full scan.\n\nDM-961 writes all three keys in the same transaction as the apply, and only after a committed apply.",
+  "createdAt": "2026-11-25T01:18:55.681Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m884hjp1vqqy1x9b08andx83",
+  "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz"
+}
