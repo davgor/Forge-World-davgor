@@ -2005,8 +2005,36 @@
     },
     {
       "createdAt": "2026-11-25T05:49:42.756Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T06:25:07.920Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "LearningsPanel.test.tsx and App.learnings.test.tsx: applicability, immutable source run/sprint/card/attempt, evidence ids, lifecycle and both replacement links; links from authoritative source ids with plain-id fallback. Applied integration provenance deferred to post-approval tickets per ticket text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "LearningsPanel.test.tsx: reason required, expectedRevision sent, refresh after success, stale revision keeps draft with Reload."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Routing/selection/chooseView tests, loading/error/empty/event-refresh tests; orchestrator on merge 7559a071: 63 renderer/app/home/mcp/authz files 815/815, typecheck, whole-tree lint, deadcode pass; real isolated Electron smoke screenshot im_01m88nw6jhbvhqcyg4y10tynps inspected."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "7559a071526e5886f73e4a576ad80929883bf6db",
+          "verification": "Orchestrator on merge 7559a071: vitest learnings, App.learnings, app, home, mcp roles, authz 815/815; npm run typecheck exit 0; whole-tree lint exit 0; deadcode clean; screenshot inspected. Tested revision d0c4731842564de58751cc54cc276ef1e5924350."
+        },
+        "notes": "Reviewed d0c47318: Knowledge -> Learnings view (list with Active/Retired/All filter and search, detail with rule/check/applicability/lifecycle/revision/replacement links/history), persisted selection route, source links resolved only from stored source ids with plain-id fallback, retire/replace with reason + expectedRevision and stale-revision draft retention, refresh on existing workspace events. Orchestrator opened attachment im_01m88nw6jhbvhqcyg4y10tynps (1440x900): real built app, Knowledge > Learnings, five active learnings, detail of a replacement learning with Replaces link, Replace/Retire actions, source run/sprint/card/attempt ids and evidence. Integration/commit provenance (LearningView.integration) does not exist until the approval tickets (DM-949/DM-956); the ticket defers it to after approval closure, so it is not invented here. Carried forward: retire/replace emit no app event (other windows refresh late).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "attachments": [
           {
@@ -2066,17 +2094,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Detail shows full applicability (roles/events/paths), immutable source run/sprint/card/attempt + evidence ids, lifecycle, revision and replacement links both ways for active and retired learnings; links resolve from source ids via getRun/getKanbanCard (LearningsPanel.test 'links the source run...', 'opens cited ordinary evidence...', 'shows plain ids...', 'links a retired learning to its successor and back'; App.learnings.test 'opens the source run's epic, never the epic on screen', 'opens a cited attempt at its ticket's Activity', 'opens the source card on the board'). Caveat: integration/commit provenance not shown because LearningView.integration does not exist on this base (orchestrator decision: do not invent)."
+            "note": "LearningsPanel.test.tsx and App.learnings.test.tsx: applicability, immutable source run/sprint/card/attempt, evidence ids, lifecycle and both replacement links; links from authoritative source ids with plain-id fallback. Applied integration provenance deferred to post-approval tickets per ticket text."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Retire/replace require a non-empty trimmed reason, send expectedRevision; replace keeps evidence/source (server) and opens the successor; list+detail refresh after success; conflict keeps the draft with stale-revision message and Reload (LearningsPanel.test 'Retiring and replacing', 'Stale revisions and refused changes')."
+            "note": "LearningsPanel.test.tsx: reason required, expectedRevision sent, refresh after success, stale revision keeps draft with Reload."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Persisted route tests (selection.test DM-946 block, chooseView.test DM-946 block, App.learnings.test persist/restore/back), loading/error/empty and refresh-token tests (LearningsPanel.test), event refresh via kanban.approved (App.learnings.test); typecheck x3, changed-file lint, deadcode pass; real isolated Electron smoke reached populated Learnings, screenshot im_01m88nw6jhbvhqcyg4y10tynps."
+            "note": "Routing/selection/chooseView tests, loading/error/empty/event-refresh tests; orchestrator on merge 7559a071: 63 renderer/app/home/mcp/authz files 815/815, typecheck, whole-tree lint, deadcode pass; real isolated Electron smoke screenshot im_01m88nw6jhbvhqcyg4y10tynps inspected."
           }
         ],
         "notes": "Implemented from current source (fresh copy; no DM-731 commits/TEMP dm731-proof existed). Delivery Standards: claim pinned to revision 4; revision 5 notices received and followed only as pacing guidance.\n\nDesign: Selection.learnings/learningId persisted in dm.selection (validated by isSelection, kept by resolveSelection only for initialized available non-forge-world folders); chooseView kind 'learnings'; shellActions.selectLearnings; Knowledge card 'Learnings' button -> route. Source links resolve only from the learning's own source ids: getRun({runId: source.runId}) gives the epic (never the current selection) and sprint ordinal; getKanbanCard({cardId: source.cardId}) gives the card key/title and card attempt number; evidence sourceIds starting at_/rk_/rp_ resolve against the source run (attempt -> openTicket landing on that attempt, row check/report -> source epic). Missing run/card -> plain ids. Retire/replace send expectedRevision and a trimmed required reason; CommandError code 'conflict' keeps the draft and shows a stale-revision message with 'Reload learning'; success reloads list+detail (replace opens the successor). Refresh: learningsToken = kanban token + folder token from the existing event feed (kanban.* approvals publish learnings; repository.reconciled imports them).\n\nIntegration provenance (LearningView.integration / Card.summary.integration) does not exist on this base: not invented, no hook added, so 'commit provenance' part of c1 is not shown (only immutable source run/sprint/card/attempt + evidence ids).\n\nSmoke: script C:/Users/davgo/AppData/Local/Temp/dm946-smoke/smoke.mjs (not committed; reuses scripts/first-prompt-smoke.mjs launch/CDP pattern). TEMP git repo initialized via real openWorkspace.initializeRepository; 5 portable learnings/records/*.json written and imported by the real core workspace (listLearnings returned them; seed reconcile reported imported:0 because the open itself had already imported them [INFERENCE]); then real replaceLearning retired one and created a successor. Built app (electron-vite build) launched with isolated HOME/USERPROFILE/APPDATA/userData/DARKMECHANICUS_HOME, DM_SESSION_TOKEN/DM_DESKTOP_PIPE stripped, no agents/auth. Navigated by real DOM clicks: Epics tab -> Knowledge card 'Learnings' -> clicked the replacement learning. Persisted selection observed: {learnings:true, learningId:lr_01m88nv6...}. Temp project dir removed afterwards.\n\nDiscoveries:\n- title: Learning retire/replace emit no workspace event\n  reason: src/core/services/learnings.ts retireLearning/replaceLearning append learning_events and enqueue outbox but call no appendEvent, so another window/desktop of the same folder only refreshes Learnings on the next kanban/reconcile event, focus-independent. A learning.* event (routed to a learnings token) would make cross-window refresh exact.\n  ticket: DM-946\n"
@@ -2137,12 +2165,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T06:22:50.946Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3bc69193b993a1d4fb760f2deb1a37d7a81d0f6d30d089b04a43876957ce15c5",
       "ticketId": "tk_01m877whh3a880e09cm25x8mpa",
-      "updatedAt": "2026-11-25T06:22:50.946Z",
+      "updatedAt": "2026-11-25T06:25:07.920Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",

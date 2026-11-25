@@ -1237,23 +1237,183 @@
     },
     {
       "createdAt": "2026-11-25T05:00:15.176Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T06:27:53.611Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "importer.targeted.test.ts equivalence: after every step of 5 deterministic seeds x 50 random changes (committed and uncommitted, invalid file, reverted export), the targeted DB equals the full DB on sync_state, epics, plan revisions, runs, attempts, comments, cards/events, profiles, observations and the reconcile result (except the `unchanged` list). Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Counting-FsAdapter tests in importer.targeted.test.ts: zero record bodies read with nothing changed; one committed card edit reads only that card's folder; one epic commit reads only that epic plus the re-checked rejected file. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl: built CLI list_kanban_cards on the 10,000 fixture, p95 343 ms with the gate on and 426 ms with the gate forced to miss (targeted, committed fixture), against a baseline p95 of 1,454.7 ms. Under 2 s."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "importer.targeted.test.ts: a stored epic conflict clears once its file is fixed, without reading the other epics; a rejected card is re-read every reconcile until fixed, then imported. Passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "043920629aade9df1aa007e7a23154c6ac410471",
+          "verification": "Fetched origin/main (4d3486bb, already contained). Merged work/perf-DM-961 (head e6e7a6be70315bb89bdb0ddd4f2129e2d267e666) into sprint/performance-revamp-s1 at 04392062. On the integrated tree: importer.targeted.test.ts (seeded equivalence 5 seeds x 50 steps, counting FsAdapter, fallback, conflict and rejection re-checks), reconcileScope, gitChanges, git, meta, workspace.reconcileFingerprint, workspace, storage and storageMigration tests: 9 files, 243/243 passed in one run. npm run typecheck exit 0. deadcode still lists type-only exports (orchestrator integration fix, recorded in cm_01m88kzv0fh12z8s44zr2n029b)."
+        },
+        "notes": "Reviewed reconcileScope.ts. Order: the DM-957 gate first, then one statusPaths, ancestry and diff only when HEAD moved, then trackedChanges with recheck. recheck = sync_state conflicts plus outbox rows done since last_reconcile_at; deleting an epic or card since the last reconcile forces full; the marker is written inside the apply tx and deleted when git can't report. Explicit reconcile passes {full:true}; no agent input changed. Risks recorded: wall-clock anchor for exported-since, and a change+revert racing the status read; both are concurrent-edit races, and sequential cases are covered by the equivalence test. DM-962 must keep a persisted anchor for last_reconcile_at (its brief says so). Discovery for the retro: the harness seedProject never commits, so the harness never exercises the targeted path. DM-966 recordStatus refresh not done (optional).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "14/14 passed on the merged tree (sprint b7e91ec1 is already in HEAD e6e7a6be).",
+            "name": "importer.targeted.test.ts (equivalence 5 seeds x 50 steps, counting FsAdapter, fallback, conflict/rejection recheck, reverted export, marker)",
+            "status": "passed"
+          },
+          {
+            "detail": "6/6: recheck from the DB, marker write/cap/delete, unsettled path mapping, full fallbacks.",
+            "name": "reconcileScope.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/core/repo + src/core/workspace* + epicConflict + kanban: 1477 passed (one failure in a child-process git fake was fixed in 7a313649, and that file then passed 20/20). src/core/commands + src/cli/main + src/mcp: 1149 passed. Final merged run of 10 targeted files: 259 passed.",
+            "name": "affected suites",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) exit 0 on HEAD e6e7a6be.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on every changed .ts file: 0 errors. The whole-tree lint is left to the acceptance node.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. trackedChanges, readReconcileMarker and RECONCILE_DIRTY_PATHS_LIMIT now have a production caller in reconcileScope.ts.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "npm run build was run once locally to produce out/main/cli.js for c3. The full build gate is left to the acceptance node.",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl, 10 calls per row: committed fixture with the gate on, p50/p95 320/343 ms; gate cleared before every call so the targeted reconcile runs, p50/p95 405/426 ms; harness fixture (unborn HEAD) with the gate on, p95 312 ms; unborn HEAD with the gate missed falls back to a full read, p50 2019 ms. Baseline: 237.8/1454.7 ms.",
+            "name": "c3 built CLI list_kanban_cards, 10,000-ticket fixture",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "importer.targeted.test.ts equivalence: after every step of 5 deterministic seeds x 50 random changes (committed and uncommitted, invalid file, reverted export), the targeted DB equals the full DB on sync_state, epics, plan revisions, runs, attempts, comments, cards/events, profiles, observations and the reconcile result (except the `unchanged` list). Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Counting-FsAdapter tests in importer.targeted.test.ts: zero record bodies read with nothing changed; one committed card edit reads only that card's folder; one epic commit reads only that epic plus the re-checked rejected file. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl: built CLI list_kanban_cards on the 10,000 fixture, p95 343 ms with the gate on and 426 ms with the gate forced to miss (targeted, committed fixture), against a baseline p95 of 1,454.7 ms. Under 2 s."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "importer.targeted.test.ts: a stored epic conflict clears once its file is fixed, without reading the other epics; a rejected card is re-read every reconcile until fixed, then imported. Passed."
+          }
+        ],
+        "notes": "Tested revision: e6e7a6be on work/perf-DM-961, which already contains sprint b7e91ec1 (DM-959); the merge was a no-op. Design: rejected and unsettled record paths are stored in reconcile_dirty_paths (no new meta key). An unmappable rejected path, such as a broken whole folder, forces full reads until it is fixed. Details are in ticket comment cm_01m88nsr75k1h1dfn4nc... Risks: (1) 'exported since the last reconcile' compares outbox.done_at >= last_reconcile_at, so it trusts the wall clock; a clock stepping backwards between a reconcile and an export that is then reverted could miss one re-read. (2) A record file changed and reverted inside the instant between git status and the file read is not re-targeted. Both are concurrent-edit races; sequential use is covered by the equivalence test. (3) On an unborn HEAD (the harness fixture is never committed), every gate miss falls back to a full read (about 2 s on 10,000 tickets); committed Forge members get the targeted path. DM-966's recordStatus cache is not refreshed from the reconcile's status; I left it as it is. importer.targeted.test.ts runs about 40 s and starts many git processes, so it is in the GIT_HEAVY vitest group. No timeouts were raised. The full Electron revamp matrix was not run; c3 was measured with a targeted script against the same fixture and CLI entry.\nDiscoveries:\n- title: Commit the revamp harness fixture so it measures the git-targeted reconcile\n  reason: scripts/spike/forge-performance-fixture.ts seedProject runs git init but never commits, so HEAD is unborn. Every gate miss on that fixture is a full read (unborn_head), p50 2019 ms on 10,000 tickets, while a committed copy takes 405 ms. Rows: docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl.\n  ticket: DM-961"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88h6ty8pfx9tewfxjb0fyd6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "reconcile scope and marker",
+            "location": "src/core/repo/reconcileScope.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "targeted reconcile tests",
+            "location": "src/core/repo/importer.targeted.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "c3 CLI rows",
+            "location": "docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-961",
+        "changedFiles": [
+          "docs/reports/forge-performance-data/dm961-cli-list-kanban-cards.jsonl",
+          "src/core/meta.ts",
+          "src/core/repo/branchEpics.test.ts",
+          "src/core/repo/git.test.ts",
+          "src/core/repo/git.ts",
+          "src/core/repo/importer.targeted.test.ts",
+          "src/core/repo/importer.ts",
+          "src/core/repo/kanbanImport.ts",
+          "src/core/repo/observationImport.ts",
+          "src/core/repo/profileImport.ts",
+          "src/core/repo/reconcileScope.test.ts",
+          "src/core/repo/reconcileScope.ts",
+          "src/core/repo/types.ts",
+          "src/core/workspace.storageMigration.test.ts",
+          "src/core/workspace.ts",
+          "src/test/repoEnv.ts",
+          "src/test/targetedReconcileWorld.ts",
+          "src/test/workspaceHarness.ts",
+          "vitest.config.ts"
+        ],
+        "commits": [
+          "042ae383fed33fb2b5c4d222e7234de5c0cb2107",
+          "ed57c6ba1d623806affbcca1518cfc4c8234e587",
+          "7a313649578d1ad25af5ad34474620f158fd5472",
+          "5113d694a8eedc12508ad64307e23772a45105db",
+          "e6e7a6be70315bb89bdb0ddd4f2129e2d267e666"
+        ],
+        "summary": "DM-961: an automatic reconcile (CLI/MCP/desktop open and heartbeat) now reads only the records that git reports as changed. The DM-957 fingerprint gate stays the first fast path; the targeted read runs when the gate misses. New src/core/repo/reconcileScope.ts: reconcileScope() calls statusPaths() once, then isAncestorSync() and diffPaths() only when HEAD has moved, and passes recheck from the DB to trackedChanges(). The recheck covers stored conflicts (epic, run, comment, profile, kanban_card and kanban_event) and outbox rows done since last_reconcile_at, which covers a reverted export. An epic.deleted or kanban.deleted event since the last reconcile forces a full read (record_deleted). The prepare() path runs the existing per-record functions with a filter: scanRepository, scanKanban and scanProfiles still list and bound their folders and filter to the targeted ids; observation folders are read for targeted epics plus the project level; recovered-attachments/ is read when git reports it or a row is missing bytes. Inside the apply transaction, writeReconcileMarker() writes reconcile_base_commit (the status head), reconcile_importer_version and reconcile_dirty_paths. The dirty-paths list holds the status paths plus the records left unsettled (rejected, in conflict, or waiting on another record). Over the 5000 cap no list is stored. Without a status the marker is deleted. A reconcile that throws leaves the old marker. Explicit Workspace.reconcile() (reconcile_repository, desktop Reconcile, Forge validateSource) passes the internal { full: true }. No agent-facing input changed and the result shape is unchanged; in targeted mode `unchanged` lists only the records that were read. GitAdapter.diffPaths and statusPaths are now synchronous, and isAncestorSync was added: reconcile runs inside synchronous opens and transactions. The adapter caches the work-tree prefix. Equivalence/counter/fallback tests are in src/core/repo/importer.targeted.test.ts, run against a real temporary git repo (it is listed in GIT_HEAVY)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T06:24:39.418Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3bb9de10da7c4f6e112907dc24bb999001d4851da46cad6f6971bf75d78dc100",
       "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx",
-      "updatedAt": "2026-11-25T05:28:48.410Z",
+      "updatedAt": "2026-11-25T06:27:53.611Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1282,7 +1442,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
       "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
-      "updatedAt": "2026-11-25T05:40:22.541Z",
+      "updatedAt": "2026-11-25T06:25:03.025Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -1311,7 +1471,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T05:36:47.810Z",
+      "updatedAt": "2026-11-25T05:53:25.715Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1319,6 +1479,35 @@
         "label": "OMP task subagent (DM-964) attempt 3",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Rework after rejection (4 review findings). Recommended model/effort by match_capabilities; last try under retryLimit 3, so a fresh worker gets the full review and the previous branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T06:28:17.442Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88p81d23pjscd4mbqc4zpnf",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:25d5c96fb6552dd35466ad68044a95e526521a9bd115036534949216c2fd284c",
+      "ticketId": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
+      "updatedAt": "2026-11-25T06:28:32.582Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "high",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-962)",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; high effort for a deep, large ticket). 3600 s lease because store busy contention delays heartbeats.",
         "sessionId": null
       }
     }
