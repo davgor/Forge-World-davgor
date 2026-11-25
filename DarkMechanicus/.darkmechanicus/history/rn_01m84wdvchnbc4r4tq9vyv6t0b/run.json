@@ -9767,21 +9767,178 @@
       "createdAt": "2026-11-25T08:46:43.877Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Tested SHA fa41da6e, clean tree, --maxWorkers=2, every operation bounded at 180s, no timeout raised and no skip added. terminalSessions+chatRecords: 53/53 in 2.88s. agentChatSessions.test.ts in the approved exhaustive disjoint name partitions: ^claude 29 (105.28s), ^omp 29 (105.00s), ^(?!claude|omp) 21 (40.56s). 29+29+21 = 79, the full manifest. 132 distinct scenarios in total. See local://dm780-r7-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "local://dm780-r7-vitest-terminal-records.txt EXIT=127 'node: command not found'. A POSIX PATH export did not reach the shell, so no test executed. Same SHA rerun with the absolute native node.exe. This was an environment invocation error, not a test pass/fail.",
+            "name": "Initial targeted Vitest invocation",
+            "status": "failed"
+          },
+          {
+            "detail": "local://dm780-r7-typecheck.txt EXIT=1: the tsc .cmd shim reported '\"node\" is not recognized' because the Node folder was not prepended to the native Path key, so tsc never ran. Fixed with a throwaway launcher that prepends it to the existing case-insensitive Path key (since deleted).",
+            "name": "Initial npm run typecheck invocation",
+            "status": "failed"
+          },
+          {
+            "detail": "All three tsc projects (node, web, fireguard), EXIT=0, 36.11s on fa41da6e. local://dm780-r7-typecheck-run2.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension, EXIT=0, 1.25s on fa41da6e. local://dm780-r7-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "EXIT=1, 49.56s on fa41da6e: 276 inherited 'New dead exports' lines, the same broad graph as the prior candidate (AgentChatSessions, ClaudeCommand, ArbiterResult, CALLSIGN_ROLES, CAPABILITIES, …). Prior disposition cm_01m88naqw4crbsvqb4e1qe2bkm. This change adds no new exported symbol: ConfirmTerminalStop is module-private, and owner/stop(generation)/setSurface confirm are members of the existing TerminalSessions/AgentChatSessions interfaces. Planned consumer is DM-781 (bootstrap/IPC wiring and the native dialog). No .tsprune-ignore change. local://dm780-r7-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Session identity: agentChatSessions.test.ts '<kind> surface ownership' (claude and omp) does GUI→terminal→GUI on a native fake-agent child and keeps UUID U. 'claude/omp confirmed terminal handoff' starts native GUI, goes to terminal, has a live terminal owner, confirms, and the recorded order is exactly [confirm, stop:terminal-1, closed+killed+revoked, changed:gui]. The surface stays terminal and the chat stays reserved until cleanup is released, and exactly one push follows. The next GUI start argv ends ['--resume', U] with the same sessionId. Cancel and missing confirmation: 'live terminal confirmation refusals' asserts updateChat calls, pushes, revocations and children are all [], and stopTerminal is never called. Replacement safety: the replaced/exited-while-dialog-waits tests refuse busy with no stop. terminalSessions.test.ts 'refuses an approval for an exited or replaced owner' leaves the new owner unkilled, its grant unrevoked and still accepting input. Close/kill/revoke: 'confirmed surface handoff' holds ownership until all three settle; kill and revoke failure tests stay fenced. In agentChatSessions, the terminal side is an injected dependency there; the real TerminalSessions stop/owner is proven on the fake PTY host. The real native dialog is DM-781's."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Retained native tests: busy+queued turns, pending approval/question, held prompt after idle, refusal during auth start (busy), legacy/codex unsupported. Terminal activity is never inferred. A live terminal with no callback (the path every automatic/programmatic caller takes, since the confirm parameter is Main-only and the renderer schema is unchanged) refuses busy with no side effects. A starting/retiring terminal with no generation refuses without asking. Only a true return from the per-call callback followed by a matching generation re-check can call stopTerminal. Duplicate requests refuse while the dialog waits."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatRecords.test.ts (26 passed) covers central kind defaults: claude/omp → gui, others → terminal, independent of signed-in Claude. terminalSessions.test.ts 'refuses GUI-owned starts and attaches' refuses busy_elsewhere before auth, persistence or spawn; reserved starts show isLive. agentChatSessions 'refuses terminal ownership without checking authentication' returns busy_elsewhere. During a confirmed handoff, the terminal also refuses its own restart (busy) until retirement completes."
+          }
+        ],
+        "notes": "Tested and committed revision fa41da6e76ffb974d7f4cd491981ac2b44512996 on work/dm-780-r1 (parent 9fc8a141). Main owns independent review, integration and acceptance. Heavy-check slot was granted by Main and released after the checks. Approved design followed: per-call Main-only callback, injected terminalOwner/stopTerminal(ref, generation), a separate pending lock and post-confirm reservation, no renderer flag, no new error codes. While inspecting the diff before committing I caught and fixed one edit that had replaced the busy_elsewhere guard; the committed candidate keeps both guards, and the run tests confirm it. Prior evidence files local://dm780-report.json, dm780-checks.txt and dm780-first-checks.txt are preserved unchanged. No UI change, so no screenshots. No real native dialog, bootstrap wiring, released package, sign-in or vendor turn is claimed. Usage metrics are left to Main's host session reading; none estimated."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m88y5h551shn39n8m6zfm1d6",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revision-7 check summary (commands, counts, SHA, native vs injected)",
+            "location": "local://dm780-r7-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest terminal+records raw output (53 passed)",
+            "location": "local://dm780-r7-vitest-terminal-records-run2.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^claude partition raw output (29 passed)",
+            "location": "local://dm780-r7-vitest-gui-claude.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^omp partition raw output (29 passed)",
+            "location": "local://dm780-r7-vitest-gui-omp.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI complement partition raw output (21 passed)",
+            "location": "local://dm780-r7-vitest-gui-complement.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run typecheck raw output",
+            "location": "local://dm780-r7-typecheck-run2.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run lint raw output",
+            "location": "local://dm780-r7-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run deadcode raw output (inherited failure)",
+            "location": "local://dm780-r7-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Initial invocation failures (node not on PATH)",
+            "location": "local://dm780-r7-vitest-terminal-records.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prior candidate evidence (preserved)",
+            "location": "local://dm780-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Surface ownership and confirmation contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-780-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatRecords.test.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/terminals/terminalSessions.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "9fc8a1412d8c96402ae01571fc0a737dbe370c66",
+          "fa41da6e76ffb974d7f4cd491981ac2b44512996"
+        ],
+        "summary": "Revision-7 completion of DM-780 on top of 9fc8a141 (central kind defaults, GUI guards, mutual owner reservations, close/tree/revoke barriers). Commit fa41da6e adds the Main-only confirmation seam with owner-generation fencing. (1) TerminalSessions.owner(ref) returns the running owner's launch generation (null while starting, stopping or exited). (2) TerminalSessions.stop(ref, generation) checks the generation synchronously and refuses busy, untouched, if the owner is replaced, exited or stopping. Otherwise it marks that owner handoff, which drops typed input and refuses start/attach with busy, kills it, and joins PTY close, tree kill and grant revocation. A failed kill or revocation rejects and keeps the chat fenced. (3) AgentChatSessions.setSurface(ref, surface, confirmTerminalStop?) and the injected terminalOwner/stopTerminal(ref, generation) deps. For a live terminal, a missing callback (every automatic or programmatic caller) refuses busy. A declined callback refuses cancelled; a throwing or rejecting one propagates its error. In all three cases nothing is stopped, revoked, written or pushed. A duplicate-request lock is held only while the dialog waits and is not an ownership reservation. After approval the generation and GUI guards are re-checked; a stale approval refuses busy with no side effects. Then a synchronous switching reservation lasts through stopTerminal and persistence. Success writes surface once and calls onChatChanged exactly once. Exited terminals need no confirmation. GUI→terminal still refuses active, queued or pending turns. No renderer schema change, no force/confirmed flag, no new DomainError code ('cancelled' and 'busy' are existing codes). Protocol report updated. DM-781 owns the native dialog and bootstrap/IPC wiring."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m88vaj1bb7q9s7t552b08mdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T09:33:13.945Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c9b12e68b33be60ffddff6b661aebde27be601cd31fdf46f2e4863852b9d4a11",
       "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0",
-      "updatedAt": "2026-11-25T08:47:44.955Z",
+      "updatedAt": "2026-11-25T09:33:13.945Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
