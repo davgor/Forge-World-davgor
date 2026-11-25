@@ -1698,23 +1698,129 @@
     },
     {
       "createdAt": "2026-11-25T05:12:45.261Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T05:35:48.903Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningIntegration.test.ts: FF, merge, no-change and three-repository cases assert exact oldHead/newHead, source binding and owned ref at newHead; HEAD, branch/tag/remote refs, index bytes, worktree list and working files byte-identical before/after."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningIntegration.test.ts: three-repo case with two conflicts reports both, keeps no owned refs, guardrail branches and canonical snapshots unchanged; eight unsafe inputs fail with exact unsafe_path and no writes; checked-out owned path refused; lock-owner, moved guardrail branch, missing target and unverified manifest covered."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 27bfa64f: vitest src/main/git 61 files 836 passed (28 skipped, pre-existing); npm run typecheck exit 0; npm run lint whole tree exit 0; npm run deadcode clean. No apply/recover/detach exports; crash/recovery test relocated to the apply ticket, not waived."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "27bfa64f3f57ddf60389e805773856cb579c64f1",
+          "verification": "Orchestrator on merge 27bfa64f: vitest src/main/git 836 passed/28 skipped; typecheck exit 0; whole-tree lint exit 0; deadcode clean. Tested revision cc54074d53c53b7a5af3c042e2b9df9b5c189bdb."
+        },
+        "notes": "Reviewed cc54074d: prepareLearningIntegration computes per-repo noChange/fastForward/merge in owned detached worktrees under <common git dir>/darkmechanicus/learning-prep and owned refs refs/darkmechanicus/learning-prep/<cardId>/<repo|root>; read-only preflight (path guards, check-ref-format, target exists, guardrail branch at verified commit, base containment, no branch at owned path); per-card attempt-owned lock plus sorted per-repo Source control locks; any conflict reported before any canonical write with no owned refs kept; no apply/recover/detach code. Preserved WIP 83cad36f absent (fresh copy): built from current source. Carried to the apply ticket: create learning_integrations row + enqueue learning_integration outbox, CAS target ref oldHead->newHead, delete prep refs after publish, own the relocated 15s crash/repeated-recovery test.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "9/9 passed on the final run (10.1s tests). Real temporary Git repos (createGitRepo, isolateGitConfig, scratchDir/put); no new infrastructure; no timeouts changed.",
+            "name": "vitest src/main/git/learningIntegration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "No findings in the three changed TS files. An earlier run flagged complexity and max-lines-per-function; I fixed both by splitting validateRequest and the describe blocks.",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "All three tsc projects are clean. An earlier run failed because Promise.withResolvers is not in the lib target; I replaced it.",
+            "name": "npm run typecheck (node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found. I unexported two file-local types and baselined six shared contract exports that main consumes, following the DM-935/DM-938 precedent.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full suite, coverage, whole-tree lint, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningIntegration.test.ts: FF, merge, no-change and three-repository cases assert exact oldHead/newHead, source binding and owned ref at newHead; HEAD, branch/tag/remote refs, index bytes, worktree list and working files byte-identical before/after."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningIntegration.test.ts: three-repo case with two conflicts reports both, keeps no owned refs, guardrail branches and canonical snapshots unchanged; eight unsafe inputs fail with exact unsafe_path and no writes; checked-out owned path refused; lock-owner, moved guardrail branch, missing target and unverified manifest covered."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator on merge 27bfa64f: vitest src/main/git 61 files 836 passed (28 skipped, pre-existing); npm run typecheck exit 0; npm run lint whole tree exit 0; npm run deadcode clean. No apply/recover/detach exports; crash/recovery test relocated to the apply ticket, not waived."
+          }
+        ],
+        "notes": "Fresh-copy epic: commit 83cad36f and the DM-727 branches named in the ticket do not exist, so I implemented prepare-only directly from current source as the orchestrator decided. No schema change. I did not enqueue the learning_integration outbox entry: preparation writes no DB record, so the apply/start ticket owns that per the DM-935 note. Owned refs live under refs/darkmechanicus/learning-prep, which for-each-ref refs/heads|tags|remotes does not list and which is never pushed by default refspecs. Tested revision: cc54074d53c53b7a5af3c042e2b9df9b5c189bdb on base a0a9741a.\n\nDiscoveries:\n- title: Apply ticket must enqueue learning_integration outbox and own crash/recovery test\n  reason: DM-948 prepares only and stores nothing. The dependent apply ticket must create the learning_integrations row and outbox entry, compare-and-set targetRef from oldHead to newHead using preparedRef, delete prep refs after publish, and carry the relocated 15-second crash/repeated-recovery test.\n  ticket: DM-948"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88hxqedtvk8tdppgg3q3vk7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Prepare-only integration service",
+            "location": "src/main/git/learningIntegration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Shared DM-948 contract block",
+            "location": "src/shared/git/learningIntegration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Preparation-only real Git consumer tests",
+            "location": "src/main/git/learningIntegration.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM948",
+        "changedFiles": [
+          "src/main/git/learningIntegration.ts",
+          "src/main/git/learningIntegration.test.ts",
+          "src/shared/git/learningIntegration.ts",
+          ".tsprune-ignore"
+        ],
+        "commits": [
+          "cc54074d53c53b7a5af3c042e2b9df9b5c189bdb"
+        ],
+        "summary": "Prepare-only guardrail integration. prepareLearningIntegration(deps, {cardId, attemptId, manifests (DM-938 verified), targets[{repository, checkout, branch}]}) returns PreparedLearningIntegration: either 'prepared' with one PreparedTarget per repository (targetRef, exact oldHead/newHead, outcome noChange|fastForward|merge, source {branch, commit, base}, preparedRef refs/darkmechanicus/learning-prep/<cardId>/<repo|root> holding newHead), or 'conflicted' listing every conflicting repository (files, oldHead, sourceCommit, detail) with no prepared ref kept anywhere. A non-FF merge is made only in an owned detached worktree under <common git dir>/darkmechanicus/learning-prep/<cardId>/<repo|root>, which is removed afterwards. Before any owned write, every repository is planned read-only: id/name/path guards, absolute top-level checkout, valid branch refs, target exists, guardrail branch still at the verified commit, base contained in both, and owned worktree path not holding a branch. Locks: a per-card attempt-owned lock (createLearningIntegrationLocks) plus the Source control per-repository OperationLocks, taken in sorted canonical-root order. No canonical HEAD/branch switch, no target or source ref write, no index/worktree change, no publication, and no apply/recover/detach API."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T05:32:57.411Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aae33da68477407cac31fee84ea0f46d4b81533bfc06d56bde040dc648a22e83",
       "ticketId": "tk_01m877whhxh2bh0yqeddcgq4je",
-      "updatedAt": "2026-11-25T05:14:02.354Z",
+      "updatedAt": "2026-11-25T05:35:48.903Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1743,7 +1849,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0778e850790f4703ce8e4b906c14b5cf83fd4506a4b560e4767b3393e460a144",
       "ticketId": "tk_01m877wwqdf4ram23dje6b49rd",
-      "updatedAt": "2026-11-25T05:14:02.340Z",
+      "updatedAt": "2026-11-25T05:36:47.620Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1751,6 +1857,35 @@
         "label": "Acolyte:DM-950",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:36:48.140Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88k9rgccb18fbsmhfkqptqr",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:43a44738fcb9a8f52205b3f2782ba1d4768de6d06b97c3559ca49d859e4906d9",
+      "ticketId": "tk_01m877whhxp3p8xk08qgakbmkb",
+      "updatedAt": "2026-11-25T05:37:23.843Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-949",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Optional ticket claimed to implement the native apply/recovery engine that required DM-954 verifies (fresh copy); model/effort recommended by match_capabilities.",
         "sessionId": null
       }
     }

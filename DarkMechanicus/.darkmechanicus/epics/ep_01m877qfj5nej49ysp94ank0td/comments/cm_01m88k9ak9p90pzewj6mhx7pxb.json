@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator decision: native apply/recovery sequencing (fresh copy).** Required DM-954 verifies a 'frozen complete native increment' (eecb23d9) that does not exist in this fresh copy; only DM-948's prepare-only engine is on learnings/sprint-1 (27bfa64f). To give DM-954 something real to verify without one worker both building and verifying, the apply/recover engine is implemented under optional DM-949 by a single owner, with the safety requirements of optional DM-951 (exact restored-content recovery, live validated preparation context) and DM-953 (both expected-old and symbolic-HEAD transactions held until the owned checkout write actually exits; no early lock release) folded into its instructions, because all three edit the same file and DM-954 c1/c2 require all of them. DM-951 and DM-953 stay unclaimed as historical. After DM-949 is accepted, DM-954 is claimed by a different worker to verify the complete native file, lint and typechecks on the frozen source, including the unchanged 15000ms multi-repo crash/repeated-recovery case. The '21 consumers' count is historical; DM-954 verifies the complete native test file that covers every scenario named in DM-948/949/951/953. No criterion is lowered.",
+  "createdAt": "2026-11-25T05:36:33.897Z",
+  "epicId": "ep_01m877qfj5nej49ysp94ank0td",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88k9ak9p90pzewj6mhx7pxb",
+  "ticketId": null
+}
