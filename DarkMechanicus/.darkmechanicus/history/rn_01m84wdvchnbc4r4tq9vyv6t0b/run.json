@@ -12491,8 +12491,16 @@
     },
     {
       "createdAt": "2026-11-25T19:40:05.261Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T20:48:27.442Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM787 verified c5, c7 and c8 (this ticket's share), the test case, the six PNGs, honest evidence on 940d3e8f and no file overlap with DM-798 (now integrated at e67aa0d8). Rejected for the P2 surface-switch bypass; the P3 items are to be fixed in the same corrective attempt. The corrective work rebases onto e67aa0d8.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 EpicAgentPanel.tsx:201-203. CentrePane checks threadId before chat.surface, so a worker thread under a terminal-surface orchestrator (one that once ran in the GUI) gets a RelayComposer that calls agentChat.send. Main's send/start never checks surface. With no live terminal this starts a hidden GUI process while the record still says terminal, and Open terminal then fails busy_elsewhere, sidestepping the DM-780 surface switch. Fix: offer the relay composer only when the owning chat's surface is gui. Otherwise show the thread read-only with Open terminal and Switch to GUI. Add a jsdom test where a terminal owner's worker thread has no Send and agentChat.send is never called.",
+          "P3 (required with the resubmission): useTranscripts never drops entries, so chats no longer watched stay frozen as running in the tree and in the badge count. Keep only the lead and selected chats. Add a workspaceReducer test that dispatches select_agent, including a missing threadId becoming null. In the capture, fix the scorecard selector (EpicScorecard uses aria-labelledby) and take the 1024 capture as a real 1024x768 viewport from a fresh page, so the rail's default collapse below 1100px shows."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -12732,12 +12740,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T20:20:54.108Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:694aa52c62ee28c6cf5977ba42b77c97632dea6f3066ee19367fbec67cf42686",
       "ticketId": "tk_01m7x2qsm3fsak0pz6wfbrw1zk",
-      "updatedAt": "2026-11-25T20:20:54.108Z",
+      "updatedAt": "2026-11-25T20:48:27.442Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12750,8 +12758,45 @@
     },
     {
       "createdAt": "2026-11-25T19:40:33.006Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T20:45:12.977Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM798: rail defaults to none (AgentChat.tsx:73). The toggle button has aria-pressed and aria-controls (:93, :106, :125-128). ChatAgentsRail renders RightRail \"Chat agents\" with AgentTree over chatAgentNodes (ChatAgentsRail.tsx:96-110). Tests in AgentChat.test.tsx:269-294."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "RevealThreadContext {path,target,nonce}. ThreadBlock opens along the path and scrolls once per nonce, with data-thread-id (ThreadBlock.tsx:21-35). pathTo guards against cycles (ChatAgentsRail.tsx:61-66). Tests AgentChat.test.tsx:300-319 and ChatTranscript.test.tsx:131-161."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ChatPane passes rail toggle, chat and revealThreadId. The reveal fires after load and calls landed() exactly once (taken ref, StrictMode-safe); terminal chats are unchanged (App.tsx:144-153, ChatAgentsRail.tsx:73-93). Tests ChatPane.test.tsx:129-153."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Open state is stored per chat under dm.chatRail.v1:<chatId>, starts closed, and is written only on toggle; storage failures are caught. The tree scenario is used by the tests and the capture. Deadcode adds nothing new (the +3 DM-817 entries are inherited; AgentStatus is now consumed)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 1: there is no bindings input, and the root comes from rootCallsignOf(chat) or the agent label, so an ordinary chat never shows Magos. Subagents use stamped callsigns. Fix 6: collapsed \"Finished 1\" at aria-level 2, then Acolyte:DM-1 at level 3. The reviewer opened all 10 Electron captures (1400x900 and 820x800); hashes match the attachments."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "e67aa0d8a23e7dbdb8818666a2368063d55cd34d",
+          "verification": "Squash of work/dm-798-r1 0ddc9c37..4caabba7 onto accepted DM-813 4fb22f56, with no conflicts. All 10 paths are identical to the candidate ignoring EOL; the stored CRLF blobs are tracked for renormalization before landing (cm_01m89nr6jbsps4aj4s3qtd7qg8). Main ran on the clean integrated HEAD: AgentChat, ChatTranscript, ChatPane and src/renderer/src/agentTree, 6 files and 79 tests, all passing on the first run (maxWorkers=2). node, web and fireguard tsc all exit 0. Reviewer: no file overlaps with DM-787 (epic/* only); the epic panel keeps rail none."
+        },
+        "notes": "Tested revision 4caabba7; integrated revision e67aa0d8. Retro P3 items: (1) the Agents toggle and the rail collapse chevron keep separate state, so aria-pressed can drift and a stored collapsed:true hides the rail on revisit; (2) a nested ThreadBlock that remounts after its parent collapses re-reveals and re-scrolls under the same nonce. Capture limit: component in Electron, not the full app at 1024 wide; full-app proof belongs to the sprint capture ticket.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -12896,27 +12941,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "In AgentChat.test.tsx, 'offers no Agents button with the default rail' (rail='none'). 'opens a named, nested tree' checks that toggle opens complementary 'Chat agents' with treeitems Claude Code(1), Acolyte:DM-2(2), Inquisitor:DM-2(3), Servitor-1(2) and Finished 1(2), and that expanding Finished 1 adds Acolyte:DM-1(3). It also checks aria-pressed, that aria-controls contains the rail, and toggling off. Electron captures im_01m8a5c67y14mc5xbmr9m0f3pa / im_01m8a5fcka1ngjvchset9rz7n8 show 'none'; im_01m8a5baxvkb6gsy65s03w78xy / im_01m8a5gzffm359c54kwqhc861q show closed; im_01m8a5aa9tkkw1rk8chah47tjs / im_01m8a5dw902fb7fwf3sd15xgyn show the open rail; im_01m8a5d5btqdr624tzsczwqz76 / im_01m8a5g0t4a94wqykje4ps616v show it toggled off, each wide 1400x900 and narrow 820x800."
+            "note": "InquisitorDM798: rail defaults to none (AgentChat.tsx:73). The toggle button has aria-pressed and aria-controls (:93, :106, :125-128). ChatAgentsRail renders RightRail \"Chat agents\" with AgentTree over chatAgentNodes (ChatAgentsRail.tsx:96-110). Tests in AgentChat.test.tsx:269-294."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "AgentChat.test.tsx 'reveals a nested subagent's thread': clicking Inquisitor:DM-2 sets aria-expanded=true on the DM-2 and Inquisitor ThreadBlocks while DM-1 stays false, and stubbed scrollIntoView is called exactly once on the Inquisitor li. In ChatTranscript.test.tsx, 'opens every block on a RevealThreadContext path, through the memoized rows' opens nested blocks, checks data-thread-id, and confirms one scroll per nonce with no repeat on re-render. Electron captures im_01m8a594vv8zs067nk5wf6xbrx (wide) and im_01m8a5ejh7911n6x9jkb90vf7a (narrow), with observations.json threadVisible:true."
+            "note": "RevealThreadContext {path,target,nonce}. ThreadBlock opens along the path and scrolls once per nonce, with data-thread-id (ThreadBlock.tsx:21-35). pathTo guards against cycles (ChatAgentsRail.tsx:61-66). Tests AgentChat.test.tsx:300-319 and ChatTranscript.test.tsx:131-161."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "ChatPane.test.tsx 'ChatPane thread landings': for a GUI chat, onOpenChat(chat, 'th-review') expands DM-2 and Inquisitor, scrolls once, calls landed exactly once (counted by wrapping createShellActions), makes no terminal attach, and shows the Agents toggle (rail='toggle'). For a terminal chat, a landing calls landed once immediately and attaches the terminal. The existing ChatPane surface tests still pass (16/16)."
+            "note": "ChatPane passes rail toggle, chat and revealThreadId. The reveal fires after load and calls landed() exactly once (taken ref, StrictMode-safe); terminal chats are unchanged (App.tsx:144-153, ChatAgentsRail.tsx:73-93). Tests ChatPane.test.tsx:129-153."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "AgentChat.test.tsx 'remembers the open rail for the same chat id only': the rail is open after remount with the same id, and closed with aria-pressed=false for 'other-chat'. The tree scenario is consumed by AgentChat.test.tsx, ChatPane.test.tsx and the capture fixture. Deadcode adds no new finding (see the deadcode check)."
+            "note": "Open state is stored per chat under dm.chatRail.v1:<chatId>, starts closed, and is written only on toggle; storage failures are caught. The tree scenario is used by the tests and the capture. Deadcode adds nothing new (the +3 DM-817 entries are inherited; AgentStatus is now consumed)."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Fix 1: there is no bindings input. AgentChat takes chat: Pick<ChatRecord,'role'|'runId'>; the root is named via chatAgentNodes → rootCallsignOf(chat), so an ordinary chat shows its agentLabel ('Claude Code' in the tests), never 'Magos'. Subagent names come from stamped callsigns via formatCallsign, and the tree scenario stamps a callsign on every thread item (DM-1/DM-2 ticketVerified:false, Inquisitor DM-2, Servitor ordinal 1 for 'look around'). Fix 6: the tests assert the collapsed 'Finished 1' at level 2, then Acolyte:DM-1 at level 3 after expanding it. The other Fix 1/6 items (s1-callsign export, capture/e2e/treeview amendments) belong to other tickets: rootCallsignOf already exists in callsign.ts at base."
+            "note": "Fix 1: there is no bindings input, and the root comes from rootCallsignOf(chat) or the agent label, so an ordinary chat never shows Magos. Subagents use stamped callsigns. Fix 6: collapsed \"Finished 1\" at aria-level 2, then Acolyte:DM-1 at level 3. The reviewer opened all 10 Electron captures (1400x900 and 820x800); hashes match the attachments."
           }
         ],
         "notes": "Tested revision: 4caabba796df955775d573b4612e604134dda631 (final), with a clean tree for every run. Visual evidence comes from an Electron 42 window (node_modules/electron from the worktree) rendering the real AgentChat source from that worktree with FakeAgentChat and the 'tree' scenario, built with esbuild. This is a component surface, not the full app or a packaged build. The capture script asserts toggle state, the tree items and levels, the expanded thread states, thread visibility in the scroll viewport, and no horizontal overflow; see observations.json. EOL: the new files (ChatAgentsRail.tsx, revealThread.tsx) and ThreadBlock.tsx and ChatTranscript.test.tsx are i/lf. Six files were already i/crlf at 0ddc9c37 and were kept CRLF on Main's instruction: App.tsx, AgentChat.tsx, AgentChat.test.tsx, agentChat.css, agentChatScenario.ts and ChatPane.test.tsx. Repo renormalization is tracked separately (cm_01m89nr6jbsps4aj4s3qtd7qg8), so compare the diff with --ignore-space-at-eol. Design notes: if no chat is passed, AgentChat defaults to {role:'worker'}, so the root falls back to agentLabel. savedTickets is [] because an ordinary chat has no epic. Clicking the root node does not reveal anything. Usage metrics are not self-reported; the orchestrator reads session files."
@@ -13006,12 +13051,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T20:21:40.818Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fc70a63a2c916c11d2537e1689c8edc35861d319f63b7179693d366d49625e61",
       "ticketId": "tk_01m7x2qsm32a9ra8hkpbff1p9d",
-      "updatedAt": "2026-11-25T20:21:40.818Z",
+      "updatedAt": "2026-11-25T20:45:12.977Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13350,6 +13395,64 @@
         "label": "AcolyteDM818",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 4fb22f56. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T20:46:00.939Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8a7ajqbyzk1z7sp2cymvyds",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
+      "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
+      "updatedAt": "2026-11-25T20:46:00.939Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM826",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker, per the person's resume-as-opus instruction. Runs on the Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD e67aa0d8. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T20:46:31.506Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8a7bgjjs7y653nezmwevc4r",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2fa6f568c3be57c0fdd8441c039c45d18292c669ad3b9c5ef8802e4d5ba62ff9",
+      "ticketId": "tk_01m7x2qsm3b562zd1y1vk18e49",
+      "updatedAt": "2026-11-25T20:47:57.238Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM828",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker, per the person's resume-as-opus instruction. Runs on the Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD e67aa0d8. The host exposes no effort selector.",
         "sessionId": null
       }
     }
