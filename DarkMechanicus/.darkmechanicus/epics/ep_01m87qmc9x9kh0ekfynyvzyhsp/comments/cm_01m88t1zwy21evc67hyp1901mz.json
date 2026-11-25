@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-964 worker decisions (attempt 3):\n- **Restore inside the lock** (48580f35): if a rename or the completion fails, the tracked files are put back inside the db.tx callback, before ROLLBACK. Only a failing COMMIT restores after the lock is released. recordFailure leaves an entry that another process completed in the meantime as done. Test: a second connection flushes the same entry the moment the first one's transaction ends, and its export survives.\n- **Backoff release** (38d0516f): reconcileRepository, in its own transaction, clears next_attempt_at for every waiting entry whose epic, run, comment, profile or card it imported, and for every waiting entry once it acknowledges a branch change. Records found unchanged keep their backoff, because a disk-full or locked-file failure is no more likely to clear. comments.test.ts is restored to its original guarantee.\n- **Check-only commit** (98c7a030): staging is a read transaction only, with no preview write transaction. A save stages its state from a read-only previewSavedRevision hook (title, new backlog tickets, pinned standards). completeSavedRevision runs once, at the commit. Each entry builds the snapshot record and text once and reuses them. Image bytes are loaded, sha256-checked and written only at staging; the commit checks an in-place image by file stamp. The commit collects the changes again from the current rows (state and pointer are cheap) and requires each write to be staged with identical content.\n- **Bounded re-stage** (98c7a030): when a concurrent write changes the content, the commit rolls back, stages only the changed files and commits again, at most twice more. After that the entry stays pending with no error, for the next flush. A race never surfaces as pending or save_pending in the common case.\n- **Hold** (21bb3a16): profiling a 1,000-ticket save commit with the DM-959 observer showed a 216 ms hold, 201 ms of it in indexRevision's per-ticket FTS5 DELETE (doc_id is UNINDEXED, so each DELETE scans the whole table). indexDocuments now deletes all of a revision's ticket documents in one statement, and the commit hold drops to about 30 ms.",
+  "createdAt": "2026-11-25T07:34:53.598Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88t1zwy21evc67hyp1901mz",
+  "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff"
+}
