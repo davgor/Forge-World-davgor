@@ -13371,8 +13371,15 @@
     },
     {
       "createdAt": "2026-11-25T20:39:34.800Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T22:43:50.676Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM818 verified c1-c3, requirements (b) and (c), fixes 7 and 27, cancellation and FIFO limits, no tool input in logs, the DM-821 contract and a clean merge-tree onto addcae2f. Correction: ArbiterOutcome is used by production promptArbitration.ts:18 and :103-104; both deadcode entries await DM-821 wiring. Rejected only for the clipped-input P1. Keep 5bec671f as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 claudeProtocol.ts:73-75, checked at promptArbitration.ts:94. summaryMayBeClipped decides clipping from the final masked length, but request() masks the prompt a second time after summaryInput has clipped it. A partial claim token (at_<26 id>.<0-15 secret chars>) ending exactly at the 1,000-character limit, or the 4,096 path-key limit, is masked only after the clip, and [claim token masked] (20 chars) shortens the value below the limit. The gate then treats a truncated command as complete: the arbiter decides a command whose tail beyond the clip was never scanned, while the CLI runs all of it. This defeats requirement (a) and fix 17. Fix: record clipping where the cut happens (summaryInput sets clipped when masked.length > inputLimit(key)), carry the flag on the held prompt, and have the gate escalate on it. Add unit and fake-CLI tests with a partial at_<id>. (and ka_) token ending at the limit."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -13501,12 +13508,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T22:24:50.709Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T22:24:50.709Z",
+      "updatedAt": "2026-11-25T22:43:50.676Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15391,6 +15398,35 @@
         "label": "AcolyteDM808",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: treat a chat whose surface is not gui (including legacy chats with no surface) as terminal in the Changes card. One-line fix plus a test. Same Opus worker and worktree on ecac5a9c. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T22:44:15.446Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8ae32ypgxctasd0q487zb4v",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
+      "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
+      "updatedAt": "2026-11-25T22:45:06.522Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM818",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: record clipping at the cut in summaryInput, carry the flag to the gate, and escalate, closing the post-clip mask shrink bypass. Same Opus worker and worktree, based on 5bec671f. The host exposes no effort selector.",
         "sessionId": null
       }
     }
