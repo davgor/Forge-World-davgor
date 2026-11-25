@@ -929,8 +929,20 @@
     },
     {
       "createdAt": "2026-11-24T23:56:53.935Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T07:23:56.481Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent review (full text saved for the next attempt). Met and to keep: the worker-thread GO, generation fence, close waiting for the lane, lane pragmas and storage fence matching the owner's, the identical import path, no agent path waiting on the lane, one repository.reconciled event, owner protection, the 3-process cap, and the views-during-sync gain (10k p95 86/28/18 ms against 484/466/443). Integration check on the merged tree was clean (126 tests, typecheck, lint, build). Accepted as deliberate: member reconciles are now DM-957-gated (safe by its design). Recorded.",
+        "outcome": "rejected",
+        "reasons": [
+          "Blocker (B1): admitSync (workspaceOwnerRuntime.ts:75-87) runs workspace.isInitialized()/ctx()/requireCapability/lane.reconcile outside withForgeOwnerAuthority. assertForgeTransferIdle then refuses an explicit reconcile (validateSource during a Forge conversion) and a member sync under a force reservation: a regression of requirement 3. Wrap the whole admitSync body in one withForgeOwnerAuthority, and add a runtime test sending explicit and member syncs while a move reservation is live, through the real serveWorkspaceOwner path (the fixture transport bypasses it).",
+          "Major (M1): a request joining a pending reconcile keeps the first requester's authority (workspacePool.ts:183-189). A 15 s heartbeat queued with no authority swallows a later explicit or member reconcile requested inside withForgeTransfer. Carry authority on join (set it when the joiner has one), or don't join a job whose authority differs. Add a test.",
+          "Major (M2): this.syncing = reconciled.finally(...) (workspaceOwnerRuntime.ts:86-87) creates an unhandled rejection whenever the lane fails, which can kill the utility (ownerStopped, completion unknown). Swallow on the tracking copy: reconciled.then(() => undefined, () => undefined).finally(...). Test a failing lane reconcile with no awaiting close.",
+          "Minor (m1, requirement 2): a heartbeat while a reconcile is running queues a pending one instead of skipping (workspacePool.ts:188), and workspacePool.test.ts:88 locks that in. Skip when running or finished within 15 s, and fix the test. This also removes about half the lane's lock time under load.",
+          "Minor (m2): a screen-initiated reconcileRepository is treated as background (workspacePool.ts:148). It never sets usedAt, can be admitted as the third process or wait behind busy owners, and skips the slow-op log. Treat a renderer/agent explicit reconcile as foreground for usedAt, admission and logging.",
+          "Agent-friction evidence (epic hard rule): the 12-agent CLI soak fell to 137 calls from 221, with per-call p50 4.5-5.3 s against 3.5-4.0 s and min 0.6-2.7 s against 0.26 s. Reviewer inference: owner-thread commits on the second connection change data_version mid-prepare, so the lane re-runs the whole prepare() under BEGIN IMMEDIATE. DM-962 replaces that with per-record freshness checks. In this ticket: install the DM-959 hold observer and the reconcile tag on the lane connection, so lane holds and re-scans are measurable, and after the fixes rerun the revamp CLI-agent stage once. Report the numbers against the baseline either way; acceptance re-measures after DM-962."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -1075,12 +1087,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T05:44:31.060Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T05:44:31.060Z",
+      "updatedAt": "2026-11-25T07:23:56.481Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1646,7 +1658,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T06:43:35.049Z",
+      "updatedAt": "2026-11-25T07:01:17.889Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1675,7 +1687,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:25d5c96fb6552dd35466ad68044a95e526521a9bd115036534949216c2fd284c",
       "ticketId": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
-      "updatedAt": "2026-11-25T06:50:11.766Z",
+      "updatedAt": "2026-11-25T07:11:35.459Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1683,6 +1695,35 @@
         "label": "OMP task subagent (DM-962)",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; high effort for a deep, large ticket). 3600 s lease because store busy contention delays heartbeats.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T07:24:36.730Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m88sf5ftewgvd1xxm7a149qy",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
+      "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
+      "updatedAt": "2026-11-25T07:24:36.730Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "high",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-963) attempt 3",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Rework after review rejection; the same worker continues because it wrote the lane code. Recommended model/effort; last try under retryLimit 3.",
         "sessionId": null
       }
     }
