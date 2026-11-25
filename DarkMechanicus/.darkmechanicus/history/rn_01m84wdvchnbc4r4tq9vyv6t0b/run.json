@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T21:05:28.791Z",
+      "updatedAt": "2026-11-25T21:09:42.584Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13416,7 +13416,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:04:41.800Z",
+      "updatedAt": "2026-11-25T21:13:02.302Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13431,21 +13431,159 @@
       "createdAt": "2026-11-25T20:46:31.506Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 111084,
+            "height": 1152,
+            "id": "im_01m8a8pdf2qsdryaz72q9pefxw",
+            "label": "DM-828 @b1928153 1024x768 fresh page: Settings link (gear) below export line, not current",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5707bb76acbdf9105665e105dc8a5f1e70debbd4a9b1018b493d70068872b52c",
+            "width": 1536
+          },
+          {
+            "bytes": 61997,
+            "height": 1152,
+            "id": "im_01m8a8qbfesskpa7r74zk6gxqb",
+            "label": "DM-828 @b1928153 1024x768: Settings screen open, link aria-current=page",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a9fb5539ab1a19e3e07bbd42049de8e5b0b5ad7d72f984efc5bf6745ab4d3aed",
+            "width": 1536
+          },
+          {
+            "bytes": 124147,
+            "height": 1500,
+            "id": "im_01m8a8r4nx5p97bkxnakmev8ge",
+            "label": "DM-828 @b1928153 1600x1000 fresh page: Settings link in footer",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "200ec6947f1c4558c22f3faccfcfc0a53c9b359ba3e1c2a9cf76766d2ded7a1b",
+            "width": 2400
+          },
+          {
+            "bytes": 70559,
+            "height": 1500,
+            "id": "im_01m8a8sa62hhwrh970xjt710ve",
+            "label": "DM-828 @b1928153 1600x1000: Settings screen open",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ed9c961ba44510c4c79fe6b53848b898fc248f10327a3a4d819523d3e9b0a32a",
+            "width": 2400
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On b1928153 with a clean tree: selection 42/42, chooseView 33/33, SidebarFooter 23/23, App.sidebar 18/18. The first run on e121b11b failed 2 tests: an old assertion that rejected kind 'settings', and DM-272 c4 footer order. Both were fixed in code and the affected files rerun on new SHAs. An earlier invocation failed because node was not on PATH (exit 127) and never launched. Logs: local://dm-828-r1-vitest-run1.txt, local://dm-828-r1-vitest-r2.txt, local://dm-828-r1-r4.txt, local://dm-828-r1-r5.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node, tsconfig.web and fireguard all exit 0 on b1928153. Earlier, web failed on 7fdc859a because existing footer test renders lacked the new props; fixed in 8d23d3fc.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exits 0 on b1928153. It first failed on complexity (MainContent, resolvePane); fixed by refactors and rerun.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Exits 1 on the base backlog, as on the base. Diffed against local://dm-812-r2-deadcode.txt: the only extra entries are the 7 known base entries (3 in DM-817 notificationSettings.ts, 4 in DM-822 notifications.ts). There is no new finding from this diff. This ticket does not consume those entries. Log: local://dm-828-r1-deadcode-r5.txt.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "App.sidebar.test.tsx 'DM-828 c1: the Settings screen from the sidebar footer': clicking Settings shows the h1 'Settings' and 'Nothing to set yet.', the link gets aria-current=page, and leaving for an epic clears both. SidebarFooter.test.tsx 'DM-828 c1: the Settings link': calls onOpenSettings once, has a gear svg, and carries aria-current only while open. Visual evidence from the real App shell through AppHarness fakes in Electron at b1928153, fresh page per size: im_01m8a8pdf2qsdryaz72q9pefxw and im_01m8a8qbfesskpa7r74zk6gxqb at 1024x768, im_01m8a8r4nx5p97bkxnakmev8ge and im_01m8a8sa62hhwrh970xjt710ve at 1600x1000. observations.json asserts h1, aria-current, the empty text and no horizontal overflow."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "selection.test.ts 'DM-828 c2: a stored Settings pane': JSON round-trip passes isSelection, and resolveSelection keeps the pane with and without a folder. An unknown kind is rejected. chooseView.test.ts 'DM-828 c2: the Settings view': settings wins over folder, epic, kanban and metrics, shows with no folder, and still waits for folders."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Red-team fixes 4 and 30 only add plan dependency edges (s1-settingspage requires s1-sourcelink, chatpane and s1-todocard; s1-landing requires s1-settingspage). Workers may not edit the plan, so there is no code change for them. This ticket's 'stated tests' (the four Tests bullets) are all implemented and passing. The plan edges are Main's to confirm."
+          }
+        ],
+        "notes": "Main asked for captures of each settings section and a validation error. Neither exists in this ticket by spec: the sections array is empty until s1-settingsform. Earlier attachments from e121b11b (im_01m8a7txn50fa55j0xg5swe0y1, im_01m8a7xe27qkjjmf3tnryym086, im_01m8a7ybqcr8jfhtypmhmjtgx6, im_01m8a7zc2g27hj0ch1vw9ph3v0) are superseded. On that SHA, Settings sat above the export line. The deadcode baseline no longer lists agentTreeModel.ts AgentStatus, which comes from a base difference, not this diff."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8a7bgjjs7y653nezmwevc4r",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "SettingsView",
+            "location": "src/renderer/src/settings/SettingsView.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "settings.css",
+            "location": "src/renderer/src/settings/settings.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest r2, tsc, lint, deadcode r5, r3-r5 reruns)",
+            "location": "local://dm-828-r1-r5.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Electron capture harness + observations.json",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm828-visual",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-828-r1",
+        "changedFiles": [
+          "src/renderer/src/App.sidebar.test.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/app/chooseView.test.ts",
+          "src/renderer/src/app/chooseView.ts",
+          "src/renderer/src/app/selection.test.ts",
+          "src/renderer/src/app/selection.ts",
+          "src/renderer/src/app/shellActions.ts",
+          "src/renderer/src/components/Icon.tsx",
+          "src/renderer/src/settings/SettingsView.tsx",
+          "src/renderer/src/settings/settings.css",
+          "src/renderer/src/sidebar/SidebarFooter.test.tsx",
+          "src/renderer/src/sidebar/SidebarFooter.tsx"
+        ],
+        "commits": [
+          "e121b11b01deef6e6a86d8768e81ba97b41ec63a",
+          "7fdc859a85d00c8bc97cc1cc381e3a70bf13d1ec",
+          "8d23d3fc8d89e61e270fe76dda10c964db0bb78e",
+          "9dbe9e292528922a10bc0173e5790d18065db43e",
+          "b1928153207493c743363db510b3fbce06ddb8da"
+        ],
+        "summary": "Added an app Settings screen reached from a new 'Settings' footer-link (gear icon) in the sidebar footer. AgentPane and isAgentPane now accept {kind:'settings'}, and resolvePane always keeps it. MainView gains {kind:'settings'}, which chooseAgentView returns ahead of the folder views. MainPane renders <SettingsView/>, ShellActions.openSettings follows openAddAgent, and Icon gets a 'settings' gear. The new SettingsView.tsx and settings.css render an h1 'Settings' over a sections array of {id,title,Component}. The array is empty, so the screen shows 'Nothing to set yet.' Ticket line: 'It starts empty, rendering 'Nothing to set yet.', until `s1-settingsform` adds its section.' No settings writes happen in this ticket. The Settings line sits below the export/Flush line, which keeps the existing DM-272 c4 order (Metrics directly after MCP, then export). The footer is rendered by App's ShellFooter, not Sidebar, so App passes onOpenSettings and settingsOpen. Two refactors keep lint's complexity limit: the settings branch was moved into MainPane, and resolvePane was split into resolvePane plus resolveLivePane."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T21:13:01.683Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2fa6f568c3be57c0fdd8441c039c45d18292c669ad3b9c5ef8802e4d5ba62ff9",
       "ticketId": "tk_01m7x2qsm3b562zd1y1vk18e49",
-      "updatedAt": "2026-11-25T21:05:01.337Z",
+      "updatedAt": "2026-11-25T21:13:01.683Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13763,17 +13901,46 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T21:08:14.465Z",
+      "updatedAt": "2026-11-25T21:13:41.452Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
         "hostId": "omp-windows-agent-gui",
         "label": "AcolyteDM788",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD 293fd60b. Host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T21:08:45.639Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8a8m7e7n36p3s1tyzd9ehz1",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0bd3d261bc745ab83ba034dcaae761e01da7223cf3146b2ea5c082cd7b70ce4d",
+      "ticketId": "tk_01m7x2qsm3426n618h9p6haghn",
+      "updatedAt": "2026-11-25T21:12:06.745Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM808",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD 293fd60b. Host exposes no effort selector.",
         "sessionId": null
