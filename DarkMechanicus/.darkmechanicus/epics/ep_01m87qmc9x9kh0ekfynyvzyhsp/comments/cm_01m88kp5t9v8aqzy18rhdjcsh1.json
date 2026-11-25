@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-963 decisions (attempt 2, branch work/perf-DM-963, head d7b3541a):\n\n- **Design: a worker-thread lane inside the project utility (GO).** `syncLaneWorker.js` opens its own connection (WAL, synchronous=FULL, guardTransactions with the storage epoch). It runs as the owner's session and machine, under the owner's Forge authority. The pool keeps one running and one pending reconcile per project. A second utility process is not needed. Packaged evidence is in docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl (electron-builder --dir of 3ad59e13, 10k fixture, 120/120 reconciles ok, every load finished during a sync).\n- **Gating.** Heartbeat and open reconciles keep DM-957's fingerprint gate and stay skipped after a branch change. A Forge member import (pool.reconcile) is gated and still runs after a branch change. An explicit reconcileRepository is routed to the lane: it is ungated, keeps the same result shape and takes no new arguments or refusals.\n- **Owner open.** The owner opens with autoReconcile:false and deferOpenReconcile:true. Its open-time reconcile follows on the lane, unless a member import is already pending. DM-967's hasValidatedCache read stays on the owner.\n- **Exclusive work waits for the lane and releases its connection.** This covers initializeRepository, switchStorageMode, exportForge, retireForcedForge and archiveRetiredForge. Close rejects a pending reconcile and waits for a running one. A late result is fenced by generation.\n- **Admission.** Background work never retires an owner the screen used in the last 60 s. When only that protection blocks it, it opens one process beyond the two screen slots (at most 3). Without that, forgeService force-recovery tests timed out waiting 60 s for the protection to lapse.\n- **c3** (revamp harness, revamp-DM-963.jsonl). On 10k during a changed-epic sync, p95 was plan 86.1, ticket 27.6 and Kanban 18.2 ms, against a baseline of 484.4, 465.8 and 442.9 ms.",
+  "createdAt": "2026-11-25T05:43:34.985Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88kp5t9v8aqzy18rhdjcsh1",
+  "ticketId": "tk_01m87qzajrzj085sn3s878nq12"
+}
