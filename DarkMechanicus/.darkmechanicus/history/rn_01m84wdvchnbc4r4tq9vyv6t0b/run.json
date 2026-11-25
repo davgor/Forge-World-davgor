@@ -13162,8 +13162,40 @@
     },
     {
       "createdAt": "2026-11-25T20:31:04.461Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T20:38:28.026Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM813: firstExclusion/toolExclusion run disabled, not_magos_chat, project_less, unsupported_kind, question, always_ask, no_tool_input, control_file, outside_folder, then the registered never_arbitrate predicates. The precedence test clears one rule at a time on both platforms and ends on null; it passes with the full ChatRecord."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Every listed form escalates on win32 and POSIX: drive, UNC, \\\\?\\, POSIX absolute, ~, env vars, .. references, plus quoted, escaped, globbed and brace-expanded forms (whitespace braces closed in 2ec40703), bare cd/cd -/pushd/popd, links out of the folder, dangling links, and non-ENOENT realpath errors. Relative in-folder paths stay inside. 257/257 tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "alwaysAsked matches case-insensitively, with a trailing * as a prefix; 12-row table."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 16 (no_tool_input; title and detail scanned), 18, 19 (control files at any depth, including shell-joined, glob and brace forms), 20 (allowedRoots worktrees) and 23 (OMP is unsupported_kind) are implemented with tests. registerNeverArbitrate predicates receive the full ChatRecord, as DM-888 fix 65 requires."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "4fb22f56ca23b6fd18e172f5a9fcd1cbc574bd23",
+          "verification": "Squash of work/dm-813-r1 e42159e8..2ec40703 onto accepted DM-822 adce9863. Both paths are identical to the candidate ignoring EOL (stored CRLF, tracked for renormalization before landing, cm_01m89nr6jbsps4aj4s3qtd7qg8). Main on the clean integrated HEAD: src/main/magos, src/main/notify and src/renderer/src/agentTree, 8 files, 438 tests passed on the first run (maxWorkers=2); node, web and fireguard tsc all exit 0. Worker evidence on 2ec40703: 257/257, tsc x3, lint, and deadcode with no new finding."
+        },
+        "notes": "Tested revision 2ec40703; integrated revision 4fb22f56. History: at_01m89yvz expired before the worker started (abandoned). at_01m8a1tv was rejected for shell quoting/escape/glob bypasses, a dangling-symlink realpath fallback and a narrowed chat type. at_01m8a4wj was rejected for a whitespace brace-expansion bypass. A retry was granted by auto-retry. Retro: Write/Edit content, win32 backslash Bash paths, bare * and nul all over-escalate (fail-closed tradeoffs, cm_01m8a4yx). The summaryInput 1,000-character truncation is routed to DM-818 (cm_01m8a4y3).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -13206,22 +13238,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Unchanged and passing: 'arbitrationExclusion precedence' on win32 and linux runs every reason in order, then null; chats are full ChatRecords. 257/257 on 2ec40703."
+            "note": "InquisitorDM813: firstExclusion/toolExclusion run disabled, not_magos_chat, project_less, unsupported_kind, question, always_ask, no_tool_input, control_file, outside_folder, then the registered never_arbitrate predicates. The precedence test clears one rule at a time on both platforms and ends on null; it passes with the full ChatRecord."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "'outside-folder detection' win32 and linux tables keep every earlier row (drive, UNC, POSIX absolute, ~, env vars, .., quote/escape joins, dangling links, EACCES/EPERM/ELOOP, cd/pushd/popd, over-deep inputs) and add brace expansions around a quoted space, an escaped space, U+00A0, a quoted tab, a quoted newline, and `tee {.,' '}claude/settings.local.json < src/payload.json`. All give outside_folder; in-folder rows stay null."
+            "note": "Every listed form escalates on win32 and POSIX: drive, UNC, \\\\?\\, POSIX absolute, ~, env vars, .. references, plus quoted, escaped, globbed and brace-expanded forms (whitespace braces closed in 2ec40703), bare cd/cd -/pushd/popd, links out of the folder, dangling links, and non-ENOENT realpath errors. Relative in-folder paths stay inside. 257/257 tests."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "The always-ask table is unchanged and passing."
+            "note": "alwaysAsked matches case-insensitively, with a trailing * as a prefix; 12-row table."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fixes 16, 20 and 23, review P2 and P3, and every P1 form were confirmed by re-review and are unchanged. The remaining fix 18/19 bypass (brace expansion around whitespace) is closed by the BRACE_EXPANSION change and tested on both platforms, including the fix 19 write to .claude/settings.local.json, which is never arbitrated (outside_folder)."
+            "note": "Fixes 16 (no_tool_input; title and detail scanned), 18, 19 (control files at any depth, including shell-joined, glob and brace forms), 20 (allowedRoots worktrees) and 23 (OMP is unsupported_kind) are implemented with tests. registerNeverArbitrate predicates receive the full ChatRecord, as DM-888 fix 65 requires."
           }
         ],
         "notes": "No visible UI change; no screenshots. All reporting writes used claim at_01m8a6f78dh36d9tvrxr75shmz. The tested revision is 2ec40703. Fail-closed trade-offs from the previous attempt still apply: unquoted backslash paths in win32 shell commands escalate, bare */** wildcard segments escalate as control_file, and any brace expansion with a comma or .. in a shell string, now including whitespace inside, escalates. 8cb75750 is a short hash of a commit on work/dm-813-r1.\n\nDiscoveries:\n- title: Decide whether Write/Edit file content should be scanned as path tokens\n  reason: Main routed this to the retro. Because every string in tool.input is walked (ticket text and fix 18), code content with $, ${...}, // comments, regex escapes, brace lists like {a, b} or * escalates, so the arbiter will rarely decide code-writing approvals.\n  ticket: DM-813\n- title: Reduce bare-wildcard over-escalation in the control-file rule\n  reason: globNamesControl treats any wildcard segment that could match a control name as a control file, so `rg --glob '**/*.ts'`, `ls *` and `cp x *.md` escalate. A matcher that knows which shell runs the command could narrow this without failing open.\n  ticket: DM-813"
@@ -13276,12 +13308,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T20:35:13.500Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T20:35:13.500Z",
+      "updatedAt": "2026-11-25T20:38:28.026Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13289,6 +13321,35 @@
         "label": "AcolyteDM813",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Retry after the attempt limit: a one-line regex fix for the whitespace brace-expansion bypass found on re-review. Same Opus worker and worktree on 6402ce44. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T20:39:34.800Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8a6ysmgkfcdqn7zk189y7h9",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
+      "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
+      "updatedAt": "2026-11-25T20:40:42.508Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM818",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 4fb22f56. The host exposes no effort selector.",
         "sessionId": null
       }
     }
@@ -14336,6 +14397,27 @@
       "number": 10,
       "recordedBy": "dm CLI",
       "row": 10,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main on the clean integrated 4fb22f56 (DM-797 0ddc9c37 + DM-822 adce9863 + DM-813): src/main/magos, src/main/notify and src/renderer/src/agentTree, 8 files, 438 tests passed on the first run (maxWorkers=2). This covers arbitrationRules 257, notifier 15 and chatAgentNodes 11, plus the existing magos and agentTree suites.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main 4fb22f56: node, web and fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "4fb22f56ca23b6fd18e172f5a9fcd1cbc574bd23",
+      "createdAt": "2026-11-25T20:38:52.662Z",
+      "id": "rk_01m8a6xgfpvwydnz99f9r9as7e",
+      "number": 11,
+      "recordedBy": "dm CLI",
+      "row": 11,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
