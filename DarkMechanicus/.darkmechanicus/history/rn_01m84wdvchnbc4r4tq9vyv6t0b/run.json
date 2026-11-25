@@ -15614,23 +15614,339 @@
     },
     {
       "createdAt": "2026-11-25T22:47:34.335Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T23:17:31.373Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM788 (two rounds): the RunBar OrchestratorLine and SignedOutLine always dispatch open_agent; the run orchestrator is always in the epic. The Orchestrator messages link and the feed drawer land only chats that isEpicChat accepts, and every other chat keeps shell navigation. Tests: RunBar, EpicWorkspace.signedOut/startRun, OrchestratorFeed.thread/terminal and OrchestratorMessages (including the new folder-chat navigation test); the Open terminal link still navigates."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "isGuiChat checks surface === gui. A grant-bound GUI chat reads Open chat in the feed and in ActivityTab; it lands in the Agent tab when the epic lists it and navigates otherwise (new tests in ActivityTab.terminal and OrchestratorFeed.terminal). Terminal and legacy chats keep Open terminal."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The duplicate Orchestrator messages section is hidden in the Agent layout and shown in Graph and List (EpicWorkspace.tsx:388; EpicWorkspace.test.tsx). Captures confirm it."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "open_agent {chatId, threadId?} sets layout agent with agentChatId/agentThreadId (?? null) and closes the checkpoint and scorecard (workspaceState.ts:103, :220-227). Reducer tests and aria-selected node assertions cover it."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "c1c9daa0d75687fa0c785416484d78f6993c3f9d",
+          "verification": "Squash of work/dm-788-r1 addcae2f..4317a09a onto accepted DM-818 d2950fa0, no conflicts; all 17 paths are identical to the candidate ignoring EOL. Main ran on the clean integrated HEAD with a single PATH key: src/renderer/src/epic and AgentChangesCard, 40 files and 485 tests passed on the first run (maxWorkers=2); node/web/fireguard tsc all exit 0. Worker evidence on 4317a09a: 34 consumer files, tsc x3 and lint; deadcode failed (inherited), nothing new; the third first failure (RunBar ReferenceError on 82981b94) is named."
+        },
+        "notes": "Tested revision 4317a09a; integrated revision c1c9daa0. Attempt 1 (e67f5b3c) was rejected for P1: links could land chats outside the epic on a fallback chat. Retro: after an ActivityTab landing, the ticket panel covers the Epic agents rail; at 1024 width the rail starts collapsed, so the landed node stays hidden.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 223562,
+            "height": 1152,
+            "id": "im_01m8afghw1024j44xtwswx2kxf",
+            "label": "DM-788 r2 4317a09a 1024x768 graph before: Orchestrator messages shown",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ce208810913ee7daa456cff68383671d6f1e490c7d015da9eebff4d22a70077c",
+            "width": 1536
+          },
+          {
+            "bytes": 99266,
+            "height": 1152,
+            "id": "im_01m8afhc064p1sc011fyrv9n32",
+            "label": "DM-788 r2 4317a09a 1024x768 run bar Open chat landed (rail narrow-default collapsed)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "126bfcb57cf6511bd0d7fc812365a3c4115dc49e7a4b7c10547e24892c9ef261",
+            "width": 1536
+          },
+          {
+            "bytes": 130666,
+            "height": 1152,
+            "id": "im_01m8afj2xravheapx9s1b48mc3",
+            "label": "DM-788 r2 4317a09a 1024x768 run bar Open chat landed, Magos selected",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8c7add56c060833556aef88eb0a90b2d84cb71ffb06d10f2de4bbf8a0fffa50f",
+            "width": 1536
+          },
+          {
+            "bytes": 136620,
+            "height": 1152,
+            "id": "im_01m8afjymaavk2cgm9psekzyd5",
+            "label": "DM-788 r2 4317a09a 1024x768 Activity Open chat landed on Acolyte:DM-202 thread",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "510795df2db70ec47151ee181fa2696352b7cb57b44c30017880b228f265a06e",
+            "width": 1536
+          },
+          {
+            "bytes": 272483,
+            "height": 1350,
+            "id": "im_01m8afkkyhg0k0vhmmrtgvw2wz",
+            "label": "DM-788 r2 4317a09a 1440x900 graph before any link",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "818a8dd924b8357ac8a408ae056684e47574d84f13139bc0f19c936763e8941e",
+            "width": 2160
+          },
+          {
+            "bytes": 135332,
+            "height": 1350,
+            "id": "im_01m8afmbc6s5zv4eh32fwh4tys",
+            "label": "DM-788 r2 4317a09a 1440x900 run bar Open chat landed, Magos selected over prior Lexmechanic",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3792c0f0d602067ffaf958e871bb1e062c15b4c31886b13c703193e37ab2cb1d",
+            "width": 2160
+          },
+          {
+            "bytes": 279474,
+            "height": 1350,
+            "id": "im_01m8afn8wyt82tytxynhz0sspp",
+            "label": "DM-788 r2 4317a09a 1440x900 feed drawer: GUI epic chat bound by grant reads Open chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c68bf2f431fc8c083784dfa0bef3d4ecfcf6e26896cf61a5383f8f79661f295b",
+            "width": 2160
+          },
+          {
+            "bytes": 135324,
+            "height": 1350,
+            "id": "im_01m8afp35jc4ft28319nr0615j",
+            "label": "DM-788 r2 4317a09a 1440x900 feed Open chat landed, drawer closed, Magos selected",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dfb3814d512718b65a65a99af11c0b1997101d55f222885a1a40101ccaaad101",
+            "width": 2160
+          },
+          {
+            "bytes": 301767,
+            "height": 1350,
+            "id": "im_01m8afpshgy67wk523mm9mkh9r",
+            "label": "DM-788 r2 4317a09a 1440x900 ticket Activity Open chat before click",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "87f53ff3bf04a135864babbd5e2872c1a88f63c4c7f29a336a7cda29942b6f22",
+            "width": 2160
+          },
+          {
+            "bytes": 138656,
+            "height": 1350,
+            "id": "im_01m8afqsnm4a6571vvbpdk0025",
+            "label": "DM-788 r2 4317a09a 1440x900 Activity Open chat landed on Acolyte:DM-202 thread",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "604edaa78e42c6674f25a875642fbe8474dc5c2b3b256b22af540f79cadf5478",
+            "width": 2160
+          },
+          {
+            "bytes": 217216,
+            "height": 1350,
+            "id": "im_01m8afrmffv2r5t80d3t55h9sv",
+            "label": "DM-788 r2 4317a09a 1440x900 Orchestrator messages expanded with Open chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e4ecedc876bb38086bef82f16c13210988d4611ac161bbcbf182734016aa3857",
+            "width": 2160
+          },
+          {
+            "bytes": 141011,
+            "height": 1350,
+            "id": "im_01m8afsd2cwfaatnjbsejhktkf",
+            "label": "DM-788 r2 4317a09a 1440x900 messages Open chat landed on board chat; bottom section hidden",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "00a60fa3dd27b0169e8760303488064c4fbd98a274c85c0e02c4b2abf773b9b1",
+            "width": 2160
+          },
+          {
+            "bytes": 279474,
+            "height": 1350,
+            "id": "im_01m8aer23sztzxc5dtcv7f0xrm",
+            "label": "DM-788 r2 4317a09a 1440x900: feed Open chat for a GUI folder chat not in the epic",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c68bf2f431fc8c083784dfa0bef3d4ecfcf6e26896cf61a5383f8f79661f295b",
+            "width": 2160
+          },
+          {
+            "bytes": 279474,
+            "height": 1350,
+            "id": "im_01m8aerthb64hqskwecnvmdyhq",
+            "label": "DM-788 r2 4317a09a 1440x900: after Open chat on non-epic folder chat, stays on Graph (shell navigation)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c68bf2f431fc8c083784dfa0bef3d4ecfcf6e26896cf61a5383f8f79661f295b",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On 4317a09a with a clean tree, all 34 grep-derived consumer files pass, each in ≤9 s. The set covers every test that renders RunBar, OrchestratorFeed, OrchestratorMessages, ActivityTab, TicketPanel, EpicAgentPanel or renderWorkspace, or uses workspaceReducer, including EpicWorkspace.landing and EpicScorecard.cases (36 named minus those 2 duplicates). First failures from attempt 1 are kept in the logs, all fixed by root cause: (1) on 4f08f2b4, 'EpicWorkspace.startRun.test.tsx > Run bar: who orchestrates > links the chat orchestrating the active run, found by the run id recorded on it' expected the old navigation; (2) on 4f08f2b4, 'RunBar.test.tsx > Run bar: Orchestrated by … link > shows the orchestrator chat in the Agent tab with its node selected, and navigates nowhere' hit an ambiguous getByText('Lexmechanic'); (3) on 82981b94, the same RunBar test threw ReferenceError: rail is not defined, from an edit that dropped the rail declaration (local://dm-788-r1-vitest-rerun-82981b94.txt).",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: exit 0 on 4317a09a",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 4317a09a. In attempt 1, complexity and max-lines findings were fixed by extraction or a describe split; no suppressions.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited). Compared with local://dm-812-r2-deadcode.txt, the only new entries are the 3 notificationSettings.ts entries (DM-817) and 4 notifications.ts entries (DM-822), all already on base. This diff adds no finding: isEpicChat, isGuiChat and AgentTabLink all have consumers.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM788 (two rounds): the RunBar OrchestratorLine and SignedOutLine always dispatch open_agent; the run orchestrator is always in the epic. The Orchestrator messages link and the feed drawer land only chats that isEpicChat accepts, and every other chat keeps shell navigation. Tests: RunBar, EpicWorkspace.signedOut/startRun, OrchestratorFeed.thread/terminal and OrchestratorMessages (including the new folder-chat navigation test); the Open terminal link still navigates."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "isGuiChat checks surface === gui. A grant-bound GUI chat reads Open chat in the feed and in ActivityTab; it lands in the Agent tab when the epic lists it and navigates otherwise (new tests in ActivityTab.terminal and OrchestratorFeed.terminal). Terminal and legacy chats keep Open terminal."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The duplicate Orchestrator messages section is hidden in the Agent layout and shown in Graph and List (EpicWorkspace.tsx:388; EpicWorkspace.test.tsx). Captures confirm it."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "open_agent {chatId, threadId?} sets layout agent with agentChatId/agentThreadId (?? null) and closes the checkpoint and scorecard (workspaceState.ts:103, :220-227). Reducer tests and aria-selected node assertions cover it."
+          }
+        ],
+        "notes": "Visual: the Electron 42 harness renders the real EpicWorkspace against FakeBackend and fakeOrchestration (a fixture, not a packaged release). Recaptured on 4317a09a with a clean tree, 14 PNGs: the 12 attempt-1 states re-pass identical assertions, plus 2 new folder-chat states. The two new PNGs are byte-identical to each other and to the attempt-1 feed-drawer image (sha c68bf2f4) because the drawer looks the same before and after a shell navigation. What differs is behaviour, asserted in observations.json: openedChats ['chat_folder'], Agent not pressed, and Plan graph still shown. All 14 images attached are from 4317a09a; landing visuals did not change from attempt 1. Each scenario uses a fresh page with cleared localStorage. The 1024x768 viewport is asserted via innerWidth/innerHeight; the rail opens collapsed there (DM-798's narrow default), so the script expands it to assert selection. Scope: RunBar is not gated, per Main's decision. epicChats always lists the run's orchestrator chat, and an in-epic terminal chat lands on DM-787's terminal pane.\nDiscoveries:\n- title: Expand or reveal the Epic agents rail when an Open chat link selects a node at narrow widths\n  reason: At 1024x768 the rail starts collapsed (DM-798 narrow default). After open_agent the node is selected but hidden until the person expands the rail (capture narrow-1024-runbar-open-chat-landed-rail-collapsed.png, im_01m8afhc064p1sc011fyrv9n32). The centre shows the right chat, so it is usable, but the selection is not visible.\n  ticket: DM-788"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8ae955ya8qyr3w80d2bngjr",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "RunBar jsdom test (new)",
+            "location": "src/renderer/src/epic/RunBar.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "isEpicChat gate",
+            "location": "src/renderer/src/epic/orchestration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Vitest 34 consumer files, all pass (4317a09a)",
+            "location": "local://dm-788-r2-vitest.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "tsc x3 (4317a09a)",
+            "location": "local://dm-788-r2-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "lint (4317a09a)",
+            "location": "local://dm-788-r2-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "deadcode (4317a09a)",
+            "location": "local://dm-788-r2-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Attempt-1 first-failure logs: Vitest 4f08f2b4, RunBar rerun 82981b94, lint 4c3d6438/571c4e54",
+            "location": "local://dm-788-r1-vitest-34files-4f08f2b4.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Electron capture harness (fixture, capture.cjs, observations.json, PNGs, earlier runs and first failure)",
+            "location": "file:///C:/Users/davgo/AppData/Local/Temp/dm788-r1-capture",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-788-r1",
+        "changedFiles": [
+          "src/renderer/src/epic/EpicWorkspace.signedOut.test.tsx",
+          "src/renderer/src/epic/EpicWorkspace.startRun.test.tsx",
+          "src/renderer/src/epic/EpicWorkspace.test.tsx",
+          "src/renderer/src/epic/EpicWorkspace.tsx",
+          "src/renderer/src/epic/OrchestratorFeed.terminal.test.tsx",
+          "src/renderer/src/epic/OrchestratorFeed.thread.test.tsx",
+          "src/renderer/src/epic/OrchestratorFeed.tsx",
+          "src/renderer/src/epic/OrchestratorMessages.test.tsx",
+          "src/renderer/src/epic/OrchestratorMessages.tsx",
+          "src/renderer/src/epic/RunBar.test.tsx",
+          "src/renderer/src/epic/RunBar.tsx",
+          "src/renderer/src/epic/orchestration.ts",
+          "src/renderer/src/epic/workspaceState.test.ts",
+          "src/renderer/src/epic/workspaceState.ts",
+          "src/renderer/src/ticket/ActivityTab.terminal.test.tsx",
+          "src/renderer/src/ticket/ActivityTab.tsx",
+          "src/renderer/src/ticket/TicketPanel.tsx"
+        ],
+        "commits": [
+          "647e78601e424afb1a828fcaa494ed4f72800cb7",
+          "49f81b434ba7dde8105042c3ad8460f9ea44d841",
+          "8ab1e965e95f80b90a587d1fc198ed2b8be46f72",
+          "72c6ad96271eb55ec64530fb0e0871beb70e3f3a",
+          "7030a542f5f4742ae576de895406a0a622009504",
+          "66770a9474c55a73447a29c6d18e7be881d45332",
+          "4317a09ae52c3c5ba0329c61c34572ba9b037a6f"
+        ],
+        "summary": "Corrective attempt 2, rebased onto sprint HEAD addcae2f (DM-826, DM-808, DM-828) with no conflicts. P1 fix: Open chat lands in the epic's Agent tab only when the target chat is one the epic lists. The check is the new isEpicChat(chats, run, epicId, chatId) in orchestration.ts, which tests membership of epicChats(ws.orchestration.chats, ws.data.run, ws.epicId). A grant-bound link must also be a GUI chat (isGuiChat). The gate is applied in three places: the OrchestratorFeed drawer (new inEpic prop), the ticket ActivityTab (AgentTabLink.inEpic, wired from EpicWorkspace) and OrchestratorMessages. Any other folder chat, whether found by grant (findBoundTerminal) or by board conversation (resolveConversationChat), keeps ws.orchestration.onOpenChat navigation, so the Agent tab never silently falls back to Magos. Per your scope decision, RunBar is unchanged: its chat is the run's own orchestrator, which epicChats always lists, and an in-epic terminal chat still lands on DM-787's terminal pane. P3: the duplicated 'shows no Open terminal link…' test in OrchestratorFeed.terminal.test.tsx was removed. The 'still shows an old chat’s binding' test now binds chat_old to ep_1, since an unbound chat now navigates. Unchanged from attempt 1: open_agent {chatId, threadId?} sets layout 'agent', agentChatId and agentThreadId; the drawer callbacks are split into onOpenChat and onOpenTerminal; the GUI-bound link label is unchanged; the bottom Orchestrator messages section is hidden in the agent layout. Visual evidence: recaptured with the Electron harness on 4317a09a (clean tree, fixture build, not a packaged release). This adds the non-epic folder-chat state: Open chat records shell navigation ['chat_folder'] and stays on Graph. The previous 12 landing states re-pass their assertions unchanged."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T23:14:33.946Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T23:07:49.586Z",
+      "updatedAt": "2026-11-25T23:17:31.373Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15659,7 +15975,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbb05817985edb4416eb94ec35648eff588560fb94552a145b330486acdf014d",
       "ticketId": "tk_01m7x2qsm3dx18xtam7rtsbepy",
-      "updatedAt": "2026-11-25T23:08:41.893Z",
+      "updatedAt": "2026-11-25T23:17:24.083Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15688,7 +16004,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9c8cbc019c6bbeb8a8246292cfc347ead73dcc618690eeaed2bf1884b42b42a5",
       "ticketId": "tk_01m7x2qsm3pvbvbayh8mtxzxs7",
-      "updatedAt": "2026-11-25T23:08:10.326Z",
+      "updatedAt": "2026-11-25T23:16:04.476Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15696,6 +16012,35 @@
         "label": "AcolyteDM821",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD d2950fa0. Host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T23:18:13.066Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ag18tadp8breba8kw4e4gv",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
+      "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
+      "updatedAt": "2026-11-25T23:19:21.639Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM792",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD c1c9daa0. The host exposes no effort selector.",
         "sessionId": null
       }
     }
