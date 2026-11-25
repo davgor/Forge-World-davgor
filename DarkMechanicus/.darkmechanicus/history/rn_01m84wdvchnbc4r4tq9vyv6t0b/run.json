@@ -8257,21 +8257,144 @@
       "createdAt": "2026-11-25T01:14:10.747Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Initial correction suite:36 passed,1 failed. All real-process fallback and delayed-directory cases passed. Inherited synthetic clock test advanced4000ms after the new successful native fallback at250ms, expiring mocked500ms rm deadline before real filesystem I/O. This failure is preserved, not relabeled green.",
+            "name": "npx vitest run src/main/magos/arbiterRunner.test.ts --maxWorkers=2",
+            "status": "failed"
+          },
+          {
+            "detail": "Causal test change holds both injected and native killers unresolved, accurately exercising outer finalization bound without advancing over real rm. Focused changed regression:1 passed,36 skipped. No timeout increase or unchanged rerun. Other36 passing cases reused from initial correction check.",
+            "name": "npx vitest run src/main/magos/arbiterRunner.test.ts --maxWorkers=2 -t 'uses the 60 s default'",
+            "status": "passed"
+          },
+          {
+            "detail": "Correction implementation/tests passed node,web,fireguard typechecks once. Subsequent change was confined to the synthetic clock test fixture.",
+            "name": "typecheck: npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Correction implementation/tests passed once; no suppressions. Subsequent change was confined to synthetic clock test fixture.",
+            "name": "lint: npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Reused original failed check; no exports changed in correction and no rerun. ArbiterResult awaits DM818 promptArbitration.ts consumption. Other pre-existing findings are retained in local://dm816-verification.txt; no ignore entries added.",
+            "name": "deadcode: npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full sweep left to acceptance; targeted checks and exact failure history reported separately.",
+            "name": "test: npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to acceptance.",
+            "name": "coverage: npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to acceptance.",
+            "name": "build: npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Fake CLI allow/deny/escalate/fenced/garbage/crash and missing executable remain passing in36-case correction result; synchronous/emitted spawn and stream errors remain fail-closed. OMP candidates remain unsupported_kind with zero spawns."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Real500ms hang and cancellation cases assert ESRCH. New real fake-CLI timeout/cancel matrices cover throwing,rejecting,hanging and false killers; native fallback confirms child death within5500ms timeout/5000ms cancellation bounds. Real descendant matrix asserts both parent and child ESRCH. Corrected focused synthetic test proves60000ms default and outer bound even when both killers never settle. Exit-time capture test proves no second native group lookup after delayed primary."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Existing planted-token buildArbiterRequest test and per-outcome temp removal assertions passed. New stalled-mkdtemp timeout/cancel tests resolve public result before creation, explicitly report unconfirmed cleanup, then resolve creation and await actual recursive removal of exactly that late owned directory, with no launch. Late creation rejection is contained. Real fallback cases assert directory absent before result inspection."
+          }
+        ],
+        "notes": "Current source28f37fc270838c96203c80aad043d3cbcf1d7f25 on work/dm-816-r1, original commit e40fee26355d3f85ab919df8fb6cc08efd8b9904, original integration base7bad0a0217ca38ed85eea57dab6978878f320c8d. Correction modifies only arbiterRunner.ts/test.ts; no processTree/agentProcess/fakeCLI or root-branch changes. Native fallback starts no later than250ms after injected failure/hang and uses3500ms helper wait inside unchanged4000ms kill+500ms removal budget. Native cleanup starts at actual exit and is cached to avoid delayed POSIX group reuse. A filesystem creation operation cannot be cancelled; when unresolved at public termination the result honestly says cleanup unconfirmed and owned late cleanup continues. Real OS failure to terminate/remove is never reported as confirmed cleanup. Original typecheck failure and deadcode failure remain in original logs; corrected clock failure remains in correction log. No full37-case green rerun claimed:36 unchanged cases passed initially, changed1 passed focused verification. All background verification jobs bg_43/bg_44 completed; no active heavy jobs. No UI change; visual capture inapplicable. Main owns independent review and integration."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m8848wdva17y257s52ctb5e4",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Corrected arbiter runner",
+            "location": "src/main/magos/arbiterRunner.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "37 lifecycle and verdict regressions",
+            "location": "src/main/magos/arbiterRunner.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Named launch contract from original implementation",
+            "location": "src/main/magos/arbiterLaunch.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Correction verification including preserved failed clock assertion",
+            "location": "local://dm816-correction-verification.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Causal clock-fixture regression verification",
+            "location": "local://dm816-clock-fixture-correction.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original implementation verification and deadcode findings",
+            "location": "local://dm816-verification.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original readonly PID fixture correction",
+            "location": "local://dm816-fixture-correction.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original complete ticket and earlier attempt handoff",
+            "location": "local://dm816-review-handoff.json",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-816-r1",
+        "changedFiles": [
+          "src/main/magos/arbiterRunner.ts",
+          "src/main/magos/arbiterRunner.test.ts",
+          "src/main/magos/arbiterLaunch.ts"
+        ],
+        "commits": [
+          "e40fee26355d3f85ab919df8fb6cc08efd8b9904",
+          "28f37fc270838c96203c80aad043d3cbcf1d7f25"
+        ],
+        "summary": "Corrected both reviewed P2 findings: directory creation no longer delays timeout/cancellation, late owned directories are removed without launching, and unconfirmed cleanup is explicitly reported. Injected killer failures/false/hangs receive bounded real process-tree fallback; exit-time native cleanup capture prevents delayed group-ID rechecks. Added real hanging-child and descendant ESRCH coverage across failure modes. Combined original and correction commits are listed; current tested content is28f37fc270838c96203c80aad043d3cbcf1d7f25. Initial correction check had36 passing tests and1 synthetic-clock assertion failure; causal test-fixture correction passed its focused regression. Typecheck/lint passed. Full-sweep and integration remain Main-owned."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T01:37:55.223Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ad8a1e292f359c007db2a3f3942ef3b4efcf3867fff0922dd29d42eeb177aba4",
       "ticketId": "tk_01m7x2qsm3tn6andnqtwdgw6v2",
-      "updatedAt": "2026-11-25T01:26:05.100Z",
+      "updatedAt": "2026-11-25T01:37:55.223Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
@@ -8286,21 +8409,124 @@
       "createdAt": "2026-11-25T01:27:40.539Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "First final run:2 files passed,29/29 tests passed,25.15s total,48.86s summed test time; Windows Node24.22.3/Vitest4.1.12. No failed run, retry, timeout increase or skipped Windows case in this correction.",
+            "name": "npx vitest run src/main/agentChat/agentProcess.test.ts src/main/agentChat/windowsAgentJob.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for node/web/fireguard all exited0 on committed source; combined typecheck/lint wall41.37s.",
+            "name": "typecheck: npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exited0 on committed source; no ignores/disables changed.",
+            "name": "lint: npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No exports added or removed in this correction; prior attempt's failed deadcode result is preserved, not rerun or claimed passed. It reported18 existing other-module exports, none in runner/helper; integration reconciliation remains Main-owned.",
+            "name": "deadcode: npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; both touched test files passed.",
+            "name": "test: npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "coverage: npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance. Helper remains statically bundled source, independent of runtime cwd/source paths.",
+            "name": "build: npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "All original UTF8/CRLF/split/final-line/8MiB/64KiB tests pass. New actual Windows immediateJSONL+EOF tests prove exact preservation both normally and with native reads limited to3bytes. Seven malformed metadata scenarios fail before CLI log creation; helper pid is ESRCH."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Retained original real EOF, EOF-ignoring tree, EOF-exiting parent/live fake descendant, supervisor-only kill, pre-resume cleanup and delayed POSIX disposal regressions all pass. Existing exact3s escalation/5s bound assertions remain. New8KiBargv test verifies supervisor and actual fake PID ESRCH after stop."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Real crash still reports exact code3/stderr; postexit, synchronous, callback and error-event EPIPE tests remain. New bootstrap EPIPE test proves metadata queuing cannot throw an unhandled synchronous EPIPE; metadata ordering test covers immediate public write then EOF."
+          }
+        ],
+        "notes": "Tested source committed unchanged as9072134699b21ba2ff8a4ed1075f24961ee63984, parentd75236e20538597dcb97af8fd29c1322c5f867cf. Five paths explicitly selected and candidate diff inspected through commit namespace; remaining edits none. Main owns integration/acceptance; verification slot released. Exact targeted command used explicit Node executable plus node_modules/vitest/vitest.mjs; equivalent to named npx command. Fixed-script proof: helper argv identical for tiny launch data and an exactly32766-UTF16-unit quoted command; full supervisor command asserted below32767. Real fake CLI receives an8192-character argument byte-for-byte unchanged. DMJ1 header is magic plus two LE uint32 byte lengths; each bounded to32766*3 UTF8 bytes and decoded strings independently limited to32766 UTF16 units/noNUL. Strict UTF8 decode and exact native ReadFile loops reject malformed/truncated input without launching. No variable metadata in command line/env/files. Atomic job ownership and immediate retained POSIX cleanup are unchanged. Prior11-test candidate/rejection and16-test candidate/P2 rejection remain historical, with full prior logs in local://dm775-r3-review-handoff.json. Earlier deadcode failure18 findings is preserved there; no new discovery beyond that known integration work. Design/correction comment cm_01m886459b1vw0q50whk6edy5r. POSIX timing uses injected seam on Windows; no POSIX native host or packaged-app build claimed. Host usage measurements remain host-owned; no estimates."
+      },
       "failure": null,
       "fencingToken": 4,
       "id": "at_01m8851k7v9bm2w6pt6st3pbab",
       "kind": "work",
       "number": 4,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Bounded process runner with ordered launch bootstrap",
+            "location": "src/main/agentChat/agentProcess.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "19 runner and ownership regressions",
+            "location": "src/main/agentChat/agentProcess.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fixed supervisor with exact launch-frame reader",
+            "location": "src/main/agentChat/windowsAgentJob.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "10 metadata bounds and native transport regressions",
+            "location": "src/main/agentChat/windowsAgentJob.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Runner and launch framing contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-775-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentProcess.ts",
+          "src/main/agentChat/agentProcess.test.ts",
+          "src/main/agentChat/windowsAgentJob.ts",
+          "src/main/agentChat/windowsAgentJob.test.ts",
+          "docs/reports/agent-chat-protocols.md"
+        ],
+        "commits": [
+          "32cd1951e3e2512d4e5b8471ee4c21acec261b10",
+          "d75236e20538597dcb97af8fd29c1322c5f867cf",
+          "9072134699b21ba2ff8a4ed1075f24961ee63984"
+        ],
+        "summary": "Fixed the independently reviewed Windows command-line amplification P2 while preserving both approved P1 ownership corrections. The supervisor command is fixed-size; executable/quoted command metadata travels in a bounded DMJ1 UTF8 frame on owned stdin. Native exact reads handle partial reads without prefetching JSONL, reject malformed/truncated/oversized metadata before launch, and support the full CreateProcess command limit. Metadata is queued before public write/end with safe early EPIPE handling. No metadata files or environment keys. All original16 cases remain, with13 new cases;29/29 tests, full typecheck and lint passed on their first final run."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T01:49:27.998Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:216e08c79a78e1731ef8e6eb2e55081d0458908a0de409ba12b58f4ad658a4d3",
       "ticketId": "tk_01m7x2qsm2rrmj1gp61vg794p9",
-      "updatedAt": "2026-11-25T01:27:40.539Z",
+      "updatedAt": "2026-11-25T01:49:27.998Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
