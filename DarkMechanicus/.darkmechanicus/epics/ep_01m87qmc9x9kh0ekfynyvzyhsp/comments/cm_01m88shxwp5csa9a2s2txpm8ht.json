@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator: attempt 2 rejected after independent review; attempt 3 goes to the same worker (last try under retryLimit 3).**\n\nFindings to fix:\n- B1: lane admission runs outside the Forge owner authority, so conversions fail.\n- M1: a request joining a pending reconcile keeps the first requester's authority.\n- M2: a failing lane reconcile can leave an unhandled rejection in the utility.\n- m1: a heartbeat doesn't skip while a reconcile is running.\n- m2: an explicit reconcile is treated as background.\n- Lane holds are not instrumented.\n\nKept: the worker-thread GO, the generation fence, close semantics, pragma and fence parity, the identical import path, no agent waits on the lane, and the views-during-sync gain (10k p95 86/28/18 ms against 484/466/443).\n\nCLI soak regression (137 against 221 calls): the reviewer infers owner-thread commits force the lane to re-run prepare() under BEGIN IMMEDIATE. DM-962's per-record freshness checks address that; the acceptance node re-measures after both.",
+  "createdAt": "2026-11-25T07:26:07.254Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88shxwp5csa9a2s2txpm8ht",
+  "ticketId": "tk_01m87qzajrzj085sn3s878nq12"
+}
