@@ -11085,21 +11085,142 @@
       "createdAt": "2026-11-25T15:22:14.013Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2aef5be1, clean tree: 5 files, 158 tests passed (local://dm-782-r2-vitest-b.txt). First run on b5aba995 failed 1 test (local://dm-782-r2-vitest-a.txt): the conversation harness's record builder dropped the requested epicId, so the new assertion could not see it. Fixed in 2aef5be1, which is test-only. Attempt-1 results for the unchanged files (preload/index, chatHandlers.folder, chatHandlers.projectless, agentChatWiring) stand at 7467f763.",
+            "name": "npx vitest run (startKanbanCard, chatHandlers, chatIpc, orchestratorStart, transferStart tests) --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "2aef5be1 exit 0 (local://dm-782-r2-typecheck.txt).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "2aef5be1: 0 warnings, 0 errors (local://dm-782-r2-lint.txt).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "2aef5be1 exits 1 on the inherited set only. The sorted file+export set (line numbers dropped) is 272 entries and identical to local://dm781-r1-v2-deadcode.txt: no new and no gone symbols (local://dm-782-r2-deadcode.txt). The attempt-1 drift on createChatRecords, LocalChatRecords and createActivityBindings and on ChatMailboxes, NewChat and nodeChatStoreFs is gone, which confirms the reviewer's diagnosis that the chatFixtures import pulled chatRecords into the web program. The new agentChatDoubles exports are not flagged because main tests consume them.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "As in attempt 1: the orchestratorStart and transferStart GUI-surface tests and the chatHandlers/chatIpc planner tests. Fresh epic conversation chats now also store epicId (chatHandlers.test.ts 'starts a fresh GUI conversation chat...' asserts it on both the record and the createChat request; the card conversation test asserts no epicId)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatHandlers.test.ts 'GUI chats take board messages as user turns' (send as a user turn, ledger delivered/failed, fresh GUI conversation started with firstMessage). Kanban kick-backs to a GUI card chat are now user turns too (startKanbanCard.test.ts 'a Kanban card chat on the GUI surface'). Terminal kick-backs still paste."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Unchanged from attempt 1: the chatHandlers 'start planner' and 'start planner refusals' tests, the chatIpc 'start planner' test, the preload test, and CHAT_CHANNELS. docs/architecture.md now documents chats:startPlanner in prose and in the IPC table."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Unchanged from attempt 1: bootstrap startChats passes owners.agentChats; agentChatWiring.test.ts 'the chat handlers share the one GUI manager' passed at 7467f763. This attempt did not touch bootstrap or the wiring."
+          }
+        ],
+        "notes": "Tested revision: 2aef5be19047169501f8209254d62247fb89d574 (clean tree). Corrective commits: b5aba995 (fixes) and 2aef5be1 (harness test fix). No renderer surface changed, so there is no visual capture. Attempt metrics are left to the orchestrator's session-file read.\nDiscoveries:\n- title: Forge resolver and peer-mail resume still start terminals directly\n  reason: Known gap, still unchanged. forgeAgents.ts and agentContextDelivery.ts resumeContextChat do not route by surface, so a GUI-surface chat resumed by peer mail starts a terminal instead.\n  ticket: DM-782"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m89msq3xk0amkpr2dr5p9sx3",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Main-only GUI test doubles",
+            "location": "src/main/agents/__mocks__/agentChatDoubles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Kanban kick-back by surface",
+            "location": "src/main/kanban/startKanbanCard.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fresh epic conversation epicId",
+            "location": "src/main/agents/chatHandlers.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture docs",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (first failure kept)",
+            "location": "local://dm-782-r2-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-782-r1",
+        "changedFiles": [
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/plannerStart.ts",
+          "src/main/agents/orchestratorStart.ts",
+          "src/main/agents/transferStart.ts",
+          "src/main/kanban/startKanbanCard.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatIpc.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/shared/agents/chatApi.ts",
+          "src/shared/domain/errors.ts",
+          "src/renderer/src/__mocks__/fakeChats.ts",
+          "src/main/agents/__mocks__/chatFixtures.ts",
+          "src/main/agents/__mocks__/agentChatDoubles.ts",
+          "src/main/agents/orchestratorStart.test.ts",
+          "src/main/agents/transferStart.test.ts",
+          "src/main/agents/chatHandlers.test.ts",
+          "src/main/agents/chatHandlers.folder.test.ts",
+          "src/main/agents/chatHandlers.projectless.test.ts",
+          "src/main/agents/chatIpc.test.ts",
+          "src/main/kanban/startKanbanCard.test.ts",
+          "src/preload/index.test.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "5ba7a1723b93f469e0c43cb26a07b4acafa462b4",
+          "700cbc6a07a5a472dd232fdcf3c02861d4be66b3",
+          "abfc13c61e7d5ba8e4725ad6c6c5178547310fb1",
+          "8deec7f50f0f41863a5eb4a698fcf13ce4a6b0a0",
+          "7467f763f0f9edc3fcb8e7fe918d8303a0784793",
+          "b5aba995e0cc3e08c94b51f82e818b2a4697731c",
+          "2aef5be19047169501f8209254d62247fb89d574"
+        ],
+        "summary": "Corrective attempt on top of 7467f763; it fixes the four review findings. (1) openConversationChat (chatHandlers.ts) now stores epicId on a fresh epic conversation chat alongside conversation.epicId; a card conversation records only conversation.cardId. (2) kickBackKanbanCard (startKanbanCard.ts) sends the kick-back message to a GUI card chat as a user turn via agentChats.send({text}), which starts the chat when it is stopped. Terminal chats keep the terminals.paste path. A send failure is reported in problem, the same way a paste failure is. The KanbanStartDeps agentChats pick is widened to 'start' | 'send'. (3) recordingAgentChats, RecordingAgentChats and onTerminalSurface moved from agents/__mocks__/chatFixtures.ts to a new main-only agents/__mocks__/agentChatDoubles.ts, which agentChatRig does not import. chatFixtures no longer imports ChatRecords or AgentChatSessions, so the web ts-prune program no longer reaches chatRecords. The deadcode symbol set now equals the dm781-r1-v2 baseline exactly. (4) docs/architecture.md: the orchestrator, transfer and Kanban start paragraphs describe surface-aware starts (startChatOnSurface: AgentChatSessions.start for gui, TerminalSessions.start otherwise) and the epicId recording. New paragraphs cover Start planner and GUI board messages. The terminals:attach paragraph is corrected, and the IPC table gains chats:startPlanner, plus updated rows for startTransferChat, startKanbanCard, kickBackKanbanCard and chats:read (live). Tests added: a fresh GUI epic conversation asserts epicId on both the record and the createChat request; a fresh card conversation has no epicId; Kanban Play on the GUI surface starts through agentChats with the kickoff as firstMessage and spawns no PTY; a GUI kick-back is sent as a user turn with no spawn; a failed GUI kick-back reports its problem with the card back In progress; a terminal kick-back still pastes into the PTY and sends nothing to the GUI."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T15:28:54.942Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
       "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
-      "updatedAt": "2026-11-25T15:23:01.769Z",
+      "updatedAt": "2026-11-25T15:28:54.942Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
