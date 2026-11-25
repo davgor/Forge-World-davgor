@@ -11281,7 +11281,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
       "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
-      "updatedAt": "2026-11-25T16:26:25.027Z",
+      "updatedAt": "2026-11-25T16:34:53.849Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11431,23 +11431,156 @@
     },
     {
       "createdAt": "2026-11-25T16:25:38.921Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T16:37:17.413Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM817 (two rounds): settings persisted as JSON in app_meta.notificationSettings (appSettings.ts:66-70), strict schema, defaults per ticket; missing/corrupt/non-object values read as defaults with one warning, never throwing (appSettings.test.ts:69-95,161-177)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Loosening (arbitration on, always-ask entry removed, notes changed) requires a Main-owned native Cancel-default confirmation (bootstrap.ts:240-255); decline throws cancelled before any write/cache/listener (appSettings.ts:125-141) and now reaches the renderer as CommandResult error.code cancelled over the registered guarded handler (settingsIpc.test.ts:175-182); tightening never confirms; strict schema rejects confirmed/trusted keys."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Exactly two settings:* channels registered on the guardIpc registrar (settingsIpc.ts, bootstrap.ts:1172-1177), answering CommandResult via the shared answer() helper; untrusted sender refused before store/confirmation; DmApi, preload, FakeDm, FakeBackend share SettingsApi (FakeSettings typed DomainErrorShape failures)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 24 per-section lenient read implemented with its stated test (appSettings.ts:202-228; appSettings.test.ts:99-139); Fixes 2 and 30 are plan prerequisites."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "1d073d7757118ab2f57f19af134f15073617cd0a",
+          "verification": "Fast-forwarded sprint/agent-gui-s1 f0c68197..1d073d77 (reviewed candidate, unchanged). Main on clean integrated HEAD: 5 files 143 tests passed first run (settingsIpc, appSettings, preload, chatHandlers, agentChatWiring); node/web/fireguard tsc all exit 0. Worker evidence at 1d073d77: 56/56 targeted, 1,350 tests across 106 FakeDm/FakeBackend consumer files, typecheck and lint pass (first npm invocations never launched tsc/oxlint: node not on the Windows Path key; kept as invocation failures); deadcode fails on inherited set plus 3 exports consumed by main and planned for DM-829/DM-872."
+        },
+        "notes": "Tested revision 1d073d77 = integrated revision 1d073d77. Attempt 1 (14a2507b) rejected for DomainError codes lost across ipcMain.handle and missing docs; both fixed and re-reviewed. Discovery carried: when an S3 ticket adds browser_site it must extend both NOTIFICATION_EVENTS and the schema so S1-saved arbitration survives. Deadcode remains a sprint-gate failure, not waived.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "1d073d77, clean tree: 3 files, 56 tests passed (local://dm-817-r2-vitest.txt).",
+            "name": "npx vitest run src/main/desktop/settingsIpc.test.ts src/main/desktop/appSettings.test.ts src/preload/index.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "1d073d77: the 106 test files importing FakeDm or FakeBackend (local://dm-817-r2-fake-consumers.list), split into 4 disjoint partitions (index mod 4), each under 180 s. Results: 27 files/363 tests, 27/390, 26/286, 26/311. All passed, longest 45.6 s (local://dm-817-r2-vitest-consumers-0..3.txt).",
+            "name": "npx vitest run <FakeDm/FakeBackend consumer test files> --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "1d073d77. The first invocation never reached tsc: npm's cmd shell could not resolve node because only PATH, not the Windows Path key, had the Node folder (local://dm-817-r2-typecheck.txt). That was an environment failure, not a code result. Rerun on the same SHA with the Node folder prepended to Path: exit 0 (local://dm-817-r2-typecheck-run.txt).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "1d073d77. Same Path environment failure on the first invocation, before oxlint ran (local://dm-817-r2-lint.txt). Rerun with Path fixed: exit 0 (local://dm-817-r2-lint-run.txt).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected inherited failure. Compared with local://dm-782-r2-deadcode.txt (f0c68197): nothing gone; new entries are exactly the 3 known ones, src/shared/desktop/notificationSettings.ts NOTIFICATION_EVENTS, notificationSettingsSchema and ALWAYS_ASK_LIMIT. main appSettings.ts imports them; the renderer consumer will be the s1-settingspage ticket. Not in .tsprune-ignore (local://dm-817-r2-deadcode.txt).",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM817 (two rounds): settings persisted as JSON in app_meta.notificationSettings (appSettings.ts:66-70), strict schema, defaults per ticket; missing/corrupt/non-object values read as defaults with one warning, never throwing (appSettings.test.ts:69-95,161-177)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Loosening (arbitration on, always-ask entry removed, notes changed) requires a Main-owned native Cancel-default confirmation (bootstrap.ts:240-255); decline throws cancelled before any write/cache/listener (appSettings.ts:125-141) and now reaches the renderer as CommandResult error.code cancelled over the registered guarded handler (settingsIpc.test.ts:175-182); tightening never confirms; strict schema rejects confirmed/trusted keys."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Exactly two settings:* channels registered on the guardIpc registrar (settingsIpc.ts, bootstrap.ts:1172-1177), answering CommandResult via the shared answer() helper; untrusted sender refused before store/confirmation; DmApi, preload, FakeDm, FakeBackend share SettingsApi (FakeSettings typed DomainErrorShape failures)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 24 per-section lenient read implemented with its stated test (appSettings.ts:202-228; appSettings.test.ts:99-139); Fixes 2 and 30 are plan prerequisites."
+          }
+        ],
+        "notes": "Tested revision: 1d073d7757118ab2f57f19af134f15073617cd0a, clean tree. git diff --ignore-space-at-eol 14a2507b..1d073d77 touches only docs/architecture.md, bootstrap.ts, settingsIpc.ts, settingsIpc.test.ts, fakeSettings.ts and notificationSettings.ts (140+/49-). No visible UI change, so no capture. Attempt metrics are not self-reported; Main reads the host session files.\n\nDiscoveries:\n- title: Use the stored notification settings when the S3 browser_site event is added\n  reason: appSettings.ts reads stored values leniently, and a value with an unknown event key keeps its known parts. s3-origincard must add browser_site to NOTIFICATION_EVENTS and the schema together, so that S1-era values read through lenientSettings with the new key at its default, and never call setNotifications with the defaults.\n  ticket: DM-817"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m89rdtv96fw7gtaerwt1qx64",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Settings IPC (CommandResult answers)",
+            "location": "src/main/desktop/settingsIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture docs",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "r2 check logs",
+            "location": "local://dm-817-r2-vitest.txt, local://dm-817-r2-vitest-consumers-0..3.txt, local://dm-817-r2-typecheck.txt (first invocation, did not run), local://dm-817-r2-typecheck-run.txt, local://dm-817-r2-lint.txt (first invocation, did not run), local://dm-817-r2-lint-run.txt, local://dm-817-r2-deadcode.txt, local://dm-817-r2-fake-consumers.list",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-817-r1",
+        "changedFiles": [
+          "src/shared/desktop/notificationSettings.ts",
+          "src/main/desktop/appSettings.ts",
+          "src/main/desktop/appSettings.test.ts",
+          "src/main/desktop/settingsIpc.ts",
+          "src/main/desktop/settingsIpc.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/shared/desktop/api.ts",
+          "src/preload/index.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/__mocks__/fakeSettings.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "dad7b34a2183366623cb235c8fa4abea1402292b",
+          "18f316e3c2996a2115f7ece8495ca65e4a5ca5ed",
+          "d1894181f6b3fcdabfadf585a0af9f707c9f0c0e",
+          "14a2507b9d42c706910534deaf5984c250a009b9",
+          "1d073d7757118ab2f57f19af134f15073617cd0a"
+        ],
+        "summary": "Corrective attempt on 14a2507b, fixing the review findings. P2: settingsIpc.ts handlers now answer through the existing chatHandlers answer() helper, as chats:*, agentChat:*, chatMail:* and terminals:* do. Both settings:getNotifications and settings:setNotifications return CommandResult<NotificationSettings>. A DomainError reaches the renderer by its code (cancelled, invalid_input). Any other failure becomes internal and goes to onUnexpectedError, which bootstrap logs as 'Settings request failed:'. SettingsApi (and with it DmApi.settings) returns Promise<CommandResult<NotificationSettings>>. The preload is unchanged because it passes through ipcRenderer.invoke. FakeSettings answers {ok:true,data} and takes a queued `failures` list (DomainErrorShape, e.g. {code:'cancelled'} or {code:'invalid_input'}), so a queued failure is answered and changes nothing. The renderer has no other caller yet; DM-829 is the first. P3: docs/architecture.md now covers the Notifications & approvals settings (module, window.dm.settings, the settings:getNotifications|setNotifications channels answering {ok,data}|{ok:false,error}, the lenient read, strict save, native confirmation for loosening, and decline = cancelled with nothing changed). It also names app_meta key notificationSettings in the appDatabase row and adds settings:* to the guarded registrar list in the IPC sender check. All attempt-1 work and evidence is kept."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T16:34:10.700Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3a164c36a0b33525039d0b6dcfc4bfcb21e8761c6da250d53257ff48300f6bcb",
       "ticketId": "tk_01m7x2qsm3vehq3zaepbj68yw3",
-      "updatedAt": "2026-11-25T16:26:55.901Z",
+      "updatedAt": "2026-11-25T16:37:17.413Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
