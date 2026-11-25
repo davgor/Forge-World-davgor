@@ -13024,8 +13024,15 @@
     },
     {
       "createdAt": "2026-11-25T20:03:24.642Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T20:29:49.524Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM813 re-review of 6402ce44: P2 (realpath/lstat) and P3 (full ChatRecord) are closed. Every listed P1 form, plus ANSI-C quoting, substitution, tilde and the GLOB narrowing, holds. The evidence is honest: 245/245, first failures kept. Rejected only because of the whitespace brace-expansion bypass. Keep 6402ce44 as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 arbitrationRules.ts:63. BRACE_EXPANSION = /\\{[^{}\\s]*(,|\\.\\.)[^{}\\s]*\\}/ excludes whitespace, but bash expands braces that contain quoted or escaped whitespace, and the regex runs after quotes are removed. `cat {.,' '}./secret` expands to ../secret, and `tee {.,' '}claude/settings.local.json` writes .claude/settings.local.json (fix 19). Both return null today. The same happens with an escaped space `{.,\\ }` and with U+00A0. Fix: remove the \\s exclusion (/\\{[^{}]*(,|\\.\\.)[^{}]*\\}/) and add those rows to both platform tables."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -13137,12 +13144,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T20:25:53.502Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T20:25:53.502Z",
+      "updatedAt": "2026-11-25T20:29:49.524Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13150,6 +13157,35 @@
         "label": "AcolyteDM813",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: shell quoting, escape and glob bypasses, the dangling-symlink realpath fallback, and a ChatRecord input type. Same Opus worker and worktree dm-813-r1 on 15d454a6, toolchain verified. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T20:31:04.461Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 4,
+      "id": "at_01m8a6f78dh36d9tvrxr75shmz",
+      "kind": "work",
+      "number": 4,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
+      "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
+      "updatedAt": "2026-11-25T20:31:04.461Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM813",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Retry after the attempt limit: a one-line regex fix for the whitespace brace-expansion bypass found on re-review. Same Opus worker and worktree on 6402ce44. The host exposes no effort selector.",
         "sessionId": null
       }
     }
