@@ -931,21 +931,156 @@
       "createdAt": "2026-11-24T23:56:53.935Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx oxlint on all 21 changed .ts/.mjs files at d7b3541a: clean. Whole-tree lint left to the acceptance node.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) at d7b3541a: clean.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run on 21 files (pool, owner runtime, utility, bootstrap, forgeService/Bootstrap/Health/Resolver, reconcileFingerprint, desktop integration, standardsClone, workspaceOperations, completedEpic, epicDrafts, agentMailDesktop, chatGrants(+reach), chatMailboxes, attachmentProtocol.integration, database, forge-performance.test.mjs) at d7b3541a: 311 passed, 1 skipped, 0 failed. forgeService force-recovery tests that had timed out under the lane (a member reconcile was waiting out the 60 s protection) now pass; cause fixed in df595bbf.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole suite left to the acceptance node.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "npm run deadcode reports 5 dead exports: DmRunOptions (dmClient.ts), TransactionTag (database.ts), FullReason/TrackedRecords/RecheckRecords (gitChanges.ts). The identical 5 are reported on sprint base b7e91ec1 (checked in a detached worktree). DM-963 adds none.",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "npm run build (electron-vite) and electron-builder --win --dir --x64 to a temp output (CLI override only, no installer) at 3ad59e13. app.asar contains out/main/syncLaneWorker.js and the syncLaneCore chunk. Temp output deleted.",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp, full matrix (100/1k/10k), exit 0, 332 s, at 29fd1465 plus harness lane adaptations (committed in 3ad59e13).",
+            "name": "revamp harness",
+            "status": "passed"
+          },
+          {
+            "detail": "node scripts/sync-lane-probe.mjs on the packaged exe with a private user-data-dir, home and DARKMECHANICUS_HOME; 10k fixture; exit 0; verdict GO.",
+            "name": "packaged probe",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "GO for a worker thread inside the utility process; no second utility process. Packaged build (electron-builder --dir of 3ad59e13, Electron 42.11.18, asar sha256 64c5751b…) on 10k: 120/120 explicit reconciles succeeded on the lane. Every plan, ticket, Kanban load and card creation finished while a reconcile was still running. p95 during sync: plan 49, ticket 15, Kanban 8, write 116 ms. Rows: docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "workspaceOwnerRuntime.test.ts: with the lane held at a barrier, getEpic, listKanbanCards and createKanbanCard on the same project complete before release, then exactly one repository.reconciled event. workspacePool.test.ts 'serves reads and a mutation on the same project while its lane reconcile is held' asserts the same at pool level. Both pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "revamp-DM-963.jsonl, 10k during a changed-epic sync (30 samples each, 30/30 imported the change). p95 vs baseline: plan 86.1 vs 484.4, ticket 27.6 vs 465.8, Kanban 18.2 vs 442.9 ms. Idle is unchanged (83.7 / 24 / 13.6). Harness adaptations: taps name the lane's explicit sync 'reconcileRepository'; cold open waits until the epics are listed; each sync sample starts from a settled lane."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "workspacePool.test.ts 'coalesces heartbeats into one running and one pending reconcile, then skips heartbeats within 15 s of the last' (5 heartbeats plus a member request give 1 running + 1 pending; strongest mode wins) and 'never retires an owner the screen used in the last 60 s to admit background work' (retired stays [] for 59 s; only the lapsed owner is retired). Both pass."
+          }
+        ],
+        "notes": "Risks: (1) Background work may open one process beyond the 2 screen slots (at most 3) when both owners were used in the last 60 s; this fixed the forgeService timeouts. (2) During the 12-agent CLI scenario at 10k, agents completed 137 calls vs 221 at baseline (p50 4.5-5.3 s vs 3.5-4.0 s, all ok) while desktop syncs got faster (20 syncs, p50 2.0 s vs 3.2 s). Host CPU was higher (54% vs 46%), so this is not separated from host load; it could be writer contention from the lane. (3) During a 10k cold import the owner's heartbeat touchSession waited 2.6 s on the lane's import transaction, and reads queued behind it (app log). A changed-epic sync is unaffected (import tx max 95 ms). Discoveries: dm_call returns busy often; the heartbeat note is capped at 280 chars; node_modules/electron/dist is missing in worktrees (run install.js)."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zvc9e3rggqg80tpbawcn3",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revamp harness rows at 29fd1465 (c3)",
+            "location": "docs/reports/forge-performance-data/revamp-DM-963.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Packaged-build sync-lane probe rows (c1 GO)",
+            "location": "docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Packaged-build probe script",
+            "location": "scripts/sync-lane-probe.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture: desktop sync lane",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-963",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/reports/forge-performance-data/revamp-DM-963.jsonl",
+          "docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl",
+          "electron.vite.config.ts",
+          "scripts/spike/forge-performance-main.ts",
+          "scripts/spike/forge-performance-revamp.ts",
+          "scripts/spike/forge-performance-taps.ts",
+          "scripts/sync-lane-probe.mjs",
+          "src/core/repo/forgeBinding.ts",
+          "src/core/repo/reconcileFingerprint.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/__mocks__/projectWorkspaceFixture.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/syncLane.ts",
+          "src/main/desktop/syncLaneCore.ts",
+          "src/main/desktop/syncLaneWorker.ts",
+          "src/main/desktop/utilityWorkspace.ts",
+          "src/main/desktop/workspaceClient.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/desktop/workspaceOwner.ts",
+          "src/main/desktop/workspaceOwnerRuntime.test.ts",
+          "src/main/desktop/workspaceOwnerRuntime.ts",
+          "src/main/desktop/workspacePool.test.ts",
+          "src/main/desktop/workspacePool.ts"
+        ],
+        "commits": [
+          "58d6ad37b133e925d766561c6154d9ceffeff1be",
+          "899b95318c87f9f57baa8623b52fdedcb7b6cba6",
+          "df595bbfba2bc5c955827e3159a18310cf2f784f",
+          "0b222b41dfe0e87b7879eba8239bb9fdf20fdc70",
+          "29fd1465eeb58d8a948062e08b3834543753d875",
+          "3ad59e134b248bdc54ec857862d33a70e801ad77",
+          "d7b3541a958185622e1c68431b534bb6d26d2777"
+        ],
+        "summary": "Reconcile now runs on a per-project sync lane: a worker thread inside the project utility with its own SQLite connection. The utility keeps serving reads and writes while an import runs. The pool keeps 1 running + 1 pending reconcile per project; heartbeat and open reconciles are coalesced and fingerprint-gated, member imports are gated, and explicit reconcileRepository is ungated with an unchanged result shape. Store-replacing work waits for the lane. Background admission never retires an owner the screen used in the last 60 s and may open one extra process. Packaged build GO; on 10k during a changed-epic sync, p95 is plan 86 / ticket 28 / Kanban 18 ms (baseline 484/466/443). Head d7b3541a contains sprint b7e91ec1 (DM-959), 1c920577 (DM-967) and d25279cd."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T05:44:31.060Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T05:19:24.985Z",
+      "updatedAt": "2026-11-25T05:44:31.060Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1118,7 +1253,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3bb9de10da7c4f6e112907dc24bb999001d4851da46cad6f6971bf75d78dc100",
       "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx",
-      "updatedAt": "2026-11-25T05:11:41.523Z",
+      "updatedAt": "2026-11-25T05:28:48.410Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1147,7 +1282,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
       "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
-      "updatedAt": "2026-11-25T05:19:16.884Z",
+      "updatedAt": "2026-11-25T05:40:22.541Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -1176,7 +1311,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T05:21:07.271Z",
+      "updatedAt": "2026-11-25T05:36:47.810Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",

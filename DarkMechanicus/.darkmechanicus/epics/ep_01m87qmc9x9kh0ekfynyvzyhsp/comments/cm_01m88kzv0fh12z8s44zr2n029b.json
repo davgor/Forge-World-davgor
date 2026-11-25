@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator integration finding: `npm run deadcode` fails on sprint head b7e91ec1** (a Definition of Done gate). It reports 5 new dead exports, all types:\n- `DmRunOptions` (resources/skitarii/extension/dmClient.ts:190, from DM-965)\n- `TransactionTag` (src/core/db/database.ts:52, from DM-959)\n- `FullReason`, `TrackedRecords`, `RecheckRecords` (src/core/repo/gitChanges.ts, from DM-960)\n\nNone of these is a behaviour defect. The gitChanges types get a consumer in DM-961. Plan: after DM-961 is integrated, rerun deadcode on the sprint branch, then remove `export` from any type that still has no importer (or give it a real consumer). The orchestrator owns this integration fix; the `.tsprune-ignore` baseline will NOT be extended to hide it. The acceptance node verifies deadcode passes.",
+  "createdAt": "2026-11-25T05:48:51.599Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88kzv0fh12z8s44zr2n029b",
+  "ticketId": null
+}
