@@ -1553,8 +1553,36 @@
     },
     {
       "createdAt": "2026-11-24T23:50:29.810Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T05:11:13.339Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "kanban/learningCards.test.ts: single- and multi-repo packets carry the stored snapshot and one isolated branch per base rooted at the completed increment; claim replay and lost-token reclaim give identical branches; kanban/ordinaryCardCompat.test.ts golden passes on pre-change 99923a5f and post-change code (ordinary packets byte-identical)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "kanban/learningCards.test.ts: missing/duplicate/unknown items, blank reasons, unknown dispositions, learning items without a citing draft and drafts citing non-learning items refused; drafts staged through stageLearningDrafts (wrong evidence hash and empty roles refused); learning card without block and ordinary card with block refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningBranches.test.ts: wrong base, missing branch, missing commit, unrelated commit, stale tip, uncovered repository and mismatched proof each refused with card left In progress; HEAD and epic branches unchanged; ordinary card still refused without merge on origin/main."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "a0a9741a7ad08ed2941d1b00b1268059f80d9eb4",
+          "verification": "Orchestrator on a0a9741a (DM-938 merge 95a01a59 + integration fixes 9a509043, 8901776a, a0a9741a): vitest mcp, learningBranches, services/kanban, learningPublication, checkpointsLearning, commands, learnings, shared/domain 1243/1243 passed; npm run typecheck exit 0; npm run lint (whole tree) exit 0; npm run deadcode 'No new dead exports found'. Tested revision bf1d9837c0d200cd8cc3320d60dad0f701e1debd."
+        },
+        "notes": "Reviewed e7c8d76c (+ merge bf1d9837 of learnings/sprint-1 @ 0b8f55fa): learning-card packet section from the stored link row (snapshot/bases, no re-collection), deterministic learnings/<cardKey>/<repo|root> branches; optional learning submission block (complete dispositions, drafts via DM-934 stageLearningDrafts, per-repo manifests); read-only learningBranches.ts verification; merge-to-main requirement replaced only for cards with a real sprint_learning_cards link (orchestrator decision cm_01m87xf4bqnrnp8qzbx8614905). Integration found two gaps, fixed by the orchestrator on the integration branch: (1) src/mcp/roles.test.ts had failed 16 tests since DM-933 (c65f6d4f) because READ_TOOLS omitted list_learnings/get_learning; row 2 ran roles.runbook.test.ts, not roles.test.ts, so it went unnoticed; pinned the two read tools. (2) npm run deadcode flagged 7 new DM-938 exports; three file-local types un-exported, core-only shared contract exports baselined with a comment. First attempt lost its lease to DB-busy heartbeat refusals; attempt 2 ran under an orchestrator backup heartbeat. Carried forward: no read command exposes getStagedLearningDrafts to reviewers (DM-943 review UI scope).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
       "evidence": {
         "checks": [
           {
@@ -1592,17 +1620,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "learningCards.test.ts 'learning card packet' and 'across repositories and claims': the stored snapshot is byte-equal to the link row; no re-collection (a later attempt changes the fresh hash but not the packet). Single repo: branch learnings/<key>/root at the increment. Multi-repo: one branch per repo at that repo's increment. A claim replay returns the same packet with a null token. A reclaim after an orchestrator's tokenless release gives identical branches, and the old token is stale_claim. ordinaryCardCompat.test.ts: the ordinary packet and stored submission JSON are byte-identical to the pre-change goldens."
+            "note": "kanban/learningCards.test.ts: single- and multi-repo packets carry the stored snapshot and one isolated branch per base rooted at the completed increment; claim replay and lost-token reclaim give identical branches; kanban/ordinaryCardCompat.test.ts golden passes on pre-change 99923a5f and post-change code (ordinary packets byte-identical)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "learningCards.test.ts 'learning card dispositions': refuses a missing item, a duplicate, an unknown item, a blank reason (service and schema), an unknown disposition value, a learning item no draft cites, and a draft citing a non-learning item. DM-934 validation is reused: a wrong evidence hash gives conflict, empty roles give invalid_input. A learning card without the block is refused; an ordinary card with the block is refused."
+            "note": "kanban/learningCards.test.ts: missing/duplicate/unknown items, blank reasons, unknown dispositions, learning items without a citing draft and drafts citing non-learning items refused; drafts staged through stageLearningDrafts (wrong evidence hash and empty roles refused); learning card without block and ordinary card with block refused."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "learningBranches.ts plus the submit command: read-only Git verification before the storing transaction. learningCards.test.ts: a valid multi-repo submission reaches Ready for review, stores verified manifests, and leaves HEAD and the epic branches unchanged. Uncovered repo, wrong base, missing commit and non-isolated branch are each refused with the card still In progress and nothing staged. An unverified or swapped proof is refused. Under baseline Ticket standards, an ordinary card is still refused without an origin/main merge. A learning card with failing checks is refused; with passing checks and verified manifests it reaches Ready for review with standardsRevision recorded and no merge."
+            "note": "learningBranches.test.ts: wrong base, missing branch, missing commit, unrelated commit, stale tip, uncovered repository and mismatched proof each refused with card left In progress; HEAD and epic branches unchanged; ordinary card still refused without merge on origin/main."
           }
         ],
         "notes": "Tested revision: bf1d9837c0d200cd8cc3320d60dad0f701e1debd (DM-938 commit e7c8d76ca678d165e9e2fae6f449d553dee9f107 merged with learnings/sprint-1 @ 0b8f55fa). Not pushed.\nDesign as approved: (1) packetOf adds `learning` only when the card has a sprint_learning_cards link row: stored snapshot_json and bases_json as stored (no re-collection), one deterministic branch per base, learnings/<cardKey>/<repo|root>, rooted at the increment commit, with a git worktree instruction and the reporting contract. (2) submitKanbanCard takes an optional `learning` block {dispositions, drafts, manifests}. An ordinary card that sends it is refused, and a learning card that omits it is refused. Each snapshot item needs exactly one disposition with a non-blank reason; unknown or duplicate items are refused. Drafts may cite only items disposed as `learning`, and every `learning` item must be cited. Drafts go through DM-934 stageLearningDrafts in the same transaction. (3) src/core/services/learningBranches.ts verifies read-only, using only commitParents, isAncestor and branchCommit: exactly one manifest per base, the recorded base, the isolated branch name, that the commit exists, that it descends from the base and that it equals the branch tip. The submit command runs this before the synchronous store. The service refuses a proof that is missing, failed, or does not match the submitted manifests (manifestsHash). (4) checkKanbanSubmission gets learningManifestsVerified, which replaces only the merge-to-main requirement for learning cards. standardsRevision recording and passed-checks/notes requirements are kept. (5) No SCHEMA_VERSION change: dispositions, drafts hash and verified manifests are in evidence_json.learning; drafts are in learning_stagings.\nInterpretation: 'bounded role/path applicability' is enforced by DM-926's learningDraftSchema, reused through stageLearningDrafts and the command schema. That means roles 1..2 of orchestrator/worker, paths at most 32 safe repo-relative globs, events from the fixed vocabulary. Empty paths still mean 'any path', as the DM-926 contract defines. The test shows an empty role list is refused.\nAdapted the DM-934 test fixture (learningPublication.test.ts): its link rows now store snapshot_json like DM-937, and its submit helper sends the learning block, because learning cards now require it. All 21 of those tests pass.\nsubmitKanbanCard's 4th parameter is now an options object {assertCurrent?, learning?} (oxlint max-params). The only caller passing it, commands/kanban.ts, was migrated.\nA link row without snapshot_json (pre-v33) still gets the packet section (snapshot null), but its submission is refused with invalid_state because there is nothing to disposition.\nIgnored repeated Delivery Standards notices for revision 5 as instructed.\nDiscoveries:\n- title: No MCP/CLI read of staged learning drafts for reviewers\n  reason: getStagedLearningDrafts (DM-934) has no command or MCP tool. A person reviewing a learning card sees evidence.learning.draftsHash but cannot read the staged drafts through the agent surface.\n  ticket: DM-938\n"
@@ -1652,12 +1680,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T04:58:36.939Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8309bd5d7fa80baedd91422f6766ffd5dd32ea826afbdf732c770c5b852eecb3",
       "ticketId": "tk_01m877vzfvf0hzhqekn4ea951a",
-      "updatedAt": "2026-11-25T04:58:36.939Z",
+      "updatedAt": "2026-11-25T05:11:13.339Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -1665,6 +1693,64 @@
         "label": "Acolyte:DM-938",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Reclaim after lease expired from DB-busy heartbeat refusals; orchestrator runs a backup heartbeat. Model/effort recommended by match_capabilities.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:12:45.261Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88hxqedtvk8tdppgg3q3vk7",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:aae33da68477407cac31fee84ea0f46d4b81533bfc06d56bde040dc648a22e83",
+      "ticketId": "tk_01m877whhxh2bh0yqeddcgq4je",
+      "updatedAt": "2026-11-25T05:14:02.354Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-948",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:13:27.617Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88hz0t1d7fctq7qzqtsq2zt",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0778e850790f4703ce8e4b906c14b5cf83fd4506a4b560e4767b3393e460a144",
+      "ticketId": "tk_01m877wwqdf4ram23dje6b49rd",
+      "updatedAt": "2026-11-25T05:14:02.340Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-950",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; ticket effort)",
         "sessionId": null
       }
     }
@@ -1798,6 +1884,37 @@
       "number": 4,
       "recordedBy": "dm CLI",
       "row": 4,
+      "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npx vitest run on a0a9741a (DM-938 + origin/main perf merge 0b8f55fa): mcp, learningBranches, services/kanban, learningPublication, checkpointsLearning, commands, learnings, shared/domain: 1243/1243 passed. Includes the roles.test.ts fix for DM-933 read tools. Optional DM-939 not dispatched (delivered by required DM-946/DM-947).",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, fireguard) on a0a9741a: exit 0.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint (whole tree) on a0a9741a: exit 0.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode on a0a9741a: No new dead exports found.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "a0a9741a7ad08ed2941d1b00b1268059f80d9eb4",
+      "createdAt": "2026-11-25T05:11:45.132Z",
+      "id": "rk_01m88hvwqbgx722dxswfe9tr3q",
+      "number": 5,
+      "recordedBy": "dm CLI",
+      "row": 5,
       "sprintId": "sp_01m877qfj65tcnpe1zcya3w8dn"
     }
   ],
