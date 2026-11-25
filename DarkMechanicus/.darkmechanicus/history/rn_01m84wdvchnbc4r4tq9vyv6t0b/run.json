@@ -8899,23 +8899,168 @@
     },
     {
       "createdAt": "2026-11-25T04:33:32.811Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T04:47:32.849Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM777 independently verified the previous late-timeout recovery defect fixed at7c895e099cf7cd653adb30a96237f866cd904348; this new completion-ordering regression leaves c2 unmet. Worker agrees and has made no further edits.418tests/all3typechecks/lint passed first attempt; evidence retained, no rerun. Candidate provisionally integrated at82f297611d99963228f9f30dc8df8d23753fafdf; not accepted, row4 verification deliberately not started against a known defect. Correct within the saved lifecycle scope.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 agentChatSessions.ts177-180: completeCleanup replaces entry.stopping with entry.closed after close notification and revocation, even while an already-started AgentProcess.stop remains pending. Subsequent stop/delete/dispose/restart can bypass retained process-tree cleanup. Retain independent transport-stop completion and publish reusable successful cleanup only after both transport completion and close plus successful revocation. Add regression holding stop completion independently of onExit; preserve original deadline failures and fail-closed rejection."
+        ]
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "First r3 run418/418 tests in9files,82.69s, native Windows Node24.22.3. Includes lifecycle/native renderer integration, shim launchers, shared terminal launch, fake CLI, OMP protocol and real renderer reducer. stdout+stderr local://dm777-r3-final-checks.txt; exact final source7c895e099cf7cd653adb30a96237f866cd904348.",
+            "name": "Affected Vitest suites --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit0, final tested source.",
+            "name": "tsc --noEmit -p tsconfig.node.json",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit0, final tested source.",
+            "name": "tsc --noEmit -p tsconfig.web.json",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit0, final tested source.",
+            "name": "tsc --noEmit -p fireguard/tsconfig.json",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exit0. All r3 gates completed118.11s.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Original failure preserved in local://dm777-final-gates.txt:27-47. Not rerun per Main: r2/r3 export surface unchanged. AgentChatSessions consumers saved as DM-778 session send, DM-779 approvals and DM-780 surface; predecessor/baseline failures retained, no suppressions or exports solely for lint.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to acceptance node as epic worker scope. Main separately verified upstream refresh177tests/6files and all3types; no worker performance rerun.",
+            "name": "Full suite, coverage, build and plan Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts ordered persisted/pushed text, initialization, once-only kickoff and routing firstMessage tests passed. Native renderer integration preserves distinct OMP history across process/application restart and uses real reducer."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Native refusal/auth/moved-folder/terminal-ownership, grant cleanup and real PID-death tests passed. Close/revocation held beyond5s fails closed; original timeout remains failed while confirmed late cleanup enables subsequent stop/restart/delete/dispose. Failed revocation never authorizes replacement. Concurrent restart creates only one owner; disposal never reopens manager."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Exact never stores or pushes the session token test passed for native [leak] and [crash], checking all stored lines and pushed public events/status detail for planted dmg_ secret. Internal binding events remain separate."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Portable shim native Windows version/auth/session invocation, literal argv, Claude/OMP followable shim and missing-node/unresolved refusal tests pass. POSIX exec-node/quoting generated output inspected only, not claimed executed here. Todos are in-memory-only, retained on exit/reset restart; kickoff once, pending:null real reducer, rejected live-Claude initialization cleanup all verified."
+          }
+        ],
+        "notes": "All first r1/r2 failures preserved in referenced histories; r3 first run passed all418 tests, all3types and lint with no rerun. Native late-cleanup regressions and exact five prior findings map are in local://dm777-r3-verification.json. Refresh0cb7afb contains13 upstream paths, corrected version-only conflicts and retained dependency junction; cleanup correction7c895e099c touches only3paths. Namespace commits used;30 merge-owned index entries reconciled to committed HEAD without touching worktree. Final verification slot released to Main. No visible UI surface added; screenshots not applicable. Host measures usage, no estimates supplied. Integrated revision pending Main independent review/integration. Original deadcode failure remains reported, not claimed passed; no new exports in this correction."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m88fny4bjdjjkdm2c113cyyj",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "r3 immutable revision, criteria, native regression and history evidence",
+            "location": "local://dm777-r3-verification.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r3 complete stdout and stderr:418 tests, three typechecks and lint",
+            "location": "local://dm777-r3-final-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 five-finding verification and preserved failures",
+            "location": "local://dm777-r2-verification.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r1 verification history and causal corrections",
+            "location": "local://dm777-verification-history.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "original lint and deadcode failure output",
+            "location": "local://dm777-final-gates.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 original typecheck and lint diagnostics",
+            "location": "local://dm777-r2-first-gates.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 final415test and gate output",
+            "location": "local://dm777-r2-final-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "documented cleanup contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-777-r1",
+        "changedFiles": [
+          "docs/architecture.md",
+          "package.json",
+          "package-lock.json",
+          "src/core/board/parse.test.ts",
+          "src/core/meta.test.ts",
+          "src/core/meta.ts",
+          "src/core/plan/graph.test.ts",
+          "src/core/plan/repositoryRules.test.ts",
+          "src/core/repo/importer.ts",
+          "src/core/repo/reconcileFingerprint.ts",
+          "src/core/repo/reconcilePreparation.test.ts",
+          "src/core/workspace.reconcileFingerprint.test.ts",
+          "src/core/workspace.ts",
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/renderer/src/agentChat/agentChatSessions.integration.test.ts"
+        ],
+        "commits": [
+          "753c0c701d379539f9ae0157486fd8b14e2c0f39",
+          "55e2737e220ec15bd6c95f66e8aed1b8f8c3c73f",
+          "0cb7afb25a416d4e51ff61ccd6cc51e97efd6f7e",
+          "7c895e099cf7cd653adb30a96237f866cd904348"
+        ],
+        "summary": "Corrected cached shutdown timeout recovery: confirmed close plus successful grant revocation replaces only future callers' shutdown result, preserving the original rejection. Failed manager disposal permits later explicit disposal while admission stays closed. Native regressions prove late cleanup recovery for stop, single-owner restart, delete and dispose, plus failed-revocation fail-closed behavior. Preserved r1/r2 lifecycle implementation and all five reviewed fixes. Refreshed13 authorized upstream paths to main4d3486b under Main instruction; only package version conflicts resolved to0.83.0. Exact final tested revision7c895e099cf7cd653adb30a96237f866cd904348. Independent review/integration remains Main-owned; original deadcode failure retained honestly."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-25T04:45:39.353Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c09876663b5cf2dac7aa09b0cc6b72160a19856ebf26505039179f6fcdc3602e",
       "ticketId": "tk_01m7x2qsm2qaq5r5ts2h3rg6r2",
-      "updatedAt": "2026-11-25T04:34:21.832Z",
+      "updatedAt": "2026-11-25T04:47:32.849Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
