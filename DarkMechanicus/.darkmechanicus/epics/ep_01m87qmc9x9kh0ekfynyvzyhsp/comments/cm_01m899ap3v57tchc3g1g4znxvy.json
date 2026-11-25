@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-962 worker decisions (attempt at_01m88wf84y62b8vcvw0c23te5q):\n- **No-op reconcile (c1):** after prepare, a read snapshot decides whether an apply would write anything. That covers staged records, conflicts to store or clear, observations, recovered archives, attachment images, the problems digest, the validated-cache proof, checkout branch/registration/marker head+version, and the DM-957 fingerprint (new optional `ReconcileGate.stale`). If none applies, the reconcile takes no write transaction.\n- **`last_reconcile_at`:** stays persisted and advances only inside a write that happens anyway. A no-op leaves it as is, so `reconcileScope.recheckRecords` and `deletedSinceLastReconcile` see a window that only grows (safe; it may re-read more).\n- **Freshness:** `databaseRevision` is gone. `recordGuard.ts` stamps each planned record's `sync_state` (hash, generation, conflict), its pending exports, and for an epic its open transfer and pending revisions. The stamps are read in the prepare snapshot.\n- **Per-record transactions:** each epic, run, comment and Kanban card applies in its own depth-0 tx that rechecks HEAD, its own files (`observeRepository.unchangedUnder`) and its stamp. If any moved, it writes nothing; only those records are prepared again, outside the lock, at most twice, then left unsettled in the marker for the next reconcile. The caller gets no error and no waits are added.\n- **Final tx:** one final short tx stores conflicts, pauses runs on a branch change, records one `repository.reconciled` event with every changed epic, writes the marker and `last_reconcile_at`, then releases backoff and updates the fingerprint.\n- **Attachments:** they register inside the record tx that names them (one-time full registration in its own tx). Observation, archive and image reads happen in the prepare snapshot.\n",
+  "createdAt": "2026-11-25T12:01:47.131Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m899ap3v57tchc3g1g4znxvy",
+  "ticketId": "tk_01m87qzajrmh1b3qvdzfbhvjpx"
+}
