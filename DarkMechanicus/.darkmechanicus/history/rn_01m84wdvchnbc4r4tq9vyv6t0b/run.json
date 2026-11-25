@@ -10650,7 +10650,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
       "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
-      "updatedAt": "2026-11-25T14:04:58.359Z",
+      "updatedAt": "2026-11-25T14:19:28.738Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -10665,21 +10665,120 @@
       "createdAt": "2026-11-25T14:03:40.885Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "e7e17b62, clean tree, --maxWorkers=2, 180 s bound: 1 file passed, 16 tests passed, 1 skipped (the POSIX sh-shim execution test, skipped via runIf on win32), 602 ms. local://dm-791-r1-vitest.txt",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "e7e17b62: node, web and fireguard tsc all exit 0. local://dm-791-r1-typecheck.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "e7e17b62: oxlint src scripts resources/skitarii/extension, exit 0. local://dm-791-r1-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected inherited failure: exit 1, and the sorted file-symbol set (235 unique) is identical to local://dm781-r1-v2-deadcode.txt (diff empty). No new exports: the .mjs script exports are outside the tsconfig projects ts-prune scans. local://dm-791-r1-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "e7e17b62: electron-vite build exit 0. out/ is gitignored; tree stayed clean. local://dm-791-r1-build.txt",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "e7e17b62 after the build, Windows host, declared 15-min bound (wall 1.8 s). verdict.ok true: setup 651 ms, app ready 854 ms (claude agent kind claude v2.1.329 connectedVia found, folder e2e-repo, auth signed_in), quit exitCode 0 in 116 ms, fake processes exited (no protocol or TUI pids; only 2 auth-status invocations, excluded), isolated state removed. Out dir copied to local and deleted.",
+            "name": "node scripts/e2e-agent-chat.mjs --out <dir> --steps ready",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "After `npm run build` on e7e17b62, `node scripts/e2e-agent-chat.mjs --out %TEMP%/dm791-e2e-1795616401 --steps ready` exited 0 with verdict.ok true (local://dm-791-r1-e2e-verdict.json, sha256 3b284346…). It used an isolated temp root (user-data, home and DM home), confirmed removed. The fake was seeded through createAgentRegistry.upsert as the claude-kind agent: app ready detail shows id/kind claude, connectedVia found, and auth signed_in via the cmd.exe .cmd shim. app ready passed once (the runner never retries). The 'fake processes exited' step found no live protocol or TUI pid; the fake log holds only two auth-status invocations (local://dm-791-r1-e2e-fake-agent.txt). The verdict is attached as a local artifact; there is no screenshot because no step failed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "On e7e17b62, npx vitest run scripts/e2e-agent-chat.test.mjs: 16 passed, 1 POSIX-only skipped. Covered: the Windows .cmd shim text is CRLF and matches the claudeExecutable SHIM_TARGET expression, resolving to fake-claude.js beside it; `cmd.exe /d /s /c \"<shim>\" auth status` prints {\"loggedIn\":true} on win32; the POSIX sh shim text and mode; step deadline (pass, missed deadline with name/abort/single attempt/failure capture, ignored signal, throw); verdict shape and ok rule; isolated env stripping and replacement; pid log parsing (dedupe, version/auth excluded, CRLF); ESRCH/EPERM liveness. local://dm-791-r1-vitest.txt"
+          }
+        ],
+        "notes": "Toolchain: Node v24.22.3 (dm-dev) prepended to PATH; Vitest 4.1.12; Electron from node_modules. No visible UI change, so no UI capture was required, and no failure screenshot was produced because every step passed. electron-main.log shows two Chromium 'GPU state invalid after WaitForGetOffsetInRange' lines during quit; these are benign GPU-process teardown noise and did not affect the exit code. The SHIM_TARGET regex is duplicated in the test because scripts cannot import TS (per the ticket's instruction to duplicate fakeAgentShim text). The harness spawns git with the isolated env, so global git config/identity are not read; the seed commit passes -c user.name/email. Known adjacent gaps (Forge resolver / resumeContextChat surface) not touched."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89g9wenjth5pr3cdanz4bcj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Built-app CDP e2e harness",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Harness unit tests",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:3b284346ee6f97394f01c5812e6eda49ebe002f9811b759befab5abe89b99c1a",
+            "label": "Real 'app ready' run verdict (e7e17b62)",
+            "location": "local://dm-791-r1-e2e-verdict.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Real run stdout+verdict and exit code",
+            "location": "local://dm-791-r1-e2e.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Real run Electron main log and fake-agent log",
+            "location": "local://dm-791-r1-e2e-electron-main.txt; local://dm-791-r1-e2e-fake-agent.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest, typecheck, lint, deadcode, build)",
+            "location": "local://dm-791-r1-vitest.txt; local://dm-791-r1-typecheck.txt; local://dm-791-r1-lint.txt; local://dm-791-r1-deadcode.txt; local://dm-791-r1-build.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-791-r1",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "e7e17b627cd4bfa0f50559941624fe62e1f42f91"
+        ],
+        "summary": "Added scripts/e2e-agent-chat.mjs. It launches the built app (out/main/index.js through a small wrapper that accepts a 'quit' IPC message so the app's own quit disposal runs) with --remote-debugging-port=<free>, --user-data-dir=<temp> and DISABLE_AUTO_UPDATE=1. The child env is process.env minus ELECTRON_*, NODE_OPTIONS, DM_SESSION_TOKEN and DM_DESKTOP_PIPE; HOME, USERPROFILE, APPDATA, LOCALAPPDATA, CLAUDE_CONFIG_DIR and DARKMECHANICUS_HOME are replaced case-insensitively under one per-run temp root, which is removed at the end (path.join throughout, POSIX-safe). CDP uses the global WebSocket. Setup seeds a temp git repo (tracked in folders.json) and registers the fake as the built-in claude agent via an esbuild-bundled createAgentRegistry({db}).upsert({kind:'claude', executablePath:<shim>, version, connectedVia:'found'}). addCustom is not used. The shim matches fakeAgentShim.ts: on Windows a CRLF npm-style fake-claude.cmd plus fake-claude.js importing fakeAgentCli.mjs through pathToFileURL; on POSIX an executable sh shim. FAKE_AGENT_LOG lives in the temp root. runStep runs each step once (zero retries) under a 10 s deadline that aborts the step's signal for condition polling. On failure it records the step name, a 40-line main-process stderr tail and <out>/e2e-<step>-failed.png. Steps: setup, the requested steps (only 'ready' = 'app ready' for now), quit, then 'fake processes exited' and 'isolated state removed'. 'app ready' requires a mounted renderer, window.dm.listAgents() to show the seeded claude agent at the shim path, the seeded folder to be tracked and available, and agentStatus('claude') to be signed_in (cmd.exe runs the .cmd). verdict.json is {steps:[{name,ok,ms,detail}],ok}. The pid check covers protocol and TUI pids from FAKE_AGENT_LOG, excludes version and auth, and uses process.kill(pid,0) (ESRCH means dead). main() has the deadcode-check.mjs guard. Unit tests are in scripts/e2e-agent-chat.test.mjs. No production source changed. Build output (out/) is gitignored and not committed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T14:20:48.648Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a4da1f3f4a0afe8d4c2a1e3b3e2381fc1b479fcc8e8db817de1ab38bd1a1b636",
       "ticketId": "tk_01m7x2qsm3r0h6s58yn49xxsmj",
-      "updatedAt": "2026-11-25T14:04:58.232Z",
+      "updatedAt": "2026-11-25T14:20:48.648Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
