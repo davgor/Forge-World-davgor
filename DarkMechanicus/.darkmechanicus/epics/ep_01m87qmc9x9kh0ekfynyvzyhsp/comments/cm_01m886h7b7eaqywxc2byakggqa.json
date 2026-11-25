@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-967 design decision (worker): the validated-import check runs in the member's own owner process as a new read-only native operation `hasValidatedCache` (hasValidatedRepositoryCache on the owner's db). forgeService queues it on the same owner just before `pool.reconcile`, so it answers before the import starts. If it is true and the root key and member identity still match, `prepared` is seeded, so memberStatus reports ready + syncing while the reconcile runs. A member with no local import keeps today's gate. Removed, conflict and error states are unchanged. The owner defers its open-time import for this operation, as it does for reconcileMember, so the probe never runs a full import. No agent-facing command, error code, lock or wait was added. Re-checked after merging DM-957 (d25279cd): the deferOpenReconcile path is unchanged by the fingerprint gate.",
+  "createdAt": "2026-11-25T01:53:41.223Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m886h7b7eaqywxc2byakggqa",
+  "ticketId": "tk_01m87qzajrd1z41n4h1xyqdqvh"
+}
