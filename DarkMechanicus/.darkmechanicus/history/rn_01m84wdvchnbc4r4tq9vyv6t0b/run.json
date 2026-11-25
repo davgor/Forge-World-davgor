@@ -10634,8 +10634,18 @@
     },
     {
       "createdAt": "2026-11-25T14:03:08.234Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T15:21:24.122Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM782 verified c1-c4 as worded, security and the single manager, with typecheck, lint and 172+18 tests passing at 7467f763. Main decision on the reviewer-flagged scope question: the Kanban kick-back fix is in scope, because the regression is caused by this patch (Delivery Standards: self-resolve blockers, adjusting the ticket if needed). Keep 7467f763 as the base and preserve all evidence.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 chatHandlers.ts:567-576: openConversationChat creates the fresh board conversation chat with only conversation:{epicId}. The ticket Outcome and epic Design §6 require every chat started for an epic to store epicId (card conversations must not). Add the conditional epicId and assert it in the fresh GUI conversation test.",
+          "P2 startKanbanCard.ts:120/150: Play now starts Claude/OMP card chats in the GUI, but kickBackKanbanCard still calls terminals.paste. While the GUI is live, the kick-back fails busy_elsewhere; otherwise it starts a hidden PTY on a gui-surface chat. This regression is caused by this patch, so the fix belongs in DM-782: route surface==='gui' kick-backs to agentChats.send (widen the Kanban deps to include send), keep the terminal paste for terminal chats, and add tests for both, including a GUI Play test (P3: no Kanban test exercises the GUI surface today).",
+          "P3 deadcode: the new import type { ChatRecords } in agents/__mocks__/chatFixtures.ts pulls chatRecords.ts into the web ts-prune program through agentChatSessions.integration.test.ts → agentChatRig → chatFixtures. That produces the four newly flagged main-only exports and hides three baseline ones. Move recordingAgentChats, RecordingAgentChats and onTerminalSurface into a main-only mock module that agentChatRig does not import, so deadcode returns to the baseline set.",
+          "P3 docs: docs/architecture.md still says these starts go through TerminalSessions.start (:440, :454), and the IPC table near :501 lacks chats:startPlanner. Update both."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -10773,12 +10783,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T14:39:35.880Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
       "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
-      "updatedAt": "2026-11-25T14:39:35.880Z",
+      "updatedAt": "2026-11-25T15:21:24.122Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11068,6 +11078,35 @@
         "label": "AcolyteDM791",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after a reproduced CRLF load failure on integration, a non-hermetic cmd.exe test and the home-path isolation gap. Same Opus worker and worktree dm-791-r1 on e7e17b62; toolchain already verified there. Host exposes no effort selector, so effort is omitted.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T15:22:14.013Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m89msq3xk0amkpr2dr5p9sx3",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
+      "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
+      "updatedAt": "2026-11-25T15:23:01.769Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM782",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: epicId on fresh epic conversation chats, the Kanban kick-back regression to GUI card chats (Main scope decision), deadcode fixture placement and docs. Same Opus worker and worktree dm-782-r1 on 7467f763; toolchain already verified. Host exposes no effort selector, so effort is omitted.",
         "sessionId": null
       }
     }
