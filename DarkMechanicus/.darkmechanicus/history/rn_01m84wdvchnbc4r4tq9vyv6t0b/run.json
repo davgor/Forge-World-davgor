@@ -10636,21 +10636,149 @@
       "createdAt": "2026-11-25T14:03:08.234Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Final 7467f763 on a clean tree: 8 files, 172 tests passed (local://dm-782-r1-vitest-final.txt). First run on 5ba7a172 failed 8 tests: the orchestrator title was dropped while adding epicId, the tests asserted exact createChat args without epicId, and the IPC rig's claude chats had become GUI. Fixed in 700cbc6a; later runs on 700cbc6a, abfc13c6, 8deec7f5 and 7467f763 all passed.",
+            "name": "npx vitest run (orchestratorStart, transferStart, chatHandlers, chatIpc, preload/index, chatHandlers.folder, chatHandlers.projectless, kanban/startKanbanCard) --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "7467f763: 18 tests passed in 16.1s (local://dm-782-r1-vitest-wiring-final.txt).",
+            "name": "npx vitest run src/main/agentChat/agentChatWiring.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "7467f763 exit 0. First run on 700cbc6a failed: the StartKanbanCardResult import was missing, and bootstrap passed a custom AgentKind to getAgentAuthStatus. Fixed in abfc13c6, which passed.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "7467f763: 0 warnings, 0 errors. First run on abfc13c6 failed with 5 max-lines-per-function errors in touched tests and bootstrap startChats. Fixed by splitting them in 8deec7f5.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "7467f763 (local://dm-782-r1-deadcode-2.txt) exits 1 with 276 symbols against 272 in local://dm781-r1-v2-deadcode.txt. New exports: chatFixtures recordingAgentChats/RecordingAgentChats/onTerminalSurface, which are test fixtures used only by this ticket's tests. Two exports flagged on 8deec7f5 (ChatStarters, plannerKickoff) were made module-local. The set also differs on existing exports whose usage did not change: createChatRecords, LocalChatRecords, createActivityBindings and ActivityBinding are now flagged; ChatMailboxes, NewChat and nodeChatStoreFs are no longer flagged. Bootstrap still imports all of them. Not diagnosed; see Discoveries.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "orchestratorStart.test.ts 'Start run with an agent on the GUI surface' and transferStart.test.ts 'start a transfer chat on the GUI surface': the stored chat has epicId and surface gui, agentChats.start gets the kickoff as firstMessage, and no PTY spawns. The terminal-path tests assert epicId too. The planner's epicId and GUI start are covered by chatHandlers.test.ts 'start planner' and chatIpc.test.ts 'start planner'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatHandlers.test.ts 'GUI chats take board messages as user turns': agentChats.send gets the [Board message from the person] text; no paste, queueBoard or resume happens; the ledger entry is delivered with source board. A failed send is recorded as failed with its reason. A fresh GUI conversation chat starts with the board kickoff as firstMessage and is recorded as delivered."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatHandlers.test.ts 'start planner' and 'start planner refusals': role planner, epicId, allowSave, the picked agent 'claude', kickoff with epic and planner guide, chats_changed push; an unknown epic is refused not_found with nothing created; no_agent when nobody is signed in; untracked folder and malformed requests are refused; a chat whose agent fails to start is removed. Registration points: chatIpc.ts, the ChatHandlers interface and createChatHandlers, ChatsApi, preload/index.ts plus a preload index.test.ts case, FakeChats, and CHAT_CHANNELS in chatIpc.test.ts. The guard test checks that exact channel list. idleChats.ts needed no change because it holds only chats.mail."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "bootstrap.ts startChats now takes agentChats from createChatProcesses (owners.agentChats, the same instance startAgentChats and quit use) and passes it to createChatHandlers, which forwards it to startOrchestratorRun, startTransferChat and startKanbanCard. agentChatWiring.test.ts 'the chat handlers share the one GUI manager': handlers built with wiring.agentChats start a GUI orchestrator; isLive and wiring.busy() are true; the read succeeds; wiring.dispose() ends the process (isLive false, pid gone). Limit: bootstrap itself is not run in that test, because bootstrap.test does not cover these handlers; the wiring is shown by code and typecheck."
+          }
+        ],
+        "notes": "Tested revision: 7467f763f0f9edc3fcb8e7fe918d8303a0784793 (clean tree, Node 24.22.3, Vitest 4.1.12, TS 5.9.3). Commit c63cc13 was amended to 5ba7a172 to undo CRLF churn and is not on the branch. Visual capture: none, because no renderer surface changed. Attempt metrics were not recorded by me; I'm leaving them to the orchestrator's session-file read.\nDiscoveries:\n- title: Kanban kick-back to a GUI card chat still pastes into a terminal\n  reason: kickBackKanbanCard (src/main/kanban/startKanbanCard.ts) still calls terminals.paste on the card's newest chat. A Play chat on the gui surface would get the kick-back through a terminal start rather than agentChats.send. DM-782 only names Play, so kick-back was left unchanged.\n  ticket: DM-782\n- title: Deadcode reports differ on existing chat exports from run to run\n  reason: npm run deadcode on 7467f763 flags createChatRecords, LocalChatRecords, createActivityBindings and ActivityBinding, all still imported by bootstrap.ts. It no longer flags ChatMailboxes, NewChat and nodeChatStoreFs, which the 41e441fa baseline (dm781-r1-v2) flagged. The dm781-r1 (9ce598eb) and dm780 logs also differ on these same symbols. Comparing the baseline symbol by symbol is unreliable until the cause is found.\n  ticket: DM-782\n- title: Forge resolver and peer-mail resume still start terminals directly\n  reason: Known gap, not changed: forgeAgents.ts and agentContextDelivery.ts resumeContextChat do not route by surface. Board messages to OMP terminal chats still go through resumeForBoard.\n  ticket: DM-782"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89g8wjarkz4t05xpdvb32pg",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Surface-aware start helper",
+            "location": "src/main/agents/chatSurfaceStart.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Start planner",
+            "location": "src/main/agents/plannerStart.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Orchestrator start",
+            "location": "src/main/agents/orchestratorStart.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Transfer start",
+            "location": "src/main/agents/transferStart.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Chat handlers (startPlanner, GUI board turns, live read)",
+            "location": "src/main/agents/chatHandlers.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest/typecheck/lint/deadcode, first failures kept)",
+            "location": "local://dm-782-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-782-r1",
+        "changedFiles": [
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/plannerStart.ts",
+          "src/main/agents/orchestratorStart.ts",
+          "src/main/agents/transferStart.ts",
+          "src/main/kanban/startKanbanCard.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatIpc.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/shared/agents/chatApi.ts",
+          "src/shared/domain/errors.ts",
+          "src/renderer/src/__mocks__/fakeChats.ts",
+          "src/main/agents/__mocks__/chatFixtures.ts",
+          "src/main/agents/orchestratorStart.test.ts",
+          "src/main/agents/transferStart.test.ts",
+          "src/main/agents/chatHandlers.test.ts",
+          "src/main/agents/chatHandlers.folder.test.ts",
+          "src/main/agents/chatHandlers.projectless.test.ts",
+          "src/main/agents/chatIpc.test.ts",
+          "src/main/kanban/startKanbanCard.test.ts",
+          "src/preload/index.test.ts",
+          "src/main/agentChat/agentChatWiring.test.ts"
+        ],
+        "commits": [
+          "5ba7a1723b93f469e0c43cb26a07b4acafa462b4",
+          "700cbc6a07a5a472dd232fdcf3c02861d4be66b3",
+          "abfc13c61e7d5ba8e4725ad6c6c5178547310fb1",
+          "8deec7f50f0f41863a5eb4a698fcf13ce4a6b0a0",
+          "7467f763f0f9edc3fcb8e7fe918d8303a0784793"
+        ],
+        "summary": "Epic agents now start on their stored surface and are bound to their epic. New src/main/agents/chatSurfaceStart.ts (startChatOnSurface): a chat with surface 'gui' starts with agentChats.start(chat, {firstMessage: kickoff}); a signed_out/failed/exited snapshot or busy_elsewhere counts as not started; any other chat uses terminals.start as before. startOrchestratorRun, startTransferChat and startKanbanCard (Kanban Play) use it. Orchestrator and transfer chats store epicId, and Kanban chats keep cardId. New src/main/agents/plannerStart.ts + chats:startPlanner {folder, epicId}: reads the epic (an unknown epic is refused and nothing is created), picks the agent with pickChatAgent over the connected agents and their main-side checkAuth (null -> DomainError 'no_agent', which was added to DOMAIN_ERROR_CODES as Main approved), then creates a planner chat with epicId and allowSave true, titled 'Planner · <epic>'. Its kickoff names the epic and the darkmechanicus-planner guide, and it starts on its surface; if the agent does not start, the chat is removed again. A custom CLI answers 'unchecked' auth, so it is never picked. Registered in chatIpc, the ChatHandlers interface and createChatHandlers, ChatsApi, preload, FakeChats (method union plus a seeded planner record, plannerAgent null -> no_agent) and CHAT_CHANNELS. idleChats.ts needed no change: it covers only chats.mail. Board messages: pasteConversationMessage sends a GUI chat's boardMessage text as a user turn with agentChats.send. A fresh GUI conversation chat (openConversationChat) starts with the board kickoff as its first message. The delivery ledger records 'delivered', or 'failed' with the reason, through the same sendConversationMessage record call. resolveConversationChat precedence is unchanged. chats:read passes {live: agentChats.isLive(ref)}. In bootstrap, startChats passes the single owners.agentChats from createChatProcesses (no second manager) and plannerAgents into createChatHandlers, which forwards agentChats to the orchestrator, transfer and Kanban starts. No visible UI changed: the renderer is touched only by the FakeChats test fake, so there is no screenshot. Line endings: the first commit (c63cc13, amended and not on the branch) had turned 10 LF-indexed files into CRLF blobs. The amend restored LF, so the branch diff is +628/-90 over 22 files."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T14:39:35.880Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
       "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
-      "updatedAt": "2026-11-25T14:19:28.738Z",
+      "updatedAt": "2026-11-25T14:39:35.880Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
