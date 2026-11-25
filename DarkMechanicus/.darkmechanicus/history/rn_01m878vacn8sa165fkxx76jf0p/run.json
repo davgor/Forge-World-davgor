@@ -1555,21 +1555,109 @@
       "createdAt": "2026-11-24T23:50:29.810Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "exit 0 on merged revision bf1d9837 (node, web, fireguard projects)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "0 diagnostics on the 14 changed files at bf1d9837",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "15 files, 265 tests passed in one run on bf1d9837 (17.3s); no reruns",
+            "name": "targeted vitest: learningBranches, kanban services, learningPublication, checkpointsLearning, incrementVerify, kanban commands/launch/records, mcp kanban, domain kanban, portable/import kanban",
+            "status": "passed"
+          },
+          {
+            "detail": "9 tests on real temp repos: valid, abbreviated ids, wrong base, missing branch/other branch, missing commit, unrelated orphan commit, stale tip, multi-repo coverage/duplicates/stray/cross-repo commit; also proves HEAD and the epic branch are untouched",
+            "name": "Git fixtures (learningBranches.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "ordinaryCardCompat.test.ts passes on base 99923a5f with DM-938 source reverted and on the new code",
+            "name": "ordinary card byte-identity golden proven against pre-change code",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite, coverage, whole-tree lint, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "learningCards.test.ts 'learning card packet' and 'across repositories and claims': the stored snapshot is byte-equal to the link row; no re-collection (a later attempt changes the fresh hash but not the packet). Single repo: branch learnings/<key>/root at the increment. Multi-repo: one branch per repo at that repo's increment. A claim replay returns the same packet with a null token. A reclaim after an orchestrator's tokenless release gives identical branches, and the old token is stale_claim. ordinaryCardCompat.test.ts: the ordinary packet and stored submission JSON are byte-identical to the pre-change goldens."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningCards.test.ts 'learning card dispositions': refuses a missing item, a duplicate, an unknown item, a blank reason (service and schema), an unknown disposition value, a learning item no draft cites, and a draft citing a non-learning item. DM-934 validation is reused: a wrong evidence hash gives conflict, empty roles give invalid_input. A learning card without the block is refused; an ordinary card with the block is refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningBranches.ts plus the submit command: read-only Git verification before the storing transaction. learningCards.test.ts: a valid multi-repo submission reaches Ready for review, stores verified manifests, and leaves HEAD and the epic branches unchanged. Uncovered repo, wrong base, missing commit and non-isolated branch are each refused with the card still In progress and nothing staged. An unverified or swapped proof is refused. Under baseline Ticket standards, an ordinary card is still refused without an origin/main merge. A learning card with failing checks is refused; with passing checks and verified manifests it reaches Ready for review with standardsRevision recorded and no merge."
+          }
+        ],
+        "notes": "Tested revision: bf1d9837c0d200cd8cc3320d60dad0f701e1debd (DM-938 commit e7c8d76ca678d165e9e2fae6f449d553dee9f107 merged with learnings/sprint-1 @ 0b8f55fa). Not pushed.\nDesign as approved: (1) packetOf adds `learning` only when the card has a sprint_learning_cards link row: stored snapshot_json and bases_json as stored (no re-collection), one deterministic branch per base, learnings/<cardKey>/<repo|root>, rooted at the increment commit, with a git worktree instruction and the reporting contract. (2) submitKanbanCard takes an optional `learning` block {dispositions, drafts, manifests}. An ordinary card that sends it is refused, and a learning card that omits it is refused. Each snapshot item needs exactly one disposition with a non-blank reason; unknown or duplicate items are refused. Drafts may cite only items disposed as `learning`, and every `learning` item must be cited. Drafts go through DM-934 stageLearningDrafts in the same transaction. (3) src/core/services/learningBranches.ts verifies read-only, using only commitParents, isAncestor and branchCommit: exactly one manifest per base, the recorded base, the isolated branch name, that the commit exists, that it descends from the base and that it equals the branch tip. The submit command runs this before the synchronous store. The service refuses a proof that is missing, failed, or does not match the submitted manifests (manifestsHash). (4) checkKanbanSubmission gets learningManifestsVerified, which replaces only the merge-to-main requirement for learning cards. standardsRevision recording and passed-checks/notes requirements are kept. (5) No SCHEMA_VERSION change: dispositions, drafts hash and verified manifests are in evidence_json.learning; drafts are in learning_stagings.\nInterpretation: 'bounded role/path applicability' is enforced by DM-926's learningDraftSchema, reused through stageLearningDrafts and the command schema. That means roles 1..2 of orchestrator/worker, paths at most 32 safe repo-relative globs, events from the fixed vocabulary. Empty paths still mean 'any path', as the DM-926 contract defines. The test shows an empty role list is refused.\nAdapted the DM-934 test fixture (learningPublication.test.ts): its link rows now store snapshot_json like DM-937, and its submit helper sends the learning block, because learning cards now require it. All 21 of those tests pass.\nsubmitKanbanCard's 4th parameter is now an options object {assertCurrent?, learning?} (oxlint max-params). The only caller passing it, commands/kanban.ts, was migrated.\nA link row without snapshot_json (pre-v33) still gets the packet section (snapshot null), but its submission is refused with invalid_state because there is nothing to disposition.\nIgnored repeated Delivery Standards notices for revision 5 as instructed.\nDiscoveries:\n- title: No MCP/CLI read of staged learning drafts for reviewers\n  reason: getStagedLearningDrafts (DM-934) has no command or MCP tool. A person reviewing a learning card sees evidence.learning.draftsHash but cannot read the staged drafts through the agent surface.\n  ticket: DM-938\n"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zfn5jzznfxk8t5jy80xat",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "learning branch plan + manifest verification",
+            "location": "src/core/services/learningBranches.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "learning card packet/submission",
+            "location": "src/core/services/kanban/learningCards.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM938",
+        "changedFiles": [
+          "src/core/commandSchemas.ts",
+          "src/core/commands/kanban.ts",
+          "src/core/services/deliveryWorkflow.ts",
+          "src/core/services/kanban/attempts.ts",
+          "src/core/services/kanban/learningCards.ts",
+          "src/core/services/kanban/learningCards.test.ts",
+          "src/core/services/kanban/ordinaryCardCompat.test.ts",
+          "src/core/services/learningBranches.ts",
+          "src/core/services/learningBranches.test.ts",
+          "src/core/services/learningPublication.test.ts",
+          "src/mcp/tools/kanban.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/kanban.ts",
+          "src/shared/domain/views.ts"
+        ],
+        "commits": [
+          "e7c8d76ca678d165e9e2fae6f449d553dee9f107",
+          "bf1d9837c0d200cd8cc3320d60dad0f701e1debd"
+        ],
+        "summary": "DM-938: sprint learning card packets carry the immutable link snapshot and one isolated branch per affected repository. Submissions require complete, justified dispositions, stage drafts through DM-934, and pass read-only Git verification of per-repository manifests before Ready for review. Ordinary cards are byte-for-byte unchanged."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T04:58:36.939Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8309bd5d7fa80baedd91422f6766ffd5dd32ea826afbdf732c770c5b852eecb3",
       "ticketId": "tk_01m877vzfvf0hzhqekn4ea951a",
-      "updatedAt": "2026-11-25T00:02:27.550Z",
+      "updatedAt": "2026-11-25T04:58:36.939Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
