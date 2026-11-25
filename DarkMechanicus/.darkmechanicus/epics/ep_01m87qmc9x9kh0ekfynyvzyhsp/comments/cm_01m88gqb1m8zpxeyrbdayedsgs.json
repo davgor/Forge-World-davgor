@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-960 decisions (worker, attempt 2)**\n\n- `knowledge/**` is ignored by `trackedChanges`, not treated as a reason for a full reconcile. I verified this in `importer.ts`: reconcile reads `layout.epicsDir`, `historyDir`, `kanbanDir`, `profilesDir`, `dmDir/observations` and `dmDir/recovered-attachments`, and never `knowledgeDir` (that is loaded on demand by `knowledge/load.ts`).\n- The orchestrator approved the marker contract: there are three read-only meta keys, `reconcile_base_commit`, `reconcile_importer_version` and `reconcile_dirty_paths` (a JSON list of paths relative to `.darkmechanicus/`, capped at `RECONCILE_DIRTY_PATHS_LIMIT` = 5,000). `readReconcileMarker(db)` returns null for any part that is missing, malformed or over the cap, and the result is then full with reason `no_marker`. `trackedChanges` also takes `marker.dirtyPaths`, which re-reads paths that were dirty at the last import even after a revert, and an optional `recheck`, which DM-961 fills from the database and which is merged into a targeted result only.\n- `statusPaths` uses `git status --porcelain=v2 -z --branch --no-renames -uall --ignored=matching` instead of v1, so HEAD's commit and branch come from the same snapshot as the paths. A record path that git ignores (`!`) gives full with reason `ignored_path`, because git cannot report its changes.\n- Both calls run as `git --no-optional-locks -C .darkmechanicus ...` under the root, so the index is never written. A test compares the `.git/index` bytes before and after, including a stale index entry that a plain `git status` would refresh.\n- Paths come back relative to `.darkmechanicus/`: `diff` uses `--relative`, and for `status` the `rev-parse --show-prefix` prefix is stripped. This works for a member nested in a Forge World and with a different letter case on Windows.\n",
+  "createdAt": "2026-11-25T04:51:47.380Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88gqb1m8zpxeyrbdayedsgs",
+  "ticketId": "tk_01m87qzajrhq92mt9nxh5kvbdz"
+}
