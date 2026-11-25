@@ -1877,21 +1877,165 @@
       "createdAt": "2026-11-25T07:24:36.730Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm run typecheck (node, web, fireguard) at 86d2f82d: clean.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the changed lane, pool, owner-runtime, harness and probe files at 86d2f82d: clean. Whole-tree lint left to the acceptance node.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "22 files at 86d2f82d (pool, owner runtime, utility, bootstrap, forgeService/Bootstrap/Health/Resolver, reconcileFingerprint, desktop integration, standardsClone, workspaceOperations, completedEpic, epicDrafts, agentMailDesktop, chatGrants(+reach), chatMailboxes, attachmentProtocol.integration, database, importer.targeted, forge-performance.test.mjs): 334 passed, 1 skipped, 0 failed. Each new test (B1, M1, M2) was shown to fail with its fix removed and pass with it.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Earlier full-file runs at f27dadd2 timed out on a different heavy forge test each time (15 s limit). Diagnosis: the pool is idle during the timeout, and the time goes into forge git/export work under host load. Interleaved A/B with the timeout lifted (for measurement only, 3 runs each): per-test durations on the branch match base 3a46602c. Base hit 22.2 s on 'requires a live foreign source process' under load; the branch max was 10.2 s. This load sensitivity is pre-existing and not caused by the lane. Timeouts were not raised. The final 22-file run passed with no timeout.",
+            "name": "forgeService timeouts (diagnosed)",
+            "status": "passed"
+          },
+          {
+            "detail": "env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp, one full run at f27dadd2 (after the 3a46602c merge, before the a746556d mail-poll fix, which does not touch the desktop lane), exit 0.",
+            "name": "revamp harness",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole suite left to the acceptance node.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node. At attempt 2 the only dead exports were the 5 already present on the sprint base.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "npm run build at f27dadd2 for the harness. Packaged probe (electron-builder --dir) from attempt 2 at 3ad59e13.",
+            "name": "build",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "GO for a worker thread in the utility process, from the packaged build (electron-builder --dir of 3ad59e13, Electron 42.11.18). On 10k: 120/120 explicit lane reconciles ok, and every load and card creation finished while a reconcile was running. p95 during sync: plan 49, ticket 15, Kanban 8, write 116 ms. Rows: sync-lane-probe-DM-963.jsonl."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "workspaceOwnerRuntime.test.ts: through serveWorkspaceOwner, with the lane held at a barrier, getEpic, listKanbanCards and createKanbanCard complete before release, followed by one repository.reconciled event. The pool-level barrier test also passes. New: explicit and member syncs are admitted under a live Forge move reservation (B1), and a failing lane leaves no unhandled rejection and the owner keeps serving (M2)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "revamp-DM-963-at3.jsonl at f27dadd2, 10k during a changed-epic sync, end-to-end p50/p95: plan 56.9/73.6, ticket 15.7/19.6, Kanban 9.3/15.8 ms, against a baseline p95 of 484.4/465.8/442.9. Idle p95 is unchanged: 72.6/22.9/14.8. All 30 samples per view imported the change."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "workspacePool.test.ts: 5 heartbeats during a running reconcile queue nothing; requests with waiters coalesce into 1 running + 1 pending at the strongest mode; heartbeats are skipped within 15 s of the last reconcile. A joined pending job runs under the joiner's Forge reservation (M1). Background work never retires an owner the screen used in the last 60 s. The screen's explicit reconcile is foreground: it takes a screen slot by retiring the LRU idle owner and is then protected (m2)."
+          }
+        ],
+        "notes": "Commits: B1 17ac9f2d and M2 4fb776f3 are one commit each. M1, m1 and m2 share 4917e25f because they change the same requestSync, lane-job and admission code. Observer (m4): f27dadd2. Evidence: 9497212e. Merges: e61a0ac4 (3a46602c) and 86d2f82d (a746556d). The a746556d merge was clean: syncLaneCore uses guardTransactions with the default 'every' scope, so its check is never nested and there is one depth-0 check. Not changed: m3 (the lane's epoch is captured at lane open; finishSync re-checks the binding) and the review nits.\n\nLane holds and the CLI question (10k):\n- Views during sync: lane reconciles are mostly explicit (30 per row, plus 0-2 heartbeats, versus a trailing heartbeat per sync before m1).\n- Every explicit lane reconcile re-prepared under the writer lock (30/30 per row), with 22 file bodies read under the lock. Lane reconcile hold p95 was 333-420 ms, max 436 ms, against 104 ms for the baseline owner's changed-epic hold. The review's inference holds: the owner's commits on its own connection make the lock-free preparation stale.\n- 12-agent CLI stage: 115 calls, all ok (baseline 221; attempt 2: 137). Desktop syncs: 19, p50 2.2 s. Lane: 23 reconciles (19 explicit, 4 heartbeat), 19 re-prepared. Lane reconcile hold p50 815 ms, p95/max 1.35 s; acquire max 1.94 s. Host CPU mean 61% / max 95% (baseline 46% / 80%). The re-prepare under the lock is the dominant lane-introduced cost.\n- Per the orchestrator, the importer's freshness check was not redesigned; DM-962's per-record checks replace it, and the acceptance node re-measures CLI throughput after both land.\n\nRisks: CLI throughput under a sync loop stays below baseline until DM-962 lands, and up to 3 owner processes can run. Discoveries: forgeService heavy tests are load-sensitive near the 15 s limit on the base too (22 s observed on 3a46602c); the heartbeat note is capped at 280 chars."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m88sf5ftewgvd1xxm7a149qy",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revamp harness rows with lane holds (attempt 3, f27dadd2)",
+            "location": "docs/reports/forge-performance-data/revamp-DM-963-at3.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Packaged-build sync-lane probe rows (c1 GO)",
+            "location": "docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Packaged-build probe script",
+            "location": "scripts/sync-lane-probe.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture: desktop sync lane",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-963",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/reports/forge-performance-data/revamp-DM-963-at3.jsonl",
+          "docs/reports/forge-performance-data/revamp-DM-963.jsonl",
+          "docs/reports/forge-performance-data/sync-lane-probe-DM-963.jsonl",
+          "electron.vite.config.ts",
+          "scripts/spike/forge-performance-main.ts",
+          "scripts/spike/forge-performance-revamp.ts",
+          "scripts/spike/forge-performance-taps.ts",
+          "scripts/spike/forge-performance.ts",
+          "scripts/sync-lane-probe.mjs",
+          "src/core/repo/forgeBinding.ts",
+          "src/core/repo/reconcileFingerprint.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/__mocks__/projectWorkspaceFixture.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/syncLane.ts",
+          "src/main/desktop/syncLaneCore.ts",
+          "src/main/desktop/syncLaneWorker.ts",
+          "src/main/desktop/utilityWorkspace.ts",
+          "src/main/desktop/workspaceClient.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/desktop/workspaceOwner.ts",
+          "src/main/desktop/workspaceOwnerRuntime.test.ts",
+          "src/main/desktop/workspaceOwnerRuntime.ts",
+          "src/main/desktop/workspacePool.test.ts",
+          "src/main/desktop/workspacePool.ts"
+        ],
+        "commits": [
+          "58d6ad37b133e925d766561c6154d9ceffeff1be",
+          "899b95318c87f9f57baa8623b52fdedcb7b6cba6",
+          "df595bbfba2bc5c955827e3159a18310cf2f784f",
+          "0b222b41dfe0e87b7879eba8239bb9fdf20fdc70",
+          "29fd1465eeb58d8a948062e08b3834543753d875",
+          "3ad59e134b248bdc54ec857862d33a70e801ad77",
+          "d7b3541a958185622e1c68431b534bb6d26d2777",
+          "17ac9f2d3346306c2a51c2efe6f68b3419bee1f4",
+          "4fb776f3d06af935bc9415389bf7bd7549aef67f",
+          "4917e25fa77a91ba792919011f7539532603ff0b",
+          "e61a0ac49ca8b4c7f77e76264001b62c16951e92",
+          "f27dadd21f4555db0b5c7225428b3e1a61a549a1",
+          "9497212e2836e2205e6bb66c6302290069da9c21",
+          "86d2f82d3ac12ffb25756a23fa38e11fac58313d"
+        ],
+        "summary": "Attempt 3 fixes every review finding on the worker-thread sync lane. B1: lane admission runs entirely under the request's Forge authority, so conversions no longer fail. M1: a request that joins a pending reconcile carries its reservation. M2: the owner's tracking copy can no longer reject unhandled. m1: heartbeats are skipped while a reconcile is running or within 15 s of the last. m2: the screen's explicit reconcile counts as foreground (admission, usedAt, slow-op log). m4: the lane's write-lock holds and under-lock re-prepares are now observable in the harness. Head 86d2f82d contains sprint a746556d (DM-959/961/962-fence/964/965/966/967/969)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T09:17:47.949Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T08:12:00.749Z",
+      "updatedAt": "2026-11-25T09:17:47.949Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1920,7 +2064,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:25d5c96fb6552dd35466ad68044a95e526521a9bd115036534949216c2fd284c",
       "ticketId": "tk_01m87qzajrmh1b3qvdzfbhvjpx",
-      "updatedAt": "2026-11-25T08:17:23.086Z",
+      "updatedAt": "2026-11-25T09:15:20.099Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
