@@ -2537,23 +2537,127 @@
     },
     {
       "createdAt": "2026-11-25T09:51:18.664Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T10:12:45.944Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Phase timings (build 378ms, apply 809ms, recovery 133ms) and trace2 85 starts/85 exits; structural cause (wrong scheduling project + masked bound) removed via vitest.config.ts GIT_HEAVY. Historical failure not reproduced (fresh copy)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningOperationRecord.test.ts end-to-end consumer: refs/HEAD/index/record asserted, 0 live Git processes at end, cleanup clean; existing fail-closed/native/Windows tests unchanged and passing."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker frozen batch 4 files 42/42 + lint + typecheck; orchestrator on merge a49adc4f: 5 files 65/65, typecheck, whole-tree lint, deadcode pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "a49adc4f3e9761c7d5a935360e4988e39c13da21",
+          "verification": "Orchestrator on merge a49adc4f: kanban + learningIntegration/Checkout/Branches 65/65; typecheck exit 0; whole-tree lint exit 0; deadcode clean. Tested revision 9ad7fe069923d1ce27fb9301a4f30dfae96702bd."
+        },
+        "notes": "Reviewed 3f832871+9ad7fe06: real repo-mode Workspace.execute approval -> human prepare -> native apply with persisted plan/receipt flushes -> simulated crash -> recovery with re-derived allowance; 43 Git processes started, 0 outliving test; cleanup without EPERM. Measured cause: git-heavy file (~297 Git processes) ran in full-parallel unit project with 30s per-test overrides masking the 15s bound; fix moves it to existing GIT_HEAVY group and removes overrides (no timeout increase). Historical row8 timeout not reproducible in fresh copy; stated honestly. Discovery for retro: learningBranches.test.ts (~200 Git processes) also outside GIT_HEAVY.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "42/42 in 30s wall (Duration 28.81s); slowest test 4.0s, under the 15000ms bound; at 9ad7fe06",
+            "name": "4 full files together (learningOperationRecord, learningIntegration, learningCheckout, learningBranches), ordinary config",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors (vitest.config.ts, learningOperationRecord.test.ts)",
+            "name": "oxlint on changed files",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, 18s",
+            "name": "npm run typecheck (node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, no new dead exports, 16s",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "tests 42/42 passed, but oxlint and typecheck flagged an unused import and an over-long function; fixed in 9ad7fe06",
+            "name": "Pre-freeze batch on 3f832871",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full suite, coverage, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Phase timings (build 378ms, apply 809ms, recovery 133ms) and trace2 85 starts/85 exits; structural cause (wrong scheduling project + masked bound) removed via vitest.config.ts GIT_HEAVY. Historical failure not reproduced (fresh copy)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "learningOperationRecord.test.ts end-to-end consumer: refs/HEAD/index/record asserted, 0 live Git processes at end, cleanup clean; existing fail-closed/native/Windows tests unchanged and passing."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker frozen batch 4 files 42/42 + lint + typecheck; orchestrator on merge a49adc4f: 5 files 65/65, typecheck, whole-tree lint, deadcode pass."
+          }
+        ],
+        "notes": "Fresh-copy context: row8 949867e2, rk_01m7vc1d... and the DM-729 consumer do not exist on base 3d2da97e; src/core/services/kanban/learningApproval.test.ts does not exist, so the ticket's '52 tests' cannot apply. Under the orchestrator's scope I built the consumer in src/main/kanban/learningOperationRecord.test.ts and ran the files that exist: learningOperationRecord, learningIntegration, learningCheckout and learningBranches. That is 42 tests.\n\nConsumer (new test 'recovers from a crash after the first receipt...'): the approval runs through the real Workspace.execute('approveKanbanCard'), whose repo-mode autoflush writes the records. Next comes the human prepareLearningIntegration (DM-950), then native applyLearningIntegration with real Git. persistPrepared stores the exact plan and flushes the record as 'integrating', and onApplied flushes 'integrated', then throws Crash. recoverLearningIntegration then runs with an allowance derived again by learningOperationRecord. The test asserts the branch ref equals the receipt newHead, the merge parents are [old, manifest commit], exactly one integration reflog entry, no prep refs left, HEAD symbolic to the epic branch, the index equals the result tree, only the record untracked, and the record integrated at revision 3. A wrapper around the real runner counts each Git process from request to its actual onExit: 43 started, 0 live at the end. Then workspace.close, harness.cleanup and repo.cleanup run, and the test asserts that all three folders are gone (no EPERM).\n\nMeasurement, one diagnostic per phase, all temporary profiling deleted:\n(1) Combined 4-file run before the fix: 42/42 in 30.97s. Consumer phases: approvedCard 378ms, commitRecords +65, prepare +94, apply+crash +809 (38 Git processes, 0 live), recover +133 (43 total, 0 live), asserts +92, cleanup +9. Total 1580ms.\n(2) GIT_TRACE2 counts per full-file run: learningOperationRecord 297 Git processes, learningBranches 202, learningCheckout 750.\n(3) Consumer test alone under trace2: 85 starts and 85 atexits. The last Git atexit was 10:04:48.974Z, before the cleanup mark at 10:04:48.987Z, so no Git process outlived its owned resources. No unawaited child process and no repeated immutable computation were found. The runner awaits close before onExit.\n\nCause evidence: learningOperationRecord.test.ts starts about 300 real Git processes per run. vitest.config.ts says files that start dozens of Git processes belong in GIT_HEAVY, because under full parallelism they run 3-4x slower and hit the 15s timeout. This file ran instead in the 'unit' project at full parallelism, and every test carried a { timeout: 30_000 } override that loosened the 15000ms bound. That is the scheduling and bound defect, and it is consistent with the original 81s-alone vs 237s-combined contention.\n\nCorrection, the smallest change: add the file to the existing GIT_HEAVY list, which gives it half the CPUs and runs that group after the others, and remove the four 30_000 overrides so the shared 15000ms bound applies. No timeout increase, retry, skip, workload reduction or new framework.\n\nLimit: the historical row8 timeout cannot be reproduced on this fresh-copy base. On this machine nothing timed out before the fix (consumer tests 0.6-1.6s); the correction removes the structural cause and is not a reproduced-and-cured timeout.\n\nFinal frozen batch (commit 9ad7fe06), run once together: 4 files, 42/42 passed, vitest 30s wall (Duration 28.81s). The slowest test across all files took 4.0s. Consumer tests, now in the git project: 1771, 1413, 632, 1857 and 1013ms. Changed-file oxlint: 0 errors. npm run typecheck (all 3 tsconfigs): exit 0, 18s. npm run deadcode: exit 0, 16s.\n\nProcess note: an earlier batch on 3f832871 failed oxlint and typecheck (unused approveKanbanCard import, function over 50 lines); its 4 vitest files had passed 42/42. Commit 9ad7fe06 fixed both, and the single frozen batch above was then run once.\n\nDiscoveries:\n- title: Audit the remaining Git-heavy tests outside GIT_HEAVY\n  reason: core/services/learningBranches.test.ts starts about 200 Git processes per run but still runs in the unit project at full parallelism, the same pattern as the consumer.\n  ticket: DM-955"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m891vs486s4t9prrxxmktcek",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Real approval consumer",
+            "location": "src/main/kanban/learningOperationRecord.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Git-heavy scheduling",
+            "location": "vitest.config.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM955",
+        "changedFiles": [
+          "vitest.config.ts",
+          "src/main/kanban/learningOperationRecord.test.ts"
+        ],
+        "commits": [
+          "3f83287114cc33b9b380107b17508f9d993512a6",
+          "9ad7fe069923d1ce27fb9301a4f30dfae96702bd"
+        ],
+        "summary": "Built the real default repo-mode approval consumer: Workspace.execute approval with autoflush, then human prepare, native apply with the persisted plan and flushed receipts, a crash after the first receipt, recovery with a re-derived allowance, all Git processes awaited to onExit, and cleanup. Measured its phases and Git process lifetimes. The file starts about 300 Git processes but ran in the full-parallel 'unit' project with 30s per-test overrides. The fix moves it to the existing GIT_HEAVY group and restores the 15000ms bound."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T10:10:57.390Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3f1a0adde856b884c49f3c9621cef341a766448cafbb75e5fd8cc895cf57e20d",
       "ticketId": "tk_01m877x845mthesaqg0ngrh8zq",
-      "updatedAt": "2026-11-25T09:51:34.582Z",
+      "updatedAt": "2026-11-25T10:12:45.944Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -2561,6 +2665,35 @@
         "label": "Acolyte:DM-955",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "only eligible model; host supports medium effort only (ticket plans high)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T10:13:27.328Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8934an0g5w4we8jj3r972j1",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:87380d8caff72af1aff360d6a47b8062d335c02345ed4fbb0e9773a32f988b1b",
+      "ticketId": "tk_01m877x845vxs1et2tzxtkvkb0",
+      "updatedAt": "2026-11-25T10:13:27.328Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.1",
+        "effort": "medium",
+        "hostId": "skitarii-omp-davgo",
+        "label": "Acolyte:DM-956",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model)",
         "sessionId": null
       }
     }
