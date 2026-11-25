@@ -1,0 +1,1346 @@
+{
+  "baseRevisionId": "rv_01m8a170qnfs26dfzpv2nc0941",
+  "bundle": {
+    "edges": [
+      {
+        "from": "tk_01m89yevhe04gfats7r6xch298",
+        "to": "tk_01m89yevhevs8e7d6jfnghge9t"
+      },
+      {
+        "from": "tk_01m89yevhee9sagrvmtc7teavm",
+        "to": "tk_01m89yevhevs8e7d6jfnghge9t"
+      },
+      {
+        "from": "tk_01m89yevhezkn0z0g240np93sf",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhee9sagrvmtc7teavm",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhd78wmnxhtw0rfg4jg",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhex5wfxjy3xxzd4dga",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhevs8e7d6jfnghge9t",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhe643fzn8c788e84w7",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      },
+      {
+        "from": "tk_01m89yevhevs8e7d6jfnghge9t",
+        "to": "tk_01m89yg8njaje21p1c4p1v8jvm"
+      },
+      {
+        "from": "tk_01m89yg8kaygst6aa4aj25aewt",
+        "to": "tk_01m89yg8njaje21p1c4p1v8jvm"
+      },
+      {
+        "from": "tk_01m89yevhe04gfats7r6xch298",
+        "to": "tk_01m89yg8njaje21p1c4p1v8jvm"
+      },
+      {
+        "from": "tk_01m89yg8njaje21p1c4p1v8jvm",
+        "to": "tk_01m89yevhe0wbf6my6kbasz7mf"
+      }
+    ],
+    "epic": {
+      "intent": "## Outcome\nTurn what went wrong in the sprint-learnings run (rn_01m878vacn8sa165fkxx76jf0p) into fixes in the product, the CI gate and the shipped guidance, so the next epic run:\n- loses no leases;\n- wastes no worker time on repeated notices;\n- catches integration regressions at the ticket that causes them;\n- verifies a sprint in parallel on GitHub instead of serially on a shared machine.\n\n## Evidence (from the run's records)\n- **Leases:** 4 lost to `busy` refusals and heartbeat gaps. Backup heartbeats were needed. One worker's retry loop matched the word \"busy\" inside a successful response and got `stale_claim`.\n- **Standards notices:** unchanged notices were re-sent constantly, costing 169 re-reads and about 66 worker-minutes. New claims kept pinning revision 4 after revision 5 was saved.\n- **Regressions surfaced only after merge (6):** inventory tests enumerate commands, permissions, MCP tools, IPC channels and recorded fixtures, and none of them ran in a worker's targeted check. They were `roles.test.ts` ×2, `authz.test.ts`, `skills.test.ts`, `ipc.test.ts` and the Scorecard world fixtures. One export defect (portable `attemptEvidence` rejecting `learning`) was only found by a real-app verifier.\n- **Dead-code check:** it reports shared exports used only by core as dead, so about 20 baseline entries were added.\n- **Acceptance gate:** coverage was first measured at the end and came in 148 branches short. The local suite runs twice (test + coverage, about 92% of a 9.5-minute gate). The machine is shared with other epics. The installer setup order broke one gate run.\n- **Pacing and planning:** workers spent 25–45 minutes reading before their first edit. The fresh-copy plan referenced about 15 commits and worktrees that do not exist. Optional tickets stay Ready forever.\n- **Product follow-ups:**\n  - Repo-mode approval leaves record files uncommitted, which blocks the next approval.\n  - Startup recovery opens every tracked folder.\n  - Retire/replace emit no app event.\n  - Evidence hashes are hidden on the Learnings screen.\n  - Three native safety notes from DM-954.\n- **Limits:** pushed context is at 1,727 of 1,800 tokens on checkpoint.approved and run.recovery, and orchestrator.md is at its 800-word cap.\n\n## Confirmed decisions (person, 2026-11-25)\n- One sprint covers all six areas.\n- Kanban cards DM-970, DM-971 and DM-972 are folded into this epic; the person deletes the cards.\n- Fireguard stays required at full scope. It must be made faster and never dropped, skipped or sampled.\n- Coverage stays a metric we keep high (TDD and high coverage), but it must not cost a serial full-suite run. Parallelize it (sharded CI with merged coverage) and measure changed-file coverage early.\n- Full gates on a pushed branch should run on GitHub via workflow_dispatch, not on the shared local machine.\n\n## Non-goals\n- Lowering any coverage threshold, timeout or test scope.\n- Removing Fireguard or weakening its graders.\n- Giving agents human-only authority (approvals, checkpoint, retries).\n- Changing the saved Definition of Done text, which the person decides separately.\n\n## Standards\n- Tests first where a ticket adds behaviour: each implementation ticket writes its failing test before the fix and reports it.\n- Once the changed-file coverage command exists, each ticket reports its changed-file branch coverage.\n- The sprint acceptance node runs the full Definition of Done once on the combined increment, preferably through the new CI dispatch path.\n",
+      "ownerRole": null,
+      "successCriteria": [
+        {
+          "id": "s1",
+          "text": "A worker's lease is never lost while it is actively heartbeating under database contention, and agent clients detect `busy` by error code, not by text."
+        },
+        {
+          "id": "s2",
+          "text": "Delivery Standards notices are sent only when the revision changes, and new claims pin the current saved revision."
+        },
+        {
+          "id": "s3",
+          "text": "Registry/inventory regressions and shared-export dead-code false positives are caught or avoided at the ticket that causes them, not first at row checks or acceptance."
+        },
+        {
+          "id": "s4",
+          "text": "The full Definition of Done for a pushed branch runs on GitHub via workflow_dispatch, with sharded merged coverage enforcing the existing thresholds and a measurably faster, full-scope Fireguard; a fresh worktree needs no manual setup order."
+        },
+        {
+          "id": "s5",
+          "text": "The learnings product follow-ups are fixed: consecutive repo-mode approvals work, startup recovery is cheap, retire/replace refresh other windows, evidence hashes are visible, and the DM-954 native notes are closed."
+        },
+        {
+          "id": "s6",
+          "text": "Shipped guidance has headroom again and encodes the pacing, notice, lease, planning-hygiene and verification rules; optional tickets can be closed with a reason."
+        }
+      ],
+      "title": "Retro: sprint-learnings run fixes (leases, notices, early regression detection, CI-parallel gate, learnings follow-ups)"
+    },
+    "formatVersion": 1,
+    "policies": {
+      "leaseSeconds": 900,
+      "maxConcurrency": 3,
+      "onTicketFailure": "continue_independent",
+      "retryLimit": 3
+    },
+    "rationale": "One sprint, as the person chose. Tooling and gate fixes (lease, notices, registry, deadcode, installer, changed-file coverage) run first in parallel. CI dispatch depends on the installer and changed-coverage scripts it invokes. Guidance comes last, because it documents the commands and behaviour the other tickets deliver. Product follow-ups run independently. Kanban cards DM-970/971/972 are folded in as the installer, changedcov and ci tickets; the person deletes those cards. Fireguard stays full scope, made faster, never dropped. Coverage remains a high metric, parallelized instead of a serial full-suite run. Tests-first is required for behaviour changes.",
+    "relations": [],
+    "sprints": [
+      {
+        "checkpoint": {
+          "mode": "human"
+        },
+        "concurrencyCap": null,
+        "deploymentVerification": "Install the reported version. Run two orchestrated workers while another app session writes: no lease expires. Save a Delivery Standards change once: one notice per chat, new claims pin it. Approve two learning cards in a row in a repo-mode folder: both reach Done. Open Knowledge > Learnings in two windows, retire one: the other refreshes and shows evidence hashes. Push a branch and run npm run verify:ci: GitHub runs sharded tests with merged coverage and Fireguard, reported per check.",
+        "entryCriteria": [],
+        "exitCriteria": [
+          {
+            "id": "x1",
+            "text": "A real three-claim contention test keeps every lease alive."
+          },
+          {
+            "id": "x2",
+            "text": "A dispatched CI run on the pushed sprint branch reports every Definition of Done check with merged coverage at or above thresholds and full-scope Fireguard, faster than before."
+          },
+          {
+            "id": "x3",
+            "text": "Two consecutive repo-mode learning approvals succeed without manual commits."
+          },
+          {
+            "id": "x4",
+            "text": "The project's Definition of Done passes on the combined increment."
+          }
+        ],
+        "goal": "Ship the retro fixes: leases survive contention, notices only on change, regressions caught at the ticket, full gates run in parallel on GitHub with full-scope faster Fireguard, and the learnings follow-ups are closed.",
+        "id": "sp_01m89yevg88c0mqnae4rq99vd9",
+        "ordinal": 1,
+        "ticketIds": [
+          "tk_01m89yevhd78wmnxhtw0rfg4jg",
+          "tk_01m89yevhex5wfxjy3xxzd4dga",
+          "tk_01m89yevhezkn0z0g240np93sf",
+          "tk_01m89yevhe643fzn8c788e84w7",
+          "tk_01m89yevhe04gfats7r6xch298",
+          "tk_01m89yevhee9sagrvmtc7teavm",
+          "tk_01m89yevhevs8e7d6jfnghge9t",
+          "tk_01m89yevheap3045estsn4qtfk",
+          "tk_01m89yevhemq4c1m0151fdax31",
+          "tk_01m89yevhe0wbf6my6kbasz7mf",
+          "tk_01m89yg8kaygst6aa4aj25aewt",
+          "tk_01m89yg8njaje21p1c4p1v8jvm",
+          "tk_01m89yevhe8n97kv0bz4y6hm6t"
+        ]
+      }
+    ],
+    "tickets": [
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "With another process holding the project database writer, concurrent heartbeats from three claims all succeed before their leases expire, proven by a real multi-process test written before the fix."
+          },
+          {
+            "id": "c2",
+            "text": "Busy refusals are reported with a machine-readable code that clients use; no client or guidance text-matches 'busy' in response bodies."
+          },
+          {
+            "id": "c3",
+            "text": "No lease length, timeout or idempotency guarantee is weakened; targeted tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\nIn run rn_01m878vacn8sa165fkxx76jf0p, 4 claim leases expired. `heartbeat_attempt` was refused with `busy` (\"The project database is busy while opening the command session\") for several minutes while another writer held the project database, and the 900 s lease ran out despite the worker retrying. The orchestrator had to run an external backup heartbeat script. Separately, a worker's retry loop matched the substring \"busy\" inside a *successful* response body and resubmitted, getting `stale_claim`.\n\n## In scope\n- Heartbeats (`heartbeat_attempt`, `heartbeat_kanban_card`) must succeed or wait bounded on the writer instead of failing open-session `busy` while their lease is live: e.g. a dedicated short writer path / priority for heartbeat, or opening the command session without the full reconcile/flush work for heartbeat commands (DM-957 already skips reconcile when inputs are unchanged; extend the same idea).\n- Native `dm_call`/CLI responses expose a machine-readable error `code` (`busy`) so clients never text-match. Document in worker guidance that retries key on `error.code === 'busy'` only.\n- No raised lease length, no hidden blind retries that could double-apply mutations (heartbeat is idempotent; submissions keep idempotency keys).\n\n## Source locations\n- `src/core/workspace.ts` (`openProjectDatabase`, `CLI_SQLITE_CONTENTION_TIMEOUT_MS`, `onWriterBusy`, `finishOpen`, `heartbeat`).\n- `src/core/db/database.ts` (busy/contention handling).\n- `src/cli/main.ts` and the Skitarii `dm_call` bridge in `resources/skitarii/extension/` (error envelope).\n\n## Tests\nWrite the failing test first: three concurrent CLI heartbeats while another process holds the writer for longer than the old refusal window; assert every heartbeat eventually succeeds and the lease never expires; assert the error envelope carries `code:'busy'`. Run the workspace/db/CLI tests touched, changed-file lint, typecheck.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "deep",
+            "rationale": "Concurrency and SQLite contention across processes; wrong fix loses leases or double-applies writes."
+          },
+          "skills": [
+            "typescript",
+            "sqlite",
+            "concurrency"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhd78wmnxhtw0rfg4jg",
+        "key": "DM-975",
+        "optional": false,
+        "priority": "critical",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Workspace open path",
+            "location": "src/core/workspace.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Database contention",
+            "location": "src/core/db/database.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Three CLI heartbeats run concurrently for live claims",
+            "expectedResult": "All succeed before lease expiry; none returns busy permanently",
+            "startingCondition": "Another process holds the project DB writer",
+            "verificationMethod": "Real multi-process vitest in the existing CLI/workspace harness"
+          }
+        ],
+        "title": "Keep active claims alive under database contention and detect busy by code"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "A chat receives a Delivery Standards notice only when the revision or prompt content changes; repeated identical states send nothing (extension test)."
+          },
+          {
+            "id": "c2",
+            "text": "Claims made after a standards save pin the newly saved revision; earlier claims keep theirs (core test)."
+          },
+          {
+            "id": "c3",
+            "text": "Targeted tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\nDelivery Standards notices with an unchanged revision and identical prompts were re-sent repeatedly to every chat; workers re-read the standards each time (169 re-reads, about 66 worker-minutes). After the person saved revision 5, new `claim_ticket` packets still pinned `deliveryStandards.revision: 4`.\n\n## In scope\n- Notice delivery: send only when the saved revision (or prompt hash) differs from the last one delivered to that chat/session.\n- Claim packets for new claims pin the current saved Delivery Standards revision (attempts/kanban packet builders); existing claims keep their pinned revision.\n\n## Source locations\n- `resources/skitarii/extension/projectStandards.ts` (notice injection).\n- `src/core/services/attempts.ts` (~line 451, `deliveryStandards` in packet), `src/core/services/kanban/attempts.ts` (~313), and the itemWorkflow/standards lookup they use.\n\n## Tests\nFailing tests first: (1) the extension delivers one notice per revision change and none for repeats; (2) a claim made after saving revision N+1 carries N+1 while an earlier claim keeps N. Run extension and attempts tests, changed-file lint, typecheck.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Two code paths (extension notices, packet pinning) with state comparison."
+          },
+          "skills": [
+            "typescript"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhex5wfxjy3xxzd4dga",
+        "key": "DM-976",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Notice injection",
+            "location": "resources/skitarii/extension/projectStandards.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Packet standards",
+            "location": "src/core/services/attempts.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Claim a ticket",
+            "expectedResult": "Packet deliveryStandards.revision is 5",
+            "startingCondition": "Revision 5 saved after revision 4",
+            "verificationMethod": "attempts test"
+          },
+          {
+            "action": "Same state re-evaluated",
+            "expectedResult": "No new notice",
+            "startingCondition": "Notice for revision 5 already delivered",
+            "verificationMethod": "extension unit test"
+          }
+        ],
+        "title": "Send Delivery Standards notices only on change and pin new claims to the current revision"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "A single fast command runs every inventory/contract test that caught this run's six post-merge regressions, and fails when a new command/tool/channel/capability or RunView field is added without updating them."
+          },
+          {
+            "id": "c2",
+            "text": "Worker and row-check guidance require it for tickets touching those surfaces; skills tests (budgets, tool names) pass."
+          },
+          {
+            "id": "c3",
+            "text": "Changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\nSix regressions surfaced only after merge, each an inventory test that enumerates commands, permissions, MCP tools, IPC channels or recorded fixtures: `src/mcp/roles.test.ts` (twice), `src/core/authz.test.ts`, `src/mcp/skills.test.ts`, `src/main/desktop/ipc.test.ts`, and `src/test/scorecardWorldRecorder.test.ts`. A worker's targeted run never selects them, because they live far from the changed file.\n\n## In scope\n- A `npm run test:contracts` script, or a named Vitest project, that runs this curated inventory set in under about 30 s. Find the full set by grepping tests that assert exact command/tool/channel/capability lists or recorded fixtures, and list it in one place.\n- Update worker guidance and row-check guidance: every ticket that touches commands, capabilities, MCP tools, IPC/preload, RunView/read models or shared domain types runs `test:contracts`.\n- Where a test asserts a hand-written list, prefer deriving the expected list from the single source of truth, if that keeps the test meaningful.\n\n## Source locations\n`package.json`, `vitest.config.ts`, the six tests above, `skills/worker.md` (watch its word budget), `skills/knowledge/orchestrator/*`.\n\n## Tests\nProve `test:contracts` fails on a deliberately unregistered tool, using a temp fixture branch or a unit test of the selection list, then passes. Run it, changed-file lint, typecheck.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Script/config plus guidance; steps are spelled out."
+          },
+          "skills": [
+            "typescript",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhezkn0z0g240np93sf",
+        "key": "DM-977",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Roles inventory",
+            "location": "src/mcp/roles.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Capability inventory",
+            "location": "src/core/authz.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run test:contracts",
+            "expectedResult": "It fails naming the missing tool",
+            "startingCondition": "A new MCP read tool is added without updating role lists",
+            "verificationMethod": "command output"
+          }
+        ],
+        "title": "Run inventory and contract tests in every targeted ticket check"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "An export from src/shared used only by core/main is not reported dead; an export used nowhere still fails the check (deterministic test)."
+          },
+          {
+            "id": "c2",
+            "text": "The learnings-era baseline entries that are no longer needed are removed and npm run deadcode passes."
+          },
+          {
+            "id": "c3",
+            "text": "Lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\n`scripts/deadcode-check.mjs` runs ts-prune per project (`tsconfig.node.json`, `tsconfig.web.json`). A `src/shared/**` export used only by core/main is reported dead in the web project, so this run added about 20 `.tsprune-ignore` baseline entries (learnings, kanban, git contract types) that hide real dead code later.\n\n## In scope\nTreat an export as used if any scanned project uses it, for example by unioning the per-project results before diffing against the baseline. Then remove the baseline entries that are no longer needed (the DM-926..DM-956 learnings/kanban/git shared exports) and keep genuinely dead ones.\n\n## Source locations\n`scripts/deadcode-check.mjs`, `.tsprune-ignore`.\n\n## Tests\nA failing test first: a fixture where a shared export is used only by node code passes, and an export used by no project fails. Run `npm run deadcode`, lint, typecheck.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Contained script change."
+          },
+          "skills": [
+            "typescript",
+            "tooling"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhe643fzn8c788e84w7",
+        "key": "DM-978",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Deadcode script",
+            "location": "scripts/deadcode-check.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Baseline",
+            "location": ".tsprune-ignore",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run deadcode",
+            "expectedResult": "No finding",
+            "startingCondition": "Shared export used only by node",
+            "verificationMethod": "script test"
+          }
+        ],
+        "title": "Make the dead-code check see core and main consumers of shared exports"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "On a fresh worktree with no out/installer-test-toolchain.json, npm test and npm run coverage run the installer suite successfully with no manual step."
+          },
+          {
+            "id": "c2",
+            "text": "The pinned NSIS toolchain is still used and a genuinely missing toolchain fails with a clear message."
+          },
+          {
+            "id": "c3",
+            "text": "Named tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem (folded from Kanban DM-970)\n`scripts/installer-nsh.test.mjs` throws unless `node scripts/prepareInstallerTests.mjs` has written `out/installer-test-toolchain.json` first. Nothing runs this automatically. In the DM-925 gate the setup ran after `npm test`, and the full suite failed for a reason unrelated to the product, costing one full gate run. The same trap is already recorded for coverage.\n\n## In scope\nMake the test and coverage entry points satisfy the prerequisite themselves, via `pretest`/`precoverage` or a Vitest global setup, so the Definition of Done commands work in any order on a fresh worktree. Keep the pinned NSIS toolchain and fail clearly if it is really unavailable.\n\n## Source locations\n`package.json`, `scripts/prepareInstallerTests.mjs`, `scripts/installer-nsh.test.mjs`, `vitest.config.ts`.\n\n## Tests\nOn a worktree without `out/installer-test-toolchain.json`, `npm test` and `npm run coverage` pass the installer suite with no manual step.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "low",
+            "level": "routine",
+            "rationale": "Small script wiring."
+          },
+          "skills": [
+            "tooling"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhe04gfats7r6xch298",
+        "key": "DM-979",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Prepare script",
+            "location": "scripts/prepareInstallerTests.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "size": "small",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run npm test",
+            "expectedResult": "Installer suite passes",
+            "startingCondition": "Fresh worktree, no toolchain file",
+            "verificationMethod": "command output"
+          }
+        ],
+        "title": "Make npm test and npm run coverage prepare the installer toolchain themselves"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "A command reports per-metric coverage for source files changed against a base ref and flags any below the thresholds, in minutes rather than a full-suite run."
+          },
+          {
+            "id": "c2",
+            "text": "Worker and row-check guidance require reporting it (tests first, high coverage) without replacing the full gate; skills tests pass."
+          },
+          {
+            "id": "c3",
+            "text": "Deterministic tests cover selection and flagging; changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem (folded from Kanban DM-971)\nCoverage was first measured at the DM-925 gate, which failed at 94.54% branches, 148 short of the 95% threshold. The 29 new files covered 82.3% of their branches and all changed files 90.1%. No ticket review or row check could see this. Closing the gap took a separate multi-hour test pass on the critical path.\n\n## In scope\n`npm run coverage:changed -- --base <ref>`: run coverage only for test files related to source changed against the base (Vitest `--changed`/related selection), and report statement/branch/function/line percentages for the changed source files. Flag any file or aggregate below the `vitest.config.ts` thresholds. Document it in worker guidance (\"report your changed-file branch coverage; write tests first\") and in row checks. It does not replace the full gate.\n\n## Source locations\n`package.json`, `vitest.config.ts`, new `scripts/changedCoverage.mjs`, `skills/worker.md`, `skills/orchestrator.md` / knowledge facts (respect word budgets).\n\n## Tests\nDeterministic tests of changed-file selection and threshold flagging, using a fixture diff and a fixture coverage summary.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Vitest coverage selection plus reporting and guidance."
+          },
+          "skills": [
+            "typescript",
+            "testing",
+            "tooling"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhee9sagrvmtc7teavm",
+        "key": "DM-980",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Vitest config",
+            "location": "vitest.config.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Run coverage:changed --base main",
+            "expectedResult": "Only related tests run; per-file and aggregate metrics printed; below-threshold flagged",
+            "startingCondition": "Branch changes two source files",
+            "verificationMethod": "script test + command output"
+          }
+        ],
+        "title": "Report changed-file branch coverage during ticket and row checks"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Each CI Vitest shard produces a coverage blob and a merge job enforces the existing vitest.config.ts thresholds and publishes the merged summary; no separate unsharded coverage run is needed."
+          },
+          {
+            "id": "c2",
+            "text": "A real PR CI run shows the merged coverage matching a local npm run coverage within rounding, and failing when a threshold is missed (shown by test or a deliberate fixture)."
+          },
+          {
+            "id": "c3",
+            "text": "Shard-plan tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem (part of folded Kanban DM-972)\nA local `npm test` (246–266 s) and `npm run coverage` (267–270 s) each run the whole ~907-file suite, so the gate runs it twice. CI already shards Vitest (`.github/workflows/pr-checks.yml` `test-shards`, `scripts/ciShardPlan.mjs`) but never runs coverage. The person wants coverage kept high but not at the cost of a serial full-suite run.\n\n## In scope\n- Each Vitest CI shard runs with `--coverage --reporter=blob` (Vitest/coverage-v8 4.1.12) and uploads its blob.\n- A merge job runs `vitest --merge-reports --coverage`, enforces the thresholds in `vitest.config.ts` (lines 97, branches 95, functions 96, statements 97), and publishes the merged summary as a job summary and artifact.\n- The sharded run is the test run, so coverage needs no separate unsharded pass.\n- `ciShardPlan.mjs` accounts for the coverage overhead in its timing samples.\n\n## Source locations\n`.github/workflows/pr-checks.yml`, `scripts/ciShardPlan.mjs`, `scripts/ciShardPlan.test.mjs`, `src/test/ciShardPlan.test.ts`, `vitest.config.ts`.\n\n## Tests\nWrite failing tests first for any shard-plan change. Run one PR CI run showing per-shard blob coverage and a merged summary that matches a local `npm run coverage` within rounding and fails if a threshold is missed.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "CI matrix plus Vitest blob/merge coverage."
+          },
+          "skills": [
+            "ci",
+            "github-actions",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhevs8e7d6jfnghge9t",
+        "key": "DM-981",
+        "optional": false,
+        "priority": "critical",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "CI workflow",
+            "location": ".github/workflows/pr-checks.yml",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Shard planner",
+            "location": "scripts/ciShardPlan.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Vitest config",
+            "location": "vitest.config.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "CI runs",
+            "expectedResult": "Every shard uploads a coverage blob; the merge job reports the global metrics and passes thresholds",
+            "startingCondition": "PR opened on a branch",
+            "verificationMethod": "PR CI run URL"
+          }
+        ],
+        "title": "Run Vitest coverage in the CI shards and merge it against the existing thresholds"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Two consecutive real repo-mode learning approvals both reach Done with no manual commit between them."
+          },
+          {
+            "id": "c2",
+            "text": "Unrelated, staged or foreign paths and prepared-tree collisions still fail closed; nothing is reset, stashed or broadly ignored."
+          },
+          {
+            "id": "c3",
+            "text": "Targeted tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\nAfter a learning-card approval in repo storage mode, the published learning record and integration files stay uncommitted in the checkout. The next approval's clean-checkout preflight (DM-952 `learningCheckout.ts`) then refuses, until the person commits them by hand (DM-943 discovery; the DM-943 smoke run had to commit between approvals).\n\n## In scope\nPick and implement the smallest safe fix, with its rationale recorded:\n- (a) The allowance covers this machine's owned, current, untracked learnings record files from completed operations, not only the current operation. It still refuses unrelated, staged or foreign paths and prepared-tree collisions.\n- (b) Have the desktop flow commit those owned records through the existing Forge/record commit path, if that path exists for repo mode.\n\nNo broad `.darkmechanicus` ignore, no auto-commit of unrelated work, no reset or stash.\n\n## Source locations\n`src/main/git/learningCheckout.ts`, `src/main/kanban/learningOperationRecord.ts`, `src/main/kanban/approveLearningCard.ts`, `src/core/repo/paths.ts`.\n\n## Tests\nFailing test first: two consecutive real repo-mode approvals in the existing `approveLearningCard.test.ts` / `learningWorkflow.test.ts` harness both reach Done without manual commits; an unrelated untracked file still blocks.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "deep",
+            "rationale": "Safety-critical Git preflight; must not open a dirty-tree hole."
+          },
+          "skills": [
+            "typescript",
+            "git"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevheap3045estsn4qtfk",
+        "key": "DM-982",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Clean checkout guard",
+            "location": "src/main/git/learningCheckout.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Record allowance",
+            "location": "src/main/kanban/learningOperationRecord.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Approve a second learning card",
+            "expectedResult": "Second approval reaches Done",
+            "startingCondition": "Repo mode, first learning approval published",
+            "verificationMethod": "real repo-mode workflow test"
+          }
+        ],
+        "title": "Let consecutive repo-mode learning approvals proceed after publication"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Startup recovery opens workspaces only for folders that have pending learning operations (test)."
+          },
+          {
+            "id": "c2",
+            "text": "Retire and replace emit the refresh event other windows consume, and the Learnings detail shows evidence content hashes (component and core tests)."
+          },
+          {
+            "id": "c3",
+            "text": "The three DM-954 native notes are closed with real-Git regression tests; targeted tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\nFollow-ups from the learnings sprint:\n1. Startup recovery opens a workspace for every tracked folder just to look for pending approvals (`src/main/desktop/bootstrap.ts` ~765, DM-956 discovery). Add a cheap pre-check, such as a project-local marker or a read-only query without a full workspace open.\n2. `retireLearning`/`replaceLearning` record history but emit no app event (`src/core/services/learnings.ts`), so another open window updates late (DM-946). Emit the existing workspace event the Learnings panel already listens to.\n3. The Learnings detail does not display evidence content hashes (DM-947). Show them in `src/renderer/src/learnings/LearningDetail.tsx`.\n4. DM-954 native notes in `src/main/git/learningTransition.ts` / `learningApply.ts`: pass `--ignore-submodules=none` on the content-check reads (~146–147); re-check the live identity before each in-lock write, not once; and check identity in `removeOwned` before deleting the prepared ref.\n\n## Tests\nFailing tests first for each: startup with N folders opens only those with pending operations; a retire in one session triggers the refresh event; the hash is rendered; submodule dirtiness is not hidden by a user ignore setting; and a rebound path between in-lock writes or before ref cleanup is refused.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Four small independent fixes across main, core, renderer and native Git."
+          },
+          "skills": [
+            "typescript",
+            "git",
+            "react"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhemq4c1m0151fdax31",
+        "key": "DM-983",
+        "optional": false,
+        "priority": "normal",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Bootstrap recovery",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Native transition",
+            "location": "src/main/git/learningTransition.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Desktop startup",
+            "expectedResult": "Only that folder's workspace is opened for recovery",
+            "startingCondition": "Three tracked folders, one with a pending operation",
+            "verificationMethod": "bootstrap test"
+          }
+        ],
+        "title": "Cheap startup recovery, cross-window learning refresh, visible evidence hashes and DM-954 native notes"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "orchestrator.md has at least 10% word headroom and checkpoint.approved/run.recovery pushed context is under 90% of budget with no required fact omitted (knowledge tests)."
+          },
+          {
+            "id": "c2",
+            "text": "Shipped guidance encodes the lease, notice, pacing, verification-command and fresh-copy planning rules (skills tests validate exposed tool names and parseability)."
+          },
+          {
+            "id": "c3",
+            "text": "An orchestrator can close an optional, undispatched ticket with a recorded reason; required tickets cannot be closed this way and closed tickets leave ready lists (core tests)."
+          },
+          {
+            "id": "c4",
+            "text": "SKILLS_VERSION bumped; targeted tests, changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem\n- `skills/orchestrator.md` is at its 800-word cap; the pushed context for `checkpoint.approved` and `run.recovery` uses 1,727 of 1,800 tokens.\n- This run's lessons live only in the orchestrator's ad-hoc worker instructions:\n  - heartbeat at least every 4 minutes and key retries on `error.code`;\n  - ignore Delivery Standards notices for an unchanged revision;\n  - start editing within about 10 minutes, then read only where tests point;\n  - run `test:contracts` and `coverage:changed`;\n  - prefer `verify:ci` for full gates on pushed branches;\n  - on fresh-copy epics, never reference commits or worktrees that don't exist; verify they exist when planning.\n- Optional tickets the plan never needs remain Ready, and an agent cannot close them.\n\n## In scope\n1. Move kernel text from `orchestrator.md` into focused knowledge facts so it has at least 10% headroom. Rebalance the `checkpoint.approved`/`run.recovery` fact selection to below 90% of budget without dropping any required fact.\n2. Add the rules above to worker, orchestrator and planner guidance, mainly as facts, with the planner rule in `skills/planner.md`.\n3. Give the orchestrator a way to close an optional ticket that won't be dispatched, with a recorded reason, so the board stops showing it as pending. This must not count as acceptance or grant any human authority, for example a `not_needed` terminal state or reason-required status. Add the schema, command, capability and UI label as needed.\n4. Bump SKILLS_VERSION.\n\n## Source locations\n`skills/*.md`, `skills/knowledge/**`, `src/core/knowledge/builtin.test.ts`, `src/mcp/skills.test.ts`, `src/core/version.ts`, ticket status code in `src/core/services/` (find with lsp references to `set_ticket_status`), and the run read model.\n\n## Tests\nBudget/word-cap tests show headroom; event-selection tests show required facts are still pushed; a failing test first proves an optional ticket can be closed with a reason, a required ticket cannot, and a closed optional ticket no longer appears in ready lists.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Guidance restructuring under budgets plus one small status feature."
+          },
+          "skills": [
+            "documentation",
+            "typescript"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhe0wbf6my6kbasz7mf",
+        "key": "DM-984",
+        "optional": false,
+        "priority": "high",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Orchestrator kernel",
+            "location": "skills/orchestrator.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Knowledge tests",
+            "location": "src/core/knowledge/builtin.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Orchestrator closes it with a reason",
+            "expectedResult": "It leaves ready lists; the reason is visible; acceptance counts unchanged",
+            "startingCondition": "Optional ticket ready and never needed",
+            "verificationMethod": "core test"
+          }
+        ],
+        "title": "Restore guidance headroom and encode pacing, lease, notice, planning-hygiene and verification rules"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "covers": "tk_01m89yevhd78wmnxhtw0rfg4jg",
+            "id": "a1",
+            "text": "Keep active claims alive under database contention and detect busy by code is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhex5wfxjy3xxzd4dga",
+            "id": "a2",
+            "text": "Send Delivery Standards notices only on change and pin new claims to the current revision is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhezkn0z0g240np93sf",
+            "id": "a3",
+            "text": "Run inventory and contract tests in every targeted ticket check is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhe643fzn8c788e84w7",
+            "id": "a4",
+            "text": "Make the dead-code check see core and main consumers of shared exports is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhe04gfats7r6xch298",
+            "id": "a5",
+            "text": "Make npm test and npm run coverage prepare the installer toolchain themselves is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhee9sagrvmtc7teavm",
+            "id": "a6",
+            "text": "Report changed-file branch coverage during ticket and row checks is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhevs8e7d6jfnghge9t",
+            "id": "a7",
+            "text": "Run Vitest coverage in the CI shards and merge it against the existing thresholds is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevheap3045estsn4qtfk",
+            "id": "a8",
+            "text": "Let consecutive repo-mode learning approvals proceed after publication is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhemq4c1m0151fdax31",
+            "id": "a9",
+            "text": "Cheap startup recovery, cross-window learning refresh, visible evidence hashes and DM-954 native notes is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yevhe0wbf6my6kbasz7mf",
+            "id": "a10",
+            "text": "Restore guidance headroom and encode pacing, lease, notice, planning-hygiene and verification rules is accepted with its stated evidence, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yg8kaygst6aa4aj25aewt",
+            "id": "a11",
+            "text": "Make Fireguard faster without reducing its scope is accepted with before/after timings and unchanged grading, and the combined increment passes the Definition of Done."
+          },
+          {
+            "covers": "tk_01m89yg8njaje21p1c4p1v8jvm",
+            "id": "a12",
+            "text": "Dispatching the full Definition of Done to GitHub with npm run verify:ci is accepted with a real dispatched run, and the combined increment passes the Definition of Done."
+          }
+        ],
+        "body": "Run the project's full Definition of Done once on the combined increment, through the new `verify:ci` dispatch on the pushed sprint branch where available (record the run URL and head SHA); otherwise run it locally in this order: installer setup, lint, typecheck, test, coverage, deadcode, build. Verify each covering criterion with the evidence named by its ticket. Never rerun a failed check to get green; fix the cause first.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "deep",
+            "rationale": "Combined verification of CI, concurrency, Git and guidance changes."
+          },
+          "skills": [
+            "typescript",
+            "ci",
+            "testing"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "testing"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yevhe8n97kv0bz4y6hm6t",
+        "key": "DM-985",
+        "kind": "acceptance",
+        "optional": false,
+        "priority": "critical",
+        "references": [],
+        "size": "medium",
+        "tags": [],
+        "title": "Sprint 1 acceptance"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "Fireguard keeps identical scope, graders and pass rules: nothing is skipped, sampled or loosened."
+          },
+          {
+            "id": "c2",
+            "text": "The critical-path wall time of Fireguard, locally and in CI, is measurably reduced, with before/after timings from real runs and a causal explanation."
+          },
+          {
+            "id": "c3",
+            "text": "Fireguard and shard-plan tests, changed-file lint and typecheck pass."
+          },
+          {
+            "id": "c4",
+            "text": "The grading shard count is computed per PR from the measured permutation volume (changed modules, mutants, flake runs) and recorded timing, targeting about 2 minutes per shard up to a stated cap, and a typical PR's Fireguard critical path returns in about 2 minutes in PR CI (before/after run links)."
+          },
+          {
+            "id": "c5",
+            "text": "Dynamic shards stay disjoint and deterministic and together execute exactly the full work set; the merge refuses a missing, duplicate or extra shard for the planned count."
+          }
+        ],
+        "body": "## Problem (part of folded Kanban DM-972; person's requirement)\nFireguard is slow. The person ruled that dropping it is a no-go: it must get faster with unchanged scope. CI shards it (`fireguard-shards`, `GRADING_BOOTSTRAP_SECONDS` 1898 → about 16 shards at the 120 s target with a 16-shard cap). Locally it runs after Vitest in `npm test` (`vitest run --config fireguard/vitest.config.ts`).\n\n## In scope\n- Measure where Fireguard wall time goes, locally and in CI: per-shard setup, build/install, grading and the merge. Use timings from real runs.\n- Cut critical-path wall time causally. Candidates: shard rebalancing from history, removing repeated per-shard setup, caching built artefacts across shards, and starting Fireguard shards in parallel with Vitest shards instead of after them.\n- Keep identical scope, graders and pass rules. No skipping, sampling, reduced grading or lowered thresholds.\n\n## Source locations\n`fireguard/` (`bin/fireguard.mjs`, `vitest.config.ts`, sharding code and tests such as `fireguard/test/sharding.test.ts`), `.github/workflows/pr-checks.yml`, `scripts/ciShardPlan.mjs`.\n\n## Tests\nWrite failing tests first for any sharding or merge logic change. Report before/after wall time for local `npm run test:fireguard` and for the CI Fireguard critical path, with the causal explanation.\n\n## Dynamic shard count from measured permutation volume (person's request, relayed from the Performance revamp orchestrator, PR #94 evidence)\nTarget: a typical PR's Fireguard returns in about 2 minutes, even if that takes a few dozen shards.\nEvidence: on PR #94 the two `fireguard-shards` jobs were the CI long pole, still in progress well after every other check, and later pushes queued behind them. `scripts/ciShardPlan.mjs` emits the `grading` matrix from history/bootstrap (`TARGET_SECONDS` 120, `MAX_SHARDS` 16), not from this PR's work; the shard jobs run `--shard i/n` with `FIREGUARD_CONCURRENCY=1`. The CLI already supports `--shard i/n`, `--merge-shards` and `--shard-count`.\nSuggested shape (implementer decides with evidence):\n1. A Fireguard `--plan` mode run in the `shard-plan` job computes, for this diff, the changed modules, mutant count and flake runs, and estimates cost from recorded per-unit timing samples (the \"Record active Fireguard timing sample\" step already exists).\n2. It emits a `grading` matrix sized so each shard meets the target wall time (about 2-3 min), capped at a maximum (e.g. 40).\n3. Partitioning stays disjoint and deterministic; the merge validates against the dynamic shard count and refuses a missing or extra shard.\n4. Scope never shrinks: every mutant and flake run is still executed exactly as today; only how they are split changes.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "deep",
+            "rationale": "Performance work on the grading pipeline where any scope loss is unacceptable."
+          },
+          "skills": [
+            "typescript",
+            "testing",
+            "ci",
+            "performance"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yg8kaygst6aa4aj25aewt",
+        "key": "DM-986",
+        "optional": false,
+        "priority": "critical",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "Fireguard",
+            "location": "fireguard/bin/fireguard.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "CI workflow",
+            "location": ".github/workflows/pr-checks.yml",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "Apply the causal speedups",
+            "expectedResult": "Same grading results, lower wall time",
+            "startingCondition": "Current Fireguard timing measured",
+            "verificationMethod": "Before/after local and CI timings"
+          },
+          {
+            "action": "Run Fireguard --plan for each",
+            "expectedResult": "Empty diff plans the minimum without grading work; small diff plans few shards; large diff plans more shards up to the cap, each estimated within the target",
+            "startingCondition": "Diffs with no graded modules, a small change and a large change across many modules",
+            "verificationMethod": "Fireguard unit tests on plan output for empty, small and large diffs"
+          },
+          {
+            "action": "Run all N shards and merge; then merge with one shard missing and with one duplicated",
+            "expectedResult": "Union of shards equals the unsharded work set exactly; merge refuses the missing and duplicate cases",
+            "startingCondition": "A dynamic plan of N shards",
+            "verificationMethod": "Fireguard sharding/merge unit tests plus a PR CI run showing the planned matrix and merge"
+          },
+          {
+            "action": "Run PR CI",
+            "expectedResult": "Fireguard critical path about 2 minutes with identical grading results",
+            "startingCondition": "A typical PR on the dynamic plan",
+            "verificationMethod": "Before/after PR CI timings linked in evidence"
+          }
+        ],
+        "title": "Make Fireguard faster without reducing its scope"
+      },
+      {
+        "acceptanceCriteria": [
+          {
+            "id": "c1",
+            "text": "The CI workflow can be dispatched for a pushed ref and runs every Definition of Done check plus Fireguard for that exact head."
+          },
+          {
+            "id": "c2",
+            "text": "npm run verify:ci refuses dirty or unpushed heads, dispatches, waits and reports each check by exact name with run URL, head SHA and merged coverage, exiting non-zero on any failure (tests plus one real dispatched run)."
+          },
+          {
+            "id": "c3",
+            "text": "The project guide documents it; changed-file lint and typecheck pass."
+          }
+        ],
+        "body": "## Problem (part of folded Kanban DM-972)\nEpic orchestrators share one Windows machine for full gates and coordinate host time by mail (CPU averaged about 70% and peaked at 100% in the DM-925 gate). The person wants a pushed feature/epic branch verified on GitHub via `workflow_dispatch`, to get parallel runners and avoid local resource contention.\n\n## In scope\n1. Add `workflow_dispatch` with a `ref` input to the CI Checks workflow, or a reusable workflow it calls. It runs lint, typecheck, sharded test+coverage, Fireguard shards, deadcode and build for that exact head.\n2. Add `npm run verify:ci`. It refuses an unpushed or dirty HEAD (local HEAD must equal the remote branch head), dispatches with `gh workflow run --ref`, waits with `gh run watch`, and prints each Definition of Done check under its exact name (lint, typecheck, test, coverage, deadcode, build) plus Fireguard, with the run URL, head SHA and merged coverage. It exits non-zero on any failure.\n3. Document it in `docs/project-guide.md`.\n\n## Source locations\n`.github/workflows/pr-checks.yml`, new `scripts/verifyCi.mjs` (+ tests), `package.json`, `docs/project-guide.md`.\n\n## Tests\nWrite failing tests first for refusal of dirty/unpushed heads and for parsing a fixture `gh run view --json` result into per-check statuses. Demonstrate one real dispatched run on a pushed branch and record its URL and total wall time.",
+        "capability": {
+          "constraints": {
+            "dataLocation": null,
+            "environments": [],
+            "maxCostUsd": null,
+            "maxDurationMinutes": null
+          },
+          "context": {
+            "estimatedInputTokens": null,
+            "requiredArtifacts": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "preferences": {
+            "autonomy": null,
+            "cost": null,
+            "latency": null,
+            "modelOverride": null,
+            "quality": null
+          },
+          "reasoning": {
+            "effort": "medium",
+            "level": "multi_step",
+            "rationale": "Workflow dispatch plus gh-driven local reporter."
+          },
+          "skills": [
+            "ci",
+            "github-actions",
+            "typescript"
+          ],
+          "tools": [
+            "repo_read",
+            "repo_write",
+            "shell",
+            "test_execution",
+            "network"
+          ],
+          "workType": "implementation"
+        },
+        "expectedArtifacts": [],
+        "id": "tk_01m89yg8njaje21p1c4p1v8jvm",
+        "key": "DM-987",
+        "optional": false,
+        "priority": "critical",
+        "references": [
+          {
+            "hash": null,
+            "kind": "file",
+            "label": "CI workflow",
+            "location": ".github/workflows/pr-checks.yml",
+            "remoteOnly": false
+          }
+        ],
+        "size": "medium",
+        "tags": [],
+        "testCases": [
+          {
+            "action": "npm run verify:ci",
+            "expectedResult": "Workflow dispatched and every check reported by name with run URL",
+            "startingCondition": "Clean pushed branch",
+            "verificationMethod": "Real dispatched run URL"
+          },
+          {
+            "action": "npm run verify:ci",
+            "expectedResult": "Refused before dispatch",
+            "startingCondition": "Dirty HEAD",
+            "verificationMethod": "script test"
+          }
+        ],
+        "title": "Dispatch the full Definition of Done to GitHub for a pushed branch with npm run verify:ci"
+      }
+    ]
+  },
+  "contentHash": "sha256:22eb4d5db3caa650b2fd1614a51bda63b91aabee2a3f93792d9659b10ca59362",
+  "createdAt": "2026-11-25T20:23:11.475Z",
+  "epicId": "ep_01m89yam5p89wdkr98vnr2mv20",
+  "format": "darkmechanicus.plan-snapshot",
+  "formatVersion": 1,
+  "number": 2,
+  "revisionId": "rv_01m8a60sbka9zxd360fx9rqtsd",
+  "savedAt": "2026-11-25T20:23:11.475Z"
+}
