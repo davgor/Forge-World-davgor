@@ -1992,7 +1992,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:43a44738fcb9a8f52205b3f2782ba1d4768de6d06b97c3559ca49d859e4906d9",
       "ticketId": "tk_01m877whhxp3p8xk08qgakbmkb",
-      "updatedAt": "2026-11-25T05:50:02.629Z",
+      "updatedAt": "2026-11-25T06:22:41.541Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -2007,21 +2007,142 @@
       "createdAt": "2026-11-25T05:49:42.756Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 106975,
+            "height": 900,
+            "id": "im_01m88nw6jhbvhqcyg4y10tynps",
+            "label": "DM-946 real Electron smoke: Knowledge → Learnings populated",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e06617b590d8310d63029371a10c86b07f8a75acd9e7a0aa4d096050d4e75f5d",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/App.learnings.test.tsx src/renderer/src/learnings src/renderer/src/app/selection.test.ts src/renderer/src/app/chooseView.test.ts: 4 files, 99 tests passed (after final edits)",
+            "name": "targeted vitest: learnings panel + App.learnings + selection + chooseView",
+            "status": "passed"
+          },
+          {
+            "detail": "62 files, 714 tests passed",
+            "name": "neighbouring renderer vitest (App*, app/, home/, learnings/, cssBalance)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after final correction",
+            "name": "npm run typecheck (node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/renderer/src/learnings src/renderer/src/App.learnings.test.tsx src/renderer/src/App.tsx src/renderer/src/app src/renderer/src/home: exit 0, no findings",
+            "name": "changed-file oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "built in 3.13s; out/ is gitignored",
+            "name": "electron-vite build (for smoke)",
+            "status": "passed"
+          },
+          {
+            "detail": "5 active learnings listed, replacement learning detail open, screenshot attachment im_01m88nw6jhbvhqcyg4y10tynps inspected",
+            "name": "real isolated Electron smoke: Knowledge -> Learnings populated",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite / coverage / whole-tree lint",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Detail shows full applicability (roles/events/paths), immutable source run/sprint/card/attempt + evidence ids, lifecycle, revision and replacement links both ways for active and retired learnings; links resolve from source ids via getRun/getKanbanCard (LearningsPanel.test 'links the source run...', 'opens cited ordinary evidence...', 'shows plain ids...', 'links a retired learning to its successor and back'; App.learnings.test 'opens the source run's epic, never the epic on screen', 'opens a cited attempt at its ticket's Activity', 'opens the source card on the board'). Caveat: integration/commit provenance not shown because LearningView.integration does not exist on this base (orchestrator decision: do not invent)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Retire/replace require a non-empty trimmed reason, send expectedRevision; replace keeps evidence/source (server) and opens the successor; list+detail refresh after success; conflict keeps the draft with stale-revision message and Reload (LearningsPanel.test 'Retiring and replacing', 'Stale revisions and refused changes')."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Persisted route tests (selection.test DM-946 block, chooseView.test DM-946 block, App.learnings.test persist/restore/back), loading/error/empty and refresh-token tests (LearningsPanel.test), event refresh via kanban.approved (App.learnings.test); typecheck x3, changed-file lint, deadcode pass; real isolated Electron smoke reached populated Learnings, screenshot im_01m88nw6jhbvhqcyg4y10tynps."
+          }
+        ],
+        "notes": "Implemented from current source (fresh copy; no DM-731 commits/TEMP dm731-proof existed). Delivery Standards: claim pinned to revision 4; revision 5 notices received and followed only as pacing guidance.\n\nDesign: Selection.learnings/learningId persisted in dm.selection (validated by isSelection, kept by resolveSelection only for initialized available non-forge-world folders); chooseView kind 'learnings'; shellActions.selectLearnings; Knowledge card 'Learnings' button -> route. Source links resolve only from the learning's own source ids: getRun({runId: source.runId}) gives the epic (never the current selection) and sprint ordinal; getKanbanCard({cardId: source.cardId}) gives the card key/title and card attempt number; evidence sourceIds starting at_/rk_/rp_ resolve against the source run (attempt -> openTicket landing on that attempt, row check/report -> source epic). Missing run/card -> plain ids. Retire/replace send expectedRevision and a trimmed required reason; CommandError code 'conflict' keeps the draft and shows a stale-revision message with 'Reload learning'; success reloads list+detail (replace opens the successor). Refresh: learningsToken = kanban token + folder token from the existing event feed (kanban.* approvals publish learnings; repository.reconciled imports them).\n\nIntegration provenance (LearningView.integration / Card.summary.integration) does not exist on this base: not invented, no hook added, so 'commit provenance' part of c1 is not shown (only immutable source run/sprint/card/attempt + evidence ids).\n\nSmoke: script C:/Users/davgo/AppData/Local/Temp/dm946-smoke/smoke.mjs (not committed; reuses scripts/first-prompt-smoke.mjs launch/CDP pattern). TEMP git repo initialized via real openWorkspace.initializeRepository; 5 portable learnings/records/*.json written and imported by the real core workspace (listLearnings returned them; seed reconcile reported imported:0 because the open itself had already imported them [INFERENCE]); then real replaceLearning retired one and created a successor. Built app (electron-vite build) launched with isolated HOME/USERPROFILE/APPDATA/userData/DARKMECHANICUS_HOME, DM_SESSION_TOKEN/DM_DESKTOP_PIPE stripped, no agents/auth. Navigated by real DOM clicks: Epics tab -> Knowledge card 'Learnings' -> clicked the replacement learning. Persisted selection observed: {learnings:true, learningId:lr_01m88nv6...}. Temp project dir removed afterwards.\n\nDiscoveries:\n- title: Learning retire/replace emit no workspace event\n  reason: src/core/services/learnings.ts retireLearning/replaceLearning append learning_events and enqueue outbox but call no appendEvent, so another window/desktop of the same folder only refreshes Learnings on the next kanban/reconcile event, focus-independent. A learning.* event (routed to a learnings token) would make cross-window refresh exact.\n  ticket: DM-946\n"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m88m1cz43ade2wjp55azygqa",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "LearningsPanel implementation and targeted tests",
+            "location": "src/renderer/src/learnings/LearningsPanel.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Persisted folder navigation and ordinary provenance links",
+            "location": "src/renderer/src/learnings/learningSources.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:e06617b590d8310d63029371a10c86b07f8a75acd9e7a0aa4d096050d4e75f5d",
+            "label": "Real Electron populated navigation smoke screenshot (attachment im_01m88nw6jhbvhqcyg4y10tynps)",
+            "location": "attachment:im_01m88nw6jhbvhqcyg4y10tynps",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/learnings-DM946",
+        "changedFiles": [
+          "src/renderer/src/App.learnings.test.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/app/chooseView.test.ts",
+          "src/renderer/src/app/chooseView.ts",
+          "src/renderer/src/app/selection.test.ts",
+          "src/renderer/src/app/selection.ts",
+          "src/renderer/src/app/shellActions.ts",
+          "src/renderer/src/app/useShell.ts",
+          "src/renderer/src/home/FolderHome.test.tsx",
+          "src/renderer/src/home/FolderHome.tsx",
+          "src/renderer/src/home/KnowledgeCard.test.tsx",
+          "src/renderer/src/home/KnowledgeCard.tsx",
+          "src/renderer/src/learnings/LearningActions.tsx",
+          "src/renderer/src/learnings/LearningDetail.tsx",
+          "src/renderer/src/learnings/LearningsPanel.test.tsx",
+          "src/renderer/src/learnings/LearningsPanel.tsx",
+          "src/renderer/src/learnings/__mocks__/learningFixtures.ts",
+          "src/renderer/src/learnings/learningSources.ts",
+          "src/renderer/src/learnings/learnings.css",
+          "src/renderer/src/learnings/useLearnings.ts"
+        ],
+        "commits": [
+          "d0c4731842564de58751cc54cc276ef1e5924350"
+        ],
+        "summary": "Knowledge -> Learnings surface: persisted route (Selection.learnings/learningId, chooseView, selectLearnings) from the Knowledge card; list with Active/Retired/All filter and search; detail with title, rule, check, roles/events/paths, lifecycle state, revision, replacement links both ways, append-only history; source run/sprint/card/attempt and evidence links resolved from the learning's own source ids (plain ids when no target); retire/replace with required one-line reason at expectedRevision, stale-revision draft retention + reload; refresh on existing event-feed tokens. Targeted tests, three typechecks, changed-file oxlint, deadcode pass; real isolated Electron smoke reached the populated Learnings panel."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T06:22:50.946Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3bc69193b993a1d4fb760f2deb1a37d7a81d0f6d30d089b04a43876957ce15c5",
       "ticketId": "tk_01m877whh3a880e09cm25x8mpa",
-      "updatedAt": "2026-11-25T05:50:18.344Z",
+      "updatedAt": "2026-11-25T06:22:50.946Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",

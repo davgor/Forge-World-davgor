@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-961 worker decisions**\n\n- `GitAdapter.diffPaths/statusPaths` are now synchronous (plus a new sync `isAncestorSync`): `reconcileRepository` runs inside synchronous opens, heartbeats and transactions, so the git queries use the adapter's existing `execFileSync` runner. They had no other caller. `statusPaths` caches the work-tree prefix for the adapter's lifetime, so a reconcile runs 1 git process when HEAD hasn't moved, and 3 when it has.\n- **Rejections and unsettled records are persisted in `reconcile_dirty_paths`.** No fourth meta key was added. The stored list holds the status paths plus the record paths that the reconcile read but did not settle: rejected, in conflict, a run skipped because its epic was refused, a comment waiting on its epic, an unapplied card or profile. A rejected path that names no record (for example a whole `kanban/` folder) is stored as-is, maps to `unknown_path`, and so forces full reads until it is fixed. That matches full-scan behaviour.\n- **What `recheck` covers from the DB:** stored conflicts in sync_state (epic, run, comment via comments.epic_id, profile, kanban_card, and kanban_event via kanban_events.card_id), plus outbox rows done at or after `last_reconcile_at`, which covers an export that was reverted.\n- **Extra full fallback, `record_deleted`:** an `epic.deleted` or `kanban.deleted` event since the last reconcile forces a full read. A deletion removes the rows and sync_state, so a folder restored by git revert would leave git nothing to report.\n- **Observations:** a targeted reconcile scans the project-level folder when `observations/**` changed, and the folders of targeted epics that are held in the DB. `recovered-attachments/` is read when git reports it, or when any attachment row is still missing bytes.\n- **Explicit reconcile:** `Workspace.reconcile()` (the `reconcile_repository` command, desktop Reconcile, Forge validateSource) passes `{ full: true }`. The automatic open and heartbeat path is targeted. No agent-facing input changed.\n- **Result shape:** a targeted result has the same shape. Its `unchanged` list holds only the records it read, so the equivalence test compares every field except `unchanged`.\n- DM-966's `recordStatus` cache is not refreshed from the reconcile's status. That wiring was not trivial, and I left it as it is.\n",
+  "createdAt": "2026-11-25T06:20:29.285Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88nsr75k1h1dfn4nc8xdmr0",
+  "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx"
+}
