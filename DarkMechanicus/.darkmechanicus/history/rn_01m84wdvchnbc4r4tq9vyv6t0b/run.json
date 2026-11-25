@@ -12061,21 +12061,120 @@
       "createdAt": "2026-11-25T19:10:03.043Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "15d454a6 clean tree: 1 file, 187 tests passed, 476 ms, exit 0 (local://dm-813-r1-vitest-r3.txt). Passed first run on every SHA; no reruns of unchanged code.",
+            "name": "npx vitest run src/main/magos/arbitrationRules.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "15d454a6: tsc --noEmit for tsconfig.node.json, tsconfig.web.json, fireguard/tsconfig.json all exit 0 (local://dm-813-r1-typecheck-r3.txt)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "15d454a6: oxlint exit 0 (local://dm-813-r1-lint-r3.txt). First lint on 7f22884b FAILED with 4 complexity/max-depth errors in arbitrationRules.ts and 1 max-lines-per-function in the test (local://dm-813-r1-lint.txt); fixed by splitting functions in 238d13ef.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "15d454a6: exits 1 on inherited findings as baseline does; diff adds no new finding. vs local://dm-812-r2-deadcode.txt (taken at 04237bbd): 271 -> 274; the 3 extra (notificationSettings.ts ALWAYS_ASK_LIMIT, NOTIFICATION_EVENTS, notificationSettingsSchema) come from DM-817 already in base e42159e8, a file my diff does not touch; no arbitrationRules finding. On 238d13ef deadcode flagged exported type NeverArbitrate (new), fixed in 15d454a6 by making it private.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbitrationRules.test.ts 'arbitrationExclusion precedence' runs precedenceSteps on win32 and linux: from an input every rule excludes, each step clears one rule and asserts disabled, not_magos_chat, project_less, unsupported_kind, question, always_ask, no_tool_input, control_file, outside_folder, then null for an approval in an orchestrator chat with runId that passes every rule. Also orchestrator without runId / empty runId / planner -> not_magos_chat; codex/cursor/autonomous/omp -> unsupported_kind; the Magos's own question -> question."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'outside-folder detection' describe.each win32/linux: C:\\Windows\\x, D:\\repo (other drive), \\\\server\\share, /etc/passwd, ~/.ssh, %USERPROFILE%\\x, cat ../../secret, {file_path:'../other/a.ts'}, $HOME/${}/$env:/$( ), 9-level input, >2,000 strings, symlink-ish src/../src, link to outside (fake realpath and a real junction via default realpathSync.native), title/detail paths all -> outside_folder; win32 extras /c, \\Windows, \\\\?\\, \\\\.\\, //server, mixed separators, c:\\REPO case difference, 8.3, ADS; POSIX extras backslash value, C:/ form. npm test, relative src/a.ts (and src\\a.ts on win32), absolute in-folder, registered worktree, --outDir=dist, 8-level input -> null. 187/187 pass on 15d454a6."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "'always-ask list' table: Bash matches bash/BASH, bash matches BASH, Bas and Bash do not match Bash/BashOutput exactly, mcp__github__* matches mcp__github__create_pull_request and (as MCP__GitHub__*) mcp__github__merge, not mcp__gitlab__merge or mcp__github_; Bash* matches BashOutput; * matches anything."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix16: rule no_tool_input (absent tool, string/array/null input) tested; title and detail walked (tests 'an outside path in the title', 'walks the detail too'); OMP select approval without tool -> excluded with realpath never called (module has no spawn path; consumer spawns only on null). The ompparse half of fix16 is another ticket's scope. Fix18: @ and backtick splitting, -x/--opt stripping, ^[A-Za-z]:, ^\\\\, ^file:, $ and %VAR%, -enc/-EncodedCommand/iex/Invoke-Expression/eval/bash -c $/sh -c $/node -e/--eval/python -c, and realpath on the longest existing prefix (injected; default realpathSync.native, real-junction test) each tested on win32 and POSIX. Fix19: control_file for .claude/, .omp/, .git/hooks, .vscode/, .github/workflows/, .mcp.json, CLAUDE.md, AGENTS.md, .gitattributes, shell redirect, cd .git, absolute in-folder and in-worktree forms on both platforms plus .CLAUDE\\settings.json and trailing-dot CLAUDE.md. on win32. Fix20: allowedRoots input; worktree path inside, unregistered sibling outside, empty allowedRoots makes worktree outside. Fix23: omp -> unsupported_kind regardless of config (DM-815 owns the --safe-mode argv test, already in arbiterLaunch.test.ts). registerNeverArbitrate: registered predicate blocks (never_arbitrate), removal restores, throwing predicate excludes, ranks below built-ins."
+          }
+        ],
+        "notes": "No visible UI change; no screenshots. Reporting writes used only the new claim at_01m8a1tvs3wpy0h76qea23j75z; the old claim at_01m89yvz returned expired_claim on its first heartbeat (lease expired before the assignment arrived) and was not retried. Consumer (s1-arbiterboot) must pass allowedRoots from git worktree list --porcelain (canonical, 60 s cache) and may omit realpath in production. Exports arbitrationExclusion, exclusionText, registerNeverArbitrate, ArbitrationInput, ExclusionReason have no production consumer yet (s1-arbiterboot; Sprint 3/4 for registerNeverArbitrate); deadcode does not flag them.\n\nDiscoveries:\n- title: Decide whether Write/Edit file content should be scanned as path tokens\n  reason: The spec walks every string in tool.input, so Write content / Edit old_string/new_string holding ordinary code with $, ${...}, // comments or regex \\\\d escalates as outside_folder (seen in arbitrationRules.ts scanText applied to every value). The arbiter will therefore rarely decide code-writing approvals, which limits the unattended-run purpose; a planned decision is needed rather than a silent carve-out.\n  ticket: DM-813\n- title: Verify ompparse populates prompt.tool only from observed fields (fix 16 second half)\n  reason: Fix 16 also requires ompparse to set tool:{name,input} only from protocol-observed fields; this ticket's module only covers the arbitration side (OMP is unsupported_kind anyway), so the parser half needs its own check.\n  ticket: DM-813"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8a1tvs3wpy0h76qea23j75z",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Arbitration rules module",
+            "location": "src/main/magos/arbitrationRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Arbitration rules table tests",
+            "location": "src/main/magos/arbitrationRules.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final check logs on 15d454a6",
+            "location": "local://dm-813-r1-vitest-r3.txt, local://dm-813-r1-typecheck-r3.txt, local://dm-813-r1-lint-r3.txt, local://dm-813-r1-deadcode-r3.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Earlier failing/intermediate logs",
+            "location": "local://dm-813-r1-vitest.txt, local://dm-813-r1-typecheck.txt, local://dm-813-r1-lint.txt (7f22884b, failed), local://dm-813-r1-deadcode.txt (did not run: npm not on PATH), local://dm-813-r1-*-r2.txt (238d13ef, deadcode new finding)",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-813-r1",
+        "changedFiles": [
+          "src/main/magos/arbitrationRules.ts",
+          "src/main/magos/arbitrationRules.test.ts"
+        ],
+        "commits": [
+          "7f22884b926bc4a1da01c0bd4048a7fa51d24560",
+          "238d13ef48ce9108d59b322aea93192ffb11b199",
+          "15d454a65672e8c20a6454a5604baa0a59b9c5bc"
+        ],
+        "summary": "New pure-ish module src/main/magos/arbitrationRules.ts: arbitrationExclusion({chat, agentKind, prompt, folder, settings, platform, allowedRoots, realpath?}) returns null or {reason} in precedence disabled, not_magos_chat, project_less, unsupported_kind, question, always_ask, no_tool_input (fix16 rule 6a), control_file (fix19 rule 6b), outside_folder, then never_arbitrate for predicates added by registerNeverArbitrate(predicate) (returns its removal; a throwing predicate excludes). exclusionText(reason) gives one plain sentence per reason. OMP is unsupported_kind unconditionally (fix23 gate; arbitrable kinds = GUI_PROTOCOL_KINDS minus omp). Outside-folder scan walks prompt.title, prompt.detail and tool.input deep (keys and values; >8 levels or >2,000 strings = outside); tokens split on whitespace and \"'`=;|&<>(),@; each token tested bare and with a leading -x/--opt stripped; any $ or %VAR% token, ~ start, NUL, win32 8.3 ~digit are outside; -enc/-EncodedCommand (prefixes from -enc, -ec, en-dash forms), iex, Invoke-Expression, eval, node/bun/deno -e|--eval|-p, python -c, perl/ruby -e, php -r, powershell/pwsh -e are outside; file_path/path/notebook_path/cwd/directory/paths[] values are always path refs (non-string/empty/non-array = outside). References are resolved with path.win32 on win32 and path.posix elsewhere against the folder; fail-closed forms are never resolved and count as outside: any .. segment (symlink-ambiguous), file:, UNC/device (\\\\server, //server, \\\\?\\, \\\\.\\), drive-relative C:x, mixed separators, ADS colon on win32; backslash or Windows drive forms on POSIX. Both the lexical path and its realpath (injected realpath on the longest existing prefix; realpathSync.native by default) must lie inside some root (folder + allowedRoots worktrees, fix20) by relative() AND an exact case-sensitive prefix, so a case difference on win32 (c:\\REPO) escalates. Control files: any segment .claude/.omp/.git/.vscode/.github, or .mcp.json/CLAUDE.md/AGENTS.md/.gitattributes, case-insensitive on every platform, trailing dots/spaces ignored on win32; relative tokens are checked as written, absolute refs by their root-relative form (so a folder under ~/.omp is not itself a control file). Stricter than spec (fail-closed): control names match at any depth, not only at the root start, and .github alone counts. inputReferencesOutsideFolder is internal (no consumer outside the module), exercised through arbitrationExclusion. Lease note: first attempt at_01m89yvz expired before assignment reached me; this is the re-claim."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T19:20:50.839Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T19:16:00.351Z",
+      "updatedAt": "2026-11-25T19:20:50.839Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12090,21 +12189,110 @@
       "createdAt": "2026-11-25T19:10:51.740Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "8529345d clean tree: 1 file, 15/15 passed in 506 ms (local://dm-822-r1-vitest-8529345d.txt). Also 15/15 on b6874699.",
+            "name": "npx vitest run src/main/notify/notifier.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8529345d: tsc --noEmit tsconfig.node.json, tsconfig.web.json, fireguard/tsconfig.json all exit 0 (local://dm-822-r1-typecheck-8529345d.txt). Includes expectTypeOf checks that Electron's Notification class and BrowserWindow satisfy the seams.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "8529345d: 0 warnings, 0 errors (local://dm-822-r1-lint-8529345d.txt). First run on b6874699 FAILED (max-lines-per-function on the createNotifier describe, no-control-regex in a test assertion; local://dm-822-r1-lint-run3.txt); fixed in 8529345d by splitting describes and using /\\p{Cc}/u.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 1 as on the inherited baseline. Compared with local://dm-812-r2-deadcode.txt and local://dm-813-r1-deadcode-r3.txt the diff adds exactly 4 findings, all later-ticket contract exports in src/shared/desktop/notifications.ts: NOTIFICATION_CHANNELS, NavigateTarget, navigateTargetSchema, notificationRaiseSchema (consumers below). The 3 notificationSettings.ts lines vs dm-812-r2 are DM-817's, already present in dm-817-r2/dm-813-r3. No finding removed; .tsprune-ignore untouched (local://dm-822-r1-deadcode-8529345d.txt).",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "notifier.test.ts on 8529345d: 'gates each kind by its own event toggle' (every NOTIFICATION_EVENTS kind off -> skip event_off, others show), 'skips while focused only when whenFocused is skip', 'shows nothing for a kind whose toggle is off and shows the others', 'shows nothing while a window is focused with skip, and shows with notify', 'treats a destroyed focused window as unfocused', 'shows a key once within 10 minutes and again after' (10min-1ms suppressed, other key shows, at 10min shows again), 'holds at most 500 keys, forgetting the oldest first', 'sets silent from the sound setting' ([false,true]), 'shows nothing on an unsupported platform and logs it once'. Fake Notification class + fake windows."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "notifier.test.ts on 8529345d: 'on click restores the minimized window, shows and focuses it, then pushes the exact target to it' (calls restore,show,focus,send on the first non-destroyed window only; webContents.send called exactly once with ('notifications:navigate', target) via the real sendToWindows), 'does not restore a window that is not minimized', 'holds each live notification until its click, close or failure' (held 3->2->1->0), 'masks a planted grant token, drops control characters and clips title and body' (dmg_ token -> [grant token masked], no \\p{Cc}, title 64 chars, body 180 chars with ellipsis), 'after dispose ...'. No native-toast screenshot: see notes."
+          }
+        ],
+        "notes": "Native toast evidence gap (no attachment). Bundled notifier.ts/chatIpc.ts from b6874699 with esbuild into a throwaway %TEMP% harness and ran node_modules/electron/dist/electron.exe 42.11.18 (ELECTRON_RUN_AS_NODE unset, isolated --user-data-dir, AUMID com.davgor.darkmechanicus.dm822evidence) with the real Electron Notification and BrowserWindow.getAllWindows: Notification.isSupported()=true; two notify calls with one key -> held()=1 (one toast constructed); in the second run held() went to 0 within ~8 s, so Windows delivered close or failed and the release path ran (which of the two was not logged). Capture attempts: Electron desktopCapturer.getSources({types:['screen']}) returned a 0x0 thumbnail; PowerShell System.Drawing CopyFromScreen of the VirtualScreen (1707x1067) produced an all-white image while the toast was live. The agent host session apparently cannot capture the interactive desktop, so the toast's on-screen appearance and a real click are unverified here; left for the packaged-app journey at the sprint deliveryVerification. Harness deleted after the run (not in the repo).\nAttempt history: first claim at_01m89yz43rf39mz0n9j57re6fq expired while a get_epic call hung ~14 min; Main re-claimed as this attempt. Plan data was then read from the rv_01m8998v snapshot file.\nDeadcode consumers (rv_01m8998vazv4mdf8ntqx94nmec): DM-823 'Wire OS notifications into the app': 'startDesktopBridge ... creates the notifier (s1-notifier) with Electron's Notification, BrowserWindow.getAllWindows and appSettings.notifications' (createNotifier), '**notifications:raise handler.** Register it in a new src/main/notify/notifyIpc.ts ... Validate the request strictly' (notificationRaiseSchema, NOTIFICATION_CHANNELS.raise), 'onNavigate validates each push with navigateTargetSchema and drops invalid ones' (navigateTargetSchema, NavigateTarget, NOTIFICATION_CHANNELS.navigate), 'clicks reach the renderer as notifications:navigate'. DM-824: 'the renderer calls window.dm.notifications.raise({folder, kind, epicId, runId})' (notificationRaiseSchema shape).\nDesign choices for review: unsupported logs once per notifier, not per event; control characters become a space (then trimmed) rather than being deleted, so words on separate lines stay apart; dedupe keys are recorded only when a notification is actually shown (a skipped focused/off event does not suppress a later show).\nToolchain note: bash PATH prepends did not make node/npm resolvable for child cmd.exe; checks were run with the Windows Path key prepended via Python subprocess, and ELECTRON_RUN_AS_NODE=1 is set in this host's environment and had to be unset to launch Electron.\nDiscoveries:\n- title: Make the agent host able to capture native Windows toasts for evidence\n  reason: On omp-windows-agent-gui, desktopCapturer returned a 0x0 screen thumbnail and GDI CopyFromScreen returned an all-white frame while a real Electron toast was live (DM-822 harness), so no worker can attach native-notification screenshots; the S1 deploymentVerification asks to inspect notification landing.\n  ticket: DM-822"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8a1wbawq45e0dk2mxn2a07f",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Notifier",
+            "location": "src/main/notify/notifier.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Notifier tests",
+            "location": "src/main/notify/notifier.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Shared notifications contract",
+            "location": "src/shared/desktop/notifications.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on 8529345d",
+            "location": "local://dm-822-r1-vitest-8529345d.txt, local://dm-822-r1-lint-8529345d.txt, local://dm-822-r1-typecheck-8529345d.txt, local://dm-822-r1-deadcode-8529345d.txt; first-failure/earlier logs: local://dm-822-r1-lint-run3.txt (b6874699 lint failure), local://dm-822-r1-vitest.txt, local://dm-822-r1-typecheck.txt (b6874699), local://dm-822-r1-vitest-norun.txt, local://dm-822-r1-lint-norun.txt, local://dm-822-r1-lint-norun2.txt, local://dm-822-r1-lint-run.txt (invocations that did not run: node/npm not on PATH)",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-822-r1",
+        "changedFiles": [
+          "src/main/notify/notifier.ts",
+          "src/main/notify/notifier.test.ts",
+          "src/shared/desktop/notifications.ts"
+        ],
+        "commits": [
+          "b6874699f44963f9e8d69805952b11444ca48d1f",
+          "8529345d2d870871bdf0a1945780182fe20bd95e"
+        ],
+        "summary": "Added the shared notifications contract and the main-process notifier behind a testable Electron seam. src/shared/desktop/notifications.ts: NOTIFICATION_CHANNELS {navigate:'notifications:navigate' (push), raise:'notifications:raise' (invoke)}, navigateTargetSchema (strict discriminated union chat{folder:string|null, chatId, threadId?, promptId?} | checkpoint{folder, epicId} | epic{folder, epicId}), NavigateTarget, notificationRaiseSchema (strictObject {folder, kind: checkpoint_ready|run_failed, epicId ^ep_<ulid>$, runId ^rn_<ulid>$}). src/main/notify/notifier.ts: pure notificationDecision({kind}, settings, focused) -> {action:'show'} | {action:'skip', reason:'event_off'|'focused'}; createNotifier({Notification, windows, settings, push, logger, now}) -> {notify, held, dispose}. notify reads settings once, focus = windows().some(!destroyed && focused), gates by decision, logs one line once and skips when Notification.isSupported() is false, dedupes by key for 10 min (Map bounded to 500, expired/oldest evicted), cleans title/body (control characters -> space before masking so a removed char cannot join a token, maskAgentChatSecretsDeep, clipped by code points to 64/180 with a trailing ellipsis), constructs new Notification({title, body, silent: !sound}), holds it in a Set until click/close/failed (Windows GC), then show(). Click: release, take the first non-destroyed window, restore() if minimized, show(), focus(), push([window], 'notifications:navigate', target). push has sendToWindows' signature so DM-823 passes sendToWindows directly; the tests use the real sendToWindows and assert the exact webContents.send call. held() is a small extra member (count of held notifications) added so the release-after-close criterion is testable without GC tricks. dispose() drops held references and dedupe keys and ignores late clicks. Bootstrap/IPC/preload wiring is DM-823's explicit scope (Main agreed) and was not done here. Tested and final revision 8529345d (b6874699 failed lint, fixed and every check rerun on 8529345d)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T19:25:45.145Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cbdcb004fe5e5a6529850bf304d4e80a2a58ab11ddf84b3640a1893409a6c82a",
       "ticketId": "tk_01m7x2qsm3st6br8ndseha9n2j",
-      "updatedAt": "2026-11-25T19:17:37.153Z",
+      "updatedAt": "2026-11-25T19:25:45.145Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -12133,7 +12321,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:beeef217bfb7f43efec549155e1eff9aa7cf12398dc51781bd313c7f5dfcc72d",
       "ticketId": "tk_01m7x2qsm3950zt7aed9y7nv9r",
-      "updatedAt": "2026-11-25T19:17:39.981Z",
+      "updatedAt": "2026-11-25T19:25:29.564Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
