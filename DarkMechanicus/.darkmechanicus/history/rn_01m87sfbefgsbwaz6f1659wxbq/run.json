@@ -262,8 +262,36 @@
     },
     {
       "createdAt": "2026-11-24T22:55:46.818Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T00:20:12.398Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "storage.test.ts counting-adapter tests: calls at +1/+4/+10 s with unchanged index stamp and HEAD leave git runs at 1. Passed on the integrated tree."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "storage.test.ts: an index-stamp change and a HEAD move each trigger a background refresh, and the next call reports the new count. A real temp repo shows `git add` reflected after the refresh. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "StorageStatusView unchanged (no asOf); the existing storage/workspace/capabilities tests pass unchanged on the integrated tree."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "c365888c4340e1b8e2968a4b96ec2bc83e09c52d",
+          "verification": "Merged work/perf-DM-966 (b1fc21bd7396ae12ecb327f542f67946998f61d4) into sprint/performance-revamp-s1 at c365888c, on top of DM-965. On the integrated tree, storage, git, branchEpics, workspace and capabilities tests: 5 files, 85/85 passed in one run. npm run typecheck exit 0. oxlint on the 10 changed files exit 0."
+        },
+        "notes": "Reviewed: only the uncommitted-record count used git, and it now comes from a per-RepositoryWorkspace cache keyed by [indexStamp, head], with a 10 s max age. The first call computes inline; later calls serve the cache and start at most one async refresh. A failed refresh keeps the last count. GitAdapter.indexStamp reads the index file stamp without spawning git. The branchCommit extraction to readBranchCommit is behaviour-identical (lint function-length). Accepted tradeoff: record files written by a flush, which change neither the index nor HEAD, show up to ~20 s later, against ~10 s before. The worker's discovery (add last_flush_at to the key) goes to the retro. Reuse of the DM-960/961 status output is deferred to DM-961 integration, per the orchestrator decision. No agent-path friction added.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -311,17 +339,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "storage.test.ts 'computes the first call inline, then serves repeated calls within 10 s without running git': counting adapter runs stays 1 across calls at +1,+4,+10s-from-start(<=10 s age) with unchanged stamps."
+            "note": "storage.test.ts counting-adapter tests: calls at +1/+4/+10 s with unchanged index stamp and HEAD leave git runs at 1. Passed on the integrated tree."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "storage.test.ts 'refreshes in the background when the index stamp changes...' (held git proves the call does not wait; next call after refresh reports 3), 'refreshes when HEAD moves to another commit', and the real-repo test (git add changes index -> next call after refresh reports 2)."
+            "note": "storage.test.ts: an index-stamp change and a HEAD move each trigger a background refresh, and the next call reports the new count. A real temp repo shows `git add` reflected after the refresh. Passed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "StorageStatusView unchanged (no new field); all pre-existing storage.test.ts tests pass unmodified, plus workspace/discovery/capabilities tests calling getStorageStatus."
+            "note": "StorageStatusView unchanged (no asOf); the existing storage/workspace/capabilities tests pass unchanged on the integrated tree."
           }
         ],
         "notes": "Reuse of the targeted-reconcile change detection's status output is not implemented (DM-960/961 not on sprint branch; orchestrator decision). Integration seam: after DM-961 lands, its detector can write cache.last = {key: JSON.stringify([git.indexStamp(), git.head()]), atMs, count} when its porcelain output covers .darkmechanicus. Trade-off: a working-tree edit that changes neither index nor HEAD (e.g. Dark Mechanicus flushing record files) shows only after the cached count is >10 s old and a refresh completed, so the footer can lag up to ~2 poll intervals (~20 s) behind such writes, versus ~10 s before. No added agent friction: no new error codes, waits, locks or retries; the background refresh runs the same read-only git status (GIT_OPTIONAL_LOCKS=0) outside the command.\n\nDiscoveries:\n- title: Refresh the storage footer when a background record-status refresh completes or records are flushed\n  reason: With DM-966's cache, record-file writes by Dark Mechanicus (flush) change neither the git index nor HEAD, so the footer's 'N record files to commit' appears only after the cached count ages past 10 s and a later poll reads the refreshed value (up to ~20 s). Keying the cache also on meta last_flush_at, or pushing a folder token bump when a refresh changes the count, would remove the lag.\n  ticket: DM-966"
@@ -360,12 +388,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T00:10:53.843Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d25c6ea51eb2644e823e779f115ecf757a59d7059526199c26809a77395c444c",
       "ticketId": "tk_01m87qzajrnv5cqr46yjev2fxw",
-      "updatedAt": "2026-11-25T00:10:53.843Z",
+      "updatedAt": "2026-11-25T00:20:12.398Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -423,7 +451,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-25T00:07:26.335Z",
+      "updatedAt": "2026-11-25T00:16:08.052Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
