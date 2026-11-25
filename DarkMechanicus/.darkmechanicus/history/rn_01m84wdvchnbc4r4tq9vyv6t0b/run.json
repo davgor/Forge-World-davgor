@@ -9250,8 +9250,15 @@
     },
     {
       "createdAt": "2026-11-25T05:07:09.552Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T05:29:13.170Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent InquisitorDM777 reviewed immutable ddec93739d96588af30a888a243d730dfa09f0fa: c1 unmet, c2 met in inspected evidence. Force-stop extension preserves retained transport cleanup and accepted DM777 ownership barriers. Initial210tests and corrected148tests/types/lint passes retained; three initial lint failures causally corrected, not erased. Candidate provisionally integrated15ea06cea33cc3360130804a96f734b76d6f4677; no integration check or acceptance against the known defect. Scoped corrective attempt follows.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 agentChatSessions.ts261-269: Claude queued-turn consumption requires a main assistant message or assistant_text. A supported queued error-only result (existing claude/error.out.jsonl, with no queued_turn_count) therefore leaves queued=1 after both turns finish. Sequence: send [slow], queue [error], await both results, then send a successful turn; stale count incorrectly increments. Account for terminal results of queued turns that produced no assistant output, without double-consuming streamed successful turns; add native regression for that sequence and subsequent recovery."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -9353,12 +9360,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T05:25:19.730Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:db48ec315a5435f90753dab73509ad9e037c7443fb494042e32aff36c50a2688",
       "ticketId": "tk_01m7x2qsm2k3cwtn0kthxj173r",
-      "updatedAt": "2026-11-25T05:25:19.730Z",
+      "updatedAt": "2026-11-25T05:29:13.170Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
@@ -9366,6 +9373,35 @@
         "label": "AcolyteDM778",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Recommended only eligible fixed model, medium effort; host effort selector unavailable so omitted honestly. Actual worker native child-shell preflight passed Node24.22.3/npm11.19.1/Git2.56.1 and lockfile-matching TS/Vitest/Vite/tsx/zod with preserved PATH/offline junction. Worktree fast-forwarded to accepted9532e940; row4 passed649tests and3types. Implement only saved send/queue/interrupt/lazy-resume scope, preserve composite cleanup invariants, self-heartbeat and self-submit.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:30:08.129Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m88jxhw1kdc5b0ed5eaedgk9",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:db48ec315a5435f90753dab73509ad9e037c7443fb494042e32aff36c50a2688",
+      "ticketId": "tk_01m7x2qsm2k3cwtn0kthxj173r",
+      "updatedAt": "2026-11-25T05:30:58.517Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM778",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Match recommends same model with effort raised medium to high after rejection; no higher eligible tier, host effort selector unavailable so omitted honestly. Correct only supported Claude queued error-only result accounting, with exact native slow/error/subsequent-success regression and no double consumption. c2 force-stop/resume evidence stands; preserve composite ownership barriers. Worker native child tooling/PATH/dependencies just exercised unchanged. Self-heartbeat every4min and self-submit.",
         "sessionId": null
       }
     }
