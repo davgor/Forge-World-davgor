@@ -11281,7 +11281,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
       "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
-      "updatedAt": "2026-11-25T15:43:58.092Z",
+      "updatedAt": "2026-11-25T16:00:28.211Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11296,21 +11296,121 @@
       "createdAt": "2026-11-25T15:42:01.864Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Final HEAD 14a2507b, clean tree: 3 files, 53 tests passed (local://dm-817-r1-final.txt). The first run on dad7b34a also passed 53/53.",
+            "name": "npx vitest run src/main/desktop/appSettings.test.ts src/main/desktop/settingsIpc.test.ts src/preload/index.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed first on dad7b34a: TS2550, Promise.withResolvers is not in the node lib; TS2322, the settingsIpc test double returned Promise<unknown>. Fixed in 18f316e3; passed on 18f316e3 and on the final 14a2507b.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed first on 18f316e3: max-lines-per-function in appSettings.test.ts and preload index.test.ts. The describe blocks were split in d1894181; passed on d1894181 and on the final 14a2507b.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected to fail on the inherited set. Against local://dm-782-r2-deadcode.txt (f0c68197 baseline) nothing is gone and 3 entries are new, all in src/shared/desktop/notificationSettings.ts: NOTIFICATION_EVENTS, notificationSettingsSchema, ALWAYS_ASK_LIMIT. main/desktop/appSettings.ts (DM-817, tsconfig.node.json) imports all three. [INFERENCE] They are reported because tsconfig.web.json includes src/shared but has no renderer importer yet. The renderer consumer is the s1-settingspage ticket (Notifications & approvals page); s1-notifyboot/s1-notifier read the settings in main. The first run on d1894181 had 5 new entries; 2 sub-schemas were made private in 14a2507b. Not added to .tsprune-ignore.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appSettings.test.ts covers the persistence and read-fallback rules on a temp openAppDatabase. 'app settings: reading': defaults with nothing stored and the exact default shape; corrupt JSON gives the defaults with one warning; non-object JSON gives the defaults. 'app settings: saving': a save round-trips, the app_meta notificationSettings row holds the JSON, and the value survives closing and reopening the database. 'app settings: invalid shapes': strict validation. Passed on 14a2507b."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "appSettings.test.ts 'loosening needs the native confirmation' covers arbitration on, an always-ask entry removed, and the notes changed or cleared. Each one calls confirm exactly once and saves on a yes. A decline throws code cancelled with the message 'The change was not confirmed.', and the cache, the stored row and the onChange listeners stay unchanged. 'tightening saves without a confirmation': confirm is never called. bootstrap.ts confirmNotificationSettings is a native dialog.showMessageBox on the focused window, the same pattern as confirmCustomAgent."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "settingsIpc.test.ts: through a guardIpc stub, exactly the two channels are registered, once each. An untrusted sender is refused on both before the settings are reached. bootstrap.ts calls registerSettingsIpc(ipc, …) on the guarded registrar right after registerDesktopIpc. DmApi.settings is in api.ts and dm.settings in preload/index.ts. preload index.test.ts: the generic contract test covers both methods, and 'preload bridge settings' asserts exact invokes of settings:getNotifications and settings:setNotifications(next) forwarded to the handlers. FakeDm and FakeBackend have settings = new FakeSettings(). npm run typecheck passed on 14a2507b."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 24 (lenient per-section read) is in appSettings.ts readStored/lenientSettings/lenientArbitration. Its stated test, 'keeps the always-ask list and other valid parts of a value missing one event key', passes, along with tests for an unparsable or missing arbitration block (reads as enabled:false, valid alwaysAsk kept, logged once) and for a later-version value with an unknown event key, which keeps its arbitration. Fixes 2 and 30 change ticket ordering edges (planning), not code. This attempt ran on top of routing/chatmodel, whose accepted work is present in f0c68197."
+          }
+        ],
+        "notes": "Tested revision: 14a2507b9d42c706910534deaf5984c250a009b9 (clean tree), built on accepted integration f0c68197. git diff --ignore-space-at-eol f0c68197..HEAD touches only the 12 listed files (737 insertions, no deletions). New blobs are LF (i/lf). No visible UI change: renderer fakes only, so no capture. Attempt metrics are not self-reported; Main reads the host session files.\n\nDiscoveries:\n- title: Use the stored notification settings when the S3 browser_site event is added\n  reason: appSettings.ts reads stored values leniently. A value with an unknown event key is not strictly valid, but its known parts are kept (test 'keeps a valid arbitration block next to an unknown event key'). s3-origincard must add browser_site to NOTIFICATION_EVENTS and the schema together, so that S1-era values read through lenientSettings with the new key at its default, and never call setNotifications with the defaults.\n  ticket: DM-817"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89nxz48n9ctfzhpb457fch4",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Shared notification settings contract",
+            "location": "src/shared/desktop/notificationSettings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Main settings store",
+            "location": "src/main/desktop/appSettings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Settings IPC registration",
+            "location": "src/main/desktop/settingsIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs: vitest/typecheck/lint/deadcode (first runs, rechecks, final)",
+            "location": "local://dm-817-r1-vitest.txt, local://dm-817-r1-typecheck.txt, local://dm-817-r1-recheck.txt, local://dm-817-r1-lint.txt, local://dm-817-r1-recheck2.txt, local://dm-817-r1-deadcode.txt, local://dm-817-r1-final.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-817-r1",
+        "changedFiles": [
+          "src/shared/desktop/notificationSettings.ts",
+          "src/main/desktop/appSettings.ts",
+          "src/main/desktop/appSettings.test.ts",
+          "src/main/desktop/settingsIpc.ts",
+          "src/main/desktop/settingsIpc.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/shared/desktop/api.ts",
+          "src/preload/index.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/__mocks__/fakeSettings.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts"
+        ],
+        "commits": [
+          "dad7b34a2183366623cb235c8fa4abea1402292b",
+          "18f316e3c2996a2115f7ece8495ca65e4a5ca5ed",
+          "d1894181f6b3fcdabfadf585a0af9f707c9f0c0e",
+          "14a2507b9d42c706910534deaf5984c250a009b9"
+        ],
+        "summary": "Main now owns the 'Notifications & approvals' settings. They are stored as JSON in app.sqlite app_meta under 'notificationSettings'. The shared module src/shared/desktop/notificationSettings.ts has NOTIFICATION_EVENTS, the strict schema, the defaults (arbitration on, every event on, sound on, skip when focused, alwaysAsk [], notes ''), the settings:getNotifications/setNotifications channel names and SettingsApi. main/desktop/appSettings.ts createAppSettings({db, confirm, logger}) returns notifications(), setNotifications(next: unknown) and onChange(cb). The value is cached in memory and frozen. Reads are lenient per section (red-team Fix 24): a missing or invalid event, sound or whenFocused value takes its default. An unparsable arbitration block reads as {enabled:false} and keeps the valid alwaysAsk entries and notes. Missing rows, corrupt JSON and non-object values give the defaults. Each fallback is logged once and never throws. setNotifications validates strictly with parseInput (invalid_input). Turning arbitration on, removing any always-ask entry or changing the notes calls confirm(summary) once, with every loosening change listed. A decline throws DomainError('cancelled','The change was not confirmed.'), and the cache, the stored row and the listeners stay untouched. Tightening never confirms. Saves are serialized, so a second save is compared with the outcome of the first. settingsIpc.ts registerSettingsIpc registers exactly the two channels. bootstrap calls it right after registerDesktopIpc on the guarded registrar, with a focused-window dialog.showMessageBox confirm following confirmCustomAgent; Cancel is the default and cancelId. DmApi.settings, the preload dm.settings and FakeDm/FakeBackend use a shared FakeSettings double in renderer __mocks__. Reviewer note: the arbitration and always-ask sub-schemas are module-private and main derives them through notificationSettingsSchema.shape, to keep the deadcode surface small."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T16:04:46.962Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3a164c36a0b33525039d0b6dcfc4bfcb21e8761c6da250d53257ff48300f6bcb",
       "ticketId": "tk_01m7x2qsm3vehq3zaepbj68yw3",
-      "updatedAt": "2026-11-25T15:43:01.557Z",
+      "updatedAt": "2026-11-25T16:04:46.962Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
