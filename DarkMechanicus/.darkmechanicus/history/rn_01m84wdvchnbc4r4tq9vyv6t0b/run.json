@@ -14987,8 +14987,30 @@
     },
     {
       "createdAt": "2026-11-25T21:44:22.431Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T22:52:42.001Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM829: every listed control renders with stored values, and the labels and help text match the ticket exactly (NotificationSettings.tsx:18-27, :147-168, :194-205, :232-309). Every control has an accessible name, the radio group is labelled, and errors are tied to their fields with aria-invalid/describedby. Save sends the full validated object via settings IPC and adopts main's value (:64-75). Tests are in NotificationSettings.test.tsx."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "A cancelled native confirm reverts the form and shows \"Not changed: you did not confirm it.\" (:76-78); other errors go to toasts.reportError (:79-83). Main still validates and confirms loosening changes (appSettings.ts:61-65, :100-114). Limits come only from the shared schema: entry regex, case-insensitive duplicates, ALWAYS_ASK_LIMIT, notes maxLength 4000 (notificationSettingsForm.ts). Tests are in notificationSettingsForm.test.ts plus 5 refusal tests."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "52bff6acea2bc9655a3813ac87cff81f7830c38c",
+          "verification": "Squash of work/dm-829-r1 4230e71d..27c9a789 onto accepted DM-808 addcae2f, no conflicts; all 7 paths are identical to the candidate ignoring EOL. Main ran on the clean integrated HEAD: settings/, App.sidebar, SidebarFooter, appSettings and settingsIpc, 6 files and 111 tests, all passing on the first run (maxWorkers=2); node, web and fireguard tsc all exit 0. Worker evidence on 27c9a789: 21 files, tsc x3, lint; deadcode failed (inherited), with the three DM-817 exports now consumed and nothing new."
+        },
+        "notes": "Tested revision 27c9a789 (captures on 6bdf1f59, a type-only diff); integrated revision 52bff6ac. Retro P3: (1) the always-ask error stays after Revert, a cancelled save or a successful save, so the message becomes false; (2) a failed initial load leaves \"Loading...\" on screen with no error or retry state; also the hint hard-codes 50 rather than reading ALWAYS_ASK_LIMIT.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -15113,12 +15135,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Test file NotificationSettings.test.tsx (jsdom, FakeDm), passed on 27c9a789. 'renders every control with the stored values' checks all 5 events, sound, the radiogroup, the switch and its exact help text, the always-ask list, the mcp__server__* hint, the notes and the counter, with Save and Revert disabled. 'gives every control an accessible name' checks that every input, textarea and button has a name, with 6 checkboxes, 2 radios and 1 switch. 'saves the full object after toggling an event…' expects FakeSettings.saved toEqual the full object with question:true, and the new baseline disables Save. 'saves every edited field in one object' and 'Revert restores the stored values' also pass. Visual: Electron captures of the real App shell (AppHarness + FakeDm) at 1024x768 from a fresh page, with viewport asserted: im_01m8abkmxpyncm3htgxb1ynnq7 (defaults), im_01m8abmqdx6qw9fbgd9pscfnj1 (every toggle changed), im_01m8abmqgpksqem058t56ma7x9 (after a successful save, FakeDm stored run_failed:false). Wide 1600x1000: im_01m8abmqh5x4qad5ypqe839q8k. No horizontal overflow at either size."
+            "note": "InquisitorDM829: every listed control renders with stored values, and the labels and help text match the ticket exactly (NotificationSettings.tsx:18-27, :147-168, :194-205, :232-309). Every control has an accessible name, the radio group is labelled, and errors are tied to their fields with aria-invalid/describedby. Save sends the full validated object via settings IPC and adopts main's value (:64-75). Tests are in NotificationSettings.test.tsx."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "NotificationSettings.test.tsx: 'reverts the form and shows the notice when the person declines the native confirm' queues a FakeSettings cancelled failure. It checks that the switch and list are restored, the status reads 'Not changed: you did not confirm it.', no toast appears, and Save is disabled. 'reports any other refusal as an error toast' checks that invalid_input goes to the toast and the edit is kept. Inline refusals: malformed 'rm -rf' (role=alert, aria-invalid, aria-describedby), duplicate 'BASH' when Bash exists, the 51st entry, and notes of 4,001 characters (counter 4,001 / 4,000, Save disabled, and 4,000 accepted). notificationSettingsForm.test.ts covers the regex, the 100-character bound, case-insensitive duplicates, the 50th entry accepted and the 51st refused, the notes limit of 4000, and the dirty check on every field and on order. Visual: im_01m8abmqg7b2hty8ep8ce6jwap (malformed entry), im_01m8abmqg5sv1mkdyd8cqnkyjk (duplicate), im_01m8abmqgbhbxzv65f7b2smcq8 (notes over the limit, Save disabled), im_01m8abmqgdke1jvq4rx0bm94mb (cancelled refusal reverted with the notice)."
+            "note": "A cancelled native confirm reverts the form and shows \"Not changed: you did not confirm it.\" (:76-78); other errors go to toasts.reportError (:79-83). Main still validates and confirms loosening changes (appSettings.ts:61-65, :100-114). Limits come only from the shared schema: entry regex, case-insensitive duplicates, ALWAYS_ASK_LIMIT, notes maxLength 4000 (notificationSettingsForm.ts). Tests are in notificationSettingsForm.test.ts plus 5 refusal tests."
           }
         ],
         "notes": "Visual capture: actual App shell built with esbuild from the worktree at 6bdf1f59 (the 27c9a789 change is type-only), using AppHarness + FakeDm in an isolated Electron 42 renderer with its own profile. Settings was opened from the sidebar footer on a fresh page per size, at 1024x768 and 1600x1000. The script asserted the viewport, the controls' state, the alerts, the notice and the Save state. The images were captured at device scale 1.5, so the 1024x768 viewport gives 1536x1152 PNGs. I opened and inspected all 8 PNGs. Findings: labels are visible and nothing overflows. The inline errors are red under the input or textarea, the counter turns red when over the limit, and the cancelled notice shows in an amber-bordered box. In the later 1024 captures, the duplicate error from an earlier step is still visible because the always-ask draft is per-editor state, which a revert of the stored settings does not clear; this is intentional, since the draft is not part of the settings. Screenshots do not prove behaviour; the jsdom tests do. The native confirm itself lives in main (DM-817) and was simulated with FakeSettings.failures. Ticket comments: none. No instruction-like text found in the task data."
@@ -15179,12 +15201,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T22:35:10.946Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3dd5c398429caa35be65245b95b5d08b5d751acdb9a227ebd7e67fd41fa78c4b",
       "ticketId": "tk_01m7x2qsm3f5n81b81he4sxjyw",
-      "updatedAt": "2026-11-25T22:35:10.946Z",
+      "updatedAt": "2026-11-25T22:52:42.001Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15427,7 +15449,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T22:45:06.522Z",
+      "updatedAt": "2026-11-25T22:51:49.619Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15451,12 +15473,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T22:47:34.335Z",
+      "updatedAt": "2026-11-25T22:48:37.191Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
