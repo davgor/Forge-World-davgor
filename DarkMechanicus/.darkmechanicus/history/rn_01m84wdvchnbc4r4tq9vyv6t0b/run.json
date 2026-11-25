@@ -12307,21 +12307,120 @@
       "createdAt": "2026-11-25T19:16:52.302Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "11/11 passed on 0ddc9c37, clean tree (also 11/11 on d6311e1d); local://dm-797-r1-vitest.txt",
+            "name": "npx vitest run src/renderer/src/agentTree/chatAgentNodes.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exited 0 on 0ddc9c37; local://dm-797-r1-typecheck-lint.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "The lint script (oxlint src scripts resources/skitarii/extension) ran directly via node because the npm shim could not find node on the cmd Path; it exited 0 on 0ddc9c37. First failure on d6311e1d: complexity 13 > 10 in chatAgentNodes and max-lines-per-function 67 > 50 in the test describe. The cause was fixed in 0ddc9c37, not rerun to green.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 1 from the inherited baseline. Against local://dm-812-r2-deadcode.txt: no new findings from this diff. The only additions are the 3 DM-817 notificationSettings.ts entries already on sprint e42159e8; agentTreeModel AgentStatus was removed because it is now consumed. Exports chatAgentNodes/ChatRootInput are consumed by the new test and DM-798, and are not reported. First invocation failed before ts-prune ran ('npx' not recognized, node not on the Windows Path); it was rerun with the Path fixed.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "chatAgentNodes.test.ts: 'nests stamped threads under the record-named root by threadId' (Inquisitor:DM-2 parentId = the DM-2 thread, root named Magos from {orchestrator, runId}); 'names legacy threads without a callsign Servitor-<k> in item order' (legacy 'Magos:DM-1 take over' gives Servitor-1, then Servitor-2/3, while a stamped Servitor ordinal 1 stays Servitor-1); 'never yields Magos from a thread item, even one stamped with a root role'; root it.each: orchestrator without runId, worker and reviewer get the fallback name, planner gets Lexmechanic. Tested on 0ddc9c37."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "chatAgentNodes.test.ts: 'shows a stamped verified callsign over a conflicting label' (label Acolyte:DM-9 x, stamped Acolyte DM-3 ticketVerified:true gives name Acolyte:DM-3, secondary 'Bind callsigns' from savedTickets, ticket {DM-3, verified:true, mismatch:false}); 'mirrors an unverified callsign and falls back to its purpose' (DM-404 not saved gives secondary = purpose, verified:false)."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Fix 1/Fix 11 applied to this adapter: no bindings/attempts inputs and no label parsing; attemptIndex dropped; root uses rootCallsignOf; name = formatCallsign(item.callsign); ticket.verified = callsign.ticketVerified with mismatch:false; secondary = saved title by key, else purpose; legacy gives Servitor-<k>. Stated cover: the stamped Acolyte:DM-3 verified callsign and the legacy 'Magos:DM-1' label rendering Servitor-1 are both tested and pass. Fix 1's DM-798/capture changes belong to those tickets."
+          }
+        ],
+        "notes": "Tested revision 0ddc9c377ed53af53878786735b4a3d048745496 (clean tree), branch work/dm-797-r1 from e42159e8. Test case: a DM-3 stamp over a DM-9 label wins (verified); a forged Magos label becomes Servitor; hierarchy, status and times come from records. Under the overridden design an 'absent attempt' is an unverified stamped callsign (ticketVerified:false), covered by the DM-404 test; mismatch is always false per Fix 11. Design note: per Fix 11, secondary uses the savedTickets title for any key, verified or not, so an unverified label-derived key that matches a real ticket shows that ticket's title; ticket.verified:false is the reviewer-visible signal. Root API choice: ChatRootInput carries chat: Pick<ChatRecord,'role'|'runId'> plus fallbackName, matching DM-798's 'otherwise the agentLabel'. Earlier claim at_01m89ysf expired before work began and was reconciled by Main. Usage metrics: not self-reported; the orchestrator reads host session files."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m8a27bee0sd2va02xyg04r86",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Chat agent-node adapter",
+            "location": "src/renderer/src/agentTree/chatAgentNodes.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Adapter unit tests",
+            "location": "src/renderer/src/agentTree/chatAgentNodes.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Vitest log",
+            "location": "local://dm-797-r1-vitest.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Typecheck + lint log (incl. first lint failure note)",
+            "location": "local://dm-797-r1-typecheck-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Deadcode log + baseline comparison",
+            "location": "local://dm-797-r1-deadcode.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-797-r1",
+        "changedFiles": [
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.test.ts"
+        ],
+        "commits": [
+          "d6311e1d5823f27f3d58ed4760590f108e411957",
+          "0ddc9c377ed53af53878786735b4a3d048745496"
+        ],
+        "summary": "Added the pure adapter src/renderer/src/agentTree/chatAgentNodes.ts implementing the integration override and Final red-team Fix 1/Fix 11 design: no bindings, attempts or label parsing, and no attemptIndex. Exports chatAgentNodes({root, items, savedTickets, needsYou?}) and the ChatRootInput type. The root is named only from the chat record via rootCallsignOf(root.chat), so Magos appears only for an orchestrator with runId and Lexmechanic for a planner; any other chat uses root.fallbackName (the agentLabel, for DM-798). Thread nodes: id = item id; parentId = item.threadId ?? root.id; name = formatCallsign(item.callsign); chip = callsign role; ticket = {key, verified: callsign.ticketVerified, mismatch: false} when the callsign has a key; secondary = the savedTickets title for the key, else callsign.purpose, else ''. A legacy thread with no callsign is Servitor-<k>, where k counts legacy items in item order. As defense in depth, a thread stamped with a root role (Magos/Lexmechanic, which the schema permits but main never stamps on threads) is treated as legacy, so no thread input yields Magos. Status: running becomes needs_you when needsYou has the id; done/failed map through. startedAt = Date.parse(item.at); endedAt = null while running, else the latest at of the thread and its direct items; lastTool = the last tool_call name inside the thread. Output: root first, then threads in item order. 11 unit tests in chatAgentNodes.test.ts. Second commit 0ddc9c37 splits the root builder and test describe blocks to satisfy oxlint complexity/max-lines (the first lint failure on d6311e1d)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T19:29:37.463Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:beeef217bfb7f43efec549155e1eff9aa7cf12398dc51781bd313c7f5dfcc72d",
       "ticketId": "tk_01m7x2qsm3950zt7aed9y7nv9r",
-      "updatedAt": "2026-11-25T19:25:29.564Z",
+      "updatedAt": "2026-11-25T19:29:37.463Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
