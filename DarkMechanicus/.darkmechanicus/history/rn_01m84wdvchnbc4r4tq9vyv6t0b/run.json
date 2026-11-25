@@ -7607,8 +7607,15 @@
     },
     {
       "createdAt": "2026-11-24T23:02:28.290Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T00:23:07.182Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Independent InquisitorDM811 reviewed exact5f60915a commit, all four logs and saved Design. c2/c3 verified within ticket scope; c4 downstream allocation is consistent, not waived. Candidate remains unintegrated. Correct only demonstrated OMP claim-loss path and preserve original378-test/type/lint evidence plus recorded launch/deadcode failures.",
+        "outcome": "rejected",
+        "reasons": [
+          "c1 unmet: ompReducer.ts201-203 gates claim extraction on absence of prior thread. Supported OMP lifecycle-without-task then progress-with-raw-task never emits thread_claim; protocol report271-272 identifies progress task as observed and lifecycle task as inferred. Track extraction independently from thread existence. Add regression lifecycle(no task), progress(one token), repeated progress(no duplicate), retaining ambiguity/public masking tests."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -7759,12 +7766,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-24T23:49:32.522Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:344f25eb7e40a8c19cb5d8dbea6401fa56bc78b8a0b31b81bf9ff8e9268e9f18",
       "ticketId": "tk_01m7x2qsm39wp2cyqej1c3zqm6",
-      "updatedAt": "2026-11-24T23:49:32.522Z",
+      "updatedAt": "2026-11-25T00:23:07.182Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
@@ -7772,6 +7779,430 @@
         "label": "AcolyteDM811 direct-reporter",
         "modelId": "openai-codex/gpt-6-astra",
         "rationale": "Only eligible configured runtime; medium recommendation noted, host effort selector unavailable so omitted. Actualworker Node/npm/Git/child/dependency preflight passed in unchanged dm-811-r1. Prior environment/reporting failure reconciled; direct xd://dm_call route now works. Worker owns initial/4min heartbeats and submission.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T00:08:47.085Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Final changed-source run: 16/16 passed, one file,21.97s total/21.61s tests. Explicit Node24.22.3 and Vitest4.1.12 on Windows. Includes native EOF-parent/orphan-descendant shutdown, supervisor-only termination, pre-resume failure cleanup, literal argv/Unicode cwd/env, and retained POSIX cleanup.",
+            "name": "npx vitest run src/main/agentChat/agentProcess.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Final oxlint exited0. No disables or configuration changes.",
+            "name": "lint: npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Node/web/fireguard TypeScript checks exited0 after atomic job-launch implementation. Subsequent delta was only PowerShell ProgressPreference string and explanatory comments; final targeted tests/lint cover that committed source.",
+            "name": "typecheck: npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "18 findings outside changed runner/helper files: AgentChatLaunchSpec; ClaudeCommand (twice); AgentChatSnapshot; CALLSIGN_ROLES (twice); maskSecretText; holdsSecretText; redactedJson; storableJson; claudeInitLines; encodeOmpCommand; CLAIM_TOKEN_MASK; maskClaimTokens; AgentStatus; AgentTreeCounts; RAIL_TAB_ORDER; RailTabId. No ignore changes; integration consumers/full acceptance remain Main-owned.",
+            "name": "deadcode: npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to sprint acceptance; ticket-targeted suite passed.",
+            "name": "test: npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance.",
+            "name": "coverage: npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to sprint acceptance; helper source is a statically imported TypeScript constant, not a cwd-relative runtime file.",
+            "name": "build: npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Original byte-split real fake output/final unterminated line, deterministic UTF8/CRLF framing, exact8MiB/drop recovery and64KiB stderr tests all pass in final16-test run. Exact real-crash stderr remains asserted; no filtering or weaker assertions."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "New regression proves cleanup invoked at POSIX natural exit and delayed disposal awaits the same promise without another group lookup. Actual Windows regression observes parent EOF marker and exit0, then ESRCH for supervisor and surviving fake descendant within5000ms. Supervisor-only SIGKILL also leaves fake ESRCH; injected failure before resume leaves suspended child/supervisor ESRCH. Existing real3s escalation and deterministic2999/3000/5000ms assertions pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Real fake [crash] still yields code3 and exact fake-agent crash stderr. Postexit writes, synchronous EPIPE, stdin error event and callback EPIPE, and missing executable handling all pass."
+          }
+        ],
+        "notes": "Tested source committed unchanged as d75236e20538597dcb97af8fd29c1322c5f867cf, parent32cd1951e3e2512d4e5b8471ee4c21acec261b10 (original candidate on432b6b53). Main owns integration and independent acceptance. Original11-test passing evidence did not cover both P1 defects; reviewer rejection remains valid historical evidence. Corrective first run14/16 failed two exact-stderr assertions due PowerShell module-progress CLIXML prefix. Explicit OutputFormat Text alone did not fix it: second changed-source run also14/16. Root cause was PowerShell module-loading progress serialization; ProgressPreference now disables only that shell UI channel. Native child stderr/setup errors remain untouched; final changed-source run16/16 passed. No unchanged-source rerun, retries, timeout increases, skipped Windows scenario, or relaxed assertion. Atomic JOB_LIST creation additionally closes supervisor-death gap between child creation and separate job assignment. Design decision recorded in comment cm_01m88211rz5b0aankyr0x49ttv. Shared processTree and fake CLI were not changed. Windows native behavior was executed; POSIX runtime unavailable, POSIX lifecycle verified through injected seam. Full packaged-app integration remains acceptance work; no UI changed. Existing preflight tools/dependency junction preserved. Host records actual usage; no estimated metrics submitted.\nDiscoveries:\n- title: Resolve pre-existing sprint deadcode findings at integration\n  reason: npm run deadcode reports18 exports in existing agent-chat protocol, stored-secret, callsign and rail modules; none are introduced by the runner/helper correction. Main must reconcile consuming integration tickets before full acceptance.\n  ticket: DM-775"
+      },
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m880h4qdbqer7zacr5rra70w",
+      "kind": "work",
+      "number": 3,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Bounded JSONL runner with retained exit cleanup",
+            "location": "src/main/agentChat/agentProcess.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "16 runner and native ownership regressions",
+            "location": "src/main/agentChat/agentProcess.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Atomic Windows Job Object supervisor",
+            "location": "src/main/agentChat/windowsAgentJob.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Runner ownership and PID contract documentation",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-775-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentProcess.ts",
+          "src/main/agentChat/agentProcess.test.ts",
+          "src/main/agentChat/windowsAgentJob.ts",
+          "docs/reports/agent-chat-protocols.md"
+        ],
+        "commits": [
+          "32cd1951e3e2512d4e5b8471ee4c21acec261b10",
+          "d75236e20538597dcb97af8fd29c1322c5f867cf"
+        ],
+        "summary": "Corrected both P1 shutdown findings. POSIX cleanup begins immediately at natural exit and is retained for later disposal. Windows uses a bundled fixed-source supervisor, launched through the trusted system PowerShell path: CreateProcess atomically attaches a non-inheritable kill-on-close Job Object via PROC_THREAD_ATTRIBUTE_JOB_LIST while suspended, then resumes the CLI. This protects pre-existing/future descendants without enumeration or reused-PID lookup, including supervisor death before resume. Direct binary pipes, cwd/env inheritance, literal argv and child exit codes are preserved; Windows pid is documented as supervisor PID. Added five regressions, retaining the original eleven. All 16 targeted tests pass on Windows. Deadcode still fails only on existing other-module exports; no runner/helper dead export was reported."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
+      "state": "submitted",
+      "submittedAt": "2026-11-25T00:57:06.202Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:216e08c79a78e1731ef8e6eb2e55081d0458908a0de409ba12b58f4ad658a4d3",
+      "ticketId": "tk_01m7x2qsm2rrmj1gp61vg794p9",
+      "updatedAt": "2026-11-25T00:57:06.202Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM775",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible fixed host model. Recommended medium effort is not selectable in this host; effort omitted honestly. Existing actual worker/child tooling preflight verified. Correct both independently reviewed shutdown defects: immediate retained POSIX cleanup and Windows descendant ownership before EOF. Worker self-reports via structured direct device with standards5 heartbeat cadence.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T00:13:12.396Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Invoked Vitest directly through explicit Node24.22.3. Initial 38 tests passed (22 runner and 16 launch); after causal test-only readonly PID correction, all 22 runner tests passed again. No flaky/time-out test results.",
+            "name": "npx vitest run src/main/magos/arbiterRunner.test.ts src/main/magos/arbiterLaunch.test.ts --maxWorkers=2",
+            "status": "passed"
+          },
+          {
+            "detail": "Initial run failed TS2540 on assigning readonly ChildProcess.pid in controlled fixture. Replaced assignment with Object.defineProperty; changed-source node/web/fireguard typecheck passed. Both outputs retained.",
+            "name": "typecheck: npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit0 on implementation and tests; subsequent test-only correction replaces invalid readonly assignment with Object.defineProperty.",
+            "name": "lint: npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit1. New ArbiterResult export is consumed by planned DM818 promptArbitration.ts (Main verified flow3); no ignore added. Remaining output lists pre-existing exports in agentChatLaunch, claudeProtocol, ompProtocol, agentChat, callsign, storedSecrets, claimTokenMask, agentTreeModel and RightRail; full findings retained.",
+            "name": "deadcode: npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Full suite left to the sprint acceptance node; named targeted tests ran.",
+            "name": "test: npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the sprint acceptance node.",
+            "name": "coverage: npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the sprint acceptance node.",
+            "name": "build: npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbiterRunner.test.ts real Node fake CLI matrix covers allow, deny, escalate/verdict, fenced, garbage/invalid and crash/error; missing executable and injected spawn/stream failures resolve without throwing. 22 runner tests passed on committed content."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "500ms hanging fake test asserts timeout within5500ms and process.kill(loggedPid,0) ESRCH; cancellation asserts cancelled and ESRCH, including real descendant-tree death. Fake-timer case pins 60000ms default and bounded never-settling kill; rejecting/throwing killers fail closed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Every test checks all factory-observed owned temp directories removed in afterEach; early-cancellation case checks empty temp root. Fake receiving buildArbiterRequest with planted dmg_ and claim tokens logs stdinHasSecret:false. Tests also verify initially empty owned cwd, input EOF, masked reasons/stderr and truncated-token-suffix handling."
+          }
+        ],
+        "notes": "Base7bad0a0217ca38ed85eea57dab6978878f320c8d; tested content committed as e40fee26355d3f85ab919df8fb6cc08efd8b9904. Native Windows Node24.22.3; no shared fixture/agentProcess/processTree changes. No UI change, screenshots inapplicable. Factory sequencing and named launch type approved by Main. OMP remains unsupported_kind regardless of supplied configuration; fixture success is not proof of real OMP stdin or MCP isolation. Runner reserves4s for tree shutdown and500ms for recursive cleanup; inability to confirm cleanup never authorizes a tool. Expected downstream runner/result consumer is DM818 (tk_01m7x2qsm360bfe9ksknshyjs6), not DM817. Source API comments document ownership, policy/masking boundary and OMP refusal. No integration or full-gate success claimed."
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m880s7tcexmdfczbryfn8tch",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Arbiter runner implementation",
+            "location": "src/main/magos/arbiterRunner.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real CLI and adversarial lifecycle regressions",
+            "location": "src/main/magos/arbiterRunner.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Named launch spec contract",
+            "location": "src/main/magos/arbiterLaunch.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Initial targeted verification including typecheck and deadcode failures",
+            "location": "local://dm816-verification.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Causal readonly fixture correction verification",
+            "location": "local://dm816-fixture-correction.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-816-r1",
+        "changedFiles": [
+          "src/main/magos/arbiterRunner.ts",
+          "src/main/magos/arbiterRunner.test.ts",
+          "src/main/magos/arbiterLaunch.ts"
+        ],
+        "commits": [
+          "e40fee26355d3f85ab919df8fb6cc08efd8b9904"
+        ],
+        "summary": "Implemented isolated main-only arbiter lifecycle with approved launch(tempDir) factory, bounded stdout/stderr and finalization, fail-closed verdict handling, masking, cancellation and process-tree cleanup. OMP candidates escalate error/unsupported_kind with zero spawns. Exported the existing named launch spec with Main approval. Tested committed content e40fee26355d3f85ab919df8fb6cc08efd8b9904; independent review/integration remains Main-owned. Targeted tests/typecheck/lint pass after correcting a test-only readonly PID assignment; deadcode still reports expected DM818 ArbiterResult consumption and existing out-of-scope exports."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
+      "state": "submitted",
+      "submittedAt": "2026-11-25T00:47:03.320Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ad8a1e292f359c007db2a3f3942ef3b4efcf3867fff0922dd29d42eeb177aba4",
+      "ticketId": "tk_01m7x2qsm3tn6andnqtwdgw6v2",
+      "updatedAt": "2026-11-25T00:47:03.320Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM816",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible fixed host model; recommended medium effort not selectable, omitted honestly. Actual worker child preflight verified and untouched tree fast-forwarded to7bad0a02. Worker owns structured direct-device heartbeat/submission under standards5. Approved launch(tempDir) factory preserves launch helper argv/env/cwd and unsupported-kind behavior.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T00:35:51.331Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "New verification on96a3f04b8732b544d294850ac0d33b0c0e1b69f1: all383 tests in7 files passed once. Covers both translators, activityBindings, hostTranscripts, fakeAgentCli and both renderer protocol regression files. Five new lifecycle-before-progress cases; no failing test rerun.",
+            "name": "npx vitest run (DM-811 targeted tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "New verification on final96a3f04: node/web/fireguard tsconfigs passed. Correct Windows child PATH used from outset; no boundary/config changes.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "New verification on final96a3f04: oxlint passed. No ignores, suppression or unrelated normalization.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Reused original final failed result in dm811-r1-helper-boundary-checks.txt. No exports added/removed in correction, so not rerun. Inherited findings explicitly retained in notes; integration cleanup remains Main-owned.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Reused original failure record: Windows cmd could not locate node from bash PATH. Causal child PATH correction applied in original attempt and used initially in this correction.",
+            "name": "Original npm script launch",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to sprint acceptance node. No visible UI change and no app capture or release proof claimed.",
+            "name": "Full suite / coverage / build / Fireguard execution",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Corrective ompProtocol tests exercise lifecycle(no task) then progress(one/repeated token), exact one event, repeat/lifecycle/completion dedupe; absent and ambiguous distinct attempts/secrets yield none and cannot be replaced by later task text. Corrected worker_claim fixture now supplies raw task only on progress. All383 tests pass including original Claude Agent/Task coverage."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Final tests retain masked public items/deltas/prompts/events and AgentChatEvent rejection of thread_claim. New ordering tests additionally assert no secrets in public events or stored thread items. Claude worker approval attribution/answer/completion still passes. Only transient internalEvents carries full token per fix22."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Final targeted run reruns activityBindings persistence/dedupe/reload/folder-chat isolation/token refusal/write-failure tests and all9 hostTranscripts tests. Original implementation unchanged; all pass."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Reviewer-confirmed DM811 allocation: transient token+attemptId extraction, public boundary safety, token-free binding persistence and ambiguity handling are implemented/tested. DM812 verification/run ownership/forged-token-no-bind and downstream arbiter requester policy remain their saved tickets and are not claimed here."
+          }
+        ],
+        "notes": "Final tested source:96a3f04b8732b544d294850ac0d33b0c0e1b69f1 on work/dm-811-r1, parent5f60915a3f0e043d0ec6ae9de1de62ada673a2bd, original base432b6b53be1c0e36eeb6a62c3ad7933448f8ad93. Final log records exact source hash and Nodev24.22.3. This attempt corrects the reviewer-demonstrated c1 loss rather than rerunning the rejected revision. Original lifecycle fixture incorrectly supplied task early; corrected fixture reflects lifecycle-before-progress ordering. New claimTasksSeen stores ids only and records the first raw task inspection, not thread creation; it preserves absent/ambiguous initial results and prevents replay rebinding.\n\nNew evidence:383 tests/7 files, typecheck and lint passed once on final source. Original tests are superseded by final run, not relied on as proof of corrected ordering. Reused evidence only for original failure history, inherited deadcode and original packet/allocation. Original c2/c3/c4 independent review was reported verified by Main; final worker checks also rerun those tests. No new exports in correction; deadcode not rerun. Original planned helper re-export finding was resolved by behavioral coverage, not suppression.\n\nInherited deadcode findings retained: src/main/agentChat/agentChatLaunch.ts AgentChatLaunchSpec; claudeProtocol.ts ClaudeCommand and claudeInitLines; ompProtocol.ts encodeOmpCommand; src/shared/agents/agentChat.ts AgentChatSnapshot; src/shared/agents/callsign.ts CALLSIGN_ROLES; src/core/storedSecrets.ts maskSecretText, holdsSecretText, redactedJson, storableJson; src/main/agents/claimTokenMask.ts CLAIM_TOKEN_MASK, maskClaimTokens; src/renderer/src/agentTree/agentTreeModel.ts AgentStatus, AgentTreeCounts; src/renderer/src/components/RightRail.tsx RAIL_TAB_ORDER, RailTabId. Main owns integration cleanup before acceptance.\n\nCorrection touches only5 files: ompProtocol.ts, ompReducer.ts, ompProtocol.test.ts, omp/worker_claim.out.jsonl and protocol report. Commit namespace candidate showed precise changes and reports no remaining changes. Original16-file implementation includes disclosed CRLF-heavy scoped source changes; correction introduced no additional EOL churn. No fakeCLI implementation changes, no UI change, no downstream credential verification implemented. Host usage remains measured from session, never estimated."
+      },
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m8822px3dksptwevkzc040fy",
+      "kind": "work",
+      "number": 3,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Final383 tests and gates with source revision",
+            "location": "local://dm811-r3-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original exact packet and submitted evidence",
+            "location": "local://dm811-review-handoff.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original tests and failed Windows child launches",
+            "location": "local://dm811-r1-initial-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original corrected environment gates",
+            "location": "local://dm811-r1-gates.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original helper boundary and inherited deadcode",
+            "location": "local://dm811-r1-helper-boundary-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original malformed helper coverage",
+            "location": "local://dm811-r1-malformed-helper-check.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Private translator event contract",
+            "location": "src/main/agentChat/translatorEvents.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Claude worker approval input",
+            "location": "src/main/agentChat/__fixtures__/claude/worker_approval.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Claude worker approval output",
+            "location": "src/main/agentChat/__fixtures__/claude/worker_approval.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Corrected OMP lifecycle then task fixture",
+            "location": "src/main/agentChat/__fixtures__/omp/worker_claim.out.jsonl",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-811-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/core/space/claimedAttempt.ts",
+          "src/core/space/hostTranscripts.test.ts",
+          "src/core/space/hostTranscripts.ts",
+          "src/main/agentChat/__fixtures__/claude/worker_approval.in.jsonl",
+          "src/main/agentChat/__fixtures__/claude/worker_approval.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/worker_claim.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/worker_claim.out.jsonl",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/translatorEvents.ts",
+          "src/main/agents/activityBindings.test.ts",
+          "src/main/agents/activityBindings.ts"
+        ],
+        "commits": [
+          "5f60915a3f0e043d0ec6ae9de1de62ada673a2bd",
+          "96a3f04b8732b544d294850ac0d33b0c0e1b69f1"
+        ],
+        "summary": "Corrected the independent review c1 finding: OMP now inspects the first raw task independently of thread creation, so lifecycle without task followed by progress with task emits the private claim. An id-only claimTasksSeen set preserves one-shot extraction, including no-claim and ambiguous outcomes. Corrected synthetic fixture to carry task only on progress and added five exact lifecycle/progress/replay regressions. Combined original implementation retains separate internalEvents full-token channel, safe public masking/IPC rejection, historical helper behavior and validated worker binding persistence. All383 targeted tests, typecheck and lint pass on final96a3f04. Original rejected claim and inherited deadcode failure remain recorded; downstream verification/arbiter scope remains unclaimed."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
+      "state": "submitted",
+      "submittedAt": "2026-11-25T00:49:55.085Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:344f25eb7e40a8c19cb5d8dbea6401fa56bc78b8a0b31b81bf9ff8e9268e9f18",
+      "ticketId": "tk_01m7x2qsm39wp2cyqej1c3zqm6",
+      "updatedAt": "2026-11-25T00:49:55.085Z",
+      "worker": {
+        "catalogRevision": "20261124-1",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM811",
+        "modelId": "openai-codex/gpt-6-astra",
+        "rationale": "Only eligible fixed host model. Rejection escalates recommended effort medium to high; host has no effort selector so omitted honestly. Fresh actual child preflight GO. Correct extraction keyed to first raw task rather than thread creation, with observed lifecycle/progress order regression and replay dedupe. Direct worker reporting under standards5.",
         "sessionId": null
       }
     }
@@ -8630,6 +9061,27 @@
       "number": 1,
       "recordedBy": "dm CLI",
       "row": 1,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main bg41, artifact1470:14 row2 affected test files417tests passed once,15.77s at7bad0a02. Includes fakeCLI, launch/picker, chatstore/records/delete, renderer model/hook/tree/styles, todos, changes andcallsigns. Isolatedfixtures,maxWorkers2; workercheckslots explicitlyreleased.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Reused accepted DM770 exact7bad0a02 proof: all3TypeScript projects passed in renewed/typecheck.log, independently inspected by InquisitorDM770Sandbox; integration has identical sourcehead. No typecheck rerun or whole-sprint gate claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "7bad0a0217ca38ed85eea57dab6978878f320c8d",
+      "createdAt": "2026-11-25T00:56:39.935Z",
+      "id": "rk_01m8838t7zvp0vywv9yr6ba8az",
+      "number": 2,
+      "recordedBy": "dm CLI",
+      "row": 2,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
