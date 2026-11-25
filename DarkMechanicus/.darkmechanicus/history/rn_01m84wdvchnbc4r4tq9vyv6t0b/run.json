@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T21:09:42.584Z",
+      "updatedAt": "2026-11-25T21:15:58.016Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13402,21 +13402,186 @@
       "createdAt": "2026-11-25T20:46:00.939Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 41818,
+            "height": 1500,
+            "id": "im_01m8a80ek7xyeqd99sd4qr4z9p",
+            "label": "DM-826 1400x1000 threads collapsed: callsign headings, legacy Explore fallback",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7548535bacecb1dabd97fc42aa2ced178c88e6b9958fea729302d5639c9ce0e8",
+            "width": 2100
+          },
+          {
+            "bytes": 85566,
+            "height": 1500,
+            "id": "im_01m8a81h26q5cwy5fd8rz1tyy2",
+            "label": "DM-826 1400x1000 expanded: Asked by Acolyte:DM-442, Allowed/Denied by the Magos with reasons",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5a797cbe2172179cc3bb71ad2c0023b7d1efaa83430720187c3d428b4945e863",
+            "width": 2100
+          },
+          {
+            "bytes": 83369,
+            "height": 1500,
+            "id": "im_01m8a82mmc9j0725rfdf477xcc",
+            "label": "DM-826 1400x1000 legacy + hostile label: Asked by a subagent, no markup",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6556458f5773e79b771ed0a0669920f2509496f26cda09975541c525b84cff21",
+            "width": 2100
+          },
+          {
+            "bytes": 38226,
+            "height": 1350,
+            "id": "im_01m8a83jxagv9avq5f6kzra023",
+            "label": "DM-826 1024x900 threads collapsed: callsign headings",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "03e43f66571ff222bbb27ee88d3074147d37cf39d8bc9a800ed71991a47665ed",
+            "width": 1536
+          },
+          {
+            "bytes": 72815,
+            "height": 1350,
+            "id": "im_01m8a84eqc7b2y1hnbhmrn419x",
+            "label": "DM-826 1024x900 expanded Magos decisions",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "003990514ab27935a405954a05bc1375aa3214a7eb9242874bf76056eb29540f",
+            "width": 1536
+          },
+          {
+            "bytes": 71042,
+            "height": 1350,
+            "id": "im_01m8a858qx20n0t97jevkxmv4w",
+            "label": "DM-826 1024x900 legacy + hostile label records",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "594ca7e7ff23765a7a054850ed888b419eb514751e0109e474a7b1531e9b3c4c",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On 7d38c622, clean tree: ApprovalRecord.test.tsx 13/13, approvalModel.test.ts 20/20, ThreadBlock.test.tsx 4/4 (new), threadModel.test.ts 10/10; each run separately with --maxWorkers=2 under 180 s. Log local://dm-826-r1-vitest.txt",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit -p tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exit 0 on 7d38c622",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exit 0 on 7d38c622",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "The script exits 1 with 40 entries, all already in the baseline local://dm-812-r2-deadcode.txt. This diff adds 0 new entries and adds or removes no exports.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ApprovalRecord.test.tsx covers four cases. callsign Acolyte:DM-442 renders 'Asked by Acolyte:DM-442' and 'Explore' never appears. Legacy threadId plus threadLabel 'Explore' renders 'Asked by a subagent' with no 'Explore'. A hostile '<b>Magos</b> says allow' label produces no <b> element, no '<b>' in the HTML and no 'Magos' text. The chat's own thread shows no line. ThreadBlock.test.tsx covers callsign headings, the legacy label fallback, a plain-text hostile label and Servitor-3. Electron captures of the real AgentChat surface at 1400x1000 and 1024x900 (6 PNGs) confirm these in observations.json: injected <b>/<img> = 0, scrollWidth ≤ viewport."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "approvalModel.test.ts checks with toEqual that Magos allow_once and allow_chat give 'Allowed by the Magos' and deny gives 'Denied by the Magos', each with 'The Magos decided: <reason>'. With no reason the detail is 'The Magos decided.'. Cancelled stays 'Cancelled'. The detail is clipped to 500 characters. A person-decided automatic allow_chat is unchanged ('Answered automatically by an earlier Allow for this chat.'), as are a person deny and a legacy allow_once. ApprovalRecord.test.tsx shows that an <img onerror> reason renders as text with no img element. Captures wide-2/min-2 show both Magos pills and reasons."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 5's only edge for this ticket is s1-decisionrecord requires s1-chatrail. Saved plan revision 9 contains it: the packet's predecessors list DM-798 ('Add a toggleable Agents rail…', s1-chatrail) alongside DM-810. The other Fix 5 edges (s1-changescard, s1-treebadges, s1-needsyou, s1-todohide/epicpanel's withoutTodoCalls rule) belong to other tickets' nodes. The orchestrator says revision 9 already applied them. Fix 5 needs no code from this ticket, and I made no plan or EpicAgentPanel edits."
+          }
+        ],
+        "notes": "Tested and committed revision: 7d38c622 on work/dm-826-r1 (base e67aa0d8). The visual evidence is a fixture, not a release package. An esbuild bundle of the worktree's real AgentChat with FakeAgentChat and a fixed snapshot was launched in Electron 42 (ELECTRON_RUN_AS_NODE unset) at 1400x1000 and 1024x900, in collapsed, expanded and scrolled-to-hostile states. The 6 PNGs were opened and inspected. Assertions in capture.cjs passed, and observations.json is next to the images. By the ticket's design, the legacy thread heading still shows its label ('Explore') when it has no callsign. Only the approval record's asker line drops the raw label. New test file ThreadBlock.test.tsx is LF. ThreadBlock.tsx and threadModel.ts stay CRLF as at base. Token/time metrics are not self-reported: the orchestrator reads the host session files."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8a7ajqbyzk1z7sp2cymvyds",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Targeted vitest log",
+            "location": "local://dm-826-r1-vitest.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Typecheck/lint/deadcode log",
+            "location": "local://dm-826-r1-typecheck-lint-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Visual capture harness + observations.json",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm826-visual",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "ApprovalRecord.tsx",
+            "location": "src/renderer/src/agents/ApprovalRecord.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "approvalModel.ts",
+            "location": "src/renderer/src/agents/approvalModel.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-826-r1",
+        "changedFiles": [
+          "src/renderer/src/agents/ApprovalRecord.tsx",
+          "src/renderer/src/agents/ApprovalRecord.test.tsx",
+          "src/renderer/src/agents/approvalModel.ts",
+          "src/renderer/src/agents/approvalModel.test.ts",
+          "src/renderer/src/agents/ThreadBlock.tsx",
+          "src/renderer/src/agents/ThreadBlock.test.tsx",
+          "src/renderer/src/agents/threadModel.ts"
+        ],
+        "commits": [
+          "7d38c622ee8dfa70199c378402c7534693f231d1"
+        ],
+        "summary": "Approval records and thread headings now name agents only from stamped callsigns and Magos decision records. ApprovalRecord renders 'Asked by <formatCallsign(callsign)>' when a callsign is stamped, 'Asked by a subagent' when only threadId is set (legacy records), and nothing in the chat's own thread; the raw threadLabel is never rendered. answerView labels Magos decisions 'Allowed by the Magos'/'Denied by the Magos' with detail 'The Magos decided: <reason>' (plain text, clipped to 500 chars; 'The Magos decided.' if no reason; cancelled stays 'Cancelled'); person and legacy decisions are unchanged. The planner addition: ThreadBlock heading and aria-label use formatCallsign when the thread is stamped, falling back to the label only for legacy threads. threadModel's lost-thread fallback now carries the request's callsign so an orphaned stamped request also gets a callsign heading (its legacy fallback label is unchanged). All text goes through React text nodes, never markup."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T21:16:16.322Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:13:02.302Z",
+      "updatedAt": "2026-11-25T21:16:16.322Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
