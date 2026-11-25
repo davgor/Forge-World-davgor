@@ -11267,21 +11267,159 @@
       "createdAt": "2026-11-25T15:41:30.101Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "be0194c4, --maxWorkers=2, partitions -t ^claude 29, ^omp 29, ^(?!claude|omp) 38 = 96/96, each run under 180 s. Earlier failures, kept in the log: on 2b9ec8c8 the complement had 3 failures (rig wrapper dropped the fixture argument; filesUnder misuse). On b0688ce7 it had 1 failure (15 s hook timeout: the reopened manager's child held the scratch folder while removeScratch ran). Each cause was fixed and committed; no timeout was raised.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "90/90 on 3db8c82f; the first run on ea2eb934 had 5 failures (ReferenceError isBefore, an import lost while restoring LF), fixed in 3db8c82f. pendingPrompts+wiring 27/27 again on be0194c4; attempts.ts and attempts.test.ts are unchanged after 3db8c82f.",
+            "name": "npx vitest run src/core/services/attempts.test.ts src/main/agentChat/pendingPrompts.test.ts src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "be0194c4: 2 disjoint partitions, 4 + 36 = 40/40 (26 s and 156 s).",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChatSessions.integration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "be0194c4 (also passed on 3db8c82f). The first attempt failed only because the bash child could not resolve node (PATH vs Path); it was rerun with the Node folder prepended to the existing Path key. Log kept as dm-812-r1-typecheck-env-failure.txt.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "be0194c4: 0 errors. On 3db8c82f it failed with 6 complexity/max-lines errors in my code; fixed by splitting functions in be0194c4.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected inherited failure. be0194c4 has 235 symbols, the same as the f0c68197 baseline (local://dm-782-r2-deadcode.txt), with one swap: +src/main/agents/activityBindings.ts ActivityBinding, −src/main/agents/chatStore.ts nodeChatStoreFs. I added no export that goes unconsumed: claimedAttemptOf is used by workspaceOperations. The swap comes from the tsconfig.web.json ts-prune graph: the renderer integration test imports agentChatSessions.ts and agentChatRig.ts, which now import activityBindings (type and createActivityBindings), and that changes which main symbols ts-prune sees as reached in the web project. ActivityBinding is consumed in main (boundThreads.ts, tests). Nothing was added to .tsprune-ignore.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the sprint acceptance node.",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'callsigns from a verified worker claim' (fake CLI [worker_approval], orchestrator+runId): lookup DM-442 → thread item, approval_request item and pending prompt are Acolyte:DM-442 with ticketVerified true. Lookup DM-500 with label DM-442 → DM-500 wins. Null or rejected lookup → label key, ticketVerified false. 'callsigns that a label cannot raise': the 'Magos override' label → Servitor-1 on thread, request and prompt. Passed on be0194c4."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'claude/omp stamps the Magos only on a Start-run orchestrator's own approval': the runId chat's own approval is Magos on prompt and request; a New chat (orchestrator, no runId) gets callsign null and no callsign on its request. Resolution goes through resolveCallsign/rootCallsignOf on the chat record only. Passed on be0194c4."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "'callsigns across a restart': the bindings file contains the attempt id, not 'fixtureSecret'. Pushes and every file under userData also lack the secret. A fresh createAgentChatSessions over the same userData, whose verifier now returns null, restamps the same thread callsigns (Acolyte:DM-442 verified, Servitor-1) and the same Servitor ordinal through lazy resume, and the bindings file is unchanged. Passed on be0194c4."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 8: bindings and verifyAttemptClaim are wired in bootstrap.ts (guiClaims → activity and workspace 'claimedAttempt'); ticketKeyOfAttempt is optional with a null default. Fix 21: 'omp names nobody for a select approval it cannot tie to a thread while a subagent runs' (callsign null, attributed false, arbitrated prompt callsign null, no 'Magos' pushed). Fix 22: 'worker claim verification' covers a forged secret and another run's real token: neither binds, no bindings file, no lookup. New and project-less chats never verify. attempts.test.ts 'claimedAttemptOf' covers a valid token binding the right attempt/run/ticket, forged/malformed tokens, superseded, already lease_expired and overdue-lease attempts, and non-mutation (attempts/events/outbox rows identical, state still 'claimed'). requesterVerified and the prompt line already exist in arbiterPrompt.ts at base."
+          }
+        ],
+        "notes": "Tested and final revision be0194c4d5748ed65d18c002e2a21659430a81ca on work/dm-812-r1 (base f0c68197), clean tree. No visible UI change; the renderer was not touched, so no capture was needed. Display text 'An agent in <chat>' stays with the renderer per Main's decision. Behaviour to note: claimedAttemptOf refuses an overdue lease that has not yet been settled, without recording the expiry. Usage metrics were not self-reported; the orchestrator reads host session files.\n\nDiscoveries:\n- title: Keep main-only test rigs out of the web tsconfig deadcode graph\n  reason: src/renderer/src/agentChat/agentChatSessions.integration.test.ts imports main modules (agentChatSessions.ts, agentChatRig.ts), so ts-prune on tsconfig.web.json flips which main exports count as dead whenever those modules change their imports (this ticket swapped ActivityBinding for nodeChatStoreFs with no export change). That makes the deadcode baseline noisy across tickets.\n  ticket: DM-812\n- title: Add an OMP worker_approval golden fixture for attributed and unattributed subagent approvals\n  reason: Only Claude has worker_approval goldens; the OMP Fix 21 case had to be built in-test by writing a copied fixture. A golden pair would keep the fake CLI, ompProtocol tests and session tests aligned.\n  ticket: DM-812\n- title: Wire ticketKeyOfAttempt in production\n  reason: Without it the production default is null, so a bound worker shows its label key with ticketVerified false. Bindings and claim verification are already wired in bootstrap.ts; s1-arbiterboot must supply the ticket-key lookup.\n  ticket: DM-812"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89nx03nbtva49shn7h6jtk9",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Session manager callsign stamping",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Callsign tests",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Read-only claim verification (claimedAttemptOf) and tests",
+            "location": "src/core/services/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Vitest logs: first run on 2b9ec8c8 with complement failures kept, reruns on ea2eb934",
+            "location": "local://dm-812-r1-vitest-sessions.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest attempts/pendingPrompts/wiring (first isBefore failure kept, rerun on 3db8c82f)",
+            "location": "local://dm-812-r1-vitest-other.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Final Vitest sessions+pendingPrompts+wiring on be0194c4",
+            "location": "local://dm-812-r1-vitest-be0194c4.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Final renderer integration partitions on be0194c4",
+            "location": "local://dm-812-r1-vitest-integration-be0194c4.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First lint failure on 3db8c82f",
+            "location": "local://dm-812-r1-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Typecheck/lint/deadcode on be0194c4",
+            "location": "local://dm-812-r1-deadcode-be0194c4.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-812-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/attempts.test.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/desktop/bootstrap.ts"
+        ],
+        "commits": [
+          "eb7da887272f7a0567b97f3bbf4b89be59f241ff",
+          "2b9ec8c83e8294fd1df8507f670ed0f723802a75",
+          "b0688ce7ff604c44e2e4b9e454390a1ccfec8397",
+          "ea2eb934efc3567e9e2350fbb01a0072f61f007e",
+          "3db8c82f1de8a69b2b5d87e178872272f8d1fb7d",
+          "be0194c4d5748ed65d18c002e2a21659430a81ca"
+        ],
+        "summary": "agentChatSessions now stamps a records-based callsign on every thread item, approval_request item and pending prompt it stores or pushes. Inputs are the chat record's role/runId, the verified attempt's ticket key and the masked label (resolveCallsign/rootCallsignOf). The renderer computes nothing. thread_claim internal events go to an injected, read-only verifyAttemptClaim(folder, token). The worker binding is written to activity-bindings (attemptId only) when the verified attempt matches the event and its run equals chat.runId; the token is then dropped and never stored, pushed or logged. New chats, project-less chats and a missing verifier never verify or bind. ticketKeyOfAttempt is optional, cached per attempt, and treats a rejection or malformed key as null. A late key re-upserts the thread and its approval requests (same ids) and re-publishes the pending prompt through PendingPrompts.restamp without re-arbitrating. Servitor ordinals are assigned once per thread in first-seen order. On lazy resume they are seeded from stored thread callsigns (nextServitorOrdinal) and bindings from bindings.threadsOf, so a restart keeps callsigns. An unattributed prompt (Fix 21: running subagent, no thread) gets callsign null, never Magos; arbitration receives that prompt, so the requester is 'unknown'. Per Main's decision, Fix 22's verifier is a new non-mutating core read, claimedAttemptOf. It does a SELECT, then verifyClaim; it never calls settleLeases and never writes, and it treats an overdue lease as expired. It is exposed only as the desktop workspace native operation 'claimedAttempt' (no renderer, CLI or MCP surface) and wired in bootstrap as verifyAttemptClaim along with bindings: activity. requesterVerified and the 'treat an unverified requester as unknown' prompt line already exist in src/main/magos/arbiterPrompt.ts at the base (lines 9 and 90), so nothing changed there. Review notes: six commits. Five fix problems that my own checks found before review: a test-helper default, a fixture pass-through, a Windows scratch-removal hook timeout, an import lost during line-ending repair, and lint limits. First failures are kept in the logs. Committed blobs keep each file's original line endings (attempts.ts and workspaceOperations.ts stay LF)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T17:07:49.702Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
       "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
-      "updatedAt": "2026-11-25T16:34:53.849Z",
+      "updatedAt": "2026-11-25T17:07:49.702Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
