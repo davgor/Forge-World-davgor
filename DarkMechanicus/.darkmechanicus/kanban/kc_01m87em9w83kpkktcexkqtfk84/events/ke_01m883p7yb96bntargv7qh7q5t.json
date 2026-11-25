@@ -1,0 +1,131 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m87febpx3bj2ntpq8t0434n1",
+  "cardId": "kc_01m87em9w83kpkktcexkqtfk84",
+  "createdAt": "2026-11-25T01:03:59.947Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m883p7yb96bntargv7qh7q5t",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "npm run lint clean locally; CI lint job passed on PR head 1f56ae4f and main d0060988 (CI Checks run 45521781512).",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck exit 0 locally (all three projects) during development; final commit checked with tsc -p tsconfig.node.json; CI build job (npm run typecheck && npm run build) passed on 1f56ae4f and on main d0060988.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "Whole Vitest suite ran locally under npm run coverage on 1f56ae4f: 885 files passed / 2 skipped, 14,895 tests passed. Targeted suites (workspace*, importer*, dbFlush, finalizer, meta, src/cli incl. concurrent suites) 790/790. CI: all app test-shards, fireguard-unit shard and fireguard-shards green on 1f56ae4f (run 45519232887) and main d0060988 (run 45521781512). Fireguard grade A (95). The first PR run's forgeBootstrap timeout was a real regression from this change, fixed in fb0b69a9; no rerun used as evidence, no timeout raised.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run coverage on 1f56ae4f, run independently by the orchestrator: exit 0; Statements 97.76%, Branches 95.01% (29,386/30,928; threshold 95), Functions 97.45%, Lines 98.45%. Main 47a430ea failed this threshold at 94.98%; this card added meaningful branch tests to lift it. Local runs need node scripts/prepareInstallerTests.mjs first (NSIS test toolchain); provisioned before the counted run.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: no new dead exports (local); Dead Code Check workflow passed on 1f56ae4f (run 45519233345) and main d0060988 (run 45521781470).",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build succeeded locally (used for the AFTER measurements); CI build job passed on 1f56ae4f and main d0060988.",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "PR #93 description, 'Per-phase profile': --cpu-prof of one get_capabilities on a backup() copy of the Forge World: process start ~200 ms, open/migrate 2 ms, grant redeem <1 ms, attachment prune 2 ms, reconcileRepository 9,506 ms (98%; importObservations 6,367 ms under the writer lock), flush <1 ms, command 2 ms, session close 2-3 ms; total 9,712 ms. Dominant cost: no-op full reconcile (realpath 5.2 s, existsSync 1.7 s, lstat 0.76 s)."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "src/core/workspace.reconcileFingerprint.test.ts (deterministic: fake git HEAD, test clock, spy on scanKanban, no timing): unchanged open + heartbeats = 0 full scans; Kanban heartbeats after the first = 0; epic heartbeat_attempt after the first = 0; added/modified/deleted tracked file -> 1 scan and imported; same-branch HEAD move -> 1 scan; branch change -> 0 scans and branch_changed still blocks startRun; pending export flushed with 0 scans; machine-local state change -> 1 scan; explicit reconcile_repository always 1 scan; standing rejection -> full scan every open; SCHEMA_VERSION change invalidates; gate inside a transaction, the lock race and an unreadable tree. Existing workspace/importer/outbox suites pass."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Live, same exe + Python subprocess, 5 samples each (PR #93 description): median get_capabilities 10.47 -> 0.35 s, get_project 10.56 -> 0.25 s, heartbeat_kanban_card 10.50 -> 0.25 s, heartbeat_attempt 9.30 -> 0.25 s (non-existent attempt id; no live epic attempt exists, so the open path was measured and the command failed not_found). After outliers of 11-18 s are one full reconcile after another agent's tracked write. An interleaved before/after set taken while the fingerprint was first established is also reported."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "Live, three concurrent heartbeat_kanban_card processes on this card's attempt, no timeout or retry change: new build 3x8 calls, 0 busy refusals, longest call 11.63 s (first calls paying one full reconcile), then 0.24-0.26 s; installed build 3x3 calls, 6 of 9 refused busy after ~10.4 s. A 900 s lease is not at risk. Measured evidence; no new deterministic concurrency test was added."
+        },
+        {
+          "criterionId": "c5",
+          "met": true,
+          "note": "Named tests, lint and npm run typecheck pass locally and in CI; PR #93 CI 21/21 green on 1f56ae4f; squash-merged to main as d0060988dfce688c290e8fca5dade1d6771a62f1 (tree identical to the PR head); main CI Checks run 45521781512 and Dead Code run 45521781470 passed; Deploy run 45522364866 was in progress at submission."
+        }
+      ],
+      "merge": {
+        "branch": "dm-957-cli-latency",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/45521781512",
+        "commit": "d0060988dfce688c290e8fca5dade1d6771a62f1",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/93"
+      },
+      "notes": "Delivery Standards: the card is pinned to revision 4. Revision 5 was published mid-run; its operational rules (no re-read on a repeated revision, heartbeat <=4 min, repeat identical call on busy) were passed to the worker. Verification per pinned standards: PR opened, CI failures diagnosed and fixed by the delivering side (forgeBootstrap timeout caused by this change's miss-path cost; fixed in fb0b69a9 and proved by a fresh run on fixed code, not a rerun), merged to main once CI passed, merged revision d0060988 confirmed on origin/main. Closeout: pushed and verified on remote; feature branch dm-957-cli-latency deleted locally and on origin; worktree removed; worker temp dirs (dm957-prof, dm957-cov, coverage output) and orchestrator coverage log deleted. Residual risks: a rewrite preserving size, mtimeNs, ctimeNs and inode goes undetected (same stamp the existing hash cache trusts); a project with standing conflicts/rejections reconciles in full every open; the next opener after any tracked write pays one full reconcile. Fireguard survivors remain only at importer.ts:1806 (in-transaction gate branch, now covered by a test; no production caller passes a gate inside a transaction).\n\nDiscoveries:\n- title: Raise main's branch coverage margin above the 95% threshold\n  reason: npm run coverage on main 47a430ea failed at 94.98% branches; this card lifted it only to 95.01% (29,386/30,928). CI does not run coverage, so the coverage DoD check can regress silently; the margin is ~4 branches.\n  ticket: DM-957\n- title: Document or automate the NSIS prerequisite for local npm run coverage\n  reason: npm run coverage fails scripts/installer-nsh.test.mjs unless node scripts/prepareInstallerTests.mjs ran first; CI runs it as a setup step but the coverage command and Definition of Done do not.\n  ticket: DM-957\n- title: Cut the cost of a reconcile miss (importObservations containment checks)\n  reason: After this fix the remaining 11-18 s calls come from one full reconcile after each tracked write (HEAD moved ~30 times in 3 hours on live); importObservations double assertContained/realpath over 2,835 files (~6.4 s) is now the miss cost.\n  ticket: DM-957",
+      "standardsRevision": 4
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Before/after latency profile (per-phase profile, live before/after table, c4 concurrency, coverage enumeration, residual risks)",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/93",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Workspace open-path fix",
+          "location": "src/core/repo/reconcileFingerprint.ts",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Regression test",
+          "location": "src/core/workspace.reconcileFingerprint.test.ts",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "main (merged from dm-957-cli-latency via PR #93; feature branch deleted)",
+      "changedFiles": [
+        "src/core/repo/reconcileFingerprint.ts",
+        "src/core/repo/importer.ts",
+        "src/core/workspace.ts",
+        "src/core/meta.ts",
+        "src/core/meta.test.ts",
+        "src/core/workspace.reconcileFingerprint.test.ts",
+        "src/core/repo/reconcilePreparation.test.ts",
+        "src/core/plan/graph.test.ts",
+        "src/core/plan/repositoryRules.test.ts",
+        "src/core/board/parse.test.ts",
+        "docs/architecture.md"
+      ],
+      "commits": [
+        "151e2647ae769511084b2e51e4f61c0b7fbdbc92",
+        "2bf4e94837df37fe8cd9d171c6d7b7588e9740c7",
+        "fb0b69a9917d67fa0aa4d079ec48de270400f823",
+        "d85840e23e5d9ee790d4c5f4f451150e2ce9a520",
+        "b5798f847c918cbdb5010e3cd6908e5d5865acf7",
+        "1f56ae4feb4709e3f5552b11afd1c417b616cf4b",
+        "d0060988dfce688c290e8fca5dade1d6771a62f1"
+      ],
+      "summary": "Every database-backed dm command spent ~9.5 s of a ~9.7 s call in a no-op full reconcile (importObservations over 2,835 files, realpath/existsSync-bound) under the SQLite writer lock, which also caused the busy refusals. New src/core/repo/reconcileFingerprint.ts stores a fingerprint in the existing meta table (key reconcile_fingerprint; no schema change): a stamp walk of the tracked .darkmechanicus tree (excluding local/), HEAD, root, mode, SCHEMA_VERSION, plus the machine-local state an apply reads (open outbox ids, sync_state aggregates, pending plans, open transfers, epic count, attachment aggregates, registration/checkout-branch meta). Automatic reconciles (workspace open and heartbeat) check it in a read snapshot before any scan and again under BEGIN IMMEDIATE and skip when it matches; only a clean reconcile records it. Explicit reconcile_repository always runs in full; flush still runs on every open; branch-change guard unchanged; no timeout/retry/contention-bound change. Live medians fell from ~10.5 s to 0.25-0.35 s; three concurrent heartbeaters saw 0 busy refusals (before: 6 of 9). A first PR CI run timed out in forgeBootstrap.test.ts because the miss path re-walked the tree and ran SQL aggregates; fixed (fb0b69a9) and verified back to main timing (14,204 vs 14,045 ms) without reruns or timeout changes. Global branch coverage, already failing on main at 94.98%, was raised to 95.01% with meaningful tests so the coverage DoD passes. Squash-merged as PR #93 -> main d0060988."
+    }
+  }
+}
