@@ -609,23 +609,159 @@
     },
     {
       "createdAt": "2026-11-24T23:54:56.188Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T05:07:27.473Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/revamp-baseline.jsonl (44 rows) and docs/reports/performance-revamp.md. They hold p50/p95/max for plan, ticket and kanban, idle and during sync, at 100/1k/10k (10k sync p95: plan 484, ticket 466, kanban 443 ms); click-to-paint, including a real-store copy; write-lock holds by caller (10k reconcile max 277 ms); unchanged-reconcile counters; and built-CLI latency with 12-agent per-code counts (221 ok). All measured at 4d3486bb behaviour, with the revision, host and CPU load recorded. The orchestrator read the report."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "forge-performance.test.mjs sink tests, database.test.ts observer tests (one hold record per depth-0 tx, none for savepoints, tagged reconcile/flush/command) and the workspacePool.test.ts slow-op log test (queue wait and run, no arguments) passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "database.ts: with no onTransaction, tx takes its original untimed path; tagTransactions just calls fn while no observed connection is open. The existing database.test.ts tests pass unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "b7e91ec1d73329fdfc9104a493234802f0c3797b",
+          "verification": "Fetched origin/main (4d3486bb, already contained). Merged work/perf-DM-959 (head 8b2432e0; baseline measured at 2065b5b7 = 4d3486bb + instrumentation/harness only) into sprint/performance-revamp-s1 at b7e91ec1. On the integrated tree: forge-performance.test.mjs, database.test.ts, workspacePool.test.ts, workspace.reconcileFingerprint.test.ts, workspace.test.ts and gitChanges.test.ts, 160/160 passed in one run. npm run typecheck exit 0. oxlint on database.ts, workspace.ts, bootstrap.ts, workspacePool.ts and scripts/spike: exit 0."
+        },
+        "notes": "Observer API for DM-962/964: openDatabase(path,{onTransaction}) -> {tag,outcome,acquireMs,holdMs}; tagTransactions(tag,fn); Workspace tags reconcile/flush/command and takes OpenWorkspaceOptions.onTransaction. Harness rerun: `env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp <out.jsonl> [<project to copy>]`. The baseline targets the acceptance node must beat: 10k during sync, plan/ticket/kanban p95 484/466/443 ms (target <300); reconcile hold max 277 ms (target <=250); 12 CLI agents ~4 s p50 per call. The first full-matrix start failed on a harness defect (fixed in 2065b5b7), then ran once clean; the failure was a harness bug, not a flaky product check, and is recorded in the report. Discoveries go to the retro: an explicit unchanged reconcile re-reads everything (1.5 s, 277 ms hold), and agents see ~4 s per call during sync.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "4 files, 111 tests passed on the merged tree 8b2432e0 (forge-performance.test.mjs, database.test.ts, workspacePool.test.ts, workspace.reconcileFingerprint.test.ts)",
+            "name": "forge-performance sink, observer and slow-log tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Ran once to completion, exit 0, 2026-11-25 04:55:12Z to 05:01:10Z at 2065b5b7, with no failed or timed-out scenario. An earlier start at 739a862d failed on the 1k fixture because of a harness defect (liveness probe lost after renderer reloads); it was diagnosed and fixed in 2065b5b7. Six smoke dry runs before that each failed on a harness defect that was then fixed.",
+            "name": "revamp native matrix (baseline)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx tsc --noEmit -p tsconfig.node.json on the merged tree; whole npm run typecheck left to the acceptance node",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Targeted npx oxlint on the changed files was clean; whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "npm run build ran in the worktree for the native matrix (at the e3026bb0 tree; the later commits change only scripts/spike and docs). The build check is left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/revamp-baseline.jsonl (44 rows) and docs/reports/performance-revamp.md. They hold p50/p95/max for plan, ticket and kanban, idle and during sync, at 100/1k/10k (10k sync p95: plan 484, ticket 466, kanban 443 ms); click-to-paint, including a real-store copy; write-lock holds by caller (10k reconcile max 277 ms); unchanged-reconcile counters; and built-CLI latency with 12-agent per-code counts (221 ok). All measured at 4d3486bb behaviour, with the revision, host and CPU load recorded. The orchestrator read the report."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "forge-performance.test.mjs sink tests, database.test.ts observer tests (one hold record per depth-0 tx, none for savepoints, tagged reconcile/flush/command) and the workspacePool.test.ts slow-op log test (queue wait and run, no arguments) passed on the integrated tree."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "database.ts: with no onTransaction, tx takes its original untimed path; tagTransactions just calls fn while no observed connection is open. The existing database.test.ts tests pass unchanged."
+          }
+        ],
+        "notes": "Tested revision: matrix at 2065b5b7 (app behaviour = 4d3486bb); targeted tests at the merged tree 8b2432e0 (sprint/performance-revamp-s1 merged in). Host: Intel Core Ultra 9 275HX, 24 cores, 32 GB, Windows 11, NVMe SSD, temp not on OneDrive. The host was shared with six workers and the person's app; per-row CPU busy is recorded. Real store: tracked files plus a read-only VACUUM INTO snapshot, copied into a temp dir; the live store was never opened for writing. All temp resources were deleted. The harness disables Chromium window occlusion and backgrounding in the profiler's own Electron only; an occluded window otherwise stops requestAnimationFrame and click to paint never resolves. The renderer sidebar shows the portable record's epic title ('Test epic'), not the fixture's direct DB UPDATE, so the harness reads the title through getEpic.\nDiscoveries:\n- title: Explicit unchanged reconcile re-reads all records and holds the write lock\n  reason: On the 10,000-ticket fixture an explicit reconcile with nothing changed took 1.5 s with 424 text body reads, 10 binary reads, 9,874 realpaths and 23,899 stats, and held BEGIN IMMEDIATE for 277 ms, longer than the 104 ms import of a changed epic (revamp-baseline.jsonl revamp-unchanged-reconcile and revamp-lock-holds rows). Only the automatic heartbeat is fingerprint-gated.\n  ticket: DM-959\n- title: Twelve CLI agents see about 4 s per call during a sync\n  reason: revamp-cli-agents row: 221 calls in 60 s, all ok, but 3.5 to 4 s p50 and up to 12.7 s per call, while a lone dm call takes about 240 ms. Process start plus workspace open per call contends with the desktop sync.\n  ticket: DM-959"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m87zqs9w5069rdcbvehrbbqr",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revamp baseline JSONL",
+            "location": "docs/reports/forge-performance-data/revamp-baseline.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Performance revamp baseline report",
+            "location": "docs/reports/performance-revamp.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-959",
+        "changedFiles": [
+          "docs/reports/forge-performance-data/revamp-baseline.jsonl",
+          "docs/reports/performance-revamp.md",
+          "scripts/spike/forge-performance-fixture.ts",
+          "scripts/spike/forge-performance-main.ts",
+          "scripts/spike/forge-performance-owner.ts",
+          "scripts/spike/forge-performance-renderer.ts",
+          "scripts/spike/forge-performance-revamp.ts",
+          "scripts/spike/forge-performance-sinks.ts",
+          "scripts/spike/forge-performance-taps.ts",
+          "scripts/spike/forge-performance.test.mjs",
+          "scripts/spike/forge-performance.ts",
+          "src/core/db/database.test.ts",
+          "src/core/db/database.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspacePool.test.ts",
+          "src/main/desktop/workspacePool.ts"
+        ],
+        "commits": [
+          "8843d6cf85f9470222c9ccf0a2cf1cb2085481eb",
+          "adb2f559f4c72bf50087344157b5f3a48394914a",
+          "e3026bb0b640c2264c0dc6d9abc61328560a4a58",
+          "5686ca9daa464be0fb05373e7e4cb8484b104177",
+          "bdff18e6bcff11bd7637db42245f73275d84291f",
+          "739a862d19ba391b6c2d839c3375d3a6c7eba042",
+          "2065b5b7c96de4910821dcf254fd96be3d1e6e93",
+          "144629461cb037c6fb04cc63d188e1c76cfe10d2",
+          "8b2432e05fee61a9d3c6ab1ce81916a68fe90302"
+        ],
+        "summary": "This adds instrumentation and a revamp measurement matrix, and records the baseline. It changes no app behaviour.\nAPI for DM-962 and DM-964 (src/core/db/database.ts): `openDatabase(path, { onTransaction })`, where `onTransaction(hold: TransactionHold)` receives `{ tag: 'reconcile'|'flush'|'command'|null, outcome: 'commit'|'rollback', acquireMs, holdMs }`. It is called once per depth-0 WRITE transaction, after COMMIT or ROLLBACK returns. Nested savepoints and `tx(fn,'read')` are not reported. Anything the observer throws is swallowed. With no observer, `tx` runs the original untimed path. `acquireMs` is BEGIN IMMEDIATE, including busy waits and begin retries. `holdMs` runs from BEGIN returning to COMMIT/ROLLBACK returning. `tagTransactions(tag, fn)` tags transactions through AsyncLocalStorage; the innermost scope wins, and while no observed connection is open it only calls `fn`. Workspace tags reconcile() as 'reconcile', flush() as 'flush' and command execution as 'command', and passes `OpenWorkspaceOptions.onTransaction` to its Db. In workspacePool.ts, the `slowLog.warn` option (wired to the logger in bootstrap.ts) logs `Slow workspace operation <name>: queue wait N ms, run M ms` when queue wait plus run exceeds 1 s; arguments are never logged.\nHarness: `node --import tsx scripts/spike/forge-performance.ts revamp <out.jsonl> [<project to copy>]`; `DM_REVAMP_SMOKE=1` runs a quick shake-out. This session's native fixes: reload the shell before click to paint; reveal the epic row by its imported title, expanding collapsed buckets; hit-test click targets (the sidebar footer and workspace header overlay rows and nodes); keep the occluded profiler window producing frames; bound each paint wait at 30 s with page diagnostics; reinstall the liveness sink after reloads.\nBaseline: the full matrix ran once to completion (exit 0, 04:55 to 05:01Z) at 2065b5b7, which is epic start 4d3486bb plus instrumentation and harness only. It covers the 100, 1,000 and 10,000-ticket fixtures and a temp copy of the DarkMechanicus store. An earlier start at 739a862d failed on the 1,000 fixture because of a harness defect (the reloads dropped the liveness probe), fixed in 2065b5b7. The numbers come from before the sprint branch (DM-960/965/966/967) was merged into this branch (8b2432e0); the report says so. Key numbers on 10k tickets: plan, ticket and kanban views load in 63, 14 and 10 ms p50 idle, and 395, 398 and 363 ms p50 during a sync, almost all of it queue wait. The changed-epic reconcile holds the lock 104 ms; the explicit unchanged reconcile holds it 277 ms and takes 1.5 s with 424 text reads and 23,899 stats. A lone CLI call takes about 240 ms. 12 agents for 60 s made 221 calls, all ok, at about 4 s p50 and up to 12.7 s."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T05:06:05.717Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4e9c06a3ef30cd8de14aeaf033440fd25c58ee92f33207cfcfa12ece71237da6",
       "ticketId": "tk_01m87qzahg5kbm67057pj8g5wt",
-      "updatedAt": "2026-11-25T05:02:03.015Z",
+      "updatedAt": "2026-11-25T05:07:27.473Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "medium",
@@ -809,7 +945,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T04:55:06.039Z",
+      "updatedAt": "2026-11-25T05:02:14.983Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -972,7 +1108,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3bb9de10da7c4f6e112907dc24bb999001d4851da46cad6f6971bf75d78dc100",
       "ticketId": "tk_01m87qzajrsrtj0fe1h0kgragx",
-      "updatedAt": "2026-11-25T05:02:06.153Z",
+      "updatedAt": "2026-11-25T05:04:17.859Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -980,6 +1116,35 @@
         "label": "OMP task subagent (DM-961)",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; high effort for a deep, large ticket). 3600 s lease because store busy contention delays heartbeats; heartbeats still every <=4 min.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T05:08:02.436Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m88hn384f9fp6tf60fwp04br",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:139cefc4140373cb838ae5b1d84ff5ca485d37cae63a386c4a6d7d4be857f068",
+      "ticketId": "tk_01m87rpjjva72e6kts63dyfwft",
+      "updatedAt": "2026-11-25T05:08:12.601Z",
+      "worker": {
+        "catalogRevision": "2026-11-24.perf-1",
+        "effort": "medium",
+        "hostId": "omp-skitarii-davgo-win",
+        "label": "OMP task subagent (DM-969)",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; medium effort per ticket). 3600 s lease because store busy contention delays heartbeats.",
         "sessionId": null
       }
     }
