@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**Orchestrator: CLI agent friction, diagnosed. No product regression; harness fixture artefact found and fixed.**\n\nThe 12-agent stage on the integrated branch dropped to 186 calls from a 221 baseline. Per-phase timing (fix/perf-cli-friction, merged at f3d2fc8c) shows why:\n- Under load, CLI opens miss the DM-957 fingerprint gate correctly: each desktop sync changes an epic file.\n- The harness fixture was never committed, so its HEAD is unborn. reconcileScope therefore returns `full: unborn_head` and every miss re-reads all ~400 records (27 MB), about 3 s under contention. Base pays the same full scan on every miss.\n- Base itself is bimodal: 202–528 calls at the same fixed sync rate.\n\nFixed-rate runs (one sync every 3.5 s, 12 agents, 60 s, interleaved; rows in docs/reports/forge-performance-data/cli-friction/):\n\n| Fixture | Base calls | Integrated calls |\n|---|---|---|\n| Uncommitted (unborn HEAD) | 471, 518, 202 | 229, 233, 225 |\n| Committed (real stores) | 229, 528 | 1636, 1661 (CLI p50 ~300 ms, reconcile p50 ~45 ms) |\n\nDecisions:\n- The harness now defaults to a committed fixture (`DM_REVAMP_COMMIT_FIXTURE=0` keeps the old mode), because real Forge stores are committed.\n- The acceptance node judges c11 on the committed fixture, and also reports the uncommitted mode honestly.\n\nAlso fixed: the lane observer rebuilt its counter on every reconcile, which emptied the lane's file-hash cache. That made observed lanes read cold, and inflated earlier harness lane numbers. Production was not affected.\n\nIntegration fixes on the sprint branch since the last tickets: 19528c71 (an explicit lane reconcile is full), f3d2fc8c (merge) and 7e19a675 (test made robust to the warm cache).",
+  "createdAt": "2026-11-25T14:49:16.859Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m89jxc9vv5et0x2phtrped7m",
+  "ticketId": null
+}
