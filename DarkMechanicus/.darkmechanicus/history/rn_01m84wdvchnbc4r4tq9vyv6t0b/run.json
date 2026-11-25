@@ -13026,21 +13026,123 @@
       "createdAt": "2026-11-25T20:03:24.642Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "6402ce44 clean tree: 245/245 passed, exit 0 (local://dm-813-r4-vitest-3.txt). First run on 8cb75750 FAILED 2/245 (local://dm-813-r4-vitest.txt): 'escalates a brace expansion' got control_file instead of outside_folder on both platforms, because a lone { counted as a wildcard. Fixed in d9d9aa87 by narrowing GLOB to real brace expansions; 245/245 there (local://dm-813-r4-vitest-2.txt) and again on 6402ce44.",
+            "name": "npx vitest run src/main/magos/arbitrationRules.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "6402ce44: tsc --noEmit node, web and fireguard all exit 0 (local://dm-813-r4-typecheck-2.txt). First run on d9d9aa87 FAILED: tsconfig.node.json TS6133 unused import lstatSync in arbitrationRules.test.ts (local://dm-813-r4-typecheck.txt); removed in 6402ce44.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "6402ce44: oxlint exit 0 (local://dm-813-r4-lint-2.txt). First run on d9d9aa87 FAILED: no-unused-vars lstatSync, and max-lines-per-function 54 > 50 in the control-files describe (local://dm-813-r4-lint.txt); fixed in 6402ce44 by removing the import and moving the tables to module level.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "6402ce44: exits 1 on inherited findings, as the baseline does; this diff adds no finding. Compared with local://dm-812-r2-deadcode.txt: 271 -> 274; the 3 extra are notificationSettings.ts ALWAYS_ASK_LIMIT, NOTIFICATION_EVENTS and notificationSettingsSchema from DM-817, already in base e42159e8 and in a file this diff does not touch. No arbitrationRules finding (local://dm-813-r4-deadcode.txt).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Unchanged from the reviewed attempt and still passing: 'arbitrationExclusion precedence' precedenceSteps on win32 and linux asserts disabled, not_magos_chat, project_less, unsupported_kind, question, always_ask, no_tool_input, control_file, outside_folder, then null. Chats are now full ChatRecords (magosChat helper); orchestrator without runId, with an empty runId, and a planner each give not_magos_chat. 245/245 on 6402ce44."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'outside-folder detection' tables (win32 and linux) keep every earlier row and add: a dangling link and paths under it (Write and Bash), a relative command path through a link out, EACCES, EPERM and ELOOP entries; `cat '.'./secret`, `cat \".\"./secret`, `cat .\\./secret`, `cat {.,.}./secret`; a bare cd, a trailing cd, `cd -`, `cd --` with no directory, a bare pushd, popd, and a bare Set-Location; on win32, an unquoted backslash in-folder path in a shell command. In-folder rows (npm test, src/a.ts, absolute forward-slash command path, worktree, paths[], 8-level input) stay null. The real-junction test still exercises the default fs (realpathSync.native and lstatSync)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The 'always-ask list' table is unchanged and passing: exact case-insensitive names and trailing-* prefixes."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 16, 20 and 23 were confirmed by review and are unchanged. Fix 18 (with review P1/P2) is extended: shell-joined quotes and escapes, brace expansion, cd/pushd/popd to an unnamed directory, every resolvable word resolved, and realpath failures other than a true ENOENT (dangling link, EACCES, EPERM, ELOOP) count as outside; all tested on both platforms. Fix 19 (with review P1) is extended: the control-file table on both platforms adds `.clau''de`, `\".cl\"aude`, `.cla\\ude`, `.cla`ude`, `.cla^ude`, `.c*`, `.[c]laude`, `?claude`, `*.md` and `.{c,}laude`, on top of the earlier rows. registerNeverArbitrate: chat is now ChatRecord (review P2); test 'hands a registered predicate the whole chat record'."
+          }
+        ],
+        "notes": "No visible UI change; no screenshots. All reporting writes used claim at_01m8a4wjb2y256sj8e2vptt0tx. 8cb75750 is a short hash (that commit only exists on work/dm-813-r1). The tested revision is 6402ce44. Fail-closed trade-offs a reviewer should know: (1) on win32, an unquoted backslash path in a shell command escalates (bash drops the backslashes); forward-slash or keyed paths do not. (2) A wildcard that could match a control name (`*`, `*.md`, `**`) escalates as control_file, so commands and globs that use bare `*`/`**` segments now go to the person. (3) A brace expansion anywhere in a shell string escalates, including JSON-like text in Write content, which already tends to escalate under the ticket's walk-every-string rule.\n\nDiscoveries:\n- title: Decide whether Write/Edit file content should be scanned as path tokens\n  reason: Main ruled this out of scope for DM-813 and routed it to the retro. Because every string in tool.input is walked (ticket text and fix 18), code content with $, ${...}, // comments, regex escapes, braces or * escalates, so the arbiter will rarely decide code-writing approvals.\n  ticket: DM-813\n- title: Reduce bare-wildcard over-escalation in the control-file rule\n  reason: For review P1, globNamesControl treats any wildcard segment that could match a control name as a control file. So `rg --glob '**/*.ts'`, `ls *` and `cp x *.md` escalate as control_file. A shell-aware matcher that knows which shell runs the command (bash dotglob off, PowerShell on) could narrow this without failing open.\n  ticket: DM-813"
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m8a4wjb2y256sj8e2vptt0tx",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Arbitration rules module",
+            "location": "src/main/magos/arbitrationRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Arbitration rules table tests",
+            "location": "src/main/magos/arbitrationRules.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final check logs on 6402ce44",
+            "location": "local://dm-813-r4-vitest-3.txt, local://dm-813-r4-typecheck-2.txt, local://dm-813-r4-lint-2.txt, local://dm-813-r4-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First-failure logs kept",
+            "location": "local://dm-813-r4-vitest.txt (8cb75750, 2 failed), local://dm-813-r4-vitest-2.txt (d9d9aa87), local://dm-813-r4-typecheck.txt and local://dm-813-r4-lint.txt (d9d9aa87, failed); earlier attempt logs local://dm-813-r1-*.txt unchanged",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-813-r1",
+        "changedFiles": [
+          "src/main/magos/arbitrationRules.ts",
+          "src/main/magos/arbitrationRules.test.ts"
+        ],
+        "commits": [
+          "7f22884b926bc4a1da01c0bd4048a7fa51d24560",
+          "238d13ef48ce9108d59b322aea93192ffb11b199",
+          "15d454a65672e8c20a6454a5604baa0a59b9c5bc",
+          "8cb75750",
+          "d9d9aa87081965520f1056ce4a9b5b54043b399f",
+          "6402ce4473ec9d940dfbd3897a16cf865a8d38da"
+        ],
+        "summary": "Corrective attempt on top of 15d454a6; fixes all three review findings, keeps the earlier design and evidence. P1 shell joining: free text (commands, title, detail, every non-path-keyed string) is scanned as before and then again under two shell readings, one with quotes and escape characters removed (POSIX backslash, PowerShell backtick, cmd caret) and one with only quotes, backtick and caret removed (Windows shells keep backslash as a separator). Each reading is split on shell word boundaries that keep commas, so `cat '.'./secret`, `cat \".\"./secret`, `cat .\\./secret`, `.clau''de`, `\".cl\"aude`, `.cla\\ude`, `.cla`ude`, `.cla^ude` are all caught. Brace expansion (`{.,.}.`, `{a..b}`) escalates as outside. Wildcards: a segment containing * ? [ ] or a brace expansion is a control file when it starts with a dot (`.c*`, `.[c]laude`, `.{c,}laude`) or when the wildcard could match a control name (`?claude`, `*.md`, `*`), because PowerShell wildcards match leading dots. Directory changes: cd/chdir/pushd/Set-Location/sl/Push-Location with no directory (after skipping -L/-P/--//d) or with `-`, and any popd/Pop-Location, escalate as outside. Path-keyed values (file_path, path, notebook_path, cwd, directory, paths[]) are not given the shell readings: they name one path, so a Windows path's backslashes stay separators. Every word that is a resolvable path, not only absolute or keyed ones, is now resolved, so `cat link/a.ts` through a committed link out escalates. Trade-off: on win32 an unquoted backslash path in a shell command (`type C:\\repo\\src\\a.ts`) escalates because bash would read it as `C:reposrca.ts`; forward-slash paths stay inside. P2 realpath: the injected seam is now `fs: {realpath, lstat}` (realpathSync.native and lstatSync by default). realPrefix goes up to a parent only when both realpath and lstat fail with ENOENT; a dangling symlink (lstat succeeds), or any EACCES/EPERM/ELOOP/other error, makes the reference outside. Real paths are cached per scan. P2 chat: ArbitrationInput.chat is now the full ChatRecord, so a registered predicate can identify the chat (test: predicate on chat.id and epicId)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T20:25:53.502Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e8f747df111fa6b3e3d8682a38fcd6bf2d42acaafeaba23b841ebc72a8ef90e",
       "ticketId": "tk_01m7x2qsm3af9gn7hfnvjztsw1",
-      "updatedAt": "2026-11-25T20:21:34.879Z",
+      "updatedAt": "2026-11-25T20:25:53.502Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
