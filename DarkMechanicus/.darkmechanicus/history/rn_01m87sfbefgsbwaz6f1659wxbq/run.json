@@ -2273,8 +2273,31 @@
     },
     {
       "createdAt": "2026-11-25T12:21:06.570Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T12:56:07.939Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/architecture.md describes the git-targeted reconcile and its 12 fallbacks, marker keys, per-record transactions and the all-old/all-new contract, the staged export and backoff, the sync lane, and the Forge cached view. The explicit-reconcile wording was corrected by 19528c71 after the worker found the code/ticket mismatch, and the code was fixed to match DM-961."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/decisions/0007-targeted-reconcile.md records the 2026-11-24 measurements and DM-959 baseline, the decision, rejected Postgres and same-thread async alternatives, and consequences."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/performance-revamp-s1",
+          "commit": "c438ff9dc7455d6b80963d6b05e3eab418414197",
+          "verification": "Merged work/perf-DM-968 (head 05434baa) at 13580e55, then orchestrator integration fix fix/perf-explicit-full (19528c71) at c438ff9d, which made the code match DM-961 (an explicit lane reconcile reads every record) and corrected the two docs to match. workspaceOwnerRuntime + workspacePool + importer.targeted: 50/50 passed; typecheck exit 0."
+        },
+        "notes": "The worker found a real defect: the explicit desktop/Forge reconcile was targeted, not full as DM-961 required. Fixed by the orchestrator with a failing-then-passing test (19528c71). Discovery 2 (s3 hold evidence) is left to the acceptance node's integrated run.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -2317,12 +2340,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/architecture.md (commit 2b2e0a80): the Reconcile / import bullet (3 phases, consistency contract), Git-targeted reconcile (fallbacks, marker, cap, recheck), Finalizer (staging, commit, restore, re-stage, backoff), Desktop sync lane (coalescing, owner protection), and Desktop 'Forge World members render from the local database'. All are matched to the merged code. One divergence is documented as built: the desktop's explicit Reconcile on the lane is targeted."
+            "note": "docs/architecture.md describes the git-targeted reconcile and its 12 fallbacks, marker keys, per-record transactions and the all-old/all-new contract, the staged export and backoff, the sync lane, and the Forge cached view. The explicit-reconcile wording was corrected by 19528c71 after the worker found the code/ticket mismatch, and the code was fixed to match DM-961."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "docs/decisions/0007-targeted-reconcile.md (commit 29b0479f): Context (2026-11-24 measurements and DM-959 baseline), Decision, Alternatives (Postgres: no measured SQLite limit, 866 sites in 112 files per the plan plus a 488-in-93 recount, a server per machine, fencing to re-prove; same-thread async: reads still queue and no consistent snapshot), Consequences."
+            "note": "docs/decisions/0007-targeted-reconcile.md records the 2026-11-24 measurements and DM-959 baseline, the decision, rejected Postgres and same-thread async alternatives, and consequences."
           }
         ],
         "notes": "Docs only; no tests, build or code changes. DM-959 is integrated on the sprint branch (b7e91ec1); this ticket has no harness criterion. Integrated-branch report cells are left empty for the acceptance node, and nothing was estimated. The architecture doc now describes the DM-963 sync-lane line and the DM-964 Flush/Finalizer lines once; step 6 points to the Finalizer. The orchestrator note 'explicit reconcile is full' holds for the CLI/MCP path only. Decision comment: cm_01m89c0ad4da9vks2fzn.\n\nDiscoveries:\n- title: Make the desktop's explicit Reconcile on the sync lane a full read, or correct its comments\n  reason: syncLaneCore.reconcileOnLane calls reconcileRepository(deps, reconcileGate(..., mode !== 'explicit')) with no { full: true }, so the desktop Reconcile button and Forge validateSource run a git-targeted reconcile. workspaceClient.ts:43, syncLaneCore.ts:83 and workspaceOwnerRuntime.test.ts:215 say 'ungated and full', and Workspace.reconcile() (CLI/MCP) does pass full. A person's Reconcile no longer re-reads records git cannot see changed (for example a change and revert that raced the status read), and Forge validation before a conversion is narrower than intended.\n  ticket: DM-968\n- title: Test the 250 ms reconcile/finalizer hold target at integration\n  reason: Per-ticket rows on a shared host show DM-964's d33e5076 explicit unchanged reconcile holding 115.8 ms and DM-963's f27dadd2 lane holding up to 1,347 ms before DM-962. Only the c0c1ed75 rows show every hold under 60 ms. The integrated run is the only evidence for s3.\n  ticket: DM-968"
@@ -2369,12 +2392,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T12:49:10.442Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6d60c905fcfee60f2e13496b3c38a0c85ebb964cff3dde89846bcb39b4de12a2",
       "ticketId": "tk_01m87qzajr4dgfxestxg7dbrpv",
-      "updatedAt": "2026-11-25T12:49:10.442Z",
+      "updatedAt": "2026-11-25T12:56:07.939Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "low",
@@ -2461,6 +2484,27 @@
       "number": 3,
       "recordedBy": "dm CLI",
       "row": 1,
+      "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at c438ff9d.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "workspaceOwnerRuntime, workspacePool, importer.targeted: 50/50.",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "c438ff9dc7455d6b80963d6b05e3eab418414197",
+      "createdAt": "2026-11-25T12:56:18.227Z",
+      "id": "rk_01m89ceghk4nfvr541j201ah37",
+      "number": 4,
+      "recordedBy": "dm CLI",
+      "row": 4,
       "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4"
     }
   ],
