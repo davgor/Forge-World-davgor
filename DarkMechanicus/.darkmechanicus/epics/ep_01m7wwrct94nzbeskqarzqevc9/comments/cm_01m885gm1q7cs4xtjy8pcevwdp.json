@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Corrected both P2 findings in28f37fc270838c96203c80aad043d3cbcf1d7f25 atop e40fee26: startup runs independently of public termination; a late owned temp directory is removed without spawning, and an outstanding cleanup is explicitly unconfirmed. Injected kill failure/false/hang gets native tree fallback within250ms, with native completion bound3500ms inside the unchanged4s kill +500ms rm budget. Actual exit synchronously captures native group cleanup to prevent delayed group/PID rechecks. New real Windows tests prove ESRCH for hanging fake children and descendants across throwing/rejecting/hanging/false injection, timeout and cancellation. Initial correction verification:36 tests passed,1 failed; typecheck/lint passed. Failure was the inherited synthetic clock test advancing4000ms after the new successful fallback at250ms, thereby expiring the500ms fake cleanup timer before real filesystem I/O ran. Corrected that test to hold BOTH injected and native killers unresolved, accurately exercising the outer bound; changed regression passed once. Failed output retained in local://dm816-correction-verification.txt, causal verification in local://dm816-clock-fixture-correction.txt; no timeout increases or blind reruns.",
+  "createdAt": "2026-11-25T01:35:52.887Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m885gm1q7cs4xtjy8pcevwdp",
+  "ticketId": "tk_01m7x2qsm3tn6andnqtwdgw6v2"
+}
