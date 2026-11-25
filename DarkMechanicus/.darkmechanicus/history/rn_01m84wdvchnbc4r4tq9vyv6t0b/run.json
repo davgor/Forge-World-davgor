@@ -11083,8 +11083,40 @@
     },
     {
       "createdAt": "2026-11-25T15:22:14.013Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T15:39:49.634Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM782 (two rounds): orchestrator (orchestratorStart.ts:98,107), transfer (transferStart.ts:96-100), planner and Kanban Play (startKanbanCard.ts:120) start through startChatOnSurface — GUI chats via agentChats.start with the kickoff as first message, others in the terminal; epicId stored, including fresh epic conversation chats (chatHandlers.ts:567-570, asserted in tests); cardId kept; one manager (bootstrap.ts:522)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Board messages to GUI chats go to agentChats.send as user turns (chatHandlers.ts:508-536); ledger delivered/failed; fresh GUI conversation uses board kickoff; conversationTarget precedence unchanged. Kanban kick-backs to GUI card chats also go through send (startKanbanCard.ts:150-156, Main scope decision cm_01m89mrydgq74ntzd4appdkyjz), with GUI/terminal tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chats:startPlanner {folder, epicId}: strict schema, folder check, unknown epic and no_agent refuse before createChat; planner role, allowSave true, epicId; pickChatAgent over main-side auth, custom CLIs never picked; registered at every listed point (chatIpc.ts:17, handlers, ChatsApi, preload, FakeChats, CHAT_CHANNELS)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "bootstrap passes the single agentChats from createChatProcesses into startChats/createChatHandlers and startAgentChats; agentChatWiring.test.ts:113-143; chats:read passes {live: agentChats.isLive(ref)}."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "f0c68197da54968cc5b0c154c95b36b394a98c84",
+          "verification": "Squash of work/dm-782-r1 41e441fa..2aef5be1 onto accepted DM-791 fe66dd94 without conflicts. Content-identical to the reviewed candidate ignoring line endings (git diff --ignore-space-at-eol 2aef5be1 f0c68197 -- src docs: 0 files); 12 blobs stored CRLF, tracked for renormalization before the sprint landing (cm_01m89nr6jbsps4aj4s3qtd7qg8). Main on the clean integrated HEAD: 10 files 212 passed, 1 skipped (DM-782 touched suites plus wiring, preload and the DM-791 harness), first run; node/web/fireguard tsc all exit 0."
+        },
+        "notes": "Tested revision 2aef5be1; integrated revision f0c68197 (content-identical, EOL differs). Attempt 1 (7467f763) was rejected for a missing epicId on fresh epic conversation chats, a Kanban kick-back regression to GUI card chats, a deadcode fixture-import leak and stale docs; all fixed and re-reviewed. Deadcode at 2aef5be1 equals the 41e441fa baseline set; the gate remains a sprint failure, not waived. Open gap for the retro: the Forge resolver and peer-mail resume still start terminals directly.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -11117,22 +11149,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "As in attempt 1: the orchestratorStart and transferStart GUI-surface tests and the chatHandlers/chatIpc planner tests. Fresh epic conversation chats now also store epicId (chatHandlers.test.ts 'starts a fresh GUI conversation chat...' asserts it on both the record and the createChat request; the card conversation test asserts no epicId)."
+            "note": "InquisitorDM782 (two rounds): orchestrator (orchestratorStart.ts:98,107), transfer (transferStart.ts:96-100), planner and Kanban Play (startKanbanCard.ts:120) start through startChatOnSurface — GUI chats via agentChats.start with the kickoff as first message, others in the terminal; epicId stored, including fresh epic conversation chats (chatHandlers.ts:567-570, asserted in tests); cardId kept; one manager (bootstrap.ts:522)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chatHandlers.test.ts 'GUI chats take board messages as user turns' (send as a user turn, ledger delivered/failed, fresh GUI conversation started with firstMessage). Kanban kick-backs to a GUI card chat are now user turns too (startKanbanCard.test.ts 'a Kanban card chat on the GUI surface'). Terminal kick-backs still paste."
+            "note": "Board messages to GUI chats go to agentChats.send as user turns (chatHandlers.ts:508-536); ledger delivered/failed; fresh GUI conversation uses board kickoff; conversationTarget precedence unchanged. Kanban kick-backs to GUI card chats also go through send (startKanbanCard.ts:150-156, Main scope decision cm_01m89mrydgq74ntzd4appdkyjz), with GUI/terminal tests."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Unchanged from attempt 1: the chatHandlers 'start planner' and 'start planner refusals' tests, the chatIpc 'start planner' test, the preload test, and CHAT_CHANNELS. docs/architecture.md now documents chats:startPlanner in prose and in the IPC table."
+            "note": "chats:startPlanner {folder, epicId}: strict schema, folder check, unknown epic and no_agent refuse before createChat; planner role, allowSave true, epicId; pickChatAgent over main-side auth, custom CLIs never picked; registered at every listed point (chatIpc.ts:17, handlers, ChatsApi, preload, FakeChats, CHAT_CHANNELS)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Unchanged from attempt 1: bootstrap startChats passes owners.agentChats; agentChatWiring.test.ts 'the chat handlers share the one GUI manager' passed at 7467f763. This attempt did not touch bootstrap or the wiring."
+            "note": "bootstrap passes the single agentChats from createChatProcesses into startChats/createChatHandlers and startAgentChats; agentChatWiring.test.ts:113-143; chats:read passes {live: agentChats.isLive(ref)}."
           }
         ],
         "notes": "Tested revision: 2aef5be19047169501f8209254d62247fb89d574 (clean tree). Corrective commits: b5aba995 (fixes) and 2aef5be1 (harness test fix). No renderer surface changed, so there is no visual capture. Attempt metrics are left to the orchestrator's session-file read.\nDiscoveries:\n- title: Forge resolver and peer-mail resume still start terminals directly\n  reason: Known gap, still unchanged. forgeAgents.ts and agentContextDelivery.ts resumeContextChat do not route by surface, so a GUI-surface chat resumed by peer mail starts a terminal instead.\n  ticket: DM-782"
@@ -11215,12 +11247,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T15:28:54.942Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49a7520dd4056d3af3a80f9fa09750897eee2f86b5046b48e21e3e3bca427196",
       "ticketId": "tk_01m7x2qsm2nr56pmpm7b79sxya",
-      "updatedAt": "2026-11-25T15:28:54.942Z",
+      "updatedAt": "2026-11-25T15:39:49.634Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -11228,6 +11260,64 @@
         "label": "AcolyteDM782",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: epicId on fresh epic conversation chats, the Kanban kick-back regression to GUI card chats (Main scope decision), deadcode fixture placement and docs. Same Opus worker and worktree dm-782-r1 on 7467f763; toolchain already verified. Host exposes no effort selector, so effort is omitted.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T15:41:30.101Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89nx03nbtva49shn7h6jtk9",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e23b8b500e32d964f35adc6b44fcebb813ce5b5ce9bf6edc99e12332dc3a9338",
+      "ticketId": "tk_01m7x2qsm301rp2c5b4318p045",
+      "updatedAt": "2026-11-25T15:41:30.101Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM812",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Sole eligible model recommended by match_capabilities (recommended effort medium); host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-812-r1 at accepted row-9 integration f0c68197 with offline node_modules junction; Node/Vitest/TypeScript/Electron resolve in the worker cwd.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T15:42:01.864Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m89nxz48n9ctfzhpb457fch4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:3a164c36a0b33525039d0b6dcfc4bfcb21e8761c6da250d53257ff48300f6bcb",
+      "ticketId": "tk_01m7x2qsm3vehq3zaepbj68yw3",
+      "updatedAt": "2026-11-25T15:43:01.557Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM817",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Sole eligible model recommended by match_capabilities (recommended effort medium); host exposes no effort selector, so effort is omitted. Fresh isolated worktree dm-817-r1 at accepted row-9 integration f0c68197 with offline node_modules junction; Node/Vitest/TypeScript/Electron resolve in the worker cwd.",
         "sessionId": null
       }
     }
@@ -12233,6 +12323,27 @@
       "number": 8,
       "recordedBy": "dm CLI",
       "row": 8,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main bg_117 on clean integrated f0c68197 (DM-791 fe66dd94 + DM-782): 10 files 212 passed, 1 skipped (POSIX shim only), first run, maxWorkers=2. chatHandlers (+folder, +projectless), chatIpc, orchestratorStart, transferStart, startKanbanCard, agentChatWiring, preload, scripts/e2e-agent-chat.test.mjs with scripts checked out w/crlf.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main bg_117 f0c68197: node/web/fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim; integration CRLF blobs tracked for renormalization before the sprint landing.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "f0c68197da54968cc5b0c154c95b36b394a98c84",
+      "createdAt": "2026-11-25T15:40:15.076Z",
+      "id": "rk_01m89ntpv4yama6kvbxv2y111c",
+      "number": 9,
+      "recordedBy": "dm CLI",
+      "row": 9,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
