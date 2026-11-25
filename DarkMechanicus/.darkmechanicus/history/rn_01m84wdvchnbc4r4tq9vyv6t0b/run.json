@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T21:45:50.217Z",
+      "updatedAt": "2026-11-25T21:56:53.635Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14106,7 +14106,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T21:44:57.924Z",
+      "updatedAt": "2026-11-25T21:57:44.702Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14119,8 +14119,15 @@
     },
     {
       "createdAt": "2026-11-25T21:08:45.639Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T21:54:44.037Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM808 verified c1-c4, path safety (DM-806 model), autoStart:false, the per-epic collapse, honest evidence on ecac5a9c, all 5 captures (true 1024x768 CSS) and no overlap with in-flight work. Rejected only for the legacy-surface P2. Retro P3: captures prove only the onOpenSourceFile call; the ellipsis clips file names.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 AgentChangesCard.tsx:101-109 takes the terminal branch only when chat.surface === 'terminal'. surface is optional and absent on legacy terminal chats (chat.ts:74-75); main treats absent as terminal (agentChatSessions.ts:205), and EpicAgentPanel and DM-788 treat anything that is not 'gui' as terminal. A legacy run-bound terminal Magos therefore gets useAgentChat/snapshot calls and a file list instead of 'Not available for terminal chats'. Fix: check props.chat.surface !== 'gui', and add a test with a chat that has no surface asserting the not-available text and api.calls equal to []."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -14293,12 +14300,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T21:39:20.128Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0bd3d261bc745ab83ba034dcaae761e01da7223cf3146b2ea5c082cd7b70ce4d",
       "ticketId": "tk_01m7x2qsm3426n618h9p6haghn",
-      "updatedAt": "2026-11-25T21:39:20.128Z",
+      "updatedAt": "2026-11-25T21:54:44.037Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14311,23 +14318,248 @@
     },
     {
       "createdAt": "2026-11-25T21:24:45.583Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T21:58:25.731Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM826 (two rounds): askedBy shows the stamped callsign, otherwise \"a subagent\", and never the raw threadLabel (ApprovalRecord.tsx:62-65, :82). A hostile label renders as plain text, never as Magos (ApprovalRecord.test.tsx:97-125). ThreadBlock and its aria-label use the callsign, falling back to the label only for legacy threads with no callsign (ThreadBlock.tsx:36-43). A lost thread carries its request callsign (threadModel.test.ts:101-108). The reveal tests were updated to callsign names."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "\"Allowed by the Magos\" / \"Denied by the Magos\" and \"The Magos decided: <reason>\", clipped to 500 characters (approvalModel.ts:191-221; tests approvalModel.test.ts:153-177). An <img onerror> reason renders as text (ApprovalRecord.test.tsx:151-161). Person and legacy decisions are unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 5 edge: decision record requires chat rail. Revision 9 lists DM-826 prerequisites DM-810 and DM-798, both accepted."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "45d16d995b5ebf7323ec801454be649c14583381",
+          "verification": "Squash of work/dm-826-r1 293fd60b..2461aafa onto accepted DM-828 4230e71d, no conflicts. All 10 paths are identical to the candidate when EOL is ignored. Main ran on the clean integrated HEAD: src/renderer/src/agents plus AgentChat, ChatPane, EpicAgentPanel and App.sidebar, 48 files and 528 tests, all passing on the first run (maxWorkers=2). node/web/fireguard tsc all exit 0. Worker evidence on 2461aafa: 7 files plus renderer integration 4+36 in name partitions, tsc x3, lint, and deadcode failed (inherited) with no new finding."
+        },
+        "notes": "Tested revision 2461aafa; integrated revision 45d16d99. Attempt 1 (7d38c622) was rejected because the callsign heading change broke two untouched reveal tests. Retro: exporting both PATH and Path empties the child Path for agentChatRig and npx in scripts/deadcode-check.mjs. The DM-740 Definition of Done runs must export a single PATH key, or the harness should be fixed.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 41818,
+            "height": 1500,
+            "id": "im_01m8ab0zj3e2myaamh2whhzbay",
+            "label": "DM-826 r2 1400x1000 threads collapsed: callsign headings, legacy Explore fallback",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7548535bacecb1dabd97fc42aa2ced178c88e6b9958fea729302d5639c9ce0e8",
+            "width": 2100
+          },
+          {
+            "bytes": 85566,
+            "height": 1500,
+            "id": "im_01m8ab1yy6ahfk6me61q5yhe1k",
+            "label": "DM-826 r2 1400x1000 expanded: Asked by Acolyte:DM-442, Allowed/Denied by the Magos",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5a797cbe2172179cc3bb71ad2c0023b7d1efaa83430720187c3d428b4945e863",
+            "width": 2100
+          },
+          {
+            "bytes": 83369,
+            "height": 1500,
+            "id": "im_01m8ab2rw4kj11eb6xrncs0nr3",
+            "label": "DM-826 r2 1400x1000 legacy + hostile label: Asked by a subagent",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6556458f5773e79b771ed0a0669920f2509496f26cda09975541c525b84cff21",
+            "width": 2100
+          },
+          {
+            "bytes": 38226,
+            "height": 1350,
+            "id": "im_01m8ab3h6whte2d8ev7w5f4zww",
+            "label": "DM-826 r2 1024x900 threads collapsed",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "03e43f66571ff222bbb27ee88d3074147d37cf39d8bc9a800ed71991a47665ed",
+            "width": 1536
+          },
+          {
+            "bytes": 72815,
+            "height": 1350,
+            "id": "im_01m8ab4cf78b9add4nbdfk4ybs",
+            "label": "DM-826 r2 1024x900 expanded Magos decisions",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "003990514ab27935a405954a05bc1375aa3214a7eb9242874bf76056eb29540f",
+            "width": 1536
+          },
+          {
+            "bytes": 71042,
+            "height": 1350,
+            "id": "im_01m8ab5apwcs5bsg4g1dz2ngb9",
+            "label": "DM-826 r2 1024x900 legacy + hostile label records",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "594ca7e7ff23765a7a054850ed888b419eb514751e0109e474a7b1531e9b3c4c",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Run on 2461aafa with a clean tree, one file at a time, each under 180 s, with --maxWorkers=2. ApprovalRecord.test.tsx 13/13, approvalModel.test.ts 20/20, ThreadBlock.test.tsx 4/4, threadModel.test.ts 11/11 (including the new lost-thread callsign case), AgentChat.test.tsx 19/19, ChatPane.test.tsx 16/16, EpicAgentPanel.test.tsx 8/8. Log: local://dm-826-r2-vitest.txt",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "Run on 2461aafa, split into two --testNamePattern partitions as in dm-812-r2. Partition ^(retains OMP|reserves one|rejects disposal|settles rejected): 4 passed in 27 s. The complement: 36 passed in 158 s. The first runs failed (4 failed; then 16 failed and a 180 s timeout) because my harness exported both PATH and Path, so children saw an empty Path and the fake CLI never initialized. The same test failed identically on base 293fd60b with that environment. With a single prepended PATH key, both partitions passed on the unchanged SHA. This was an environment fix to the harness, not a code change, and the failure logs are kept. My first try with --shard=1/2 never launched, because Vitest needs more than one file to shard.",
+            "name": "renderer agentChatSessions.integration.test.ts (2 partitions)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit with tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all three exit 0 on 2461aafa",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exits 0 on 2461aafa",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "On 2461aafa with a single PATH key, the script exits 1 listing 60 entries, all present in the baseline local://dm-812-r2-deadcode.txt. 0 are new, and no exports were added or removed. Log: local://dm-826-r2-deadcode.txt. The first attempt never launched ('npx' not recognized) because of the same duplicate-PATH harness defect.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM826 (two rounds): askedBy shows the stamped callsign, otherwise \"a subagent\", and never the raw threadLabel (ApprovalRecord.tsx:62-65, :82). A hostile label renders as plain text, never as Magos (ApprovalRecord.test.tsx:97-125). ThreadBlock and its aria-label use the callsign, falling back to the label only for legacy threads with no callsign (ThreadBlock.tsx:36-43). A lost thread carries its request callsign (threadModel.test.ts:101-108). The reveal tests were updated to callsign names."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "\"Allowed by the Magos\" / \"Denied by the Magos\" and \"The Magos decided: <reason>\", clipped to 500 characters (approvalModel.ts:191-221; tests approvalModel.test.ts:153-177). An <img onerror> reason renders as text (ApprovalRecord.test.tsx:151-161). Person and legacy decisions are unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 5 edge: decision record requires chat rail. Revision 9 lists DM-826 prerequisites DM-810 and DM-798, both accepted."
+          }
+        ],
+        "notes": "Tested revision: 2461aafa on branch work/dm-826-r1, rebased onto 293fd60b. With Main's approval, I removed an untracked 46 KB scratch file, acs_tmp_not_written, from the worktree root before running checks. It appeared at 21:19Z from outside this attempt and looks like a copy of src/main/agentChat/agentChatSessions.ts. git status --short was empty before and after every check. Disclosed harness defect: on this host the bash environment carries both PATH and Path, and exporting both leaves Node children with an empty Path. The first integration and deadcode runs failed because of it, and the base fails the same way. Running under `env -u Path PATH=<node>;<Path>` fixed both; the earlier failing logs are kept. Attempt-1 logs and the visual harness are kept at local://dm-826-r1-*.txt and %TEMP%/dm826-visual. Attempt-1's attachments were already claimed by that attempt, so the same PNGs were re-added for this one. The orchestrator reads token and time metrics from the host session files.\n\nDiscoveries:\n- title: Document a single-PATH-key environment for worker check harnesses on Windows\n  reason: On this host the bash environment exports both PATH and Path, and prepending to both as the toolchain note says gives Node children an empty Path. agentChatSessions.integration then fails because the fake CLI never initializes (4 failures, then 16 failures and a 180 s timeout), and deadcode cannot find npx. Base 293fd60b fails the same way. `env -u Path PATH=...` fixes both. The toolchain contract should say to keep exactly one path key.\n  ticket: DM-826"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8a9hgwfq98jtj5bvx5ac625",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "r2 vitest log (7 files)",
+            "location": "local://dm-826-r2-vitest.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 integration partition a (passing run)",
+            "location": "local://dm-826-r2-integration-fixedenv-a.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 integration partition b (passing run)",
+            "location": "local://dm-826-r2-integration-fixedenv-b.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 first integration failures (harness env defect)",
+            "location": "local://dm-826-r2-integration-a.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 integration partition b first failure",
+            "location": "local://dm-826-r2-integration-b.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "same failure on base 293fd60b with the defective env",
+            "location": "local://dm-826-r2-integration-base-293fd60b.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 typecheck/lint log (first deadcode attempt failed to launch npx)",
+            "location": "local://dm-826-r2-typecheck-lint-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r2 deadcode log",
+            "location": "local://dm-826-r2-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "r1 logs and visual harness (kept)",
+            "location": "local://dm-826-r1-vitest.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-826-r1",
+        "changedFiles": [
+          "src/renderer/src/agents/ApprovalRecord.tsx",
+          "src/renderer/src/agents/ApprovalRecord.test.tsx",
+          "src/renderer/src/agents/approvalModel.ts",
+          "src/renderer/src/agents/approvalModel.test.ts",
+          "src/renderer/src/agents/ThreadBlock.tsx",
+          "src/renderer/src/agents/ThreadBlock.test.tsx",
+          "src/renderer/src/agents/threadModel.ts",
+          "src/renderer/src/agents/threadModel.test.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/app/ChatPane.test.tsx"
+        ],
+        "commits": [
+          "fc893f38",
+          "2461aafabe28a432809665678323c32fbaf464ce"
+        ],
+        "summary": "Corrective attempt 2. work/dm-826-r1 is rebased onto sprint HEAD 293fd60b: the attempt-1 commit is now fc893f38, with content unchanged from 7d38c622. Commit 2461aafa addresses the review. P1: the reveal tests in AgentChat.test.tsx (305-315) and ChatPane.test.tsx (136-138) now query thread blocks by callsign ('Thread: Acolyte:DM-2', 'Inquisitor:DM-2', 'Acolyte:DM-1'), matching ThreadBlock's callsign aria-label. I grepped every test that renders ThreadBlock, ChatTranscript, AgentChat, ChatPane or EpicAgentPanel and found no other stale query. AgentChat.test.tsx:63 ('Acolyte:DM-785 Inspect composer') uses an unstamped legacy thread, so it keeps its label. ChatTranscript.test.tsx uses unstamped threads too. EpicAgentPanel.test.tsx queries treeitem and region names, and agentChatSessions.integration has no thread-heading queries. P3: threadModel.test.ts's asked() helper now takes an optional callsign. A new case asserts node.item.callsign on the lost thread, keeps 'Worker' as its legacy label, and checks that an unstamped lost thread has no callsign. Product code is unchanged from attempt 1, which the review confirmed for c1-c3, spoof safety, escaping, the 500-character clip and all 6 captures."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T21:53:57.810Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:44:52.888Z",
+      "updatedAt": "2026-11-25T21:58:25.731Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14356,7 +14588,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3dd5c398429caa35be65245b95b5d08b5d751acdb9a227ebd7e67fd41fa78c4b",
       "ticketId": "tk_01m7x2qsm3f5n81b81he4sxjyw",
-      "updatedAt": "2026-11-25T21:45:54.010Z",
+      "updatedAt": "2026-11-25T21:57:21.614Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14364,6 +14596,35 @@
         "label": "AcolyteDM829",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 4230e71d. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T21:55:16.283Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8ab9cnvphnbh51emww1br5s",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0bd3d261bc745ab83ba034dcaae761e01da7223cf3146b2ea5c082cd7b70ce4d",
+      "ticketId": "tk_01m7x2qsm3426n618h9p6haghn",
+      "updatedAt": "2026-11-25T21:57:05.225Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM808",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: treat a chat whose surface is not gui (including legacy chats with no surface) as terminal in the Changes card. One-line fix plus a test. Same Opus worker and worktree on ecac5a9c. The host exposes no effort selector.",
         "sessionId": null
       }
     }
