@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Implementation decision: narrow TerminalSessions.stop(ref)/isLive(ref) APIs and injected stopTerminal are in scope to transfer the same session without deletion/reset; ownership must persist through close+kill+revoke. Existing PTY Live has no authoritative turn/prompt state. Do not satisfy idle-terminal transfer with an unwired terminalBusy seam or ANSI/output-silence heuristics. Investigating provider-specific state while worker implements unaffected defaults/GUI guards/cleanup. Official Claude hook reference https://code.claude.com/docs/en/hooks states matching hooks run in parallel; another Stop hook can continue the turn, and Stop does not fire on user interrupts. Therefore proposed Stop→idle observation is insufficient. No hook disabling, permission bypass or forced-stop probe authorized. Bootstrap wiring remains DM781; any seam must have a real, verified state provider, not placeholder future work.",
+  "createdAt": "2026-11-25T06:25:42.084Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88p39p42hmqewczys3et01c",
+  "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0"
+}
