@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-964 worker decisions (attempt 2):\n- Stage/commit split follows the previous attempt's design. Each handler now collects its file changes instead of writing them. Planning runs in a read transaction; a snapshot entry is previewed in BEGIN IMMEDIATE and then ROLLBACK, with only DB work and tracked-file reads inside. Temps are staged under `local/staging/` outside the lock: write, fsync, read-back. The commit transaction runs the export again with the same frozen clock and requires an identical change list (target, text or sha256, restore text). It then renames in collected order (snapshot, intent, state, pointer last), records the export and completes the entry. A mismatch drops the temps and leaves the entry pending without counting a failure; it holds back later entries of the same entity for this pass. A failed commit puts the replaced tracked files back outside the transaction, as before.\n- Card attachment pruning (file removals) moved into the commit transaction as ordered `remove` changes. Removals are cheap and must stay ordered before card.json.\n- Backoff: v30 `outbox.next_attempt_at`, delay min(15 s x 2^(n-1), 300 s). Failures past the attempt maximum keep the 5 min cap, and `attempts` still caps at 5. `flushOutbox(..., mode)` defaults to 'explicit'. `Workspace.safeFlush` uses 'scheduled'. `flush_portable_state`, desktop Flush, epicConflict and approveWithRedraft-through-flush all keep the explicit default. No new error code, capability, argument, lock or wait.\n- Two workspace tests now advance the test clock 15 s, or fault the rename, because the old writeFile fault now hits the staged temp.",
+  "createdAt": "2026-11-25T03:41:56.687Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m88cqejftfn75zmjtpfg9axq",
+  "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff"
+}
