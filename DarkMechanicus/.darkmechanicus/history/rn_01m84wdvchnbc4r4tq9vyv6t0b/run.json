@@ -9962,21 +9962,188 @@
       "createdAt": "2026-11-25T10:55:35.518Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "--maxWorkers=2, clean tree, each operation bounded at 180s, no timeout raised and no skip added. On 3cb2d5d0: terminalSessions.test.ts + terminalSessions.edges.test.ts + chatRecords.test.ts 80/80 (3.28s). agentChatSessions.test.ts in the approved disjoint partitions: ^claude 29 (104.85s), ^omp 29 (105.07s), ^(?!claude|omp) 24 (41.22s); 29+29+24 = 82 = the full manifest (79 from r7 + 3 new). On the final SHA 63cc1deb, the affected terminal+edges+records files were rerun: 80/80 (3.77s). GUI partitions not rerun on 63cc1deb: that commit only changes the body of the terminal PTY exit handler, which agentChatSessions does not import (type-only import) or exercise. Logs: local://dm780-r8-vitest-*.txt; summary in local://dm780-r8-checks.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "First failure, kept: terminalSessions.ts:905:31 eslint(complexity): function has a complexity of 14 (max 10). Cause: the inline loop I added to the PTY exit handler to retry earlier owners' failed cleanup. Fixed in 63cc1deb by calling the existing retryRetirements, with the same behaviour and no suppression. local://dm780-r8-lint.txt",
+            "name": "npm run lint (first run on 3cb2d5d0)",
+            "status": "failed"
+          },
+          {
+            "detail": "On 63cc1deb, oxlint EXIT=0. local://dm780-r8-lint-63cc1deb.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "All three tsc projects pass on 3cb2d5d0 (35.92s) and on the final 63cc1deb (37.00s), EXIT=0. local://dm780-r8-typecheck.txt, local://dm780-r8-typecheck-63cc1deb.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "On 63cc1deb, EXIT=1, 29.11s, 276 findings. Inherited: the sorted set of exported symbols (line numbers stripped) is identical to the r7 run in local://dm780-r7-deadcode.txt. No new exports: assertGuiCapable is a private method; retryRetirements and the resettable revoke closure are module-private. Prior disposition cm_01m88naqw4crbsvqb4e1qe2bkm. The members owner/stop(generation)/setSurface confirm on existing interfaces have DM-781 as their consumer. No .tsprune-ignore change. local://dm780-r8-deadcode-63cc1deb.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Unchanged r7 evidence, rerun green on 3cb2d5d0: Claude/OMP GUI→terminal→GUI roundtrip keeps UUID U; confirmed handoff order [confirm, stop:terminal-1, closed+killed+revoked, changed:gui] with exactly one push and the next start --resume U; cancel and missing confirmation have no side effects; a replaced or exited owner refuses busy; the original approval cannot stop a replacement (terminalSessions 'refuses an approval for an exited or replaced owner'). New rev-8 retry evidence, passing on 3cb2d5d0 and 63cc1deb, in terminalSessions.test.ts. 'handoff cleanup retry' (kill and revoke): the first confirmed stop rejects and stays fenced (isLive true, 1 spawn, 1 error); a second stop(ref, sameGeneration) issues a fresh kill or revocation (2 attempts), releases ownership and adds no new error or spawn. 'exit cleanup retry' (kill and revoke): a failed cleanup after an ordinary exit stays fenced, and the next start retries before granting or spawning, in the exact step order grant:gr_1, spawn, failed attempt, retry, grant:gr_2, spawn. A twice-failed cleanup stays fenced through the start, and the later exit retries it and releases both owners. edges 'reports a tree kill that fails, retries it on the next start…' passes. The surface stays unchanged with no push on failure ('keeps the surface and pushes nothing when terminal cleanup fails')."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Retained, rerun green: busy+queued, pending prompt, held prompt after idle, refusal during auth, codex unsupported; terminal activity is never inferred; a missing callback (the automatic path) refuses busy; duplicates refuse. New, passing: 'persists a switch to the terminal that already owns the chat once, without stopping, revoking or confirming'. With a live terminal, setSurface('terminal', confirm) persists 'terminal'; stopTerminal, confirm, revocations and children are all []; the terminal is still live; exactly one onChatChanged. 'refuses GUI start and switch for a claude/omp Forge setup chat without side effects': start, send and setSurface('gui', confirm) all reject with unsupported, and steps, children, pushes, revocations, store writes, onChatChanged, confirm and stopTerminal all stay []; surface stays 'terminal'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatRecords.test.ts: the central kind defaults pass (claude/omp gui; codex, cursor, autonomous, custom and disconnected terminal; independent of signed-in Claude). New: 'keeps a claude/omp Forge setup chat terminal so it stays on the guarded setup path' gives surface 'terminal' both returned and persisted, with forgeSetup retained. Each owner refuses while the other is live: terminalSessions 'refuses GUI-owned starts and attaches' gives busy_elsewhere before auth or spawn; agentChatSessions 'refuses terminal ownership without checking authentication' gives busy_elsewhere."
+          }
+        ],
+        "notes": "Tested revisions: 3cb2d5d0 (full order run) and final 63cc1deb (affected checks after the lint fix). Branch work/dm-780-r1, clean tree. Main granted and I released the heavy-check slot. Main owns independent review, integration and acceptance.\n\nEdges test change: in terminalSessions.edges.test.ts, 'reports a tree kill that fails…' now expects ['ps is missing.', 'ps is missing.'] instead of one error. This is the intended rev-8 behaviour, not a weakened assertion. That test's kill dependency always throws. Revision 8 requires that a failed cleanup is not cached and that the next start retries it. The retry issues a genuine new kill, which fails again and reports itself. A single error would mean the failed kill was cached, which is the defect the review found. The other assertions (new PID, 2 spawns) are unchanged, and the test now also pins the retry count.\n\nLine endings: that file's index blob is LF while the checkout is CRLF. I rewrote it with LF so the commit is a 5-line change rather than a whole-file rewrite (verified in the draft diff).\n\nRetry semantics: a fenced owner whose retirement is still in flight is not retried concurrently; only failed retirements are. A start/attach/paste awaits the retry (and swallows its rejection, since the failure already reported itself), then either refuses with busy for a still-retiring handoff or proceeds. An ordinary exit's retiring owner is not a handoff, so a start may spawn a new owner while the old one stays fenced in manager.retiring; this matches the existing pre-rev-8 behaviour, where an ordinary exit never blocked a restart, and isLive stays true until all owners release. The real killPtyTree on win32 drops a settled kill from its share map, so a retry runs a fresh taskkill.\n\nThe earlier r7 evidence and fa41da6e are preserved unchanged. No UI change, so no screenshots. No real native dialog, bootstrap wiring, released package, sign-in or vendor turn is claimed. Usage metrics are left to Main's host session reading; none estimated.\n\nDiscoveries:\n- title: Bypassing terminal start paths for GUI-default chats\n  reason: The independent review (history://InquisitorDM780, finding 1) notes that the Forge resolver (forgeAgents.ts:23) and peer-mail resumeContextChat (agentContextDelivery.ts:42) still call terminals.start/paste directly for chats that may now default to 'gui'. Rev 8 makes the resulting state recoverable (a same-surface terminal switch is allowed), but those callers start a terminal without updating the stored surface, so the stored 'gui' surface and the live terminal owner can disagree until someone switches. I did not change those callers because that is outside DM-780's scope.\n  ticket: DM-780"
+      },
       "failure": null,
       "fencingToken": 4,
       "id": "at_01m895hfjyzs4ctfadxa8b2n80",
       "kind": "work",
       "number": 4,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revision-8 check summary (SHAs, commands, counts, first failure and fix, partition coverage, rationale for the edges test)",
+            "location": "local://dm780-r8-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest terminal+edges+records on 3cb2d5d0 (80 passed)",
+            "location": "local://dm780-r8-vitest-terminal-records.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^claude on 3cb2d5d0 (29 passed)",
+            "location": "local://dm780-r8-vitest-gui-claude.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI ^omp on 3cb2d5d0 (29 passed)",
+            "location": "local://dm780-r8-vitest-gui-omp.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest GUI complement on 3cb2d5d0 (24 passed)",
+            "location": "local://dm780-r8-vitest-gui-complement.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run typecheck on 3cb2d5d0",
+            "location": "local://dm780-r8-typecheck.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run lint on 3cb2d5d0 (first failure, kept)",
+            "location": "local://dm780-r8-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest terminal+edges+records on 63cc1deb (80 passed)",
+            "location": "local://dm780-r8-vitest-terminal-records-63cc1deb.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run typecheck on 63cc1deb",
+            "location": "local://dm780-r8-typecheck-63cc1deb.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run lint on 63cc1deb",
+            "location": "local://dm780-r8-lint-63cc1deb.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "npm run deadcode on 63cc1deb (inherited failure, identical set)",
+            "location": "local://dm780-r8-deadcode-63cc1deb.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prior revision-7 evidence (preserved)",
+            "location": "local://dm780-r7-checks.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Surface ownership, Forge and cleanup-retry contract",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-780-r1",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatRecords.test.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/terminals/terminalSessions.edges.test.ts",
+          "src/main/terminals/terminalSessions.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "9fc8a1412d8c96402ae01571fc0a737dbe370c66",
+          "fa41da6e76ffb974d7f4cd491981ac2b44512996",
+          "3cb2d5d0e299e681b0f9d305adfb69d405843693",
+          "63cc1debdfaa398bf6f90c98b7144c0c002d1bc9"
+        ],
+        "summary": "Revision-8 corrective work on top of fa41da6e, which is preserved along with its local://dm780-r7-* evidence. Commit 3cb2d5d0 makes the three binding fixes from the review. (1) Same-surface switch: setSurface(ref,'terminal') no longer refuses when the terminal already owns the chat and no GUI process is live. It persists the surface once and pushes onChatChanged once, with no stop, no revocation and no confirmation (agentChatSessions.terminalGeneration returns null for a 'terminal' target). (2) Forge setup chats: ChatRecords.createChat keeps every record with forgeSetup as 'terminal', whatever the agent kind. AgentChatSessions.start (and therefore send) and setSurface(ref,'gui') refuse forgeSetup chats with {code:'unsupported'} before any auth, grant, spawn, store write, push or confirmation, so they keep the terminal path's setup-action gate, no-new-session rule and checkout verification. (3) Retryable cleanup: TerminalSessions no longer caches a failed retirement. When a tree kill fails (throws or returns false), live.killing is cleared. When a revocation fails, the revoke memo resets so the next call issues a fresh revocation. The owner stays in manager.retiring (still fenced; isLive is true, owner() is null, a handoff refuses restart). The next stop(ref, generation) naming that owner, the next terminal start, attach or paste, or a later PTY exit retries the cleanup, and the first success releases ownership. This applies to confirmed handoffs and to ordinary exits. A kill that returns false is now reported once through onError; a kill that throws already reported itself. Commit 63cc1deb fixes a lint complexity failure in the PTY exit handler by reusing retryRetirements, with no behaviour change. Regressions added for all three fixes. The protocol report is updated. No new exports, no new DomainError codes, no renderer change. The edges test's expectation of a second reported error is deliberate (see evidence notes). DM-781 owns the native dialog and bootstrap/IPC wiring."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m895fja6jqfrz3d7yaw7we5k",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T11:44:18.665Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7ad8ad09f95b181c5e8ec5bdda6d51e3bcad810205c17146a2acede80c74fd3a",
       "ticketId": "tk_01m7x2qsm298386tvvxbpqseg0",
-      "updatedAt": "2026-11-25T10:57:57.043Z",
+      "updatedAt": "2026-11-25T11:44:18.665Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
