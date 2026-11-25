@@ -14216,8 +14216,16 @@
     },
     {
       "createdAt": "2026-11-25T21:08:14.465Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T22:47:08.142Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM788 verified c3 and c4, the surface rule (isGuiChat), honest first-failure logs, no lint suppressions, the 12 captures, and clean merge-trees onto 45d16d99 and with DM-808. Main decision: an in-epic terminal chat reached from RunBar or Orchestrator messages lands on DM-787's terminal pane in the Agent tab, as the pinned c1 says; no amendment. Retro: the 1024 rail starts collapsed after a landing, and the ticket panel covers the rail after an ActivityTab landing.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 orchestration.ts:65-67, OrchestratorMessages.tsx:23, EpicWorkspace.tsx:298-301, OrchestratorFeed.tsx:273-278: open_agent is dispatched for any chat. The grant lookup (findBoundTerminal) and resolveConversationChat can return an ordinary folder chat that is not bound to the epic. EpicAgentPanel then silently falls back to Magos or the newest chat, so the person lands on the wrong chat and can't reach X from that link. Fix: land in the Agent tab only when the chat is in epicChats(ws.orchestration.chats, ws.data.run, ws.epicId), and also require GUI for grant-bound links; otherwise keep ws.orchestration.onOpenChat. Add tests where a GUI folder chat bound by grant but not to the epic keeps navigating, in the feed, ActivityTab and Orchestrator messages.",
+          "P3 (required with the resubmission): delete the duplicated test in OrchestratorFeed.terminal.test.tsx (:98-111 and :131-145). Rerun EpicWorkspace.landing.test.tsx and EpicScorecard.cases.test.tsx, which also render ActivityTab. Name the third first failure in the evidence: RunBar ReferenceError 'rail is not defined' on 82981b94."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -14508,12 +14516,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T22:18:23.829Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T22:18:23.829Z",
+      "updatedAt": "2026-11-25T22:47:08.142Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15427,6 +15435,35 @@
         "label": "AcolyteDM818",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: record clipping at the cut in summaryInput, carry the flag to the gate, and escalate, closing the post-clip mask shrink bypass. Same Opus worker and worktree, based on 5bec671f. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T22:47:34.335Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8ae955ya8qyr3w80d2bngjr",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
+      "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
+      "updatedAt": "2026-11-25T22:47:34.335Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM788",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: gate open_agent on epic membership (plus GUI for grant-bound links), dedupe a test, rerun the missing ActivityTab consumers, and complete the evidence. Same Opus worker and worktree, rebased onto the sprint HEAD. The host exposes no effort selector.",
         "sessionId": null
       }
     }
