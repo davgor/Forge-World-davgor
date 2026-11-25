@@ -1644,21 +1644,159 @@
       "createdAt": "2026-11-25T05:20:55.849Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx oxlint on all 15 changed .ts files at 2a3bdfd2: exit 0. Whole-tree lint left to the acceptance node.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) at 2a3bdfd2: 0 errors.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole suite left to the acceptance node. Targeted run below.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "npx vitest run at 2a3bdfd2 (includes sprint head 3a46602c): 174 files, 3495 tests passed, first run, no reruns.",
+            "name": "targeted tests (src/core/repo, src/core/services, src/core/commands, src/core/db, workspace.reconcileFingerprint)",
+            "status": "passed"
+          },
+          {
+            "detail": "15 boundaries: staged write, fsync and verify for snapshot, intent, state and pointer, plus each rename (state.json rename included). For each, current.json and the R1 snapshot are unchanged, the entry is pending with attempts 1, no temps remain, and the retry writes files byte-identical to a clean save. Commit-failure, restore-under-lock and two-connection tests also pass.",
+            "name": "finalizer.test.ts failure matrix (test case 1)",
+            "status": "passed"
+          },
+          {
+            "detail": "Two tests use a 200 ms injected fsync. (a) A 3-ticket save: every write, fsync and temp read-back happens before BEGIN; renames inside the commit are snapshot, intent, state, pointer; max hold < 200 ms. (b) A 1,000-ticket save on a file DB with the DM-959 observer (openDatabase onTransaction, tagTransactions('flush')) and the real completeSavedRevision/previewSavedRevision: one write transaction, which commits; the hook runs once; hold < 200 ms; no write, fsync or temp read inside. Profiled commit hold: about 30 ms.",
+            "name": "finalizer.test.ts slow-fs hold (test case 2)",
+            "status": "passed"
+          },
+          {
+            "detail": "Failure at T sets next_attempt_at to T+15 s. A scheduled flush at T+5 s skips it (flushed 0, error kept); an explicit flush retries it at once. The 15/30/60/120/240/300 s schedule and hold-back of later records are tested too.",
+            "name": "finalizer.test.ts backoff (test case 3)",
+            "status": "passed"
+          },
+          {
+            "detail": "Three pending entries stay pending with next_attempt_at null, at schema 30.",
+            "name": "migrations.test.ts v29 to v30 (test case 4)",
+            "status": "passed"
+          },
+          {
+            "detail": "env -u ELECTRON_RUN_AS_NODE node --import tsx scripts/spike/forge-performance.ts revamp on a build of d33e5076, run once, exit 0. 'flush' write-lock holds: 100 tickets max 4.2 ms, 1,000 max 4.3 ms, 10,000 max 4.9 ms. Baseline max was 11.7 ms at each size. Command plus flush on the 10k fixture: 111.9 ms over 3 write transactions (baseline 80 ms). The jsonl is committed.",
+            "name": "revamp harness (c4)",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node. npm run build succeeded on d33e5076 for the harness run; not rerun on the 3 later commits (docs, evidence, staging sweep).",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "finalizer.test.ts: the 'fault injection at every write boundary' matrix (15 boundaries), 'failures at the commit, after staging', and 'restores replaced files under the write lock'. The two-connection test fails on attempt 2's code and passes now. Each keeps the last-good pointer and a pending entry, and the retry is byte-identical."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "finalizer.test.ts: 'holds the write lock only to rename and record' and 'holds the write lock briefly for a 1,000-ticket epic save' (DM-959 observer, real save hook). No fsync, write or temp read-back inside any write transaction. The commit reads only tracked records, for the unimported-hash and transfer-hold recheck the ticket requires, plus renames and the export record."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "finalizer.test.ts 'flushOutbox backoff' (scheduled flush skips until next_attempt_at; explicit flush retries at once), dbFlush.test.ts db-mode backoff, migrations.test.ts 'v30 keeps every pending outbox entry'. Backoff release after reconcile: comments.test.ts restored, plus workspace.reconcileFingerprint.test.ts."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/reports/forge-performance-data/dm964-revamp.jsonl, stage revamp-lock-holds, tickets 10000: byCaller.flush hold max 4.9 ms, at or under 250 ms (baseline 11.7 ms). That harness flush exports a Kanban card, not an epic save. The 1,000-ticket epic-save commit hold is covered by the unit test, profiled at about 30 ms."
+          }
+        ],
+        "notes": "No new error code, capability, argument, lock or wait. The bounded re-stage (at most 2 more commit rounds within one flush) is the loop the orchestrator asked for in fix 4. WAL, synchronous=FULL, claim fencing, idempotency, unimported-record protection, transfer hold, pointer-last order and the merge/size/schema checks on import are unchanged.\nRisks:\n- A save that claims ticket images (markSaved -> claimSavedTicketAttachments) only lists those images after the hook runs. Its first commit finds unstaged image changes, so it re-stages once: two short write transactions, and the hook runs in both (the first rolls back).\n- previewSavedRevision must stay in step with markSaved/pinPlanWorkflows. A mismatch costs a re-stage, never a wrong file.\n- next_attempt_at is absolute: a backward clock jump can stretch a wait past 5 min (review nit 8, unchanged). Only the staged temp is read back, not the renamed target (review minor 6; the ticket allows this).\n- Command plus flush on 10k took 111.9 ms (baseline 80 ms) on a shared host, with 3 write transactions as before. The flush holds themselves fell.\nDevelopment notes: the 1,000-ticket hold test first failed at 211.9 ms. Fixed at the cause (FTS batch delete); the threshold was not changed. No flaky or timed-out run occurred.\n\nDiscoveries:\n- title: Batch the search-index deletes in the importer\n  reason: importer.ts lines 1232, 1236, 1472 and 1486 call indexDocument once per ticket and comment. Each issues 'DELETE FROM search_index WHERE doc_type = ? AND doc_id = ?' on UNINDEXED FTS5 columns, which scans the whole index, the same cost that held a 1,000-ticket save's commit for 201 of 216 ms. A changed-epic reconcile on the 10k fixture held 142.9 ms in this run. indexDocuments (searchIndex.ts) is the batched form.\n  ticket: DM-964"
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m88jcph88699ggcm9gf0thzz",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Revamp harness run on d33e5076 (flush write-lock hold rows)",
+            "location": "docs/reports/forge-performance-data/dm964-revamp.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture: flush pipeline description",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/perf-DM-964",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/reports/forge-performance-data/dm964-revamp.jsonl",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/repo/attachmentFiles.ts",
+          "src/core/repo/dbFlush.test.ts",
+          "src/core/repo/finalizer.edges.test.ts",
+          "src/core/repo/finalizer.test.ts",
+          "src/core/repo/finalizer.ts",
+          "src/core/repo/importer.ts",
+          "src/core/repo/portable.ts",
+          "src/core/services/outbox.test.ts",
+          "src/core/services/plans.ts",
+          "src/core/services/searchIndex.ts",
+          "src/core/services/workflowPolicy.ts",
+          "src/core/workspace.reconcileFingerprint.test.ts",
+          "src/core/workspace.ts",
+          "src/test/repoFixtures.ts"
+        ],
+        "commits": [
+          "48580f35b44cd2d58eba989b9d2f3ef3de98c52d",
+          "38d0516f47c80e51bec6c8bb61979f6075d8e12e",
+          "98c7a0304400efd6f7512a4f0163d512441e94f9",
+          "21bb3a16ba8862eda0430fc682958e298c493d8a",
+          "d33e50760e5adccd25999676e2c1ff1ac9b5838e",
+          "c3d70dc75f6eef48d04d22a25af40d24812b52dc",
+          "a37bb034399f734e27659439fa9fc3860eb803fa",
+          "2a3bdfd2c4e4ef9a01d809a22de740cadd2fd3b6",
+          "3fdd01fa8712eb9e9fa4b5d7653d9278399f9cec",
+          "5a6534f6d5044cb0ef6a5535dad16a3446445b2f",
+          "66e4a3e9d4cf1da81e514d1f0ee07f0cda978b9c",
+          "e45d2195a81061f3588fbf133a68f9e3e16d4a75",
+          "dfa205f71181174a3f71cc63e85b1cd499d82046"
+        ],
+        "summary": "DM-964 attempt 3 fixes the four review findings on top of attempt 2's staged flush, v30 backoff and crash matrix. Branch work/perf-DM-964, head 2a3bdfd2. It contains sprint head 3a46602c, merged at d33e5076.\n1. Restore inside the lock (48580f35). A failed rename or completion now puts the replaced tracked files back inside the db.tx callback, before ROLLBACK. Only a failing COMMIT restores after the lock is released. recordFailure leaves an entry another process completed as done. A new test runs two connections on one file database: the second flushes the same entry the moment the first one's transaction ends. Its export survives, and the restored state was in place before the lock was released. This test fails on attempt 2's code.\n2. Check-only commit (98c7a030, 21bb3a16). Staging runs in a read transaction only; the preview BEGIN IMMEDIATE is gone. A save stages its state from a new read-only hook, previewSavedRevision (title, new backlog tickets, pinned standards via plannedWorkflowStandards). completeSavedRevision runs once, at the commit. Each entry builds the snapshot record and text once and reuses them at the commit. A snapshot file that staging found holding its revision is not re-read while its stamp is unchanged. Image bytes are loaded, sha256-checked and written only at staging (listing queries no longer select the blob). The commit checks an image already in place by its file stamp. The commit collects the entry's changes again from the current rows and requires each write to be staged with identical content, then renames in order with the pointer last, records the export and completes the entry. Profiling the commit of a 1,000-ticket save with the DM-959 observer showed a 216 ms hold. 201 ms of that was indexRevision's per-ticket FTS5 DELETE: doc_id is UNINDEXED, so each DELETE scans the whole table. indexDocuments now deletes them in one statement, and the hold is about 30 ms.\n3. Backoff release (38d0516f). Inside its own transaction, reconcileRepository clears next_attempt_at for waiting entries whose epic, run, comment, profile or card it imported. After a branch change it clears all of them. Records found unchanged keep their backoff. comments.test.ts is restored to its original guarantee: the reconcile after re-checkout exports the waiting comment.\n4. Bounded re-stage (98c7a030). When the commit finds content changed by a concurrent write, it rolls back, stages just the changed files and commits again, at most twice more, all within the same flush. Past that, the entry stays pending with no error.\nMinor: a repo flush removes local/staging temps whose staging process is no longer running; a live process's temps stay (2a3bdfd2). Docs updated (c3d70dc7). Harness evidence committed (a37bb034)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T07:46:57.212Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6944e0bc8b73696ae162d4ab80f7018322a28c1f6a1c9353cca43f0521c3371b",
       "ticketId": "tk_01m87qzajrvt3z28ddgxxb8wff",
-      "updatedAt": "2026-11-25T07:01:17.889Z",
+      "updatedAt": "2026-11-25T07:46:57.212Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
@@ -1716,7 +1854,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cbc153f812805fa02b4417bce63b888bd16cbf96526ec37b8b7caa753e3e4b41",
       "ticketId": "tk_01m87qzajrzj085sn3s878nq12",
-      "updatedAt": "2026-11-25T07:25:22.697Z",
+      "updatedAt": "2026-11-25T07:45:39.037Z",
       "worker": {
         "catalogRevision": "2026-11-24.perf-1",
         "effort": "high",
