@@ -15433,23 +15433,175 @@
     },
     {
       "createdAt": "2026-11-25T22:44:15.446Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T23:04:09.730Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM818 (two rounds). On a fake-CLI stub allow, it stores approval_request + approval_decision{allow_once, decidedBy:magos, reason} and writes the golden allow line. A real runner deny stores deny with decidedBy magos and control_response deny. The Magos answer goes through answerEntry with provenance (agentChatSessions.ts:567, :642-663)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "A verdict, invalid response, timeout or error escalates; the prompt stays pending and the person is notified. A thrown runner or failed context read escalates too. Exclusions map to off or escalated per fix 7 (promptArbitration.ts:23, :87-92). The 500 ms hang escalates with \"Arbiter timed out.\", fires onAttention once, and the person can still answer. Anything other than allow_once/deny escalates."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "An answer, withdraw, exit or dispose cancels the arbiter before its verdict applies. The handle+prompt-id fence drops late verdicts (pendingPrompts.ts:103-105). Limits are FIFO, MAX_ARBITERS=3 and 1 per chat (promptArbitration.ts:160-191). The settled/answering guards prevent a double answer."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 7, 17 and 27 are implemented. Main requirements: (a) clipping is recorded where summaryInput cuts and carried as inputClipped to the gate, which escalates with no arbiter. Tests cover partial at_/ka_ tokens at the 1,000 and 4,096 limits, in unit and fake-CLI form. (b) no_tool_input, control_file and never_arbitrate escalate. (c) allowedRoots defaults to the folder only. Bootstrap wiring is owned by DM-821 c2."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "d2950fa0788a8d970dab85868daed4ba008286f2",
+          "verification": "Squash of work/dm-818-r1 4fb22f56..eb338749 onto accepted DM-829 52bff6ac with no conflicts. All 7 paths are identical to the candidate ignoring EOL, and no main/shared/core file changed between 4fb22f56 and 52bff6ac. Main ran on the clean integrated HEAD with a single PATH key: promptArbitration, pendingPrompts, claudeProtocol, agentChatWiring and src/main/magos, 8 files and 505 tests, all passing on the first run (maxWorkers=2). node/web/fireguard tsc all exit 0. Worker evidence on eb338749: units 31/13/54; agentChatSessions partitions 35/29/38 (102); tsc x3; lint; deadcode failed (inherited), with only ArbiterOutcome pending DM-821."
+        },
+        "notes": "Tested revision eb338749; integrated revision d2950fa0. Attempt 1 (5bec671f) was rejected for the clipped-input bypass (a post-clip mask shrank the value). Retro: passing uncut input to the gate in main only would let long routine commands reach the arbiter. DM-821 must adapt readContext {ticket, standards} to buildArbiterRequest acceptance.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "31/31 on eb338749, clean tree, one PATH key (dm-818-r2-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/promptArbitration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "13/13 on eb338749",
+            "name": "npx vitest run src/main/agentChat/pendingPrompts.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "54/54 on eb338749",
+            "name": "npx vitest run src/main/agentChat/claudeProtocol.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "3 partitions on eb338749: ^claude 35 passed, ^omp 29 passed, complement 38 passed (dm-818-r2-vitest-sessions.txt). Each was run once; no reruns.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for node, web and fireguard all exit 0 on eb338749",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exit 0 on eb338749",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited): exit 1 on eb338749 (dm-818-r2-deadcode.txt). Compared with dm-812-r2-deadcode.txt, the new entries are the later-base ones (DM-817 notificationSettings x3, DM-822 notifications, ClaudeCommand, CALLSIGN_ROLES) plus pendingPrompts.ts ArbiterOutcome. ArbiterOutcome is used by production code in promptArbitration.ts, which DM-821 wires in, so it waits on DM-821, as the review corrected. summaryMayBeClipped was removed; claudeInputClipped is consumed by agentChatSessions.ts and is not flagged. .tsprune-ignore is untouched.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM818 (two rounds). On a fake-CLI stub allow, it stores approval_request + approval_decision{allow_once, decidedBy:magos, reason} and writes the golden allow line. A real runner deny stores deny with decidedBy magos and control_response deny. The Magos answer goes through answerEntry with provenance (agentChatSessions.ts:567, :642-663)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "A verdict, invalid response, timeout or error escalates; the prompt stays pending and the person is notified. A thrown runner or failed context read escalates too. Exclusions map to off or escalated per fix 7 (promptArbitration.ts:23, :87-92). The 500 ms hang escalates with \"Arbiter timed out.\", fires onAttention once, and the person can still answer. Anything other than allow_once/deny escalates."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "An answer, withdraw, exit or dispose cancels the arbiter before its verdict applies. The handle+prompt-id fence drops late verdicts (pendingPrompts.ts:103-105). Limits are FIFO, MAX_ARBITERS=3 and 1 per chat (promptArbitration.ts:160-191). The settled/answering guards prevent a double answer."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 7, 17 and 27 are implemented. Main requirements: (a) clipping is recorded where summaryInput cuts and carried as inputClipped to the gate, which escalates with no arbiter. Tests cover partial at_/ka_ tokens at the 1,000 and 4,096 limits, in unit and fake-CLI form. (b) no_tool_input, control_file and never_arbitrate escalate. (c) allowedRoots defaults to the folder only. Bootstrap wiring is owned by DM-821 c2."
+          }
+        ],
+        "notes": "P1 fix design: the flag is kept in main only (HeldPrompt.inputClipped plus the arbitrate seam argument). The shared PendingPrompt schema and the renderer are unchanged. Main reads the flag when the gate runs for the head prompt, so a restamped callsign keeps the same flag. Attempt 1's evidence for c1-c3 and the DM-821 dependency still applies, as the review confirmed. Note: the deadcode entry for ArbiterOutcome was attributed wrongly in attempt 1; it is production-used and waits on DM-821. No UI changes. record_attempt_metrics not called: the orchestrator reads host session files. No claim token in files or logs.\n\nDiscoveries:\n- title: Pass untruncated tool input to the arbitration gate instead of failing closed\n  reason: Every approval whose input the Claude translator clips (over 1,000 characters, or 4,096 for path keys) now escalates to the person. That is safe, but long routine commands never reach the arbiter. Carrying the masked uncut input to arbitrationExclusion and buildArbiterRequest in main only would let the arbiter decide them under fix 17's 4,000-character bound.\n  ticket: DM-818"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8ae32ypgxctasd0q487zb4v",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Prompt arbitration module",
+            "location": "src/main/agentChat/promptArbitration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Prompt arbitration tests (31)",
+            "location": "src/main/agentChat/promptArbitration.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on eb338749",
+            "location": "local://dm-818-r2-vitest-units.txt, local://dm-818-r2-vitest-sessions.txt, local://dm-818-r2-typecheck-lint.txt, local://dm-818-r2-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Attempt 1 logs (kept)",
+            "location": "local://dm-818-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-818-r1",
+        "changedFiles": [
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/agentChat/promptArbitration.test.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/main/agentChat/pendingPrompts.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/claudeProtocol.ts"
+        ],
+        "commits": [
+          "16c3bb7d8ec9d6b2da9b6254b7432e8283d5ed31",
+          "a51d581f1256242f2ea5ffa90b9d2d356d8b4b06",
+          "5bec671ff474e991633bf8c894dc3be896c220d3",
+          "eb338749e1d3478dc64c6937f1d4c9f7013e102a"
+        ],
+        "summary": "Corrective attempt for the review's P1: clipping is now recorded at the cut instead of derived from the final masked length. claudeProtocol.summaryInput returns {input, clipped}, where clipped is true when any masked string is longer than inputLimit(key) (1,000; 4,096 for file_path/notebook_path/path). The Claude translator stores that flag as HeldPrompt.inputClipped, and a new claudeInputClipped(state, promptId) reads it; an unknown prompt counts as clipped. The session manager passes inputClipped into the arbitrate seam (AgentChatSessionsDeps.arbitrate input gains inputClipped). Claude reads it from the held prompt; OMP always counts as clipped, which fails closed and changes nothing because OMP is unsupported_kind. promptArbitration's gate escalates on input.inputClipped ('Input too large to review; decide this yourself.') with no spawn. summaryMayBeClipped (the length heuristic) is removed. An input exactly at its limit is no longer treated as clipped, because the flag now knows. Everything else is unchanged from attempt 1 (5bec671f), which the review confirmed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T23:00:13.907Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T22:51:49.619Z",
+      "updatedAt": "2026-11-25T23:04:09.730Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -15478,7 +15630,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T22:48:37.191Z",
+      "updatedAt": "2026-11-25T23:02:55.848Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16554,6 +16706,27 @@
       "number": 11,
       "recordedBy": "dm CLI",
       "row": 11,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main ran with a single PATH key: on DM-818 integrated d2950fa0, promptArbitration, pendingPrompts, claudeProtocol, agentChatWiring and src/main/magos (8 files, 505 tests) passed on the first run. DM-787 (293fd60b) was verified with src/renderer/src/epic, AgentChat and agentTree (42 files, 522 tests), and DM-798 (e67aa0d8) with 6 files (79 tests). No renderer file changed under those afterwards except through later accepted integrations, each verified at its own HEAD.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main on d2950fa0: node/web/fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "d2950fa0788a8d970dab85868daed4ba008286f2",
+      "createdAt": "2026-11-25T23:04:35.932Z",
+      "id": "rk_01m8af8atw07wd9w1yypnyba3r",
+      "number": 12,
+      "recordedBy": "dm CLI",
+      "row": 12,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
