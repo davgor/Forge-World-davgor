@@ -13387,7 +13387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:abd2e70aba7b2097df1ee0b1771657484e46b2b7832419cf3f0230e71eb492b2",
       "ticketId": "tk_01m7x2qsm360bfe9ksknshyjs6",
-      "updatedAt": "2026-11-25T21:15:58.016Z",
+      "updatedAt": "2026-11-25T21:23:48.730Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -13400,8 +13400,16 @@
     },
     {
       "createdAt": "2026-11-25T20:46:00.939Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T21:24:18.697Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM826 verified c1-c3, spoofing safety (labels never yield Magos), markup escaping, the 500-character Magos reason clip, all 6 captures, a clean merge-tree onto 293fd60b, and no new deadcode. Rejected for the P1 regression in untouched tests that render ThreadBlock. The corrective work rebases onto 293fd60b.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1: ThreadBlock.tsx:36-38 now sets aria-label to `Thread: ${formatCallsign(callsign)}`. The existing reveal tests AgentChat.test.tsx:305-315 and ChatPane.test.tsx:134-138, which use the callsign-stamped tree scenario, still query `Thread: Acolyte:DM-2 Fix lint` and similar names, so they fail. The worker ran only the 4 touched test files. Fix: update those queries to the callsign names and run both files, plus every other test that renders ThreadBlock or ChatTranscript, on the new SHA rebased onto sprint HEAD 293fd60b.",
+          "P3 (required with the resubmission): threadModel.ts:41-47 now copies the first request's callsign onto a lost thread, with no test. Add a threadModel.test case where asked(...) carries a callsign and assert node.item.callsign."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -13576,12 +13584,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T21:16:16.322Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
       "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
-      "updatedAt": "2026-11-25T21:16:16.322Z",
+      "updatedAt": "2026-11-25T21:24:18.697Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14071,7 +14079,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2ae857a26726a3463d5e4161a3827d09c70f477aab81349ccc96426703dc02ad",
       "ticketId": "tk_01m7x2qsm3wea7c28q80z1jrpm",
-      "updatedAt": "2026-11-25T21:13:41.452Z",
+      "updatedAt": "2026-11-25T21:25:34.532Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14100,7 +14108,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0bd3d261bc745ab83ba034dcaae761e01da7223cf3146b2ea5c082cd7b70ce4d",
       "ticketId": "tk_01m7x2qsm3426n618h9p6haghn",
-      "updatedAt": "2026-11-25T21:12:06.745Z",
+      "updatedAt": "2026-11-25T21:23:29.732Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -14108,6 +14116,35 @@
         "label": "AcolyteDM808",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3, Electron 42.11.18 in a dedicated worktree from sprint HEAD 293fd60b. Host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-25T21:24:45.583Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8a9hgwfq98jtj5bvx5ac625",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ad82e5546f37b617594013107cf50e7c86651a4de2932ebeeb205a09e5f3de64",
+      "ticketId": "tk_01m7x2qsm3n24d7xytmrj9wx11",
+      "updatedAt": "2026-11-25T21:25:50.212Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM826",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: update the existing reveal-thread test queries to callsign headings and add a lost-thread callsign test. Same Opus worker and worktree, rebased onto 293fd60b. The host exposes no effort selector.",
         "sessionId": null
       }
     }
