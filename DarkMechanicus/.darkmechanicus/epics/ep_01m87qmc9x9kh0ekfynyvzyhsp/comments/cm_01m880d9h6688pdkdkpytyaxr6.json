@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Decision (DM-966 worker): the stamp-keyed cache covers `uncommittedRecordFiles`, the only git process in `getStorageStatus` (HEAD/branch was already read from `.git` files). Key is `GitAdapter.indexStamp()` (new, file stat of the index, no git) + `head()`; 10 s max age; single-flight background refresh; first call inline. Cache lives on `RepositoryWorkspace.recordStatus` (exposed on `WorkspaceCore`). Reuse of the targeted-reconcile status output (DM-960/961) is left out per orchestrator: that detection is not on the sprint branch; a seam would be a `cache.last = {key, atMs, count}` write after DM-961 integrates. Trade-off: a working-tree edit (no index/HEAD change) shows after the count is 10 s old, i.e. on the next poll after that refresh.",
+  "createdAt": "2026-11-25T00:06:40.934Z",
+  "epicId": "ep_01m87qmc9x9kh0ekfynyvzyhsp",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m880d9h6688pdkdkpytyaxr6",
+  "ticketId": "tk_01m87qzajrnv5cqr46yjev2fxw"
+}
