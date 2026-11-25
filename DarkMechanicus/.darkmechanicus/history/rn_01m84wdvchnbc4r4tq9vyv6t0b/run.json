@@ -8593,8 +8593,19 @@
     },
     {
       "createdAt": "2026-11-25T02:21:00.097Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-25T03:43:53.156Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM777 independently inspected exact753c0c7 nine-file patch, consumers, packet and history; no checks rerun.135targetedtests/all3types/lintpass do not cover five lifecycle gaps. Candidate remains unintegrated. Preserve original shim/fixture/type/lint/deadcode failures; corrective worker and independent rereview follow.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 agentChatSessions.ts76-79: fresh OMP reducer resets message/sequence IDs across process restarts; store and renderer replace prior assistant responses. Preserve uniqueness across process and application restarts, test retained transcript responses.",
+          "P1 agentChatSessions.ts333-340: concurrent restarts await same previous.ending then each replace ownership and spawn. Recheck/reserve ownership atomically after await; test exactly one child/grant and complete disposal.",
+          "P1 agentChatSessions.ts172-176: process.stop may resolve before onExit(close); optional entry.ending permits stop/delete/dispose to finish before grant revocation. Precreate and await actual exit/authority cleanup completion.",
+          "P2 agentChatSessions.ts193-197: Claude initialize-error emits failed but leaves startup awaiting ready indefinitely. Settle rejected initialization, stop process and revoke grant even if child does not exit itself.",
+          "P2 agentChatSessions.ts157-161: exit clears pending only internally, not attached renderer. Emit pending:null and verify real reducer clears the actionable card."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -8716,12 +8727,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m87vs1g2vv46j13kn4p667m1",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-25T03:36:30.542Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c09876663b5cf2dac7aa09b0cc6b72160a19856ebf26505039179f6fcdc3602e",
       "ticketId": "tk_01m7x2qsm2qaq5r5ts2h3rg6r2",
-      "updatedAt": "2026-11-25T03:36:30.542Z",
+      "updatedAt": "2026-11-25T03:43:53.156Z",
       "worker": {
         "catalogRevision": "20261124-1",
         "effort": null,
