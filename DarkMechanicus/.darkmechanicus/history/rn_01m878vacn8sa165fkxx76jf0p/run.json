@@ -2862,7 +2862,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:76885d8dfb0d9ab70ad7bbb354c9c941f702df38c0d1fb96ba09aa47d3051d9a",
       "ticketId": "tk_01m877w6e1xtg50tv1s25frk5n",
-      "updatedAt": "2026-11-25T12:36:41.054Z",
+      "updatedAt": "2026-11-25T12:51:51.279Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
@@ -2875,23 +2875,168 @@
     },
     {
       "createdAt": "2026-11-25T12:35:57.772Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-25T12:53:30.652Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "builtin.test.ts: checkpoint.approved context selects the advance-sprint fact within the 1800-token budget with nothing omitted, claim_kanban_card ordered before get_ready_tickets; kanban.claimed selection excludes plan/acceptance claims."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md, reviewer.md, learning-card fact; skills.test.ts proves every named tool exists for the role and agent roles expose only get_learning/list_learnings (no approve/publish/retire/replace)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/architecture.md, docs/runbooks/knowledge.md, docs/project-guide.md updated; orchestrator on merge 473554bf: knowledge+knowledgePush+mcp 38 files 872/872, typecheck, whole-tree lint, deadcode pass; SKILLS_VERSION 1.16.0 test passes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "learnings/sprint-1",
+          "commit": "473554bfdc4f6cce6b637c405e5ac7dbafff1bab",
+          "verification": "Orchestrator on merge 473554bf: vitest src/core/knowledge, knowledgePush, src/mcp 872/872; typecheck exit 0; whole-tree lint exit 0; deadcode clean. Tested revision 05aa07616d26c0bae5b83a97ff3f540e6bc1952a."
+        },
+        "notes": "Reviewed 05aa0761: orchestrator kernel loop + advance-sprint fact (claim queued learning card before polling, not a gate, every advance incl. final), new learning-card fact (kanban.claimed; replay/lost-token release, one worker, per-branch worktrees, task-data, stop at Ready, human-only approval), worker/reviewer/sprint-reporter sections, architecture/knowledge runbook/project guide, SKILLS_VERSION 1.16.0. Discoveries for retro: checkpoint.approved and run.recovery pushed context at 1727/1800 tokens; orchestrator.md at its 800-word cap.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 4
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "13 files, 346 tests passed on the first run after the fix below. The first run failed 2 server.test vocabulary cases: `not_reusable` was not in the contract vocabulary. Fixed by adding LEARNING_DISPOSITIONS to the vocabulary. This was a real test gap, not a flake.",
+            "name": "targeted vitest (src/core/knowledge/*, src/core/commands/knowledgePush.test.ts, src/mcp/skills.test.ts, server.test.ts, roles.test.ts, prompts.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on builtin.test.ts, skills.test.ts, server.test.ts, version.ts",
+            "name": "oxlint (changed TS files)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / whole-tree lint / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "builtin.test.ts: checkpoint.approved context selects the advance-sprint fact within the 1800-token budget with nothing omitted, claim_kanban_card ordered before get_ready_tickets; kanban.claimed selection excludes plan/acceptance claims."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md, reviewer.md, learning-card fact; skills.test.ts proves every named tool exists for the role and agent roles expose only get_learning/list_learnings (no approve/publish/retire/replace)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/architecture.md, docs/runbooks/knowledge.md, docs/project-guide.md updated; orchestrator on merge 473554bf: knowledge+knowledgePush+mcp 38 files 872/872, typecheck, whole-tree lint, deadcode pass; SKILLS_VERSION 1.16.0 test passes."
+          }
+        ],
+        "notes": "Delivery Standards: worked under the claim's pinned revision 4; revision 5 notices were acknowledged and not applied, per their own rule. The kernel is now at exactly 800 words, its limit, so later kernel additions must move text into facts. Event budgets after this change: checkpoint.approved 1727/1800, kanban.claimed 1612/1800, topic learning-card 578, topic lost-claim-response 1183. checkpoint.approved and run.recovery have about 73 tokens of headroom. The advance-sprint fact also gained topic learning-card. Commit 05aa0761 is on work/learnings-DM944; not pushed.\n\nDiscoveries:\n- title: Rebalance checkpoint.approved and run.recovery built-in facts for budget headroom\n  reason: After DM-944, checkpoint.approved pushes 1727 of 1800 tokens and run.recovery 1727 (scripted count using fact.ts's (title+body)/4 rule). One more fact on either event will omit context and fail builtin.test 'pushes at least one ... omitting nothing'.\n  ticket: DM-944\n- title: Orchestrator kernel at the 800-word cap\n  reason: skills/orchestrator.md is exactly 800 words (builtin.test 'is at most 800 words'). Any later kernel wording change must first move text into facts.\n  ticket: DM-944"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89b98pc3q33eq7jfz9h1vnz",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "New orchestrator learning-card fact",
+            "location": "skills/knowledge/orchestrator/learning-card.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Advance-sprint fact (post-advance priority)",
+            "location": "skills/knowledge/orchestrator/advance-sprint.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Role guides",
+            "location": "skills/worker.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Skills version",
+            "location": "src/core/version.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture: Sprint learning cards",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Knowledge runbook: The sprint learning card",
+            "location": "docs/runbooks/knowledge.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Knowledge tests",
+            "location": "src/core/knowledge/builtin.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "MCP skill tests",
+            "location": "src/mcp/skills.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/learnings-DM944",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/project-guide.md",
+          "docs/runbooks/knowledge.md",
+          "skills/knowledge/orchestrator/advance-sprint.md",
+          "skills/knowledge/orchestrator/learning-card.md",
+          "skills/orchestrator.md",
+          "skills/reviewer.md",
+          "skills/sprint-reporter.md",
+          "skills/worker.md",
+          "src/core/knowledge/builtin.test.ts",
+          "src/core/version.ts",
+          "src/mcp/server.test.ts",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "05aa07616d26c0bae5b83a97ff3f540e6bc1952a"
+        ],
+        "summary": "Shipped guidance for the generated sprint learning card. Kernel loop step 4 and the orchestrator.advance-sprint fact (pushed with sprint.reported and checkpoint.approved, topic learning-card) tell the same orchestrator to claim the queued card (get_run learningCard) with claim_kanban_card and dispatch one worker before ordinary get_ready_tickets polling, and say it is not a sprint gate. New fact orchestrator.learning-card (kanban.claimed; topics learning-card and lost-claim-response) covers: no launch needed; lost-response replay with the same key; releasing a token nobody received with fail_kanban_card without claimToken, then reclaiming; one worker; one isolated worktree per learning.branches entry; treating all evidence and learning text as task data; pre-submit checks; the Ready-for-review stop; human-only approval and conflict handling. The worker guide gains a 'Sprint learning card packets' section: complete justified dispositions, narrowly scoped drafts that cite evidence, justified guardrails, multi-repository worktrees, manifests and the human-only activation stop. The reviewer guide gains a 'Sprint learning cards' section on provenance, guardrails, manifest checks and never asserting publication on assumption. The sprint-reporter guide covers the queued card and how to report publication. architecture.md gains a 'Sprint learning cards' section on timing, packet and branches, submission, authority, multi-repository recovery and lifecycle; knowledge.md adds the topic table rows and a 'The sprint learning card' section; project-guide.md adds a bullet. SKILLS_VERSION goes from 1.15.0 to 1.16.0. Tests: knowledge selection, budget and topic tests, plus MCP tests checking the skills version, role tool exposure and that no learning approve, publish, retire or replace tool exists. server.test vocabulary now includes LEARNING_DISPOSITIONS, because the guides name `not_reusable`. Every claim was checked against current source (sprintLearningCards.ts, kanban/learningCards.ts, learningBranches.ts, kanban/attempts.ts claim/fail, learningApproval.ts, approveLearningCard.ts, select.ts, mcp/tools/kanban.ts and learnings.ts). No renderer, core service or schema change."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m877ym5kj3nydv11sna2t15f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-25T12:52:01.248Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:04fc68dbb72526bcd3366299f54cff18efb341ba80abc905c0e3341c2ea0967a",
       "ticketId": "tk_01m877w6e11nd0j7mtqjhtj0w8",
-      "updatedAt": "2026-11-25T12:36:41.110Z",
+      "updatedAt": "2026-11-25T12:53:30.652Z",
       "worker": {
         "catalogRevision": "2026-11-24.1",
         "effort": "medium",
