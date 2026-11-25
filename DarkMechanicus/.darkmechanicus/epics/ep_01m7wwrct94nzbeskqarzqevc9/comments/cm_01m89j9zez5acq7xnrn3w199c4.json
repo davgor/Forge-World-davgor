@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Required by Main, from the DM-791 review: the e2e harness (scripts/e2e-agent-chat.mjs:223-229) isolates HOME, USERPROFILE and APPDATA, but Electron's app.getPath('home') still returns the real profile. bootstrap.ts uses it as the cwd for sign-in terminals (:390) and for home-path display (:888, :989). Before adding any step that starts a sign-in, chat or terminal, call app.setPath('home', process.env.HOME) in the wrapper, as scripts/first-prompt-smoke.mjs:152 already does, and isolate PI_CODING_AGENT_DIR and CODEX_HOME if OMP or Codex runs. Prefer importing resolveClaudeExecutable over the copied SHIM_TARGET regex in the harness test.",
+  "createdAt": "2026-11-25T14:38:41.119Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m89j9zez5acq7xnrn3w199c4",
+  "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft"
+}
