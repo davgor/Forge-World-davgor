@@ -10373,21 +10373,223 @@
       "createdAt": "2026-11-25T12:20:24.041Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 46700,
+            "height": 800,
+            "id": "im_01m89exkdjpvhyy7d59hcy1ymc",
+            "label": "DM-781 41e441fa: isolated app, fake terminal RUNNING before the switch",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ae193110c3f0fc729b6df6b2bf640366717506171b205f9b5ffbc4a76659360a",
+            "width": 1280
+          },
+          {
+            "bytes": 63719,
+            "height": 856,
+            "id": "im_01m89etrjzzzek9vrgmxj8tq80",
+            "label": "DM-781 41e441fa: native terminal-stop confirmation over isolated app (first request, Cancel default)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ba31f1a6f83e53626a6348cd08fe10ba4752f2d04e517573f74416bb2aff6cac",
+            "width": 1302
+          },
+          {
+            "bytes": 48078,
+            "height": 800,
+            "id": "im_01m89evfsnj5wqn556q2xmjhyk",
+            "label": "DM-781 41e441fa: after Cancel, terminal still RUNNING, notice 'The terminal was left running.'",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4193e5c37feeaf8a78f8300281be16375a40b78c416022d7caa3832ff2c16262",
+            "width": 1280
+          },
+          {
+            "bytes": 63719,
+            "height": 856,
+            "id": "im_01m89ew7p0z27kna101s5axhdz",
+            "label": "DM-781 41e441fa: fresh second request, same native confirmation before approval",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ba31f1a6f83e53626a6348cd08fe10ba4752f2d04e517573f74416bb2aff6cac",
+            "width": 1302
+          },
+          {
+            "bytes": 42580,
+            "height": 800,
+            "id": "im_01m89ewvaa8nq02tjbcxzzv4m9",
+            "label": "DM-781 41e441fa: after Stop terminal and switch, GUI surface on the same session",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "15be922d9016e464f0305b4743e3abb14a18204f291d44642424e2e965e02bb2",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On 9ce598eb (clean): 29/29, 0 unhandled (local://dm781-r1-vitest-ipc-wiring.txt). Rerun on 41e441fa after the one-line un-export: 29/29 (local://dm781-r1-v2-vitest-ipc-wiring.txt).",
+            "name": "npx vitest run src/main/agentChat/agentChatIpc.test.ts src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "On 9ce598eb clean: 29 + 29 + 27 = 85 passed, 0 unhandled, partitioned as approved (each ~105s/105s/41s). Logs local://dm781-r1-vitest-sessions-{claude,omp,rest}.txt.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts (partitions ^claude / ^omp / complement)",
+            "status": "passed"
+          },
+          {
+            "detail": "Two full-file runs on 9ce598eb (first together with ipc/wiring, then alone) were killed at the 170s bound (exit 124) after 38/40 tests, every finished test passing; log shows only 'Vitest caught 1 unhandled error' with no detail, appearing only when the worker is torn down at the kill. Cause: scheduling bound below the file's runtime (~180s of test time), not a test defect. Logs local://dm781-r1-vitest-new.txt, local://dm781-r1-vitest-integration-diag.txt. No timeout raised.",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChatSessions.integration.test.ts (full file)",
+            "status": "failed"
+          },
+          {
+            "detail": "On 9ce598eb clean: -t '^(?!.*joins all three)' 16 passed (88.04s), -t 'joins all three' 24 passed (92.10s); 16+24 = all 40, zero unhandled errors in either. Logs local://dm781-r1-vitest-integration-rest.txt, local://dm781-r1-vitest-integration-barriers.txt.",
+            "name": "npx vitest run src/renderer/src/agentChat/agentChatSessions.integration.test.ts (disjoint partitions)",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 on 9ce598eb and on 41e441fa (local://dm781-r1-typecheck.txt, local://dm781-r1-v2-typecheck.txt).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 on 9ce598eb and on 41e441fa (local://dm781-r1-lint.txt, local://dm781-r1-v2-lint.txt).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Expected inherited failure. First run on 9ce598eb flagged a NEW export src/main/agentChat/agentChatIpc.ts AgentChatHandlers (no consumer) -> un-exported in 41e441fa. On 41e441fa: exit 1 with 272 symbols = local://dm780-r9-deadcode.txt set minus src/main/agentChat/agentChatSessions.ts AgentChatSessions (now consumed by bootstrap.ts); nothing added. New exports and consumers: createAgentChatHandlers/registerAgentChatIpc/createAgentChatPush (bootstrap.ts), wireAgentChats/endingAgentChats/nativeTerminalStopConfirmation/AgentChatOwnerDeps/AgentChatWiring (bootstrap.ts), sendToWindows (agentChatIpc.ts). Logs local://dm781-r1-deadcode.txt, local://dm781-r1-v2-deadcode.txt.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Exit 0 on 41e441fa clean tree, used only for the isolated capture (local://dm781-r1-build.txt); out/ is gitignored.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "Production build 41e441fa, Electron 42.11.18, disposable userData/home/profile (removed after run), non-sensitive project 'Mars', fake Claude CLI shim (src/main/agentChat/__fixtures__/fakeAgentCli.mjs), content 1280x800 at device scale 1. Final run exit 0; 3 earlier harness attempts failed (blank CopyFromScreen + UIA Invoke not closing the dialog; dialog lookup miss; fake CLI placeholder session id) and were fixed in the harness only.",
+            "name": "Isolated Electron native-dialog capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full suite / coverage / build gate",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatIpc.test.ts on 9ce598eb/41e441fa: registers exactly the 6 invoked AGENT_CHAT_CHANNELS once each through guardIpc; another page, a subframe and no frame get 'unauthorized' on every channel with no handler/confirm reached; extra keys (executable, args, cwd, env, confirmed, force) => invalid_input on every channel; malformed/missing => invalid_input; folder outside the registry => unauthorized before the manager; push sends only schema-valid events on agentChat:event."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "bootstrap.ts createChatProcesses -> createChatOwners -> wireAgentChats builds exactly one createAgentChatSessions; terminals get lazy agentChatLive, GUI gets terminalLive/terminalOwner/stopTerminal and chats_changed onChatChanged; agentChats exposed on ChatProcesses and served by startAgentChats. agentChatWiring.test.ts (real TerminalSessions with fake PTYs + real AgentChatSessions with fake CLI, wired by wireAgentChats): terminal attach refused busy_elsewhere while GUI live and GUI start refused (also via IPC) while terminal live; preload test asserts invoked + listened channels equal registered set + event."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatWiring.test.ts: disposeBeforeQuit with wiring.busy/dispose holds quit (preventDefault) while a GUI chat starts, then release/quit run only after the fake CLI process is dead; terminal dispose waits for PTY exit and revokes gr_1. endingAgentChats deletion: record removal sees the GUI process dead and its grant revoked; a GUI start during deletion is refused. Bootstrap uses endingAgentChats(records, terminals, agentChats)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Tests (agentChatWiring.test.ts, real IPC handlers behind guardIpc + real native-confirmation builder with injected showMessageBox): dialog modal to the requesting window with buttons ['Cancel','Stop terminal and switch'], defaultId/cancelId 0, text on interruption + same session; Cancel, closed dialog (-1), dialog error and a gone window refuse with no kill/revoke/persist/push; after a Cancel a fresh approved request stops only that owner, revokes gr_1, persists gui once with the same sessionId and pushes one chats_changed; owner replaced while the dialog waits => busy, new owner untouched; duplicate request while waiting => busy, one dialog; confirmed/force keys => invalid_input with no dialog. Visual: isolated production build 41e441fa, attachments im_01m89exkdjpvhyy7d59hcy1ymc (terminal RUNNING), im_01m89etrjzzzek9vrgmxj8tq80 (native #32770 dialog owned by the app window; UIA/GetWindowLong show Cancel is the BS_DEFPUSHBUTTON), im_01m89evfsnj5wqn556q2xmjhyk (after Cancel: still RUNNING, 'The terminal was left running.', same PID/session), im_01m89ew7p0z27kna101s5axhdz (fresh second request dialog), im_01m89ewvaa8nq02tjbcxzzv4m9 (after approve: GUI surface; terminal PID dead; GUI CLI launched with --resume <same session id>, sameSession true). I opened and inspected each PNG; observations in local://dm781-r1-capture-observations.json.txt. Buttons were clicked by the harness (BM_CLICK) in a disposable fake-session fixture only; no live user consent automated."
+          }
+        ],
+        "notes": "Tested revision: 41e441fad75fe4c8ffbfd9532f2b21eab8c2fee0 (vitest ipc/wiring, typecheck, lint, deadcode, build, capture); 9ce598eb for the sessions/integration partitions (41e441fa only removes the `export` keyword from one interface in agentChatIpc.ts). Integrated revision: none yet (Main owns integration). Development-only runs on uncommitted code were used to find errors and are not evidence. Why the renderer integration test changed: DM-781 changed AgentChatSessions.deleteChat to (ref, remove) so production deletion stops the GUI process before the record goes; typecheck failed on 7 call sites, fixed by one helper passing remove = () => store.deleteChat(chat), the same store delete the method did internally; no assertion changed or removed. Environment note: an early dev run failed with 'spawnSync cmd.exe ENOENT' because my shell replaced Path; fixed by using a Windows-form PATH including System32 (not a code issue). The capture dialog image is the PrintWindow render of the owned dialog composited over the app window render (window frame included, 1302x856); the GUI-side images are webContents.capturePage at 1280x800.\n\nDiscoveries:\n- title: Split or speed up agentChatSessions.integration.test.ts\n  reason: The single renderer integration file needs ~180s of test time on this Windows host (88.04s + 92.10s across its two disjoint partitions), so any per-file bound under ~3 minutes kills it mid-run and reports a bare 'Vitest caught 1 unhandled error'. Seen in local://dm781-r1-vitest-integration-diag.txt (killed after 38/40, all passing). CI sharding or local bounds will keep hitting this.\n  ticket: DM-781\n- title: Reusable native-dialog capture harness for Windows evidence\n  reason: The repo has no checked-in way to capture Electron native message boxes; desktop CopyFromScreen returned a blank image and UIA InvokePattern did not activate the #32770 buttons, while PrintWindow + BM_CLICK on the owned dialog worked. The working harness is only in local://dm781-r1-capture-*.txt; later native-consent tickets (e.g. the sprint deployment journey) will need the same.\n  ticket: DM-781"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m89acrv9e7fd88jesrbbe9ay",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agentChat IPC handlers",
+            "location": "src/main/agentChat/agentChatIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentChat IPC tests",
+            "location": "src/main/agentChat/agentChatIpc.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Owner wiring + native confirmation",
+            "location": "src/main/agentChat/agentChatWiring.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Wiring tests (production wiring, quit, mutual exclusion, delete, cancel/approve/stale/duplicate, preload channels)",
+            "location": "src/main/agentChat/agentChatWiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Bootstrap wiring",
+            "location": "src/main/desktop/bootstrap.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:ba31f1a6f83e53626a6348cd08fe10ba4752f2d04e517573f74416bb2aff6cac",
+            "label": "Isolated capture: native dialog (first request)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm781-capture/02-native-confirmation.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Isolated capture observations (UIA controls, default button, PIDs, session ids)",
+            "location": "local://dm781-r1-capture-observations.json.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Capture harness (setup.mjs, fixture.cjs, capture.ps1)",
+            "location": "local://dm781-r1-capture-setup.mjs.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Official check logs",
+            "location": "local://dm781-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-781-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agents/chatIpc.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/renderer/src/agentChat/agentChatSessions.integration.test.ts"
+        ],
+        "commits": [
+          "9ce598ebbfaa80e6bf1b52abaebde36b7c9d4b58",
+          "41e441fad75fe4c8ffbfd9532f2b21eab8c2fee0"
+        ],
+        "summary": "Registered the main-side agentChat:* IPC (start, send, interrupt, answer, setSurface, snapshot + validated agentChat:event push) in new src/main/agentChat/agentChatIpc.ts: every handler registered through guardIpc, takes unknown, parses with the strict contract schemas, resolves folders with chatFolder, and answers through answer(). New electron-free src/main/agentChat/agentChatWiring.ts: wireAgentChats({terminalsFactory, agentChatsFactory, push}) builds the terminals first with a lazy agentChatLive closure, then the one GUI manager with terminalLive/terminalOwner/stopTerminal from TerminalSessions.isLive/owner/stop and onChatChanged -> chats_changed push; combined busy/dispose; endingAgentChats (GUI stop -> terminal end -> record delete); nativeTerminalStopConfirmation over an injected dialog (Cancel default/cancelId 0, 'Stop terminal and switch', explains interruption + same session; window gone/close/error/cancel => false). bootstrap.ts: createChatProcesses builds owners via wireAgentChats (createChatOwners/createGuiChats helpers), quit busy/dispose include the GUI manager, chat deletion stops the GUI process first, and startAgentChats wires dialog.showMessageBox modal to BrowserWindow.fromWebContents(event.sender) ONLY for the explicit setSurface request. AgentChatSessions.deleteChat now takes (ref, remove) so the record removal runs only after the GUI stop (callers updated: agentChatSessions.test.ts, renderer agentChatSessions.integration.test.ts via one helper passing remove = store.deleteChat(chat); no assertion changed or removed). chatIpc.ts exports its existing sendToWindows for the agent chat push. Renderer schema unchanged; confirmed/force extra keys refused. Tested and committed revision 41e441fa (feature 9ce598eb + deadcode fix). Not integrated: Main owns integration."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T13:40:52.616Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:eb91a8fee522ce249430db822894b26e5eaf76d039fb86ff3ab4c4eca15a1c7c",
       "ticketId": "tk_01m7x2qsm2aryyzp79f7kk46vk",
-      "updatedAt": "2026-11-25T12:21:51.101Z",
+      "updatedAt": "2026-11-25T13:40:52.616Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
