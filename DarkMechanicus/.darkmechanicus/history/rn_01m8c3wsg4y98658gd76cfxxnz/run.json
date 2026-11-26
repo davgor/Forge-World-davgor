@@ -1231,21 +1231,129 @@
       "createdAt": "2026-11-26T17:54:04.763Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/cults src/shared/cults src/main/terminals/terminalSessions.test.ts src/main/terminals/skitariiCultControl.test.ts src/core/services/grants.test.ts src/main/agents/chatGrants.test.ts src/main/desktop/workspaceOperations.test.ts src/main/desktop/bootstrap.test.ts: 15 files, 356 tests passed at 1b0da8519ba75cd62906503d61b4d6d36d67a5ba. cultSupervisor.test.ts 18/18, fake clock, no real sleeps.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean at 1b0da8519ba75cd62906503d61b4d6d36d67a5ba",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/main/cults src/main/desktop/bootstrap.ts src/main/terminals/terminalSessions.ts (and earlier touched files) clean",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "src/main/cults/cultSupervisor.test.ts \"running-time timer\": expires exactly at limit (limit-1 still running); paused 7 days not counted, remaining exact 40 min after resume; unlimited has no timer over 365 days; 30-day limit re-armed in MAX_TIMEOUT_MS chunks, one shutdown_started. Tested at 1b0da8519ba75cd62906503d61b4d6d36d67a5ba."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "src/main/cults/cultSupervisor.test.ts \"graceful shutdown\" it.each default and custom grace/window (30s/45s): conclude/wind_down sent, shutdown at grace, Magos shutdown at grace+window, backstop at +60s; at the backstop every fake PTY has exited, activeChats empty, no timers pending. Also ends early when the last member exits; Kill now test."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/cultSupervisor.test.ts \"pause and resume\": interrupt written to every member control file, isWakeOpen false while paused, no restart (same spawns); resume writes resume and reopens the wake. Extension side: src/main/terminals/skitariiCultControl.test.ts (abort + PAUSED notice)."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "src/main/cults/cultSupervisor.test.ts \"petitions\": cap 1 to 3 (granted 2); Allow save on the live Magos grant plus chat record; folder access as an orchestrator grant (allowSave false) in a second tracked folder with token file, renewed by the live terminal, same single spawn. After killNow: allowSave false, folder grant inactive, token file removed, ledger empty. Denials change nothing; untracked folder refused. Core/ChatGrants: grants.test.ts, chatGrants.test.ts."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "src/main/cults/cultSupervisor.test.ts \"quit and restart\": dispose ends all members, run interrupted; reconcileOnStartup marks the left run interrupted, reaps only matching pids (stranger pid untouched), revokes left Allow save, clears control files, is idempotent. \"event log\" test asserts the exact named event sequence (summoned, dismissed, petition_created/denied, paused, resumed, shutdown_started, concluded, shutdown_step, left, ended). Magos death leads to failed. Quit wiring in bootstrap.ts endingCults."
+          }
+        ],
+        "notes": "Host is macOS arm64. Windows-native timing (ConPTY exit, taskkill /t /f, PowerShell CIM command-line lookup in systemLeftovers) is not verified here; that is left to the acceptance node.\nBeyond the listed control codes: added fixed-template 'conclude' (acolytes) and 'wind_down' (Magos) actions at shutdown start. Neither carries peer text.\nGraceful member end: control-file shutdown, then Ctrl+D at 2 s, then killPtyTree at 5 s.\nBranch is not integrated into the epic worktree (worker scope; the orchestrator integrates).\nDiscoveries:\n- title: Folder-access grant only reachable from the Magos shell\n  reason: The upgrade is a token file for dm --repo <folder> --token-file <file>; dm_call does not expose the extra folder. Native tools should surface it.\n  ticket: DM-629\n- title: Supervisor needs IPC exposure\n  reason: createCultSupervisor is wired in bootstrap with no IPC channel; the UI and handlers must call start/pause/resume/stop/killNow/petition decisions and listen to cult_changed.\n  ticket: DM-627\n- title: Extension watcher re-applies entries after restart\n  reason: lastApplied is in memory, so a new session re-applies actions still in cult-control.json. The supervisor clears files on member exit, run end and startup reconcile; a crash between could still leave one until next startup.\n  ticket: DM-628"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8cfwfavq5k3ppsqaxsbr6q0",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "1b0da8519ba75cd62906503d61b4d6d36d67a5ba",
+            "label": "branch work/DM-626 head",
+            "location": "/Users/davidgorden/src/dm-cults-wt/DM-626",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-626",
+        "changedFiles": [
+          "resources/skitarii/extension/cultControl.ts",
+          "resources/skitarii/extension/index.ts",
+          "src/core/services/grants.test.ts",
+          "src/core/services/grants.ts",
+          "src/main/agents/chatGrants.test.ts",
+          "src/main/agents/chatGrants.ts",
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/cultControl.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultLedger.ts",
+          "src/main/cults/cultPetitions.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultSupervisor.test.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/cultUpgrades.ts",
+          "src/main/cults/runTimer.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/terminals/skitariiCultControl.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/cults/cult.ts"
+        ],
+        "commits": [
+          "9b7a619e11b3cb608e2ed8c9f7f2a8c55302bc6c",
+          "4031ab9c7310c7f4ce6c3fc16ce23c3130a19939",
+          "d5212e9628badb523270e0eb24701ae0560fdcb3",
+          "9c46f3d9e1b33bbf524fc9f61854972ea5637ba1",
+          "1b0da8519ba75cd62906503d61b4d6d36d67a5ba"
+        ],
+        "summary": "Cult run supervisor (DM-626). Running-time timer on an injected clock: it re-arms in chunks, does not count paused time, and never fires for an unlimited run. Soft pause and resume go through a private 0600 cult-control.json per member, with fixed action codes that a Skitarii extension watcher applies via ctx.abort/ctx.shutdown and fixed templates. Graceful shutdown runs acolyte grace, then the Magos window, then a backstop at grace+window+1 min that force-ends everything; Kill now ends everything at once. Petition upgrades apply live: the cap is raised, Allow save is turned on with setGrantAllowSave in core and ChatGrants, and folder access is a new orchestrator grant attached to the live PTY. All upgrades are revoked at run end. A crash ledger supports startup recovery: left runs are marked interrupted, surviving member processes are reaped (pid matched by OMP sessionDir), left upgrades are revoked and stale control files cleared. The quit ends cult runs first. Wired into desktop bootstrap."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T22:08:21.158Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:901852fb2b3e65944c4299b422916f73e6b0b1f1d96b56e22587fdfbba083c8e",
       "ticketId": "tk_01m7gp4cenvqk3jmtjjjaj8c8j",
-      "updatedAt": "2026-11-26T20:21:58.436Z",
+      "updatedAt": "2026-11-26T22:08:21.158Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
