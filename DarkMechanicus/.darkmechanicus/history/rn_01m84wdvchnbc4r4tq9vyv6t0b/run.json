@@ -17087,8 +17087,45 @@
     },
     {
       "createdAt": "2026-11-26T01:47:22.865Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T02:15:50.254Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM792 (two rounds): a fresh build on 97faa55f, then one e2e run 8/8 with no retries (02:07:15-31Z, exit 0, no electron.exe left). verdict.json and every step screenshot are present. Each step has a 10 s deadline; the toggle step took 5608 ms."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Toggle: one session UUID across GUI --session-id, PTY --resume, GUI --resume. Cancel changes nothing (terminal alive, grant not revoked, 2 launches). Order is confirm, then revoke (+43 ms), then terminal exit, then GUI resume. Quit exits 0 and all fake pids are dead. No collapse is asserted exactly: step 2 replyAfter shows Hello world at index 3, and exact last-match turn matching has been in place since 97faa55f."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "e2e-toggle.png, e2e-epic-agent.png and 8 more captures, including the real native dialog, are attached and match the run outputs by SHA-256. The verdict JSON is a recorded artifact, since attachments allow only png and jpeg."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Step names and order are tested in parseArgs. Step 4 shows arbitrated false. Tree amendment checks: rail rect, complementary role, Lexmechanic root, [subagent_tree] levels, unverified title, relay-only thread. Main comment requirements met: app.setPath(home), isolated PI_CODING_AGENT_DIR and CODEX_HOME, and resolveClaudeExecutable is imported. The native-dialog helper is scoped to the app pid (PrintWindow and BM_CLICK, bounded waits)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 6: Finished 1 is at level 2, collapsed, and expands to Acolyte:DM-1 at level 3. Fixes 15(d) and 28: no settings seeding and no arbiter-disabled step. Fixes 15(a)-(c) are covered by other tickets tests on base."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "46e87d3f26db110acc189eb938e3a3423dbca704",
+          "verification": "Squash of work/dm-792-r1 c1c9daa0..97faa55f onto accepted DM-827 a803ec43, no conflicts; all 5 paths are identical to the candidate ignoring EOL. The fakeAgentCli.mjs shebang predates this ticket (15ea06ce). Main ran on the clean integrated HEAD with a single PATH key: the e2e harness test plus fakeAgentCli (2 files, 140 passed, 1 POSIX-only skip) on first run; node/web/fireguard tsc all exit 0. Worker evidence on 97faa55f: build, one e2e run 8/8, harness vitest, tsc x3, lint; deadcode failed (inherited) with nothing new. Reviewer: merge-tree onto a803ec43 is clean, and the DM-819/821/827 changes do not affect the e2e steps (inferred from code)."
+        },
+        "notes": "Tested revision 97faa55f; integrated revision 46e87d3f. Attempt 1 (3850b41d) was rejected for prefix-matching bubble assertions; cleanup hardening and the docs fix were included in the same correction. The built-app e2e needs an interactive Windows desktop and is not run in CI. The harness unit test is in the Windows CI shards and will run in the sprint PR. Retro: the epic header overlaps at 1024 px; new chat titles stay \"Naming chat...\" under the fake CLI; resumed claude sessions in the fake CLI reuse turn-1 message ids unless FAKE_AGENT_CONTINUE_TURNS is set.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -17238,27 +17275,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "After a fresh npm run build on 97faa55f, one e2e run with zero retries passed all 8 steps. It wrote verdict.json (local://dm-792-r2-verdict.txt) and a size-asserted e2e-<step>.png for each step. Attached: new-chat im_01m8asvbt0fce01430ean6hnz3, stream im_01m8asvbrc9dsqwxrh4ga672je, approval im_01m8asvbrwk1xrryz4wdx1c76g, todo im_01m8asw4k683h8d4qrx7bf3q53, toggle im_01m8asvbmkzm8z294kyrgpjajh, epic-agent im_01m8asvbnzczjcgfkhz3mhns2x."
+            "note": "InquisitorDM792 (two rounds): a fresh build on 97faa55f, then one e2e run 8/8 with no retries (02:07:15-31Z, exit 0, no electron.exe left). verdict.json and every step screenshot are present. Each step has a 10 s deadline; the toggle step took 5608 ms."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Step 5 log for one uuid: GUI --session-id (pid 13320), then PTY --resume (pid 15296), then GUI --resume (pid 18712), checked by assertToggleLaunches.\n\nCancel was clicked on the real native dialog (im_01m8asvbp5g9af58jjkf6y5hcj). Afterwards the terminal pid was still alive, the surface was still terminal, the session was the same, there were no new launches, and grant revoked_at was null (im_01m8asvbre8zkhwhss3q3yz4mv).\n\nAfter the confirm click (im_01m8asvbqnyzp7qsqx7pb7xz6p) the order was: confirm 1795658844620, grant revoked 1795658844663, PTY exit 1795658844794, GUI resume 1795658845938 (assertHandoffOrder).\n\nStep 4 is no longer a false positive: the bubble directly after the exact 'hello' bubble is step 2's own 'Hello world' (stepTwoReply index 3). The user bubbles are exactly [hello first, hello, [tool], [approval]].\n\nStep 7: exit 0, and pids [13320, 15296, 18712, 3012] are dead."
+            "note": "Toggle: one session UUID across GUI --session-id, PTY --resume, GUI --resume. Cancel changes nothing (terminal alive, grant not revoked, 2 launches). Order is confirm, then revoke (+43 ms), then terminal exit, then GUI resume. Quit exits 0 and all fake pids are dead. No collapse is asserted exactly: step 2 replyAfter shows Hello world at index 3, and exact last-match turn matching has been in place since 97faa55f."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "I opened these final-run images before attaching them: e2e-toggle.png im_01m8asvbmkzm8z294kyrgpjajh shows 'again' answered after the resume, at 1024x768; e2e-epic-agent.png im_01m8asvbnzczjcgfkhz3mhns2x is the rail at 1440x900. The verdict JSON is in local://dm-792-r2-verdict.txt. It cannot be attached because add_attachment accepts only PNG or JPEG."
+            "note": "e2e-toggle.png, e2e-epic-agent.png and 8 more captures, including the real native dialog, are attached and match the run outputs by SHA-256. The verdict JSON is a recorded artifact, since attachments allow only png and jpeg."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "The amended steps carry exact names. The epic-agent tree amendment holds: Lexmechanic at level 1; the complementary rail to the right of the stage; Acolyte:DM-2 at level 2; Inquisitor:DM-2 at level 3; every worker unverified; a read-only thread with the relay note. Todo amendment: the To-dos card sits above the composer with its count, and no TodoWrite card is shown. The harness unit tests, now including turnEnded and replyAfter, pass."
+            "note": "Step names and order are tested in parseArgs. Step 4 shows arbitrated false. Tree amendment checks: rail rect, complementary role, Lexmechanic root, [subagent_tree] levels, unverified title, relay-only thread. Main comment requirements met: app.setPath(home), isolated PI_CODING_AGENT_DIR and CODEX_HOME, and resolveClaudeExecutable is imported. The native-dialog helper is scoped to the app pid (PrintWindow and BM_CLICK, bounded waits)."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Fix 6: 'Finished 1' is at level 2 and collapsed; clicking it reveals Acolyte:DM-1 at level 3 (verdict collapsedTree/expandedTree). Fixes 15(d) and 28: step 4 is a New chat, there is no settings seeding, and the verdict shows arbitrated=false. The remaining Fix 15 items belong to other tickets' files."
+            "note": "Fix 6: Finished 1 is at level 2, collapsed, and expands to Acolyte:DM-1 at level 3. Fixes 15(d) and 28: no settings seeding and no arbiter-disabled step. Fixes 15(a)-(c) are covered by other tickets tests on base."
           }
         ],
         "notes": "Addresses all three review items from attempt 1 (P2 matching, P2 cleanup, P3 doc). The heavy-check slot is released to Main. The limits from attempt 1 still apply: toggle is Windows-only, and the e2e is not in CI. Discoveries are unchanged from attempt 1: chat title naming stays 'Naming chat…' under the fake, and the fake resumes claude sessions without FAKE_AGENT_CONTINUE_TURNS. No attempt metrics recorded; Main reads the host session.\n\nDiscoveries:\n- title: Chat title naming never completes with the fake agent CLI\n  reason: Every e2e capture of the new chat shows the title 'Naming chat…', which suggests title naming is not exercised under the fake; not investigated.\n  ticket: DM-792"
@@ -17353,12 +17390,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T02:11:10.061Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-26T02:11:10.061Z",
+      "updatedAt": "2026-11-26T02:15:50.254Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
