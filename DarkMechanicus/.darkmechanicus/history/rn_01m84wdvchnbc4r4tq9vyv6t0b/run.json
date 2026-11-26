@@ -16168,8 +16168,16 @@
     },
     {
       "createdAt": "2026-11-25T23:18:13.066Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T01:46:55.762Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM792 verified the isolation (home, PI_CODING_AGENT_DIR, CODEX_HOME, user-data-dir, stripped tokens), native-dialog safety (pid-scoped, PrintWindow, BM_CLICK, bounded waits), the c2 handoff ordering, the grant hash, the opt-in FAKE_AGENT_CONTINUE_TURNS, determinism, honest evidence, all 10 screenshots, and a clean merge-tree onto 312e3fe3 (the arbiter stays off for this e2e). Rejected for the assertion defect. Keep 3850b41d as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 scripts/e2e-agent-chat.mjs:580, :589-590, :712-715. guiShows and turnDone use startsWith with findIndex, so 'hello' matches step 1's 'hello first' bubble, and .find(who !== 'You') skips ahead to any later assistant bubble. Step 2's reply-bubble check and step 4's 'step-2 reply still shown' check are both satisfied by step 1's reply, so the script would pass even if step 2's reply collapsed. turnDone('hello') can also report an old turn as done. Fix: use findLastIndex or exact matching; in step 4, assert that the bubble immediately after the 'hello' user bubble is the 'Hello world' reply; then do one fresh full e2e run on the new SHA.",
+          "P2 (required with the resubmission): cleanup is only guaranteed when the harness exits normally. Add process.on('disconnect', () => app.quit()) in the wrapper, and an 'error' handler on the dialog helper's stdin, so a harness crash or a helper that dies mid-run cannot leave an orphan Electron. P3: update docs/reports/agent-chat-protocols.md:381 for the new 'at' and 'grantHash' log fields."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -16426,12 +16434,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T01:02:28.403Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-26T01:02:28.403Z",
+      "updatedAt": "2026-11-26T01:46:55.762Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16943,7 +16951,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T01:34:07.867Z",
+      "updatedAt": "2026-11-26T01:48:11.548Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16951,6 +16959,35 @@
         "label": "AcolyteDM820",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Re-claim after a missed heartbeat let the lease expire. Same Opus worker and worktree, where the agreed AttentionEvent union and stall timer are written but uncommitted; tests and checks remain. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T01:47:22.865Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8arjcvhpmx0qzwg576nr5gv",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
+      "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
+      "updatedAt": "2026-11-26T01:48:28.364Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM792",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review. Fixes the prefix-matching bubble assertions and hardens harness cleanup, then does one fresh full build and e2e run. Same Opus worker and worktree on 3850b41d. The host exposes no effort selector.",
         "sessionId": null
       }
     }
