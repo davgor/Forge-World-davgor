@@ -16184,7 +16184,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-26T00:24:38.719Z",
+      "updatedAt": "2026-11-26T00:36:45.306Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16197,8 +16197,35 @@
     },
     {
       "createdAt": "2026-11-25T23:50:23.949Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T00:37:28.250Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM821: readArbiterContext (arbiterContext.ts:45-58) reads the run epic Standards. A worker thread gets its ticket only when the binding is kind attempt, the threadId matches and the run matches: {key,title,body,acceptance}. Main or unbound threads get Standards only, and any throw gives NO_CONTEXT. ticketKeyOfAttempt is at :61-72. 14 tests on a78a2261."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Bootstrap passes settings fresh per prompt from one shared AppSettings, arbiterReads via desktopWorkspace, bindings, and arbiterRoot join(userData, agents, arbiter). The startup sweep is in wireAgentChats. Quit awaits a dispose of at most 4 s, inside the 5 s quit bound, and it never rejects. 27/27 wiring tests, including a hanging arbiter and a stuck runner that still quits in under 5 s. The agentOf omission is justified by ArbitrateInput.agent and quoted in the evidence."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 20: worktreeRoots uses git worktree list --porcelain with GIT_* stripped, canonical paths, a 60 s cache, and [] on failure; it is tested against a real repo. Fix 8: ticketKeyOfAttempt is wired in production, errors give null, and the wiring test stamps DM-442 ticketVerified. The onAttention seam is notification-only; loggedAttention logs only kind, folder, chatId and promptId."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "312e3fe3759ca57f1b21e47e7edfa30e0e3677ec",
+          "verification": "Squash of work/dm-821-r1 d2950fa0..119a7cd4 onto accepted DM-819 480f7839 with no conflicts. All 9 paths are identical to the candidate ignoring EOL. Main ran the reviewer-specified combined set on the clean integrated HEAD with a single PATH key, all passing on first run: agentChatWiring, pendingPrompts, promptArbitration, agentChatIpc, src/main/magos, bootstrap, main index, preload and shared agentChat (14 files, 528 tests); agentChatSessions partitions claude 35, omp 29, rest 41 (105). node/web/fireguard tsc all exit 0. Worker on 119a7cd4: tsc x3 and lint pass; deadcode failed (inherited) with no DM-821 entry."
+        },
+        "notes": "Tested revisions: a78a2261 (tests) and 119a7cd4 (tsc/lint/deadcode; the later commits only change comments and remove an export). Integrated revision 312e3fe3. Main decision: a failed context read gives the arbiter nulls but still arbitrates, as the ticket text and the DM-818 contract specify. Settings, allowedRoots and workspace errors do escalate. Escalating on a failed context read would need a ticket change; this goes to the retro. Retro P3s: rootsOf runs execFileSync on the main thread (up to 3 s, once a minute per folder); a tracked subfolder makes the repo root an allowed root (per fix 20 text); ArbiterOutcome is still exported only for tests.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [],
         "checks": [
@@ -16272,17 +16299,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/main/magos/arbiterContext.test.ts with a stub workspace. 'a bound worker prompt gets its ticket key, title, body and criteria, plus the Standards section' (asserts key DM-442, title, body, acceptance ['Tests pass','Logs kept'] and the nested Standards section). 'a main-thread prompt gets Standards only, with no ticket read'. 'a throwing getRun/getEpic/getAttemptTimeline/getTicket gives nulls' (4 cases). Also an unknown run, a chat with no run or an attempt of another run gives nulls; an unbound thread gives Standards only; ticketKeyOfAttempt returns the key, or null on each throwing read and on an unknown run. 14/14 passed on a78a2261."
+            "note": "InquisitorDM821: readArbiterContext (arbiterContext.ts:45-58) reads the run epic Standards. A worker thread gets its ticket only when the binding is kind attempt, the threadId matches and the run matches: {key,title,body,acceptance}. Main or unbound threads get Standards only, and any throw gives NO_CONTEXT. ticketKeyOfAttempt is at :61-72. 14 tests on a78a2261."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/agentChat/agentChatWiring.test.ts, no electron. 'reaches the sessions with the main settings, the bound ticket and Standards context, and the ticket-key lookup': a Magos chat's [worker_approval] prompt calls the stub runner once; the REQUEST carries the bound ticket, the Standards and autoHandle from settings(); tempRoot is <root>/arbiter; a magos allow_once is stored; the worker thread is restamped DM-442 verified through ticketKeyOfAttempt. 'settings with the arbiter off reach the gate' (no runner; onAttention told). 'a failing context read still arbitrates, with neither ticket nor Standards'. 'quit cancels a hanging real arbiter within 5 s, its process gone and its working folder removed': real runner and fake CLI [arbiter:hang]; dispose finishes under 5 s, the arbiter pid is dead and arbiter/ is empty. 'a stuck arbiter whose runner never settles still lets the quit finish within the 5 s bound' (Main's condition 3): through disposeBeforeQuit with timeoutMs 5000, quit() runs under 5 s, ended by the 4 s arbiter bound. 'sweeps stale arbiter working folders at startup, keeping the root'. Bootstrap passes these deps through arbiterWiring() and createChatOwners (bootstrap.ts; tsc green). 27/27 passed on a78a2261."
+            "note": "Bootstrap passes settings fresh per prompt from one shared AppSettings, arbiterReads via desktopWorkspace, bindings, and arbiterRoot join(userData, agents, arbiter). The startup sweep is in wireAgentChats. Quit awaits a dispose of at most 4 s, inside the 5 s quit bound, and it never rejects. 27/27 wiring tests, including a hanging arbiter and a stuck runner that still quits in under 5 s. The agentOf omission is justified by ArbitrateInput.agent and quoted in the evidence."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 8: bindings (activity) and ticketKeyOfAttempt are wired in production through wireAgentChats into createAgentChatSessions. ticketKeyOfAttempt is the real arbiterContext lookup, and it is tested end to end in the wiring test (thread restamped DM-442). Fix 20: allowedRoots = the canonical registered worktrees from git worktree list --porcelain, cached 60 s (worktreeRoots.ts). Test 'lists the registered worktrees canonically, and a path in one is inside while an unregistered sibling is outside' uses a real git worktree plus arbitrationExclusion: the registered worktree path gives null and the sibling gives outside_folder. Further tests cover the cache (60 s) and the failure and dropped-path behaviour."
+            "note": "Fix 20: worktreeRoots uses git worktree list --porcelain with GIT_* stripped, canonical paths, a 60 s cache, and [] on failure; it is tested against a real repo. Fix 8: ticketKeyOfAttempt is wired in production, errors give null, and the wiring test stamps DM-442 ticketVerified. The onAttention seam is notification-only; loggedAttention logs only kind, folder, chatId and promptId."
           }
         ],
         "notes": "No UI change: main-process wiring only, so no screenshots. Tested revisions: the full targeted run on a78a2261 (clean tree, single Path key). 9e95ee9f changes only comments and docs (lint rerun). 119a7cd4 drops the `export` on a type-only declaration (tsc x3, lint and deadcode rerun). Agreed with Main: the onAttention seam is ArbiterWiring.onAttention with its default loggedAttention, notification-only; DM-819 drives agentChat:attention from the session manager instead. agentOf is omitted, as explained in the summary. dispose is bounded at 4 s inside the 5 s quit bound. Attempt 1 (at_01m8afc7) expired on a missed heartbeat and Main reconciled it; this attempt 2 continued the same local work. The worktree is shared by branch work/dm-821-r1. agentChatWiring.ts is i/lf in the index and stays LF. The new files are i/lf. Risk: git worktree list runs synchronously in the arbitration gate at most once a minute per folder, with a 3 s timeout; a slow git delays only that prompt's gate, and any failure fails closed (outside_folder).\n\nDiscoveries:\n- title: Remove or consume the inherited dead exports ArbiterOutcome and the notifications.ts schemas\n  reason: On 119a7cd4, npm run deadcode still flags src/main/agentChat/pendingPrompts.ts ArbiterOutcome (only tests import it by name) and src/shared/desktop/notifications.ts NOTIFICATION_CHANNELS, NavigateTarget, navigateTargetSchema and notificationRaiseSchema. All of them already appear in local://dm-818-r2-deadcode.txt. They keep the deadcode gate red unless the notifier ticket consumes them or they are un-exported.\n  ticket: DM-821"
@@ -16359,12 +16386,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T00:28:04.820Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9c8cbc019c6bbeb8a8246292cfc347ead73dcc618690eeaed2bf1884b42b42a5",
       "ticketId": "tk_01m7x2qsm3pvbvbayh8mtxzxs7",
-      "updatedAt": "2026-11-26T00:28:04.820Z",
+      "updatedAt": "2026-11-26T00:37:28.250Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16393,7 +16420,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T00:27:06.381Z",
+      "updatedAt": "2026-11-26T00:36:12.324Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16422,7 +16449,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:082c62e03bfb7ac90baa247e3b6c7a4b9b297a325e4a4d398b3aac3c31312674",
       "ticketId": "tk_01m7x2qsm333j0m2m2m41tdtk9",
-      "updatedAt": "2026-11-26T00:27:36.411Z",
+      "updatedAt": "2026-11-26T00:36:37.738Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17519,6 +17546,27 @@
       "number": 12,
       "recordedBy": "dm CLI",
       "row": 12,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main used a single PATH key. On integrated 312e3fe3 (DM-821 on top of DM-819): 14 main/preload/shared files with 528 tests, and agentChatSessions partitions 35/29/41, all passed on first run. Earlier row-13 integrations were verified at their own HEADs: DM-826 at 45d16d99 (48 files, 528 tests), DM-828 at 4230e71d (5 files, 124), DM-808 at addcae2f (42 files, 540), DM-788 at c1c9daa0 (40 files, 485), DM-819 at 480f7839 (17 files, 285).",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main on 312e3fe3: node, web and fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "312e3fe3759ca57f1b21e47e7edfa30e0e3677ec",
+      "createdAt": "2026-11-26T00:37:58.558Z",
+      "id": "rk_01m8amka4yx1mfeatgb8fjpbvv",
+      "number": 13,
+      "recordedBy": "dm CLI",
+      "row": 13,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
