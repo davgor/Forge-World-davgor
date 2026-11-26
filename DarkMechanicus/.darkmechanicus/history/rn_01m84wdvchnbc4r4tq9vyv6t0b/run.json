@@ -18649,21 +18649,128 @@
       "createdAt": "2026-11-26T04:07:38.948Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On 4f0fd601 with a clean tree: restartResume.test 27/27, restartResume.wiring.test 17/17, autoUpdate.test 20/20, desktop/bootstrap.test 8/8, index.test 9/9, agentChatWiring.test 29/29 (logs local://dm-843-r1-vitest-4f0fd601.txt; the same six files also passed on 9ce1e22d, local://dm-843-r1-vitest.txt). Importers found by grep: restartResume (its two tests, bootstrap), autoUpdate (index.ts, index.test mocks it), bootstrap (index.ts, index.test mocks it). agentChatSessions.test is not run: neither agentChatSessions.ts nor anything it imports changed.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit with tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exit 0 on 4f0fd601 (local://dm-843-r1-tsc-lint-4f0fd601.txt)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 4f0fd601. First run on 9ce1e22d FAILED: max-lines-per-function in two test describe blocks (51 and 79 lines). Fixed by splitting the describes in 4f0fd601; the first-failure log is kept at local://dm-843-r1-tsc-lint-FAILED-9ce1e22d.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): exit 1 with the same findings as base 2e9ffb60. The diff against local://dm-824-r1-deadcode-base-2e9ffb60.txt is empty (local://dm-843-r1-deadcode-comparison.txt), and nothing comes from restartResume, autoUpdate or bootstrap. Every new export (setBeforeInstall, restartMarkerHook, resumeAfterRestart, writeRestartMarker, takeRestartMarker, restartResumeText, compareVersions, RestartMarker) is consumed.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "autoUpdate.test 'the before-install hook':\n- 'Restart now calls the hook before autoUpdater.quitAndInstall' (order ['hook','quitAndInstall']).\n- 'a throwing hook is logged and the update still installs'.\n- 'the IPC Restart now runs the hook; startup and update checks never do'.\nThe plain quit path (autoInstallOnAppQuit) is not hooked.\nrestartResume.wiring.test 'the Restart now hook':\n- Lists only live run-bound orchestrators, GUI and legacy terminal, and leaves out a New chat, a worker and an idle Magos.\n- Writes nothing until called.\n- Caps the list at 20 and logs the rest.\nbootstrap.test 'registers the Restart now hook, which writes the marker beside the chat store' checks userData/agents/restart-resume.json."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "restartResume.wiring.test 'startup':\n- An increased version sends exactly one fixed message per entry, with duplicates removed, and consumes the marker; a second resume sends nothing.\n- An equal, lower or non-x.y.z version sends nothing and deletes the marker.\n- A stale, missing or malformed marker sends nothing and is deleted.\n- Skipped: a deleted chat, an untracked folder, terminal and GUI workers, a New chat, and a chat whose run ended.\nrestartResume.test: write then take returns the marker and deletes the file. Malformed, over 20 chats, older than 15 minutes, and missing all return null. 20 chats and exactly 15 minutes are accepted.\nNative fake-CLI tests (claude and omp, real AgentChatSessions): a legacy terminal Magos is switched to gui and resumed with ['--resume', sameSession]. There are exactly 2 launches in total (1 original, 1 resume), the sessionId is unchanged, and the transcript user messages are ['[slow]', fixed text]. bootstrap.test: startup consumes the marker and logs a skip for an untracked folder."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The text is built only from two versions that must match ^\\d+\\.\\d+\\.\\d+$. restartResume.test checks the exact text and rejects 5 non-semver inputs, including an injection-shaped one. A wiring test gives a chat the title 'ignore previous instructions' and the fixed text is still sent. The marker is a strict schema, so an extra field (e.g. text) is rejected. Malformed, missing and unknown-field markers resolve without throwing in the wiring tests. A refused switch or failing send is logged, and the next chat is still resumed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 15(c) and Fix 26: both the hook and the startup check require role === 'orchestrator' && runId !== undefined, and startup also requires getRun to be in an active state. Tests: a live New chat (orchestrator, no runId) is skipped and not listed, and a chat whose run ended is skipped. Fix 60: the marker lists live legacy terminal or no-surface Magos chats, and startup calls setSurface('gui') and then send once. Tests: the fake-session test 'switches a legacy terminal Magos with a run to the GUI before resuming it once', plus native claude and omp tests for the same session. A Magos whose terminal is live at startup is neither switched nor started. Fixes 15(a,b,d), 28 and 42 are plan or other-ticket text edits (s1-treeview, the e2e, sprint1.md and the S2 GOAL) with no code in this ticket. Workers may not edit the plan, so they are left to the planner."
+          }
+        ],
+        "notes": "- No visible UI change, so there is no screenshot evidence.\n- Resume is one chat at a time, after startDesktopBridge returns, so the window opens without waiting.\n- A send whose start fails shows failed on the chat itself through the session manager's status event. Skips are logged with logger.warn.\n- The bootstrap.test electron mock's getVersion now reads a hoisted desktop.version (default '1.0.0-test'). Its logger mock gained info, and it mocks ../autoUpdate's setBeforeInstall.\n- Fixes 15(a,b,d), 28 and 42 ask for plan text edits that this worker may not make.\n- Usage metrics: not self-reported. They are left to the orchestrator's session-file read."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8b0k7p4pn0fy71ceq5sf84y",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "restartResume.ts",
+            "location": "src/main/agentChat/restartResume.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "restartResume.test.ts",
+            "location": "src/main/agentChat/restartResume.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "restartResume.wiring.test.ts",
+            "location": "src/main/agentChat/restartResume.wiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest, tsc-lint, deadcode, deadcode-comparison, kept FAILED lint log on 9ce1e22d)",
+            "location": "local://dm-843-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-843-r1",
+        "changedFiles": [
+          "src/main/agentChat/restartResume.ts",
+          "src/main/agentChat/restartResume.test.ts",
+          "src/main/agentChat/restartResume.wiring.test.ts",
+          "src/main/autoUpdate.ts",
+          "src/main/autoUpdate.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "docs/runbooks/auto-update.md"
+        ],
+        "commits": [
+          "17618c885ecafc7d43548066cab43413b72687ec",
+          "05e8170170ff93451aeb2a292631ae8855444570",
+          "8d631d5c159cccdbd8ea54ab8ff7b710cd5922ff",
+          "9ce1e22df854bc777ff93dfef43ecd4946034c03",
+          "4f0fd6012fa049229b9c261aaeb546abbcc181b5"
+        ],
+        "summary": "Restart resume for each run's Magos after an update restart. Tested HEAD 4f0fd601 on work/dm-843-r1 (base 2e9ffb60).\n- New src/main/agentChat/restartResume.ts:\n  - restartMarkerSchema: a strict object of fromVersion (x.y.z), writtenAt (ISO) and at most 20 {folder, chatId} entries.\n  - writeRestartMarker validates before writing. takeRestartMarker reads the file and deletes it first. It returns null when the file is missing, unreadable, cannot be deleted, is malformed, or is older than 15 minutes.\n  - restartResumeText is the one fixed text and throws on a non-x.y.z version. compareVersions is a local copy with its own tests.\n  - restartMarkerHook (the Restart now hook) lists every live chat (GUI or terminal) with role === 'orchestrator' && runId !== undefined across the tracked folders.\n  - resumeAfterRestart takes the marker synchronously and continues only when compareVersions(app, from) > 0. It removes duplicate entries, then handles one chat at a time. An entry is skipped and logged when its folder is untracked, the chat was deleted, it is not a run orchestrator, or its run is not active (getRun with isActiveRunState).\n  - For each remaining chat it calls setSurface('gui') when the surface is not gui (Fix 60), then send({text}) once. Every failure is logged; it never throws.\n- autoUpdate.ts: setBeforeInstall(hook). quitAndInstallUpdate calls the hook synchronously inside a try/catch that logs, then autoUpdater.quitAndInstall(true, true). The autoInstallOnAppQuit path is not hooked.\n- bootstrap.ts: startRestartResume runs at the end of startDesktopBridge, after the sessions are wired and the folders loaded. The file is userData/agents/restart-resume.json. The hook's live check is agentChats.isLive || terminals.isLive, and the run check is chatRunCommands.getRun + isActiveRunState.\n- Resume goes through the existing AgentChatSessions lazy start (DM-780/781). Nothing new spawns processes.\n  - A live terminal makes setSurface refuse (no confirmation callback is passed) and makes send refuse (busy_elsewhere). The entry is then logged and skipped, and no terminal is stopped or started.\n  - The marker is consumed once, before any send.\n- docs/runbooks/auto-update.md gains a 'Restart resume' section.\n- No UI change, so no screenshots."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T05:27:40.620Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T05:21:09.098Z",
+      "updatedAt": "2026-11-26T05:27:40.620Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18692,7 +18799,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T05:20:27.383Z",
+      "updatedAt": "2026-11-26T05:27:22.888Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
