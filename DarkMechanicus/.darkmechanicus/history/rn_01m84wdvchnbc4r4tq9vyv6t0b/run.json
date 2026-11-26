@@ -17614,7 +17614,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T03:15:03.106Z",
+      "updatedAt": "2026-11-26T03:36:15.948Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17627,8 +17627,35 @@
     },
     {
       "createdAt": "2026-11-26T02:56:09.278Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T03:36:30.979Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM809: TodoProgress (EpicAgentPanel.tsx:54-59) renders todoProgressLabel as role=img with the label \"To-dos N of M done\". It renders nothing when the total is 0. Worker rows read the owning chat recorded to-dos keyed by thread id (:289-292, agentChatModel.ts:43,73); counts come only from todoProgress, never from labels. Test :234-250 uses the hostile label \"done 9/9\" and checks that 3/7 shows, nothing shows on Magos, there is exactly one .at-todos, and 9/9 is absent."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "AgentRowTodos uses useAgentChat(..., {autoStart:false}) (:62-65; useAgentChat.ts:46). Terminal or legacy rows never mount it (:294-295). Unmount disposes the subscription and there is no re-subscribe churn. Test :266-293, with GUI and terminal chats exited, shows the GUI row at 3/7, the terminal row never subscribed, and start calls []. Capture: starts=0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 5: the ThreadView withoutTodoCalls filter was already on base; the new regression test :252-263 would fail without it. The dependency-order part is a plan edit already satisfied by the accepted order."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "82edfe5591e4fe1d7fd316b7eff6df96f066624f",
+          "verification": "Fast-forwarded sprint/agent-gui-s1 from 2d28e7ca to the reviewed candidate 82edfe55, the same SHA. The 4 touched files were already CRLF at base; renormalization is planned before landing. Main ran on the clean integrated HEAD with a single PATH key: src/renderer/src/epic, agentTree and agentChat, 57 files and 767 tests, all passing on the first run (maxWorkers=2). node, web and fireguard tsc all exit 0. Worker evidence on 82edfe55: 18/18, 9 and the importer tests, tsc x3, lint; deadcode failed (inherited) with an empty diff, 278 entries on both sides."
+        },
+        "notes": "Tested and integrated revision 82edfe55 (fast-forward). Retro P3s: (1) lead and selected GUI chats get a second subscription through AgentRowTodos; use watched data for roots that are already watched. (2) Event listeners grow with GUI chats and may hit the Node MaxListeners warning above about 6 chats. (3) The 2/5 label sits orphaned on wrapped root rows at the fixed rail width. (4) Every planner chat is named Lexmechanic, so two planners look identical.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -17708,17 +17735,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx > 'EpicAgentPanel: to-do progress on worker rows' > 'shows a worker thread's 3/7 from the orchestrator's recorded list, and nothing on a row without one'. It asserts the role img 'To-dos 3 of 7 done' with text 3/7 on Acolyte:DM-201 (completed+abandoned closed, in_progress/blocked/pending open), none on Magos, exactly one .at-todos, and no 9/9 from the model label. The chat-rows test also asserts none on the terminal row and none on Magos. Passing on 82edfe55. Visual: im_01m8axry859w7v979fx8s49cn8 (1024x768), im_01m8axsq7ppd1tvegdxvbjr6s3 (1440x900)."
+            "note": "InquisitorDM809: TodoProgress (EpicAgentPanel.tsx:54-59) renders todoProgressLabel as role=img with the label \"To-dos N of M done\". It renders nothing when the total is 0. Worker rows read the owning chat recorded to-dos keyed by thread id (:289-292, agentChatModel.ts:43,73); counts come only from todoProgress, never from labels. Test :234-250 uses the hostile label \"done 9/9\" and checks that 3/7 shows, nothing shows on Magos, there is exactly one .at-todos, and 9/9 is absent."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx > 'EpicAgentPanel: to-do progress on chat rows' > 'reads a GUI chat row's own list without starting it, and never subscribes to a terminal row'. A GUI planner and a terminal chat are both 'exited', so a starting subscription would call start. It asserts the GUI row shows 3/7 from its own '' list, the terminal row shows none, and the terminal chat is never in callsOf('snapshot'). FakeAgentChat.callsOf('start') equals []. The existing terminal test also asserts callsOf('start') is []. The capture observed starts=0. Passing on 82edfe55."
+            "note": "AgentRowTodos uses useAgentChat(..., {autoStart:false}) (:62-65; useAgentChat.ts:46). Terminal or legacy rows never mount it (:294-295). Unmount disposes the subscription and there is no re-subscribe churn. Test :266-293, with GUI and terminal chats exited, shows the GUI row at 3/7, the terminal row never subscribed, and start calls []. Capture: starts=0."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "The only red-team item, Fix 5, asks that the read-only worker thread view pass withoutTodoCalls(items). Base 2d28e7ca already does this in ThreadView (from DM-802/changescard), and this ticket keeps it. New regression test: 'hides the worker's own to-do tool calls in its read-only thread view' asserts the TodoWrite tool row is absent while the worker text shows. Passing on 82edfe55. The ordering parts of Fix 5 (requires edges) are plan edits, out of worker scope, and already reflected in the accepted order."
+            "note": "Fix 5: the ThreadView withoutTodoCalls filter was already on base; the new regression test :252-263 would fail without it. The dependency-order part is a plan edit already satisfied by the accepted order."
           }
         ],
         "notes": "Tested revision: 82edfe55 on work/dm-809-r1, base 2d28e7ca, clean tree. Not integrated: Main owns integration. Visual findings: at 1024x768 the rail wraps rows, so the mono label sits on the second line after the elapsed time. It is readable, and on the planner row it starts the wrapped line. At 1440x900 the layout is the same. Both planners are record-named Lexmechanic (existing naming, not this ticket). Invocation notes: the first Vitest invocation never launched because a POSIX-form PATH entry gave 'node: command not found'. The first deadcode diff wrote to the nonexistent /tmp. Both were rerun with correct invocations; neither was a test result. I report no usage metrics myself; Main reads host session files.\nDiscoveries:\n- title: Distinguish same-named Lexmechanic planner rows in the epic agent tree\n  reason: An epic with two planner chats shows two identical 'Lexmechanic' rows (secondary 'Planner'), visible in the DM-809 captures. Only the to-do label or the age tells them apart. chatAgentNodes names every planner root Lexmechanic regardless of title.\n  ticket: DM-809"
@@ -17783,12 +17810,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T03:19:53.210Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:37267332324bb6f05cb6c5265b4f99bf5c77e1457ce3e23ae28bd8c620c59554",
       "ticketId": "tk_01m7x2qsm3abz2zt0sn0xgbtx6",
-      "updatedAt": "2026-11-26T03:19:53.210Z",
+      "updatedAt": "2026-11-26T03:36:30.979Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17817,7 +17844,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0a77a7c00830e25f8d5c66c5bbe597d0781db7845f0ba914a91b9b415bd22623",
       "ticketId": "tk_01m7x2qsm3jtnhs0nzcpkcwz5k",
-      "updatedAt": "2026-11-26T03:19:39.278Z",
+      "updatedAt": "2026-11-26T03:36:26.704Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
