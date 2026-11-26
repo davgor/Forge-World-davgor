@@ -15959,8 +15959,35 @@
     },
     {
       "createdAt": "2026-11-25T23:05:49.970Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T00:24:03.996Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM819: agentChat:attention returns every waiting or deciding prompt of the folder's live chats. Items are strict (agentChat.ts:54-58): threadId, callsign, arbitration, shown, and a masked title clipped to 200 chars; never tool input. attention(folder) is at agentChatSessions.ts:216-225 and queue() is at pendingPrompts.ts:45. The IPC resolves the folder via chatFolder before reaching sessions (agentChatIpc.ts:87-91). Tests: agentChatSessions.test.ts:691-717, agentChat.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The PendingPrompts changed dependency fires on update, clear and escalate (pendingPrompts.ts:48-52, 85-91, 122-128). It drives a deduplicated pushAttention (agentChatSessions.ts:227-232, :594). Each transition (deciding to escalated, Magos answer, person answer) gives exactly one push, and exit gives [] (test :720-746). The guarded handler refuses untrusted frames and unknown folders (agentChatIpc.ts:102). The preload maps it last (preload/index.ts:101)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fixes 2 and 3 are plan-graph changes. Fix 3 is met by the DM-818 and DM-784 predecessors. The code stays append-at-end and leaves bootstrap untouched, per Main's agreed design (no coupling to DM-821 onAttention)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "480f78397dbbc7552bf98fee4f90d7525b6a5eaf",
+          "verification": "Squash of work/dm-819-r1 d2950fa0..28434c8c onto accepted DM-788 c1c9daa0 with no conflicts. All 12 paths are identical to the candidate ignoring EOL, and no main/shared/preload file changed between d2950fa0 and c1c9daa0. Main ran on the clean integrated HEAD with a single PATH key: agentChatIpc, pendingPrompts, preload, shared agentChat and src/renderer/src/agentChat, 17 files with 285 tests, all passing on the first run (maxWorkers=2). node, web and fireguard tsc all exit 0. Worker evidence on 28434c8c: sessions partitions 35+29+41, integration 4+36, 19 consumer files, tsc x3 and lint pass; deadcode failed (inherited) with nothing new."
+        },
+        "notes": "Tested revision 28434c8c; integrated revision 480f7839. Retro P3: prompts queued behind the head report arbitration off until they lead; s1-needsyou should agree whether non-shown items count toward the badge.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -16008,17 +16035,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.test.ts 'attention across a chat’s queued prompts': two queued worker approvals list two items with threadId 'thread:toolu_W', callsign Acolyte:DM-819, arbitration 'off' and the head shown. Other folders and null return []. JSON never contains the tool input. A second test clips the masked title to 200 characters, and the claim secret never appears. In 'attention pushes per queue or arbitration change', 'deciding' and 'escalated' appear in the items. The schema test (agentChat.test.ts 'agent chat attention') rejects tool, detail, options and titles over 200 characters."
+            "note": "InquisitorDM819: agentChat:attention returns every waiting or deciding prompt of the folder's live chats. Items are strict (agentChat.ts:54-58): threadId, callsign, arbitration, shown, and a masked title clipped to 200 chars; never tool input. attention(folder) is at agentChatSessions.ts:216-225 and queue() is at pendingPrompts.ts:45. The IPC resolves the folder via chatFolder before reaching sessions (agentChatIpc.ts:87-91). Tests: agentChatSessions.test.ts:691-717, agentChat.test.ts."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Pushes go [first]→[first, second(shown:false)]→[second]→[] across an answer and native exit. A dedup test checks that a non-prompt line pushes nothing, that deciding→escalated pushes exactly once, and that deciding→Magos answer and deciding→person answer each push exactly one []. pendingPrompts.test checks that changed() runs after publish, escalation and clear. agentChatIpc.test checks that the channel is registered through guardIpc, an untrusted frame is refused, an unknown folder is refused 'unauthorized' before sessions are called, and extra keys are 'invalid_input'. preload index.test checks that attention maps to agentChat:attention, is appended last, and that pushes are validated."
+            "note": "The PendingPrompts changed dependency fires on update, clear and escalate (pendingPrompts.ts:48-52, 85-91, 122-128). It drives a deduplicated pushAttention (agentChatSessions.ts:227-232, :594). Each transition (deciding to escalated, Magos answer, person answer) gives exactly one push, and exit gives [] (test :720-746). The guarded handler refuses untrusted frames and unknown folders (agentChatIpc.ts:102). The preload maps it last (preload/index.ts:101)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 2 and Fix 3 are plan-ordering changes (requires lists), not code. Within this ticket, the attention method is appended last in the preload, FakeAgentChat and the AgentChatApi interface. FakeAgentChat comes from the accepted chatmodel predecessor DM-784, which is on the base, and is extended here. idleAgentChat no longer exists, because DM-784 cut it over to FakeAgentChat. bootstrap.ts is untouched, so no edit collides with it."
+            "note": "Fixes 2 and 3 are plan-graph changes. Fix 3 is met by the DM-818 and DM-784 predecessors. The code stays append-at-end and leaves bootstrap untouched, per Main's agreed design (no coupling to DM-821 onAttention)."
           }
         ],
         "notes": "Base d2950fa0. Tested revision 28434c8c (clean tree, one PATH key). Visible UI change: none. The renderer reducer only ignores the new event, and nothing renders attention yet (s1-needsyou consumes it). The items deliberately exclude the escalation reason and prompt detail, because the ticket names only the listed fields. Queued prompts behind the head show arbitration 'off' until they reach the head, because DM-818 arbitrates only the head. I did not record attempt metrics: the orchestrator reads this host's session files."
@@ -16090,12 +16117,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-25T23:59:21.164Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dbb05817985edb4416eb94ec35648eff588560fb94552a145b330486acdf014d",
       "ticketId": "tk_01m7x2qsm3dx18xtam7rtsbepy",
-      "updatedAt": "2026-11-25T23:59:21.164Z",
+      "updatedAt": "2026-11-26T00:24:03.996Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16157,7 +16184,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-25T23:56:24.965Z",
+      "updatedAt": "2026-11-26T00:24:38.719Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16172,21 +16199,172 @@
       "createdAt": "2026-11-25T23:50:23.949Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "14/14 on a78a2261, clean tree (log dm-821-r2-vitest-arbiterContext.txt). The file is unchanged in later commits except 119a7cd4, which drops a type-only export keyword; tsc passed on 119a7cd4.",
+            "name": "npx vitest run src/main/magos/arbiterContext.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "3/3 on a78a2261, using a real git repo with a registered worktree and an unregistered sibling",
+            "name": "npx vitest run src/main/magos/worktreeRoots.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "31/31 on a78a2261",
+            "name": "npx vitest run src/main/agentChat/promptArbitration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "27/27 on a78a2261 in 38 s",
+            "name": "npx vitest run src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "6/6 on a78a2261",
+            "name": "npx vitest run src/main/desktop/bootstrap.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8/8 on a78a2261 (consumer of bootstrap)",
+            "name": "npx vitest run src/main/index.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "On a78a2261: -t ^claude 35 passed in 128 s; -t ^omp 29 passed in 106 s; complement 38 passed in 86 s. 102 tests in all, none failed, each partition under 180 s.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts (3 partitions)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json, all exit 0 on a78a2261 and again on 119a7cd4",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension: 0 warnings, 0 errors on a78a2261, 9e95ee9f and 119a7cd4",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited), exit 1 on 119a7cd4. Compared with local://dm-812-r2-deadcode.txt: dropped are arbiterRunner.ts ArbiterResult (now consumed through the wired arbiter) and agentTreeModel.ts AgentStatus (another ticket at base). New against dm-812 are pendingPrompts.ts ArbiterOutcome and notifications.ts NOTIFICATION_CHANNELS, NavigateTarget, navigateTargetSchema and notificationRaiseSchema; all of these already appear in local://dm-818-r2-deadcode.txt, so they predate this ticket (DM-818 and the notifier tickets). createPromptArbitration is not flagged; it is consumed now. ArbiterContext, flagged on a78a2261, was un-exported in 119a7cd4 and is gone. No new dead export from DM-821. .tsprune-ignore is untouched.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/magos/arbiterContext.test.ts with a stub workspace. 'a bound worker prompt gets its ticket key, title, body and criteria, plus the Standards section' (asserts key DM-442, title, body, acceptance ['Tests pass','Logs kept'] and the nested Standards section). 'a main-thread prompt gets Standards only, with no ticket read'. 'a throwing getRun/getEpic/getAttemptTimeline/getTicket gives nulls' (4 cases). Also an unknown run, a chat with no run or an attempt of another run gives nulls; an unbound thread gives Standards only; ticketKeyOfAttempt returns the key, or null on each throwing read and on an unknown run. 14/14 passed on a78a2261."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agentChat/agentChatWiring.test.ts, no electron. 'reaches the sessions with the main settings, the bound ticket and Standards context, and the ticket-key lookup': a Magos chat's [worker_approval] prompt calls the stub runner once; the REQUEST carries the bound ticket, the Standards and autoHandle from settings(); tempRoot is <root>/arbiter; a magos allow_once is stored; the worker thread is restamped DM-442 verified through ticketKeyOfAttempt. 'settings with the arbiter off reach the gate' (no runner; onAttention told). 'a failing context read still arbitrates, with neither ticket nor Standards'. 'quit cancels a hanging real arbiter within 5 s, its process gone and its working folder removed': real runner and fake CLI [arbiter:hang]; dispose finishes under 5 s, the arbiter pid is dead and arbiter/ is empty. 'a stuck arbiter whose runner never settles still lets the quit finish within the 5 s bound' (Main's condition 3): through disposeBeforeQuit with timeoutMs 5000, quit() runs under 5 s, ended by the 4 s arbiter bound. 'sweeps stale arbiter working folders at startup, keeping the root'. Bootstrap passes these deps through arbiterWiring() and createChatOwners (bootstrap.ts; tsc green). 27/27 passed on a78a2261."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 8: bindings (activity) and ticketKeyOfAttempt are wired in production through wireAgentChats into createAgentChatSessions. ticketKeyOfAttempt is the real arbiterContext lookup, and it is tested end to end in the wiring test (thread restamped DM-442). Fix 20: allowedRoots = the canonical registered worktrees from git worktree list --porcelain, cached 60 s (worktreeRoots.ts). Test 'lists the registered worktrees canonically, and a path in one is inside while an unregistered sibling is outside' uses a real git worktree plus arbitrationExclusion: the registered worktree path gives null and the sibling gives outside_folder. Further tests cover the cache (60 s) and the failure and dropped-path behaviour."
+          }
+        ],
+        "notes": "No UI change: main-process wiring only, so no screenshots. Tested revisions: the full targeted run on a78a2261 (clean tree, single Path key). 9e95ee9f changes only comments and docs (lint rerun). 119a7cd4 drops the `export` on a type-only declaration (tsc x3, lint and deadcode rerun). Agreed with Main: the onAttention seam is ArbiterWiring.onAttention with its default loggedAttention, notification-only; DM-819 drives agentChat:attention from the session manager instead. agentOf is omitted, as explained in the summary. dispose is bounded at 4 s inside the 5 s quit bound. Attempt 1 (at_01m8afc7) expired on a missed heartbeat and Main reconciled it; this attempt 2 continued the same local work. The worktree is shared by branch work/dm-821-r1. agentChatWiring.ts is i/lf in the index and stays LF. The new files are i/lf. Risk: git worktree list runs synchronously in the arbitration gate at most once a minute per folder, with a 3 s timeout; a slow git delays only that prompt's gate, and any failure fails closed (outside_folder).\n\nDiscoveries:\n- title: Remove or consume the inherited dead exports ArbiterOutcome and the notifications.ts schemas\n  reason: On 119a7cd4, npm run deadcode still flags src/main/agentChat/pendingPrompts.ts ArbiterOutcome (only tests import it by name) and src/shared/desktop/notifications.ts NOTIFICATION_CHANNELS, NavigateTarget, navigateTargetSchema and notificationRaiseSchema. All of them already appear in local://dm-818-r2-deadcode.txt. They keep the deadcode gate red unless the notifier ticket consumes them or they are un-exported.\n  ticket: DM-821"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8ahw6ed4yreq3r76mnyfs28",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Arbiter context reads",
+            "location": "src/main/magos/arbiterContext.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Arbiter context tests",
+            "location": "src/main/magos/arbiterContext.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Worktree allowed roots (fix 20)",
+            "location": "src/main/magos/worktreeRoots.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Worktree roots tests",
+            "location": "src/main/magos/worktreeRoots.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Wiring tests (arbiter, quit, sweep, attention seam)",
+            "location": "src/main/agentChat/agentChatWiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs, full run on a78a2261",
+            "location": "local://dm-821-r2-vitest-*.txt, local://dm-821-r2-sessions-{claude,omp,complement}.txt, local://dm-821-r2-tsc-*.txt, local://dm-821-r2-lint.txt, local://dm-821-r2-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Check logs, final run on 119a7cd4",
+            "location": "local://dm-821-r2-final-tsc-{node,web,fireguard}.txt, local://dm-821-r2-final-lint.txt, local://dm-821-r2-final-deadcode.txt, local://dm-821-r2-lint-final.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-821-r1",
+        "changedFiles": [
+          "src/main/magos/arbiterContext.ts",
+          "src/main/magos/arbiterContext.test.ts",
+          "src/main/magos/worktreeRoots.ts",
+          "src/main/magos/worktreeRoots.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/desktop/bootstrap.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "177b9608eab2772c797aaab8f0fbf6c5dfe0aa33",
+          "a78a2261862b4fb801ff4370638dc77afac77606",
+          "9e95ee9f92c9e7630e119f6e0a482b62fd8e30a9",
+          "119a7cd44cc842bb7e0ee522f182afeba050b169"
+        ],
+        "summary": "Wired the DM-818 Magos arbiter into the running app. New src/main/magos/arbiterContext.ts: readArbiterContext(workspace,{chat,threadId,binding}) reads getRun -> getEpic.intent -> extractStandards, and for a worker thread whose activity binding is an attempt reads getAttemptTimeline -> getTicket(saved), giving {key,title,body,acceptance: criteria text}. A main-thread or unbound prompt gets Standards only; any error, including an attempt of another run, gives nulls (fail closed). ticketKeyOfAttempt(workspace,attemptId) uses the same reads and returns the key or null. New src/main/magos/worktreeRoots.ts (red-team fix 20): createWorktreeRoots().rootsOf(folder) runs git worktree list --porcelain with redirecting GIT_* removed and a 3 s timeout, canonicalizes each path with realpathSync.native, drops unresolvable ones, caches 60 s per folder, and gives no roots on failure. wireAgentChats (agentChatWiring.ts) now takes `arbiter: ArbiterWiring` = {settings, onAttention, arbiterReads, bindings, allowedRoots, platform, env, arbiterRoot, startArbiter?}. It sweeps <arbiterRoot>/* at startup (best effort, keeps the root), builds createPromptArbitration with readContext adapted from the prompt's threadId plus activity bindings, and allowedRoots = registered worktrees (the folder is always a root inside arbitrationExclusion). It hands the GUI owner arbitrate, bindings and ticketKeyOfAttempt (AgentChatOwnerDeps is now Required<...>), and wiring.dispose() awaits terminals, GUI and the arbiters. promptArbitration.dispose() now returns a Promise that resolves once cancelled runners have cleaned up, or after 4 s (DISPOSE_TIMEOUT_MS), and never rejects, so quit stays inside the 5 s bound. The forced tree kill (taskkill /t /f, or SIGKILL to the group) is already sent by cancel. bootstrap.ts: one AppSettings instance is shared by the settings IPC and the arbiter (settings: () => appSettings.notifications()); arbiterWiring() passes arbiterReads = desktopWorkspace(folder) (the conversationReads pattern), bindings = activity, allowedRoots = worktree roots, arbiterRoot = join(userData,'agents','arbiter') and onAttention = loggedAttention(logger.info). guiClaims keeps only verifyAttemptClaim, because bindings now come with the arbiter wiring. Agreed design points with Main: (1) the onAttention seam is named `ArbiterWiring.onAttention` and its default is `loggedAttention`, which logs only kind, folder, chat id and prompt id, never prompt text or tool input. It is notification-only: DM-819 drives agentChat:attention from the session manager, and a later notifier ticket may plug the OS notifier into this seam (comment wording fixed in 9e95ee9f). (2) The ticket line \"`agentOf(chat)` from the agent registry\" is deliberately not added: the session manager's arbitrate input already carries the AgentView (agentChatSessions.ts runStart passes `agent` from deps.agentFor(chat.agent)), so an agentOf dep would be dead duplication. (3) dispose returns a bounded Promise. docs/architecture.md documents the wiring."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T00:28:04.820Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9c8cbc019c6bbeb8a8246292cfc347ead73dcc618690eeaed2bf1884b42b42a5",
       "ticketId": "tk_01m7x2qsm3pvbvbayh8mtxzxs7",
-      "updatedAt": "2026-11-25T23:58:52.646Z",
+      "updatedAt": "2026-11-26T00:28:04.820Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16194,6 +16372,64 @@
         "label": "AcolyteDM821",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Re-claim after a missed heartbeat let the lease expire. Same Opus worker and worktree from sprint HEAD d2950fa0, with the design Main agreed. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T00:24:58.128Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8akvg0gybeqcw9pv12f6j0k",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
+      "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
+      "updatedAt": "2026-11-26T00:27:06.381Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM820",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 480f7839. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T00:25:28.610Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8akwds27gfjzmq9na1tr2d7",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:082c62e03bfb7ac90baa247e3b6c7a4b9b297a325e4a4d398b3aac3c31312674",
+      "ticketId": "tk_01m7x2qsm333j0m2m2m41tdtk9",
+      "updatedAt": "2026-11-26T00:27:36.411Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM827",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 480f7839. The host exposes no effort selector.",
         "sessionId": null
       }
     }
