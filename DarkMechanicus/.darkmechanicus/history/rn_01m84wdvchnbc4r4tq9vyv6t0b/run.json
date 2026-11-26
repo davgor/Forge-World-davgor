@@ -16667,7 +16667,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T00:51:42.466Z",
+      "updatedAt": "2026-11-26T01:15:55.478Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16680,8 +16680,35 @@
     },
     {
       "createdAt": "2026-11-26T00:25:28.610Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T01:23:34.173Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM827: per-row counts (needsYou.ts:33-41) count only off and escalated; deciding is tracked separately and never counted. Counts bubble cycle-safely to every ancestor (:44-52, :58-66). Thread ids match the prompt threadId. Covered by needsYou.test.ts (three levels, a collapsed ancestor, deciding excluded, unknown ids, a parent cycle)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The dot is a button labelled \"<name> needs you\", titled \"N waiting below\" when collapsed (AgentTree.tsx:120-133). Clicking it dispatches select_agent {chatId: owner} (EpicAgentPanel.tsx:281-289). The header reads \"N needs you\" and is hidden at 0. The deciding glyph uses --muted. Reusing the existing --attention token (pink) instead of amber was accepted as design-token reuse; the needs-you state already uses it. Covered by jsdom and useNeedsYou tests, plus 6 inspected captures including a true 1024x768 viewport."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 12: rows with own>0 feed the needsYou set in epicAgentNodes/chatAgentNodes, so the existing bubbling and headerText render the badge. The required test is present (dot under an expanded Magos, collapsed Acolyte:DM-202 \"1 waiting below\", header 2 needs you). Fix 5 is plan ordering only; DM-808 and DM-819 are already in base."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "a803ec43a3da4d2dd2826413b6ffffce6591e527",
+          "verification": "Squash of work/dm-827-r1 480f7839..6cf43313 onto accepted DM-821 312e3fe3, with no conflicts. All 9 paths are identical to the candidate ignoring EOL. Main ran on the clean integrated HEAD with a single PATH key: src/renderer/src/epic, agentTree, useNeedsYou and AgentChat (45 files, 548 tests), all passing on the first run (maxWorkers=2). node/web/fireguard tsc all exit 0. Worker evidence on 148c3cfe/6cf43313 (6cf43313 is CSS-only): 101 tests across 8 files, tsc x3 and lint; deadcode failed (inherited), with nothing new."
+        },
+        "notes": "Tested revision 6cf43313; integrated revision a803ec43. Main decision on F2: keep the ticket literal rule. Queued non-shown prompts reporting off count as needs-you, because the renderer cannot know which prompts the Magos will arbitrate later; refining that is a retro item. Retro P3s: useNeedsYou has no rejection path for a failed attention read; the lint log for the CSS-only 6cf43313 lacks output (oxlint does not cover CSS, and lint passed on 148c3cfe); subagent prompts in unwatched chats get no badge; code comments say amber where the token is pink.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -16781,17 +16808,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "needsYou.test.ts: own counts plus bubbling across three levels (chat_orch > th_w > th_r), a collapsed ancestor, deciding reported separately and never counted or bubbled, the total sum, unknown chats and threads, and a parent cycle. Passed on 148c3cfe and 6cf43313."
+            "note": "InquisitorDM827: per-row counts (needsYou.ts:33-41) count only off and escalated; deciding is tracked separately and never counted. Counts bubble cycle-safely to every ancestor (:44-52, :58-66). Thread ids match the prompt threadId. Covered by needsYou.test.ts (three levels, a collapsed ancestor, deciding excluded, unknown ids, a parent cycle)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx 'needs you' describes: a worker approval puts a dot on the worker row and on collapsed Magos (title '1 waiting below') with the header ^1 needs you; clicking the dot selects the Magos chat (Magos selected, thread view gone); a deciding prompt shows the grey glyph with no dot or needs-you header; pushes plus the empty exit list clear the dot. useNeedsYou.test.tsx covers the initial list, pushes, the empty exit list and unsubscribe. Visual: im_01m8an7m5q91vyb7jzz0gaahdk, im_01m8an7m3skx7p8sanvmbtgj9r, im_01m8an7m4mjtg61kr463ptv56c, im_01m8an7m58h1mqbabbxk9jm04j (1440x900); im_01m8an7m3a3wt679mmtj1ta2pr, im_01m8an7m39qs8v53wse6a9v0dx (1024x768)."
+            "note": "The dot is a button labelled \"<name> needs you\", titled \"N waiting below\" when collapsed (AgentTree.tsx:120-133). Clicking it dispatches select_agent {chatId: owner} (EpicAgentPanel.tsx:281-289). The header reads \"N needs you\" and is hidden at 0. The deciding glyph uses --muted. Reusing the existing --attention token (pink) instead of amber was accepted as design-token reuse; the needs-you state already uses it. Covered by jsdom and useNeedsYou tests, plus 6 inspected captures including a true 1024x768 viewport."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 12: own>0 rows feed the chatAgentNodes/epicAgentNodes needsYou set (status needs_you), so AgentTree's needsYouBelow and headerText render them. AgentTree adds only the dot button's aria-label and click-to-select (plus the deciding glyph). Test 'dots a waiting worker under an expanded parent and a second, collapsed parent, and counts 2 needs you' asserts the header ^2 needs you. Fix 5 only sets plan requires-ordering; this ticket was built on a base that already contains s1-changescard (DM-808) and s1-attention (DM-819), so no code change is needed, and plan edits are outside worker authority."
+            "note": "Fix 12: rows with own>0 feed the needsYou set in epicAgentNodes/chatAgentNodes, so the existing bubbling and headerText render the badge. The required test is present (dot under an expanded Magos, collapsed Acolyte:DM-202 \"1 waiting below\", header 2 needs you). Fix 5 is plan ordering only; DM-808 and DM-819 are already in base."
           }
         ],
         "notes": "Tested revisions: 148c3cfe (all checks) and 6cf43313 (CSS fix; Vitest, lint and capture rerun). Sprint HEAD moved to 312e3fe3 (DM-821, main-side only); not rebased, per Main. The --attention token is pink (#e889d0), not literal amber; I reused the existing token rather than adding a colour. Visual limits: fixture renderer, not a packaged release.\n\nDiscoveries:\n- title: Scope the right rail's generic button reset so it cannot override child component styles\n  reason: components/rightRail.css '.rr button { background: transparent }' has the same specificity as component rules and comes later in the cascade, so it silently cleared the AgentTree needs-you dot fill (caught only by the Electron capture; jsdom cannot see it). Any button-styled content in a rail tab is exposed the same way.\n  ticket: DM-827\n- title: Make deadcode-check resolve npx under a POSIX-form PATH entry\n  reason: scripts/deadcode-check.mjs spawnSync('npx') failed with \"'npx' is not recognized\" when the node dir was on PATH in /c/... form, the documented toolchain setup. It needed a Windows-form PATH entry. DM-808 logged the same kind of invocation failure.\n  ticket: DM-827"
@@ -16878,12 +16905,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T00:50:04.905Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:082c62e03bfb7ac90baa247e3b6c7a4b9b297a325e4a4d398b3aac3c31312674",
       "ticketId": "tk_01m7x2qsm333j0m2m2m41tdtk9",
-      "updatedAt": "2026-11-26T00:50:04.905Z",
+      "updatedAt": "2026-11-26T01:23:34.173Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
