@@ -17598,8 +17598,16 @@
     },
     {
       "createdAt": "2026-11-26T02:55:39.698Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T04:59:33.849Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM790 verified c1, c2, c4 and c6, harness safety (env strip, temp profile, process-tree kill, no production leakage of the node:crypto stand-in), the 17-state list, viewport assertions, and a clean merge-tree onto 2e9ffb60. Rejected only for the clipped chat-rail capture. Keep d542906f as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 c5: the chat-rail capture is clipped. preview/epic-agent/agent.tsx:422-425 wraps AgentChat in <div className=\"preview-chat\">, but preview.css has no rule for it, while .preview-epic-agent and .preview-settings get height:100vh. .agent-chat {height:100%} therefore grows to its content, the page scrolls, and the composer falls below 800 px; chat-rail.png shows only the Working line. Fix: add .preview-chat { height: 100vh; }, rerun the capture on the new SHA, and reattach chat-rail.png with the composer visible.",
+          "P3 (required with the resubmission): the agent-tool STATE_CHECKS entry passes on treeRows.length >= 2 using the collapsed 'Finished 1' group. Expand the group and require the subagent row, or describe the check truthfully. Also correct the deadcode evidence: the d542906f unique set equals the 82edfe55 set (274 = 274); the '308 vs 274' base run was an artifact."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -17902,12 +17910,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T04:39:33.339Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T04:39:33.339Z",
+      "updatedAt": "2026-11-26T04:59:33.849Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18452,7 +18460,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T04:50:17.772Z",
+      "updatedAt": "2026-11-26T05:00:56.487Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18481,7 +18489,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T04:50:16.571Z",
+      "updatedAt": "2026-11-26T05:00:50.025Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18489,6 +18497,35 @@
         "label": "AcolyteDM843",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Opus worker per the person's resume-as-opus instruction; Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD 2e9ffb60. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T05:00:02.567Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8b3k5m7s2rdvfak508vy71e",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
+      "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
+      "updatedAt": "2026-11-26T05:01:00.673Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM790",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: give the standalone chat-rail mount a viewport height and recapture, tighten the agent-tool check, and correct the deadcode evidence. Same Opus worker and worktree on d542906f. The host exposes no effort selector.",
         "sessionId": null
       }
     }
