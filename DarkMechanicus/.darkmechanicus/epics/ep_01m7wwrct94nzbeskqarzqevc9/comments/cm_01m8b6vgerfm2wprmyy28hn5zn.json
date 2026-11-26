@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "Main note for the acceptance node: deadcode gate state at sprint HEAD e51d35de.\n- `npm run deadcode` on sprint HEAD exits 1 with 233 unique findings (file - export). On origin/main e3768e92 (v0.86.0) it exits 0 (no new dead exports). `.tsprune-ignore` is identical on both.\n- Only 36 of the 233 findings are in files this sprint touched. Most sit in main/desktop, main/terminals, main/agents and core/*, which this sprint largely did not change.\n- Likely cause (confirmed for specific entries in the DM-812 and DM-820 reviews): `src/renderer/src/agentChat/agentChatSessions.integration.test.ts` is in the tsconfig.web.json program and imports main modules. ts-prune therefore reads their exports as unused within the web program, because their real importers exist only in the node program.\n- Required before landing: fix the cause so deadcode exits 0 on the merged tree. Do not bulk-refresh `.tsprune-ignore` to hide genuinely dead exports. Options: move that integration test out of the web program (into the node project, or a vitest-only config), or keep the web program free of main imports. Then verify each remaining genuine finding: delete or unexport it, or justify a baseline entry with a consumer ticket.\n- main has moved 17 commits past the epic base dae3ce21 (now v0.86.0). Merge main into the epic and sprint branches before the sprint PR.\n- Run the gate with a single Windows-form PATH key. With the POSIX form, npx is not found.",
+  "createdAt": "2026-11-26T05:57:01.528Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m8b6vgerfm2wprmyy28hn5zn",
+  "ticketId": "tk_01m7wwrct91z4f6jx0hg1tj031"
+}
