@@ -1245,7 +1245,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:901852fb2b3e65944c4299b422916f73e6b0b1f1d96b56e22587fdfbba083c8e",
       "ticketId": "tk_01m7gp4cenvqk3jmtjjjaj8c8j",
-      "updatedAt": "2026-11-26T18:51:44.532Z",
+      "updatedAt": "2026-11-26T20:06:52.167Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -1797,12 +1797,196 @@
     },
     {
       "createdAt": "2026-11-26T18:51:19.506Z",
+      "decidedAt": "2026-11-26T20:07:45.968Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultChamber.test.tsx 12/12. Orchestrator inspected im_01m8cqbwa5qjvfxd7d4dsdkgrr: backdrop and props, an untinted Magos at the helm, six distinctly tinted acolytes with name plates, three consoles with typing acolytes, and the viewscreen node rendered in the window (outside the aria-hidden scene layer)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests cover one loop, stopping on hide/show and off-screen, the 50 ms cap and reduced motion (no frame scheduled, staticChamber); the worker also checked scrolling in Chromium. Reduced-motion screenshot im_01m8cqc76mgrtavd2a7tn8c5f7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "sprite.ts is a single reader for the mascot and Magos atlases, including salute and type; sprite.test.ts is extended, and the existing MascotSprite, GraphMascot and SkitariiMascot tests pass unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "preview/cults/chamber.html runs at 6, 12 and 24 acolytes with no console errors: im_01m8cqbwa5qjvfxd7d4dsdkgrr, im_01m8cqbzgfgff0s24ecyzatd3k, im_01m8cqc3w8dfv63r1f4ygwyp6v."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "13bdd72fd749f72c5f094dca28c68efed6eb931d",
+          "verification": "Tested head 7e8f4484ac1614faf0314c38c91db1d34accfe7d merged --no-ff into sprint/cults-s1 at 13bdd72f with no conflicts. In the integration worktree the orchestrator ran vitest on src/renderer/src/cults, src/renderer/src/mascot, src/renderer/src/agents and scripts/mascotFrames.test.mjs (57 files, 624/624 passed), npm run typecheck (exit 0) and oxlint on cults, mascot and both preview dirs (exit 0). The orchestrator also opened the 6- and 24-acolyte screenshots."
+        },
+        "notes": "Accepted. Layout fix (orchestrator decision b, recorded on DM-663): props are placed by opaqueBounds, consoles get their own scale, FIXED_PROPS_SHARE is 0.55 and there is a helm.reserve for the staff. With the real props.json this gives 2/3/4/5/6 consoles at 800/1280/1600/1920/2560 px, covered by new tests. Two DM-663 assertions that encoded the old geometry were updated. Decisions: the drawn scene layer is aria-hidden and the viewscreen is a sibling node (DM-667 mounts ShrinePanel there); the events prop is an append-only log. Handed to DM-665: at 24 acolytes the name plates overlap (visible in the screenshot), and wanderers climb onto the helm beside the Magos.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "12 tests at 7e8f4484ac1614faf0314c38c91db1d34accfe7d (jsdom): per-member sprite, plate and hue; Magos untinted; click selects id; viewscreen node in the window and outside aria-hidden; scene aria-hidden; single rAF loop; hidden page cancels and visible page restarts; off-screen stops; 50 ms clamp; reduced motion schedules no rAF and matches staticChamber placement; each event applied once.",
+            "name": "CultChamber.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "The existing cases still pass, with new salute/type cases, a scale factor case and Magos-atlas cases over all 7 actions through the same reader.",
+            "name": "sprite.test.ts (extended)",
+            "status": "passed"
+          },
+          {
+            "detail": "56 files, 616 tests passed at 7e8f4484ac1614faf0314c38c91db1d34accfe7d. Includes MascotSprite, GraphMascot, SkitariiMascot, layout (with real props.json), chamberState, effects, chamberArt and magosAtlas.",
+            "name": "Targeted vitest: src/renderer/src/cults/chamber, src/renderer/src/mascot, src/renderer/src/agents",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs: exit 0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/renderer/src/cults/chamber src/renderer/src/mascot src/renderer/src/agents/SkitariiMascot.tsx preview/cults preview/mascot: no findings.",
+            "name": "oxlint (touched dirs)",
+            "status": "passed"
+          },
+          {
+            "detail": "Headless Chromium at 6/12/24 acolytes plus reduced motion. Images were opened and inspected; see notes for the attachment ids.",
+            "name": "Visual capture (preview/cults/chamber.html)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultChamber.test.tsx 12/12. Orchestrator inspected im_01m8cqbwa5qjvfxd7d4dsdkgrr: backdrop and props, an untinted Magos at the helm, six distinctly tinted acolytes with name plates, three consoles with typing acolytes, and the viewscreen node rendered in the window (outside the aria-hidden scene layer)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests cover one loop, stopping on hide/show and off-screen, the 50 ms cap and reduced motion (no frame scheduled, staticChamber); the worker also checked scrolling in Chromium. Reduced-motion screenshot im_01m8cqc76mgrtavd2a7tn8c5f7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "sprite.ts is a single reader for the mascot and Magos atlases, including salute and type; sprite.test.ts is extended, and the existing MascotSprite, GraphMascot and SkitariiMascot tests pass unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "preview/cults/chamber.html runs at 6, 12 and 24 acolytes with no console errors: im_01m8cqbwa5qjvfxd7d4dsdkgrr, im_01m8cqbzgfgff0s24ecyzatd3k, im_01m8cqc3w8dfv63r1f4ygwyp6v."
+          }
+        ],
+        "notes": "Tested revision: 7e8f4484ac1614faf0314c38c91db1d34accfe7d (branch work/DM-664, based on sprint/cults-s1 edc08476ad23234feb6d595ca53c4cd181312e3b). Host: macOS arm64.\n\nDecisions (orchestrator-approved):\n- Console layout (b): layout.ts fixed in this ticket; see the summary heading.\n- aria-hidden: aria-hidden=\"true\" is on the drawn scene layer (.cc-scene: backdrop, viewscreen frame, props, conduit, Magos, acolytes, effects). The `viewscreen` node renders in a sibling element, .cc-viewscreen-window, outside that layer at layout.viewscreen.window, so focusable Shrine controls stay accessible. DM-667 should mount ShrinePanel through the `viewscreen` prop, which lands in that node.\n- The events prop is an append-only log. Each new entry is applied once, in order. A shorter log resets the cursor to its end and replays nothing. While the loop is inactive (hidden, off-screen or reduced motion), new events are still applied at once with no stepping, so state stays current.\n- The backdrop is not hand-tuned. It is scaled by its measured floorY (998/1200) onto the layout floor (FLOOR_RATIO 0.88 is unchanged).\n- The simulation uses CHAMBER_CLIPS: one-shot timings read from the real atlases.\n\nVisual evidence: headless Chromium (playwright-core 1.33) on the Vite preview (preview/cults/chamber.html), room 1280x720, revision 7e8f4484ac1614faf0314c38c91db1d34accfe7d (the visual code is identical to bb04da1d; 7e8f only fixes a preview lint error).\n- 6 acolytes: im_01m8cqbwa5qjvfxd7d4dsdkgrr\n- 12 acolytes: im_01m8cqbzgfgff0s24ecyzatd3k\n- 24 acolytes: im_01m8cqc3w8dfv63r1f4ygwyp6v\n- reduced motion: im_01m8cqc76mgrtavd2a7tn8c5f7\n- crops at 2x: consoles im_01m8cqcaatx3tt1xxqzazdnfqy, Magos im_01m8cqcdeyxxk9hy23vkqa1wtf\nRead in the page through the DOM after about 9 s of demo feed: at 6, 12 and 24 acolytes, 3 consoles, 3 typing acolytes, the Magos playing order_all, data-animated=true, and no console errors. Clicking an acolyte sprite selected it (the preview state showed 'selected acolyte-3'). Scrolling the room off-screen set data-animated=false; scrolling back set it to true. With reducedMotion:'reduce', data-animated=false and the name plates stayed still across 1.5 s.\nInspected: the backdrop floor matches the prop feet. Door, pad and helm stand on the floor. Three acolyte-sized consoles have typing acolytes at their keyboard decks. The Magos stands untinted on the helm, with the conduit running to the right edge. Name plates are bordered in the member colours, and the viewscreen frames its node.\nFinding at 24 acolytes: wandering acolytes cluster and their name plates overlap (visible in im_01m8cqc3w8dfv63r1f4ygwyp6v). This is a density limit of the simulation and the plate width; no fix in this ticket.\nCommit note: bb04da1d and 7e8f4484 share a subject line. bb04da1d was committed while a preview lint error remained, and 7e8f4484 fixes it.\n\nDiscoveries:\n- title: Acolytes wander onto the helm beside the Magos\n  reason: DM-663 lists the helm top as a motion-engine platform, so wandering acolytes climb onto the Magos's pulpit (Vexa-9 beside the Magos in im_01m8cqbwa5qjvfxd7d4dsdkgrr and im_01m8cqcdeyxxk9hy23vkqa1wtf). The epic places the Magos alone at the helm; DM-663 could drop the helm from the surfaces' tickets, or mark it non-landable.\n  ticket: DM-663\n- title: Name plates overlap at 24 acolytes\n  reason: At 24 acolytes (sprite scale 0.6), wanderers cluster and their name plates overlap. DM-665 or DM-667 could shrink, stagger or hide unselected plates.\n  ticket: DM-665\n"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ck59jjx77tdx60q6z88xaz",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "CultChamber + MagosSprite + chamber.css + chamberArt",
+            "location": "src/renderer/src/cults/chamber/",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "Generalized sprite reader",
+            "location": "src/renderer/src/mascot/sprite.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "Chamber preview",
+            "location": "preview/cults/chamber.html",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-664",
+        "changedFiles": [
+          "preview/cults/chamber.html",
+          "preview/cults/chamber.tsx",
+          "preview/cults/preview.css",
+          "preview/cults/vite.config.ts",
+          "preview/mascot/chamber.tsx",
+          "src/renderer/src/cults/chamber/CultChamber.test.tsx",
+          "src/renderer/src/cults/chamber/CultChamber.tsx",
+          "src/renderer/src/cults/chamber/MagosSprite.tsx",
+          "src/renderer/src/cults/chamber/chamber.css",
+          "src/renderer/src/cults/chamber/chamberArt.ts",
+          "src/renderer/src/cults/chamber/chamberState.test.ts",
+          "src/renderer/src/cults/chamber/layout.test.ts",
+          "src/renderer/src/cults/chamber/layout.ts",
+          "src/renderer/src/mascot/MascotSprite.tsx",
+          "src/renderer/src/mascot/sprite.test.ts",
+          "src/renderer/src/mascot/sprite.ts"
+        ],
+        "commits": [
+          "5542d13490b83efd11b2d2c371fc76d31187126c",
+          "f301783047883e3461107e8413d8f6d612129b99",
+          "bb04da1d0068bdfc6822f5cc012ad3d00a422954",
+          "7e8f4484ac1614faf0314c38c91db1d34accfe7d"
+        ],
+        "summary": "CultChamber renders the chamber from the DM-663 simulation and the DM-661/662 art. Layers, back to front: the backdrop (scaled so its measured floorY 998/1200 lands on the layout floor line, covering the room and bottom-aligned); the viewscreen; props placed by opaqueBounds (door-open/door-closed share the 1024x1536 canvas; the door shows open while a leaving acolyte passes it); a glowing conduit from the helm to the right edge; the untinted Magos (MagosSprite, magos/atlas.json) on helm.standTop; and the acolytes. Each acolyte is a MascotSprite with filter: hue-rotate(var(--member-hue)), a name plate under the feet bordered in the member colour, a selection highlight and data-member-id; a click calls onSelectMember(id). An empty effects layer is left for DM-665. One requestAnimationFrame loop drains the append-only events log through applyChamberEvent and calls stepChamber, with frame deltas clamped to 50 ms. The loop stops while the page is hidden (usePageVisible) or the room is off-screen (IntersectionObserver). Reduced motion renders staticChamber and schedules no frame. A ResizeObserver recomputes chamberLayout. sprite.ts is generalized: frameForMotion and spritePlacement take a SpriteSheet (atlas, images, cellSize, facing), with MASCOT_SHEET as the default, so existing callers are unchanged. The Magos sheet reuses the same reader. salute and type were added to the mascot image map, and MascotSprite accepts action and scale overrides. chamber.css uses scoped cc- classes and theme tokens. preview/cults/chamber.html runs a scripted demo feed with add/remove acolyte, toggle working, order one, order all, report, pause, resume, end, kill and last-minute buttons, plus a 6/12/24 switch.\n\n## layout.ts change (orchestrator decision (b), for the DM-663 comment)\nWith the real props.json, DM-663's layout fitted only one console at any width: door, pad and helm took 70% of the width at a shared prop scale, and the console is about a third of their combined width. Changes, all in src/renderer/src/cults/chamber/layout.ts:\n(1) PropImage gains optional opaqueBounds. Props are placed and spaced by their opaque part, and each placed prop exposes rect (the whole image) and bounds (the opaque part).\n(2) Consoles are scaled on their own: the opaque height equals the acolyte height (80 px), so the keyboard deck sits at chest height. A new consoleScale field is exposed.\n(3) FIXED_PROPS_SHARE changes from 0.7 to 0.55, measured on the opaque widths.\n(4) The helm gets a Magos reserve: half of the 512-cell width × 1.45 × the largest renderScale (1.3, order_all) around his feet, with the helm moved left only if the staff would leave the room. The pad sits left of that reserve. New fields: helm.reserve and magosCell.\n(5) The operator stands right of the console at its keyboard deck, facing left (operatorFacing 'left'), as the console art faces right.\nResult with props.json: 2 consoles at 800 px, 3 at 1280, 4 at 1600, 5 at 1920 and 6 at 2560 wide.\nNew tests on the real props.json: at least 3 consoles at 1280x800 and at least 4 at 1920; never more than 6; no overlaps between consoles, operator spots, door, pad and the Magos reserve, with 6 and 24 acolytes; props placed by opaque bounds. The bounds test in chamberState.test.ts also runs against props.json: acolytes stay in the room at 800/1280/1920 with 6 and 24 acolytes.\nAssertions I updated because they encoded the old geometry, all in layout.test.ts:\n- 'puts the helm flush right…': helm.rect right edge ≈ width became helm.reserve right edge ≈ width, and door.rect.x became door.bounds.x.\n- 'spreads up to six consoles…': operatorFacing 'right' became 'left', and the operator spot moved from left to right of the console. These checks are now in the shared expectSpacedLeftToRight helper.\nEvery other DM-663 test is unchanged and passes, including 'fits six consoles in the widest room' and 'the 7th worker drills'."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T20:06:17.712Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:96c0c3a6778016804a85019fa5830399d9a864b4bd722bebb597d9f76836f301",
+      "ticketId": "tk_01m7h7b8naph0bde2sv3rftyxs",
+      "updatedAt": "2026-11-26T20:07:45.968Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-664-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T20:07:59.445Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8ck59jjx77tdx60q6z88xaz",
+      "id": "at_01m8cqhnpnw8h7vv1sccj0bpsm",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -1811,14 +1995,14 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:96c0c3a6778016804a85019fa5830399d9a864b4bd722bebb597d9f76836f301",
-      "ticketId": "tk_01m7h7b8naph0bde2sv3rftyxs",
-      "updatedAt": "2026-11-26T18:51:46.448Z",
+      "ticketContentHash": "sha256:ecc2c385717b08eaa063589f1ede42f40b461b4c842940f03a33c878a16de1e0",
+      "ticketId": "tk_01m7h7b8nb6yep282nman4twmk",
+      "updatedAt": "2026-11-26T20:08:22.493Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
         "hostId": "omp-macbook-davgor",
-        "label": "DM-664-worker",
+        "label": "DM-665-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
