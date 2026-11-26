@@ -17418,21 +17418,152 @@
       "createdAt": "2026-11-26T02:30:38.159Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On 823b1d3f with a clean tree, in 3 partitions of 180 s each: -t ^claude 43 passed (152 s), -t ^omp 38 passed (134 s; this includes the new OMP follow-up interrupt test), -t '^(?!claude|omp)' 42 passed (93 s), 123/123 in total. Logs: local://dm-820-r3-vitest-sessions-{claude,omp,complement}.txt",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "31/31 on 823b1d3f (local://dm-820-r3-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/promptArbitration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "14/14 on 823b1d3f (local://dm-820-r3-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/pendingPrompts.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "27/27 on 823b1d3f (local://dm-820-r3-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "14/14 on 823b1d3f (local://dm-820-r3-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/agentChatIpc.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all exit 0 on 823b1d3f (local://dm-820-r3-typecheck-lint.txt)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exits 0 on 823b1d3f (local://dm-820-r3-typecheck-lint.txt)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): exit 1 on 823b1d3f (local://dm-820-r3-deadcode.txt). Compared with base 312e3fe3's output (local://dm-820-r2-deadcode-base-312e3fe3.txt), keyed on file and export with line numbers dropped: 274 entries each, NEW empty, DROPPED empty. AttentionEvent is not flagged. Details: local://dm-820-r3-deadcode-comparison.txt. .tsprune-ignore is unchanged.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts, 'claude/omp run-stalled attention' (fake setTimeout and Date; [slow] held silent with FAKE_AGENT_SLOW_MS=60000), passed on 823b1d3f:\n- 'fires one run_stalled after 300 s of busy silence, once per silent span': nothing at 299,999 ms, exactly one {kind:'run_stalled', ref:{folder,id}, silentMs:300000} at 300,000 ms, nothing more after another 600 s and getTimerCount 0. A further line starts a new span, which fires a second time.\n- 'restarts the span at a line 299 s into the silence'.\n- 'ends the span when the turn goes idle, and fires again in a later busy silence'.\n- 'never fires while a prompt waits on the person'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts, for claude and omp, passed on 823b1d3f: 'never fires for a New chat' (orchestrator with no runId), 'never fires for a worker chat', 'leaves no stall timer once the agent exits' (timer count 1, then 0) and 'leaves no stall timer after dispose' (timer count 1, then 0). The timer is unref'd, and resetStall runs in ended() and stopEntry()."
+          }
+        ],
+        "notes": "- Review fixes: P1 (restored OMP turnActive in emit, plus a regression test for a follow-up interrupt) and P2 (AttentionEvent defined only in pendingPrompts.ts; deadcode diff against base 312e3fe3 is empty) are both in 823b1d3f.\n- Type contract: 'takes one AttentionEvent notifier for both the prompt gate and the session manager' uses expectTypeOf. One (event: AttentionEvent) => void handler can be assigned to AgentChatSessionsDeps['onAttention'] and to createPromptArbitration's onAttention. The run_stalled member equals {kind:'run_stalled'; ref: ChatRef; silentMs: number} exactly, so it carries no prompt text.\n- loggedAttention is unchanged (the diff from 312e3fe3 for agentChatWiring.ts and bootstrap.ts is empty).\n- No UI change, so there is no visual evidence.\n- Tested revision: 823b1d3f, a clean tree on top of 312e3fe3. Not integrated; Main owns integration.\n- Usage metrics are left to the orchestrator's session-file read.\n\nDiscoveries:\n- title: ts-prune findings depend on which tsconfig program pulls a module in\n  reason: In attempt 2, a type-only import of ./promptArbitration from agentChatSessions.ts brought promptArbitration into the tsconfig.web.json program, through the renderer integration test. npm run deadcode then flagged 6 live exports and dropped 2. Moving the type to pendingPrompts.ts made the diff empty. The gate's output reflects how the web project's import graph reaches main modules, not whether an export is used, which makes it hard to tell inherited findings from new ones.\n  ticket: DM-820"
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m8av1kaf1evvs5pb7xa7mqec",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Stall span, run_stalled seam and restored OMP turnActive",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "AttentionEvent union (single definition)",
+            "location": "src/main/agentChat/pendingPrompts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Narrowed arbitration onAttention seam",
+            "location": "src/main/agentChat/promptArbitration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake-timer run_stalled tests, shared-handler type test, OMP follow-up interrupt test",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake CLI [slow] delay setting",
+            "location": "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on 823b1d3f",
+            "location": "local://dm-820-r3-vitest-sessions-claude.txt, local://dm-820-r3-vitest-sessions-omp.txt, local://dm-820-r3-vitest-sessions-complement.txt, local://dm-820-r3-vitest-units.txt, local://dm-820-r3-typecheck-lint.txt, local://dm-820-r3-deadcode.txt, local://dm-820-r3-deadcode-comparison.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Base 312e3fe3 deadcode output used for comparison",
+            "location": "local://dm-820-r2-deadcode-base-312e3fe3.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-820-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs"
+        ],
+        "commits": [
+          "a1837a9038951b8e9d0aaaf6945a28b07579796e",
+          "1c1f11ce8b7bf1c2812d7b1a962c0db8c625f1ed",
+          "29951db3c32d5e1d5c351fb54cb623b741715fd2",
+          "823b1d3fb73890a1b4a8d33ea0457b9edd313c6a"
+        ],
+        "summary": "Corrective attempt 3 on 29951db3. It fixes review findings P1 and P2; the stall behaviour accepted in review is unchanged.\n- P1: in emit (agentChatSessions.ts:211), restored `if (safe.status === 'busy' && entry.protocol === 'omp') entry.turnActive = true` right after `entry.status = safe.status`. An OMP turn the agent starts itself (follow_up, compaction_start, auto_retry_start) is active again, so interrupt() writes an abort and guiBusy() refuses a surface switch. New OMP test 'omp treats an agent-started follow-up turn as active: it refuses a surface switch and interrupt writes an abort': it sends [slow], then [hung] queued, which goes out as a follow_up. It waits for the second agent_start, then asserts busy with queued 0 and no prompt pending, that setSurface('terminal') rejects busy, and that the last write after interrupt() is {type:'abort'}.\n- P2: the AttentionEvent union is now defined once in pendingPrompts.ts (it gains a type import of ChatRef). agentChatSessions.ts and promptArbitration.ts import it from ./pendingPrompts, and promptArbitration does not re-export it. The Extract narrowings are kept on both seams, and the shared-handler expectTypeOf test now imports from ./pendingPrompts. The deadcode diff against base 312e3fe3 is empty.\nUnchanged from attempt 2:\n- the STALL_NOTIFY_MS=300_000 stall span;\n- the optional onAttention dependency;\n- the FAKE_AGENT_SLOW_MS setting;\n- the run_stalled fake-timer tests.\nagentChatWiring.ts and bootstrap.ts remain untouched; loggedAttention still logs only kind, folder, chatId and promptId."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T02:43:59.319Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T02:31:22.890Z",
+      "updatedAt": "2026-11-26T02:43:59.319Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
