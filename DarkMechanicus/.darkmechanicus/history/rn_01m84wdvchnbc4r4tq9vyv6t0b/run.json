@@ -18444,8 +18444,15 @@
     },
     {
       "createdAt": "2026-11-26T04:06:45.860Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T05:30:05.407Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM825 verified c2 and c3, the subscription lifecycle (StrictMode safe), folder-spoofing safety, DM-788 consistency, all 6 captures, honest evidence on 645c0f08, and a clean merge-tree onto c3a34df7. The collapsed rail in the captures is a retro item. Rejected only for the worker-thread landing. Keep 645c0f08 as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 c1: when a notification target carries threadId (DM-823 adds it for every worker approval, agentChatWiring.ts:177), notificationNavigate.ts:29 -> shellActions.ts:242-244 -> landingActions.ts:39-40 sends open_agent {chatId, threadId}. EpicAgentPanel.tsx:255-256 then shows the read-only ThreadView, which has no PendingPromptCard; the card lives only in the owning chat's AgentChat (AgentChat.tsx:101). The ticket requires 'the chat that holds the card selected (the orchestrator's chat for worker requests)' and specifies {kind:'epicAgent', epicId, chatId} with no thread, as DM-787 settled. Fix: on epic Agent landings, open the owning chat with threadId null (drop threadId from EpicAgentLanding/openEpicAgent/open_agent mapping). Change the tests to send a target with threadId and assert agentChatId is the owner and agentThreadId is null. Folder-chat openThread is unaffected."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -18629,12 +18636,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T05:21:56.036Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T05:21:56.036Z",
+      "updatedAt": "2026-11-26T05:30:05.407Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18799,7 +18806,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T05:27:22.888Z",
+      "updatedAt": "2026-11-26T05:29:45.438Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18807,6 +18814,35 @@
         "label": "AcolyteDM790",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: give the standalone chat-rail mount a viewport height and recapture, tighten the agent-tool check, and correct the deadcode evidence. Same Opus worker and worktree on d542906f. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T05:30:38.876Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8b5b6ww7a2ryzeg0r5eqmy8",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
+      "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
+      "updatedAt": "2026-11-26T05:31:20.880Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM825",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: epic Agent landings open the owning chat that holds the card, with no thread. Same Opus worker and worktree on 645c0f08. The host exposes no effort selector.",
         "sessionId": null
       }
     }
