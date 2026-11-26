@@ -16935,8 +16935,16 @@
     },
     {
       "createdAt": "2026-11-26T01:33:27.370Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T02:29:51.878Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM820 verified the c1 and c2 stall behaviour and its fake-timer tests, the agreed union design, loggedAttention unchanged, FAKE_AGENT_SLOW_MS opt-in, honest evidence on 29951db3, and a clean merge-tree onto a803ec43. Rejected for the OMP turnActive regression and the deadcode shift. Keep 29951db3 as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P1 agentChatSessions.ts:210-216: the patch deletes the existing line `if (safe.status === 'busy' && entry.protocol === 'omp') entry.turnActive = true` (from 15ea06ce, still on base). For an OMP follow-up turn started by the agent (follow_up after send-while-busy, compaction_start, auto_retry_start), turnActive stays false. As a result interrupt() silently does nothing, and guiBusy() reports false, so setSurface can stop the process mid-turn. Fix: restore the line right after entry.status = safe.status, and add an OMP test that queues [text] behind [slow], waits for the second turn to go busy, calls interrupt() and asserts an abort write.",
+          "P2 agentChatSessions.ts:24: the new type import of ./promptArbitration pulls promptArbitration and its imports into the tsconfig.web.json program (via the renderer agentChatSessions.integration test). That adds 6 deadcode findings for live exports and drops 2. Fix: define the AttentionEvent union once in pendingPrompts.ts, which agentChatSessions and promptArbitration already import from; do not re-export it from promptArbitration. Keep the Extract narrowing and the shared-handler type test. The deadcode diff against base must be empty."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -17069,12 +17077,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T02:07:22.739Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T02:07:22.739Z",
+      "updatedAt": "2026-11-26T02:29:51.878Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17403,6 +17411,35 @@
         "label": "AcolyteDM792",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review. Fixes the prefix-matching bubble assertions and hardens harness cleanup, then does one fresh full build and e2e run. Same Opus worker and worktree on 3850b41d. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T02:30:38.159Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m8av1kaf1evvs5pb7xa7mqec",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
+      "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
+      "updatedAt": "2026-11-26T02:30:38.159Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM820",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after independent review: restore the OMP turnActive line with a follow-up interrupt test, and move AttentionEvent into pendingPrompts.ts so deadcode does not shift. Same Opus worker and worktree on 29951db3. The host exposes no effort selector.",
         "sessionId": null
       }
     }
