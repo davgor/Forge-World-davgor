@@ -415,20 +415,24 @@
       "decidedAt": null,
       "decision": null,
       "evidence": null,
-      "failure": null,
+      "failure": {
+        "details": "Lease expired ~15:01Z although the worker heartbeated at ~14:50Z; heartbeats did not carry leaseSeconds. Work continues on work/DM-623 under a fresh claim; nothing was submitted on this attempt.",
+        "reason": "lease expired",
+        "retryable": true
+      },
       "fencingToken": 1,
       "id": "at_01m8c4qsw7yqqg0aeat5kbwfb4",
       "kind": "work",
       "number": 1,
       "outputs": null,
-      "reconciledAt": null,
+      "reconciledAt": "2026-11-26T15:01:44.168Z",
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
       "state": "lease_expired",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
       "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
-      "updatedAt": "2026-11-26T15:00:10.972Z",
+      "updatedAt": "2026-11-26T15:01:44.168Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -441,23 +445,137 @@
     },
     {
       "createdAt": "2026-11-26T14:52:42.627Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-26T15:03:09.361Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompModels.test.ts lists signed-in anthropic models low→normal→high by label from the recorded fixtures; cheapest = anthropic/claude-haiku-4-5; unsigned providers excluded. Tier from cost.output/pricingStatus only (tierOf)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "parseOmpModels filters with isSafeModelId; test 'never returns an id that fails isSafeModelId' drops &, leading --, quotes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Missing/non-file OMP, signed out, timeout, failing models command, unrecognised output, not connected: each yields options [], a reason and cheapest() null, with no fallback."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "447170abd0eb6e232a559b9fb7d5be76024ffc1c",
+          "verification": "Tested head 8d40354b38947b8f9af4350d8dbd5380bb1fa13e merged --no-ff into sprint/cults-s1 at 447170ab; orchestrator reran in the integration worktree: vitest ompModels.test.ts + agentAuth.test.ts 90/90 passed, npm run typecheck exit 0, oxlint src/main/cults src/main/desktop/agentAuth.ts clean."
+        },
+        "notes": "Accepted. 'unpriced' tier added per the accepted decision record (section 4); unpriced sorts last and is never the cheapest default. getOmpSignIn reuses the agentAuth usage classifier via a private runStatusCommand helper (agentAuth tests unchanged and passing). Catalog wiring into bootstrap is left to the launch/IPC tickets.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 90 tests passed in 534 ms, first run; no reruns",
+            "name": "vitest src/main/cults/ompModels.test.ts src/main/desktop/agentAuth.test.ts @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc clean; the final edit, which only restructured the cache promise inside ompModels.ts, was re-checked with tsc -p tsconfig.node.json, which exited 0",
+            "name": "typecheck (npm run typecheck: node, web, fireguard) @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, no findings",
+            "name": "oxlint src/main/cults src/main/desktop/agentAuth.ts @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. ts-prune lists only \"used in module\" exports for the new files, the same as archetypes.ts",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompModels.test.ts lists signed-in anthropic models low→normal→high by label from the recorded fixtures; cheapest = anthropic/claude-haiku-4-5; unsigned providers excluded. Tier from cost.output/pricingStatus only (tierOf)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "parseOmpModels filters with isSafeModelId; test 'never returns an id that fails isSafeModelId' drops &, leading --, quotes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Missing/non-file OMP, signed out, timeout, failing models command, unrecognised output, not connected: each yields options [], a reason and cheapest() null, with no fallback."
+          }
+        ],
+        "notes": "The ticket body types tier as low|normal|high, but the accepted decision record (docs/design/cults.md section 4) adds \"unpriced\" for pricingStatus !== fixed (apple/on-device). I followed the record: CultModelTier includes unpriced, unpriced models sort last, and cheapest() never picks one. To reuse the usage classifier, agentAuth.ts gained a private runStatusCommand helper (behaviour unchanged, agentAuth tests pass) and an exported getOmpSignIn. No caller in bootstrap.ts yet: the catalog's ompPath and signInChanged hooks are meant for the ticket that wires cults into main."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8c5gc83dtxzmtqb3jsrvc4p",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:70e0d6131e410df152594070937d61bc53c7995ccc3c7ae54166d4ebf3be0b96",
+            "label": "src/main/cults/ompModels.ts",
+            "location": "src/main/cults/ompModels.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:bf09b02ef748a229fa8d432a668d1f7fc3ec8abe9a2af3b506336670f663a5c3",
+            "label": "src/main/cults/ompModels.test.ts",
+            "location": "src/main/cults/ompModels.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:131e4fb91564fc51b3d3ff830fd0f984161db566da3d5b7d42b12a41c7be4e00",
+            "label": "src/main/desktop/agentAuth.ts",
+            "location": "src/main/desktop/agentAuth.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-624",
+        "changedFiles": [
+          "src/main/cults/ompModels.ts",
+          "src/main/cults/ompModels.test.ts",
+          "src/main/desktop/agentAuth.ts"
+        ],
+        "commits": [
+          "8d40354b38947b8f9af4350d8dbd5380bb1fa13e"
+        ],
+        "summary": "DM-624 at 8d40354b38947b8f9af4350d8dbd5380bb1fa13e on work/DM-624 (from sprint/cults-s1 bacec819). src/main/cults/ompModels.ts runs `omp usage --json` and `omp models --json` shell-free via planCliLaunch with a 10 s timeout. It keeps chat models of signed-in providers whose selector passes isSafeModelId and returns CultModelOption {id: selector, provider, label, tier} sorted by tier, then label. The tier comes only from cost.output and pricingStatus (low <=5, high >=25, normal between, unpriced when pricingStatus is not fixed; see docs/design/cults.md section 4). cheapest() returns the first option, or null when the list is empty or the first option is unpriced. createOmpModelCatalog caches the list and reloads it on refresh() or when signInChanged() reports a different state. When OMP is not connected, missing, timed out or signed out, or `omp models` fails, the list is empty and has a reason. agentAuth.ts gains getOmpSignIn, which reuses the existing runner and classifyOmp/interpretStatus and returns only the provider names from reports/accountsWithoutUsage. getAgentAuthStatus behaves the same."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-26T15:01:52.461Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6e94a43af5229cde50378a166562b5cac01d1ce997fac2adec712d2ea796c24d",
       "ticketId": "tk_01m7gp4cenza4c1sqncf40xq15",
-      "updatedAt": "2026-11-26T15:00:10.974Z",
+      "updatedAt": "2026-11-26T15:03:09.361Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -486,7 +604,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
       "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
-      "updatedAt": "2026-11-26T14:56:12.719Z",
+      "updatedAt": "2026-11-26T15:02:48.877Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -494,6 +612,35 @@
         "label": "DM-663-worker-a2",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Attempt 1 lease expired (missed heartbeat, not a capability problem); same worker, model and effort continue the in-progress branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T15:01:47.708Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c610hwkj8nmb0a4n6b24nz",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
+      "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
+      "updatedAt": "2026-11-26T15:02:30.322Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-623-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 lease expired (heartbeat did not extend lease; not a capability problem); same worker, model and effort continue the in-progress branch.",
         "sessionId": null
       }
     }
