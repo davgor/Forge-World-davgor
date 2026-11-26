@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-740 attempt 1 (AcolyteDM740) state at 10:17Z. Landing branch sprint/agent-gui-s1-landing, head a7c3d998, clean tree.\n\nCommits:\n- 2269ba85: merge main v0.86.0 (-X renormalize, v0.83 base, SKILLS_VERSION 1.17.0)\n- 24f9b1dd: renormalize line endings, 348 paths\n- 05db849b: deadcode cause fix, tests moved to src/integration-ui with a 4th tsc project, 5 dead exports unexported, .tsprune-ignore unchanged\n- 4b2874a3: e2e wrapper disables CalculateNativeWinOcclusion, the root cause of the late grow-resize\n- f12a42c4: lint, merge-combined describe\n- 91fecd3f: terminal attach snapshot made atomic again (regression from 3cb2d5d0)\n- a7c3d998: real tests for OMP framing, prompts, plannerStart and chatSurfaceStart\n\nFirst DoD failures, all kept:\n- 4b2874a3: lint\n- f12a42c4: test. installer-nsh had no provisioned NSIS (environment setup); terminalSessions.screen x2 is product, now fixed.\n- 91fecd3f: coverage, branches 94.9% < 95%\n- a7c3d998: coverage. arbiterRunner.test 'kills the real child tree on cancellation' leaked its temp dir in afterEach. The same test passed in npm test on the same SHA, so this is a nondeterministic failure and still undiagnosed.\nOn a7c3d998, lint, typecheck, test, deadcode and build pass.\n\nNot done:\n- Fix the arbiterRunner flake. Suspected cause: Windows rm of the temp dir races the killed descendant's cwd handle, or rm exceeds its 500 ms bound under load. Not reproduced in isolation (10/10 clean).\n- Full DoD on one green SHA.\n- Step 6 capture and e2e.",
+  "createdAt": "2026-11-26T10:03:43.501Z",
+  "epicId": "ep_01m7wwrct94nzbeskqarzqevc9",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m8bmz7gd58xe33jf2ra2xtfh",
+  "ticketId": "tk_01m7wwrct91z4f6jx0hg1tj031"
+}
