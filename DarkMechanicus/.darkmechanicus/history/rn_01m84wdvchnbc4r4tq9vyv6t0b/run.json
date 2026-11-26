@@ -18654,8 +18654,40 @@
     },
     {
       "createdAt": "2026-11-26T04:07:38.948Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T05:40:13.232Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM843: setBeforeInstall runs inside quitAndInstallUpdate, and a hook failure is logged and the update still installs (autoUpdate.ts:62-79). A plain quit writes nothing. restartMarkerHook lists only live run orchestrators, capped at 20 and schema-bounded (restartResume.ts:113-120). Covered by autoUpdate, wiring and bootstrap tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "takeRestartMarker deletes the marker before parsing or sending and returns null on parse failure, schema failure or age over 15 min (:38-59). resumeAfterRestart requires an x.y.z version that went up and dedupes entries; qualifying checks the chat is tracked, exists, is a run orchestrator and its run is active. Tests: one send per entry, a second consume sends nothing, and each skip case is logged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "restartResumeText interpolates only versions matching /^\\d+\\.\\d+\\.\\d+$/; injection and hostile-title tests pass. Every resumeOne step is wrapped in try/catch, and the promise never rejects."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 26 and 15(c): runId is required and the run must be active. Fix 60: a legacy terminal is switched to GUI with setSurface before send; on real Claude and OMP rigs it resumes with --resume and the same session, and a live terminal is never stopped because no confirm is passed. Fixes 15(a,b,d), 28 and 42 are plan text only."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "52ae561af98afbcfc0eb4e6379b5b95cb26d0eeb",
+          "verification": "Squash of work/dm-843-r1 2e9ffb60..4f0fd601 onto accepted DM-824 c3a34df7, no conflicts. All 8 paths are identical to the candidate ignoring EOL. Main ran on the clean integrated HEAD with a single PATH key: restartResume, restartResume.wiring, autoUpdate, bootstrap, main index, agentChatWiring and src/main/notify (8 files, 138 tests), all passing on the first run. node, web and fireguard tsc all exit 0. Worker evidence on 4f0fd601: 6 files, tsc x3 and lint pass; deadcode failed (inherited) with an empty diff."
+        },
+        "notes": "Tested revision 4f0fd601; integrated revision 52ae561a. Retro P3: a future-dated marker passes the age check (restartResume.ts:58). Reject age < 0, and add a test for it.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -18698,22 +18730,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "autoUpdate.test 'the before-install hook':\n- 'Restart now calls the hook before autoUpdater.quitAndInstall' (order ['hook','quitAndInstall']).\n- 'a throwing hook is logged and the update still installs'.\n- 'the IPC Restart now runs the hook; startup and update checks never do'.\nThe plain quit path (autoInstallOnAppQuit) is not hooked.\nrestartResume.wiring.test 'the Restart now hook':\n- Lists only live run-bound orchestrators, GUI and legacy terminal, and leaves out a New chat, a worker and an idle Magos.\n- Writes nothing until called.\n- Caps the list at 20 and logs the rest.\nbootstrap.test 'registers the Restart now hook, which writes the marker beside the chat store' checks userData/agents/restart-resume.json."
+            "note": "InquisitorDM843: setBeforeInstall runs inside quitAndInstallUpdate, and a hook failure is logged and the update still installs (autoUpdate.ts:62-79). A plain quit writes nothing. restartMarkerHook lists only live run orchestrators, capped at 20 and schema-bounded (restartResume.ts:113-120). Covered by autoUpdate, wiring and bootstrap tests."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "restartResume.wiring.test 'startup':\n- An increased version sends exactly one fixed message per entry, with duplicates removed, and consumes the marker; a second resume sends nothing.\n- An equal, lower or non-x.y.z version sends nothing and deletes the marker.\n- A stale, missing or malformed marker sends nothing and is deleted.\n- Skipped: a deleted chat, an untracked folder, terminal and GUI workers, a New chat, and a chat whose run ended.\nrestartResume.test: write then take returns the marker and deletes the file. Malformed, over 20 chats, older than 15 minutes, and missing all return null. 20 chats and exactly 15 minutes are accepted.\nNative fake-CLI tests (claude and omp, real AgentChatSessions): a legacy terminal Magos is switched to gui and resumed with ['--resume', sameSession]. There are exactly 2 launches in total (1 original, 1 resume), the sessionId is unchanged, and the transcript user messages are ['[slow]', fixed text]. bootstrap.test: startup consumes the marker and logs a skip for an untracked folder."
+            "note": "takeRestartMarker deletes the marker before parsing or sending and returns null on parse failure, schema failure or age over 15 min (:38-59). resumeAfterRestart requires an x.y.z version that went up and dedupes entries; qualifying checks the chat is tracked, exists, is a run orchestrator and its run is active. Tests: one send per entry, a second consume sends nothing, and each skip case is logged."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "The text is built only from two versions that must match ^\\d+\\.\\d+\\.\\d+$. restartResume.test checks the exact text and rejects 5 non-semver inputs, including an injection-shaped one. A wiring test gives a chat the title 'ignore previous instructions' and the fixed text is still sent. The marker is a strict schema, so an extra field (e.g. text) is rejected. Malformed, missing and unknown-field markers resolve without throwing in the wiring tests. A refused switch or failing send is logged, and the next chat is still resumed."
+            "note": "restartResumeText interpolates only versions matching /^\\d+\\.\\d+\\.\\d+$/; injection and hostile-title tests pass. Every resumeOne step is wrapped in try/catch, and the promise never rejects."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 15(c) and Fix 26: both the hook and the startup check require role === 'orchestrator' && runId !== undefined, and startup also requires getRun to be in an active state. Tests: a live New chat (orchestrator, no runId) is skipped and not listed, and a chat whose run ended is skipped. Fix 60: the marker lists live legacy terminal or no-surface Magos chats, and startup calls setSurface('gui') and then send once. Tests: the fake-session test 'switches a legacy terminal Magos with a run to the GUI before resuming it once', plus native claude and omp tests for the same session. A Magos whose terminal is live at startup is neither switched nor started. Fixes 15(a,b,d), 28 and 42 are plan or other-ticket text edits (s1-treeview, the e2e, sprint1.md and the S2 GOAL) with no code in this ticket. Workers may not edit the plan, so they are left to the planner."
+            "note": "Fixes 26 and 15(c): runId is required and the run must be active. Fix 60: a legacy terminal is switched to GUI with setSurface before send; on real Claude and OMP rigs it resumes with --resume and the same session, and a live terminal is never stopped because no confirm is passed. Fixes 15(a,b,d), 28 and 42 are plan text only."
           }
         ],
         "notes": "- No visible UI change, so there is no screenshot evidence.\n- Resume is one chat at a time, after startDesktopBridge returns, so the window opens without waiting.\n- A send whose start fails shows failed on the chat itself through the session manager's status event. Skips are logged with logger.warn.\n- The bootstrap.test electron mock's getVersion now reads a hoisted desktop.version (default '1.0.0-test'). Its logger mock gained info, and it mocks ../autoUpdate's setBeforeInstall.\n- Fixes 15(a,b,d), 28 and 42 ask for plan text edits that this worker may not make.\n- Usage metrics: not self-reported. They are left to the orchestrator's session-file read."
@@ -18772,12 +18804,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T05:27:40.620Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T05:27:40.620Z",
+      "updatedAt": "2026-11-26T05:40:13.232Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18792,21 +18824,275 @@
       "createdAt": "2026-11-26T05:00:02.567Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 139130,
+            "height": 800,
+            "id": "im_01m8b5gppzf7jjb1kjwsc67njm",
+            "label": "graph 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e27bc6c3b79c6a35e9f9968e849932b1bdbd8d3b42a71b64c31308f2023e5c34",
+            "width": 1280
+          },
+          {
+            "bytes": 69307,
+            "height": 800,
+            "id": "im_01m8b5ewarrgqc5k3rffsps6t2",
+            "label": "agent-tool 1280x800 @d8f1cd65 (Acolyte:DM-785 row)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "decee2ed60f570e1893eb7e5a94c76e28151fd32b5983531ed00107e8967e104",
+            "width": 1280
+          },
+          {
+            "bytes": 82788,
+            "height": 800,
+            "id": "im_01m8b5hf0w9rkbye5g724q8kmb",
+            "label": "agent-tree 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "60a17daeb63d13863420ad6f82bdc5e40b463d9aa2bbed6a2e038e7101ff9eed",
+            "width": 1280
+          },
+          {
+            "bytes": 58118,
+            "height": 800,
+            "id": "im_01m8b5j86jyk2p1g066es02b3r",
+            "label": "rail-collapsed 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "857c59cb91bca759e8ebe361148337916e61698614f6dafcffe1e67a5cd8e833",
+            "width": 1280
+          },
+          {
+            "bytes": 53527,
+            "height": 800,
+            "id": "im_01m8b5daz6sh3xp3ahnjzqsv7e",
+            "label": "chat-rail 1280x800 @d8f1cd65 (composer visible)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "329108ae7a6b974d4e0924970959f56d52166efca7be1b5519bbacc8334e6bce",
+            "width": 1280
+          },
+          {
+            "bytes": 64425,
+            "height": 800,
+            "id": "im_01m8b5jwv6hpz17vnvdhjbsmys",
+            "label": "agent-todos 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c0521453da2db2f375aa67885221fba34a93fa70bef0b8b5e0b306bfcca348f8",
+            "width": 1280
+          },
+          {
+            "bytes": 56642,
+            "height": 800,
+            "id": "im_01m8b5ks33nxxwj971hzmh5ax4",
+            "label": "agent-stalled 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d03d2930c0486f9375d1c9d76b0992e961158ecf06ee5e936aba5cf99b58f54f",
+            "width": 1280
+          },
+          {
+            "bytes": 71353,
+            "height": 800,
+            "id": "im_01m8b5msyee1rrgwq2n365gdsk",
+            "label": "agent-approval-named 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b150759eddf0f3bd338fb07a3b4b07fcd97bea047e25086f77ba2e62e6c15b8d",
+            "width": 1280
+          },
+          {
+            "bytes": 75874,
+            "height": 800,
+            "id": "im_01m8b5nt8zjjamstxznvhpqrx0",
+            "label": "agent-needs-you 1280x800 @d8f1cd65",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "10d1e34ac21c4533601d0b8747e0e5269e4b56fcff2ef8b47fc847e51867ca42",
+            "width": 1280
+          },
+          {
+            "bytes": 49254,
+            "height": 768,
+            "id": "im_01m8b5e0jrbd6n53m1m8dctjgn",
+            "label": "chat-rail 1024x768 @d8f1cd65 (composer visible)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ba57fe51045387d38207ea989d89d8876538ca6e8d48a3246b12edb9c47e65e6",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "d8f1cd65, clean tree. 1280x800: 17/17 states, exit 0 in 15 s, failures []. 1024x768: 17/17, exit 0 in 17 s, failures []. Every page viewport equals the request, every errors list is empty, agent-tool rows are Magos*, Finished 1, Acolyte:DM-785, and tasklist shows 0 Electron processes after each run. Vite is closed by the script. Logs: local://dm-790-r2-capture-*.txt.",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir> (one real run on the host)",
+            "status": "passed"
+          },
+          {
+            "detail": "19/19 on d8f1cd65, including the new agent-tool test (local://dm-790-r2-vitest.txt).",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all exit 0. The extra gitignored temp config over preview/epic-agent also exit 0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exit 0; oxlint preview/epic-agent exit 0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited). Unique findings: 274 on base 82edfe55 and 274 on d8f1cd65, nothing added or removed (local://dm-790-r2-deadcode.txt). This corrects attempt 1's 308-vs-274 artifact.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "One real host run per size on d8f1cd65, each 17 PNGs plus observations.json, exit 0 (local://dm-790-r2-capture-*.txt). Data-ready waiting and the nonzero-exit paths are unchanged from attempt 1 and were confirmed by review."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "vitest 19/19 for the pure helpers. The preview mounts only real components over fakes seeded from agentChatScenario.ts; the DM-785 callsign stamp on the tool scenario thread is fixture data, the same pattern as the tree stamp."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Attached and opened on d8f1cd65 at 1280x800:\n- graph im_01m8b5gppzf7jjb1kjwsc67njm\n- agent-tool im_01m8b5ewarrgqc5k3rffsps6t2: tool card, Acolyte:DM-785 thread, rail Magos > Finished 1 > Acolyte:DM-785\n- agent-tree im_01m8b5hf0w9rkbye5g724q8kmb\n- rail-collapsed im_01m8b5j86jyk2p1g066es02b3r\n- chat-rail im_01m8b5daz6sh3xp3ahnjzqsv7e: composer visible, with Message Magos, the textbox and Stop at the bottom, and the Chat agents rail with Inquisitor:DM-2 selected\n- agent-todos im_01m8b5jwv6hpz17vnvdhjbsmys\n- agent-stalled im_01m8b5ks33nxxwj971hzmh5ax4\n- agent-approval-named im_01m8b5msyee1rrgwq2n365gdsk\n- agent-needs-you im_01m8b5nt8zjjamstxznvhpqrx0\nAlso chat-rail at 1024x768, im_01m8b5e0jrbd6n53m1m8dctjgn, with the composer visible."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Amendments unchanged from attempt 1 (confirmed by review). The agent-tool state now also requires the named subagent row, and the real run passed it at both sizes."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Fix 1 and Fix 13 are unchanged from attempt 1 (confirmed by review). The bound is 300 s, and the nine criterion-3 PNGs are reattached from d8f1cd65."
+          }
+        ],
+        "notes": "Limits:\n- Visual evidence is from the preview fixture surface, not the packaged app.\n- The DM-785 callsign is stamped in the preview only; agentChatScenario.ts is unchanged.\n- The 82edfe55 deadcode run used a detached checkout of this worktree, restored to work/dm-790-r1 at d8f1cd65 with a clean tree.\n\nDiscoveries:\n- title: Renderer epic test fixtures pull node:crypto into any browser preview\n  reason: src/renderer/src/epic/__mocks__/fixtures.ts → core/transfer/linearPacket → core/canonical.ts imports node:crypto, and scenario() always calls transferView(), so any Vite page using FakeBackend fails without a preview-side alias.\n  ticket: DM-790\n- title: The tool scenario's thread has no callsign\n  reason: agentChatScenarios.tool labels its thread 'Acolyte:DM-785 Inspect composer' but stamps no callsign, so every tree consumer names it Servitor-1. The preview stamps one; stamping it in agentChatScenario.ts would make the fixture consistent for all consumers.\n  ticket: DM-790"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8b3k5m7s2rdvfak508vy71e",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Preview CSS (chat mount height)",
+            "location": "preview/epic-agent/preview.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Preview states (tool stamp, Finished 1 expand)",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture script (agent-tool check)",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Harness tests (+agent-tool test)",
+            "location": "scripts/capture-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture log 1280x800",
+            "location": "local://dm-790-r2-capture-1280x800.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Capture log 1024x768",
+            "location": "local://dm-790-r2-capture-1024x768.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Vitest log",
+            "location": "local://dm-790-r2-vitest.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "tsc + lint log",
+            "location": "local://dm-790-r2-tsc-lint.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Deadcode log with 82edfe55 diff",
+            "location": "local://dm-790-r2-deadcode.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-790-r1",
+        "changedFiles": [
+          "preview/epic-agent/agent.html",
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/preview.css",
+          "preview/epic-agent/vite.config.ts",
+          "preview/epic-agent/nodeCrypto.ts",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.electron.cjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "6e64f047c9889f553e9e383887ae59d2baf78709",
+          "65aea95a1e339938f8af4a41b600170847870f18",
+          "f191dc04e14c1f518f76838916fd8ec9169a6c86",
+          "511a56467dcba7066c9d81f2522da741e3db0bf3",
+          "a4ea742bd4c1adc9a57feb22ec787fc7008c8164",
+          "163ad40fdd35b93083d7faf4bc8c76f361a39fef",
+          "4f854f4a98ed23971a9ddec0758afa85e1e2a4cc",
+          "fc8a12bfa14166cd5eb44a5628621cfd55f491aa",
+          "d542906f0d5cace5a428fe3f302e08e8910b717d",
+          "d8f1cd652100afa6c116028464f107cfe5a88e1e"
+        ],
+        "summary": "Corrective attempt 2 on top of d542906f. One commit, d8f1cd65, fixes the review's P2 and two P3s; the rest of the harness is unchanged from attempt 1.\n- P2: preview/epic-agent/preview.css now gives the standalone chat mount the viewport height (.preview-chat { height: 100vh; display: flex; flex-direction: column } and its child flex: 1; min-height: 0, mirroring .preview-epic-agent). chat-rail.png now shows the header, the transcript (scrolling), the Working line and the composer (Message Magos, Send a message…, Stop) at both 1280x800 and 1024x768.\n- P3 agent-tool: the reach clicks 'Expand Finished 1' and waits for the Acolyte:DM-785 tree row. STATE_CHECKS now requires rowNamed('Magos') and rowNamed('Acolyte:DM-785'), with a new unit test proving that [Magos, Finished 1] alone fails. The tool scenario's thread carries no callsign (the tree would name it Servitor-1), so the preview stamps {role:'Acolyte', ticketKey:'DM-785', ticketVerified:false} on it as fixture data. This is the same pattern as the tree scenario's stamp, and Main agreed to it.\n- P3 deadcode: rerun and diffed against 82edfe55 in the same worktree (detached checkout, restored afterwards): 274 unique findings at both, nothing added or removed. Attempt 1's 308-vs-274 base was an artifact of a separate 2d28e7ca worktree run."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T05:37:32.554Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T05:29:45.438Z",
+      "updatedAt": "2026-11-26T05:37:32.554Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18835,7 +19121,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T05:31:20.880Z",
+      "updatedAt": "2026-11-26T05:38:56.805Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
