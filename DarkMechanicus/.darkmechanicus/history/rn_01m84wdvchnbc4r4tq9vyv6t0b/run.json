@@ -16937,21 +16937,144 @@
       "createdAt": "2026-11-26T01:33:27.370Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On 29951db3 with a clean tree, in 3 partitions of 180 s each: -t ^claude 43 passed (154 s), -t ^omp 37 passed (130 s), -t '^(?!claude|omp)' 42 passed (93 s), 122/122 in total. Logs: local://dm-820-r2-vitest-sessions-{claude,omp,complement}.txt",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "31/31 on 29951db3 (local://dm-820-r2-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/promptArbitration.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "27/27 on 29951db3 (local://dm-820-r2-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "14/14 on 29951db3. It imports the sessions type. (local://dm-820-r2-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/agentChatIpc.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "110/110 on 29951db3, covering the fake CLI change. (local://dm-820-r2-vitest-units.txt)",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all exit 0 on 29951db3 (local://dm-820-r2-typecheck-lint.txt)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exits 0 on 29951db3. The first run, on 1c1f11ce, failed: watchStall complexity 11 > 10, and a run-stalled describe of 96 lines > 50. The log is kept at local://dm-820-r2-lint-first-failure.txt. Both were fixed in 29951db3 (stallDue split out, a stall-cases table) and every test was rerun on the new SHA.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): exit 1. AttentionEvent, the new DM-820 export, is not flagged. Compared with base 312e3fe3 run on this host (local://dm-820-r2-deadcode-base-312e3fe3.txt), 6 entries are new and 2 dropped. New: promptArbitration createPromptArbitration, logger resolveLogFilePath and setupGlobalErrorLogging, arbiterPrompt extractStandards, arbitrationRules ArbitrationInput and registerNeverArbitrate. Dropped: pendingPrompts ArbiterOutcome, terminalEnv arbiterEnv. Every new entry is a live export with importers (agentChatWiring.ts:21, index.ts:10, arbiterContext.ts:10, among others), so ts-prune is reporting false positives. A bisect shows the shift follows agentChatSessions.ts's new type-only import of ./promptArbitration. Compared with local://dm-812-r2-deadcode.txt, the 4 extra notifications.ts entries were already in the DM-819 and DM-821 logs. Details: local://dm-820-r2-deadcode-comparison.txt. .tsprune-ignore is unchanged.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts, 'claude/omp run-stalled attention' (fake setTimeout and Date; the [slow] turn is held silent with FAKE_AGENT_SLOW_MS=60000), passed on 29951db3:\n- 'fires one run_stalled after 300 s of busy silence, once per silent span': nothing at 299,999 ms, exactly one {kind:'run_stalled', ref:{folder,id}, silentMs:300000} at 300,000 ms, nothing more after another 600 s and getTimerCount 0. A further line starts a new span, which fires a second time.\n- 'restarts the span at a line 299 s into the silence': no call by 598 s, one call at 599 s.\n- 'ends the span when the turn goes idle, and fires again in a later busy silence'.\n- 'never fires while a prompt waits on the person' ([approval]: busy, pending, getTimerCount 0, no call after 600 s)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts, for claude and omp, passed on 29951db3:\n- 'never fires for a New chat' (orchestrator with no runId) and 'never fires for a worker chat': busy and silent, getTimerCount 0, no call after 600 s.\n- 'leaves no stall timer once the agent exits': 1 timer before the child stops, 0 after, no call later.\n- 'leaves no stall timer after dispose': 1 timer, then 0 after sessions.dispose(), no call later.\nThe timer is unref'd (agentChatSessions.ts watchStall), and resetStall runs in ended() and stopEntry()."
+          }
+        ],
+        "notes": "- Type contract: the test 'takes one AttentionEvent notifier for both the prompt gate and the session manager' uses expectTypeOf. One (event: AttentionEvent) => void handler can be assigned to both AgentChatSessionsDeps['onAttention'] and createPromptArbitration's onAttention. The run_stalled member equals {kind:'run_stalled'; ref: ChatRef; silentMs: number} exactly, so it carries no prompt, title or transcript text.\n- loggedAttention (agentChatWiring.ts, untouched; the diff from 312e3fe3 to HEAD for agentChatWiring.ts and bootstrap.ts is empty) still logs only {kind, folder: ref.folder, chatId: ref.id, promptId: prompt.id}. It stays typed to the arbitration seam's prompt member.\n- No UI change, so there is no visual evidence.\n- Tested revision: 29951db3, a clean tree on top of 312e3fe3. Not integrated; Main owns integration.\n- Usage metrics are not self-reported; I left them to the orchestrator's session-file read.\n\nDiscoveries:\n- title: ts-prune reports live exports as dead when a type-only import is added\n  reason: Adding `import type { AttentionEvent } from './promptArbitration'` to agentChatSessions.ts makes npm run deadcode newly flag 6 live exports: createPromptArbitration, setupGlobalErrorLogging, resolveLogFilePath, extractStandards, registerNeverArbitrate and ArbitrationInput. All have real importers. It also unflags 2 others. A bisect against base 312e3fe3 confirms the cause (local://dm-820-r2-deadcode-comparison.txt). The gate's findings depend on import shape, not on whether an export is used, which makes inherited-versus-new deadcode triage unreliable.\n  ticket: DM-820\n- title: The first DM-820 attempt lost its lease to a missed heartbeat\n  reason: Attempt at_01m8akvg0gybeqcw9pv12f6j0k went about 15 minutes without a heartbeat while reading code and expired with work uncommitted. The work was recovered from local://dm-820-r1-wip.patch in attempt 2. Workers need a clock-driven heartbeat habit; revision 6 requires one at least every 4 minutes.\n  ticket: DM-820"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8aqrwyayv326n4defgnsb9c",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Stall span and run_stalled seam",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "AttentionEvent union",
+            "location": "src/main/agentChat/promptArbitration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake-timer run_stalled tests and the AttentionEvent type test",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake CLI [slow] delay setting",
+            "location": "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on 29951db3",
+            "location": "local://dm-820-r2-vitest-sessions-claude.txt, local://dm-820-r2-vitest-sessions-omp.txt, local://dm-820-r2-vitest-sessions-complement.txt, local://dm-820-r2-vitest-units.txt, local://dm-820-r2-typecheck-lint.txt, local://dm-820-r2-deadcode.txt, local://dm-820-r2-deadcode-comparison.txt, local://dm-820-r2-deadcode-base-312e3fe3.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First lint failure (kept) on 1c1f11ce",
+            "location": "local://dm-820-r2-lint-first-failure.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-820-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs"
+        ],
+        "commits": [
+          "a1837a9038951b8e9d0aaaf6945a28b07579796e",
+          "1c1f11ce8b7bf1c2812d7b1a962c0db8c625f1ed",
+          "29951db3c32d5e1d5c351fb54cb623b741715fd2"
+        ],
+        "summary": "A busy run Magos chat (role orchestrator with a runId) that has had no stdout line and no pending prompt for STALL_NOTIFY_MS = 300_000 now raises deps.onAttention({kind:'run_stalled', ref, silentMs}) once per silent span. Changes:\n- promptArbitration.ts: exports the AttentionEvent union {kind:'approval_needed'|'question'; ref; prompt} | {kind:'run_stalled'; ref; silentMs} and narrows the arbitration onAttention seam with Extract<AttentionEvent, {prompt}>. This edit was approved by Main.\n- agentChatSessions.ts: new optional onAttention?(Extract<AttentionEvent, {kind:'run_stalled'}>). Each chat entry holds one unref'd stallTimer and a stallReported flag. stallDue checks role orchestrator, runId set, status busy, no pending prompt, not cancelled or ending. watchStall runs after every status emit, after each stdout line and from PendingPrompts.changed. resetStall runs on every line, on exit (ended) and on stop/dispose (stopEntry). The timer clears itself when it fires; a notifier error is swallowed.\n- fakeAgentCli.mjs: new FAKE_AGENT_SLOW_MS setting for the [slow] scenario's pause between lines (default 200 ms, unchanged), so a test can hold a turn silent under fake time.\nNot changed: the renderer, IPC, ArbiterWiring, loggedAttention and bootstrap. Plugging the notifier in is s1-notifyboot's job. Rebased onto sprint HEAD 312e3fe3 (DM-821) with no conflicts. This is attempt 2; attempt 1's lease expired after a missed heartbeat."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T02:07:22.739Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T01:48:11.548Z",
+      "updatedAt": "2026-11-26T02:07:22.739Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16980,7 +17103,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-26T01:48:28.364Z",
+      "updatedAt": "2026-11-26T02:07:22.721Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
