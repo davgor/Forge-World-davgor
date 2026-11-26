@@ -19494,21 +19494,137 @@
       "createdAt": "2026-11-26T05:46:13.634Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 125296,
+            "height": 1152,
+            "id": "im_01m8b9dm1050wa49v1jhd9qg29",
+            "label": "DM-844 e2e-restart-resume.png: Agent tab shows resumed restart message and reply (2d992c02)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d4d80704d7d59b5a5558557dfbc625bf7b8aab6c567fa9fbd5f79b77b46dede5",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "35 passed, 1 skipped (inherited platform skip), on 2d992c02 with a clean tree. local://dm-844-r1-vitest.txt",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "27 and 17 passed, on 2d992c02. local://dm-844-r1-vitest.txt",
+            "name": "npx vitest run src/main/agentChat/restartResume.test.ts src/main/agentChat/restartResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit passed for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json, each exit 0. local://dm-844-r1-tsc.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 2d992c02. local://dm-844-r1-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): 272 findings on 2d992c02, the same 272 as base bf8d03fa (run in a temporary base worktree). 0 added, 0 removed. local://dm-844-r1-deadcode.txt, local://dm-844-r1-deadcode-base.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "electron-vite build exit 0 on 2d992c02 with a clean tree. local://dm-844-r1-build.txt",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "Single evidence run on 2d992c02 with a clean tree, after the build: ok:true, exit 0, every phase under its 10 s deadline, no retries, isolated state removed, 0 Electron processes afterwards. Earlier dev runs on uncommitted code failed twice (wide-window resize; Electron version) and were fixed at the cause. local://dm-844-r1-e2e.txt",
+            "name": "node scripts/e2e-agent-chat.mjs --out <dir> --steps restart-resume",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite / coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "In verdict.json, phase 'restart-resume resumed' shows a launch in mode claude (-p --input-format stream-json ...) with argv ending in --resume 0d5c8e2a-7f41-4b6e-9a3d-5e8f1c2b4a60, exactly one launch for U, and turn {ok:true, messages:1, reply:'Hello world'} for text '[App restarted after an update from v0.0.1 to v0.83.0: resume your run from get_run]', read through the chat store. markerRemoved is true. This was after npm run build on 2d992c02, with zero retries."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "In verdict.json, phase 'restart-resume equal version' (marker fromVersion 0.83.0, runtime 0.83.0) shows launches still 1 after a 5000 ms wait, the marker consumed and the transcript still holding exactly one restart message. 'restart-resume plain quit' shows markerWritten false. The PNG is attachment im_01m8b9dm1050wa49v1jhd9qg29, which I opened: the Agent tab shows Magos with YOU '[App restarted after an update from v0.0.1 to v0.83.0: resume your run from get_run]', ASSISTANT 'Hello world', header v0.83.0, run RUNNING. verdict.json can't be an image attachment (PNG/JPEG only), so it is listed under artifacts with its sha256 and copied to local://dm-844-r1-verdict.json."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 9 (code) is implemented: the chat is seeded through createChatStore({root:<userData>/agents/chats}).createChat(...) for the tracked folder's realpath, using an esbuild-bundled seeder as in first-prompt-smoke.mjs, and the transcript is read back through the same store (restartSeed and restartTranscript). Its test is the 'restart-resume seeding' describe block in scripts/e2e-agent-chat.test.mjs, which restates restartMarkerSchema rules (strict keys, x.y.z, ISO datetime, at most 20 non-empty chats) and checks the store's NewChat shape. Fix 42 is plan scope (sprint1.md and S2 GOAL text; no such file in the repo, and workers may not edit the plan). With Main's agreement it is reported here for Main to carry into the plan. Required S2 GOAL replacement, exactly: replace \"An update restart brings the Magos's GUI chat back on its own.\" with \"The restart resume shipped in Sprint 1 (s1-resume) is re-verified by s2-deliverycheck.\" As written, its sprint1.md replacements (s1-resumee2e→s1-resumee2e, s1-resume→s1-resume) are no-ops."
+          }
+        ],
+        "notes": "The app version is set by the harness wrapper (app.setVersion from package.json), because an unpackaged Electron entry reports Electron's own version. The runtime/header version observed is 0.83.0. This is a fixture of the isolated source build, not proof of any installed version. No real CLIs, credentials, installer or live-host restart were used: the update restart is simulated by writing the marker before launch, the same path Restart now's setBeforeInstall hook writes. record_attempt_metrics was not sent: Main reads host session files for this run.\n\nDiscoveries:\n- title: Make the e2e epic-agent step's wide window fit scaled displays\n  reason: On this host (1707x1019 logical work area, 150% scaling) resizeWindow to 1440x900 never reaches the size, so the existing `--steps ready,epic-agent,quit` fails at its deadline (dev run on b4786dfb, lastProbe view 1024x768). DM-790 used offscreen windows at forced scale 1 for this reason.\n  ticket: DM-844\n- title: Run the full e2e harness at the package version\n  reason: Before this ticket the wrapper did not set the app version, so app.getVersion() in the built-app e2e reported Electron's 42.11.18 (see the header in the dev failure capture). This is fixed in the shared wrapper; any earlier e2e evidence that read the version saw Electron's.\n  ticket: DM-844"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8b67qr27ypknc3kby544h45",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Restart-resume harness step",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Seeding helper and wrapper tests",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:b4ece5491f5c887f1321d74876c1c44bd371b2ccd2a8be0f788b54e40b05cdd1",
+            "label": "verdict.json from the evidence run on 2d992c02 (copy at local://dm-844-r1-verdict.json)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm844/evidence/verdict.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": "sha256:d4d80704d7d59b5a5558557dfbc625bf7b8aab6c567fa9fbd5f79b77b46dede5",
+            "label": "e2e-restart-resume.png (attachment im_01m8b9dm1050wa49v1jhd9qg29)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm844/evidence/e2e-restart-resume.png",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Check logs (HEAD and status header in each)",
+            "location": "local://dm-844-r1-build.txt, local://dm-844-r1-e2e.txt, local://dm-844-r1-vitest.txt, local://dm-844-r1-tsc.txt, local://dm-844-r1-lint.txt, local://dm-844-r1-deadcode.txt, local://dm-844-r1-deadcode-base.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-844-r1",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "b4786dfb140ab111f7842d3285da740f753f6377",
+          "2d992c027aa24c237410267c4979ec7528e9933b"
+        ],
+        "summary": "Added step `restart-resume` to scripts/e2e-agent-chat.mjs. It runs as 7 phases, each under the harness's 10 s deadline with no retries: (1) seed, (2) launch, (3) resumed, (4) shown, (5) plain quit, (6) equal-version launch, (7) equal version.\n\nSeed: with the app stopped, an esbuild-bundled seeder (same pattern as first-prompt-smoke) starts a real run of the seeded epic. It creates the Magos through createChatStore({root:<userData>/agents/chats}).createChat (role orchestrator, surface gui, agent claude, epicId, runId) at the folder's realpath, then sets sessionId U with updateChat. The harness reads the chat back through the same store and checks it. It then writes the fake's Claude session file at <CLAUDE_CONFIG_DIR>/projects/<project>/<U>.jsonl and the marker agents/restart-resume.json (fromVersion 0.0.1, writtenAt now).\n\nLaunch: starts the built app in DM-792's isolated profile (isolated HOME/APPDATA, CLAUDE_CONFIG_DIR, PI_CODING_AGENT_DIR, CODEX_HOME, fake agent CLI only) and reads its runtime version through window.appInfo.getVersion(): 0.83.0.\n\nResumed: asserts exactly one protocol-mode (claude -p stream-json) launch with `--resume U`, exactly one user_message with the fixed text followed by the fake's reply (read through the store's readTranscript), and the marker deleted.\n\nShown: opens the epic's Agent tab and captures e2e-restart-resume.png.\n\nPlain quit: returns to the folder home, quits, checks every fake pid exited and no marker was written.\n\nEqual-version launch and equal version: write a marker with fromVersion = package version and relaunch. After 5 s they assert no new launch for U, the marker consumed and still exactly one restart message, then quit and check every fake pid exited.\n\nTwo harness fixes came out of the dev runs:\n- The wrapper now calls app.setVersion(package.json version). An unpackaged entry file otherwise reports Electron's version (42.11.18) as app.getVersion(), so the equal-version case could not be tested.\n- The screenshot is taken at the standard 1024x768 window. On this host (1707x1019 work area at 150% scaling) the 1440x900 wide window cannot be reached. The existing epic-agent step also fails there (logged as a discovery).\n\nrunSteps now runs the phases of a multi-phase step in order and stops at the first failure.\n\nEvidence run: on 2d992c02 with a clean tree, npm run build, then `node scripts/e2e-agent-chat.mjs --out ../dm-844-r1-evidence --steps restart-resume` gave ok:true and exit 0. No Electron or fake process was left afterwards (tasklist count 0)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T06:43:51.321Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
       "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
-      "updatedAt": "2026-11-26T06:36:40.920Z",
+      "updatedAt": "2026-11-26T06:43:51.321Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19521,8 +19637,15 @@
     },
     {
       "createdAt": "2026-11-26T06:32:27.703Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T06:42:59.677Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "InquisitorDM793 re-review: the four earlier findings are fixed and match e51d35de; the relay test now asserts the marker text; SKILLS_VERSION is unchanged and the guide is 786 words; evidence on 5e54dbe4 is honest; it fast-forwards e51d35de. Rejected only for this one clause. Keep 5e54dbe4 as the base.",
+        "outcome": "rejected",
+        "reasons": [
+          "P3 docs/runbooks/agents.md:201 describes approval headings as 'The Magos wants to run' for a run orchestrator and 'The agent wants to run' otherwise. PendingPromptCard.tsx:18-19 shows the stamped callsign name, prefixing 'The' only for Magos and agent. A planner chat's own prompt gets Lexmechanic (rootCallsignOf, agentChatSessions.ts:291, callsign.ts:42-47), so it reads 'Lexmechanic wants to run'. An unattributed root prompt raised while a subagent runs (claudeProtocol.ts:330) reads 'The agent wants to run', even in a Magos chat. Fix: replace the clause with 'The Magos wants to run: ...' or 'Lexmechanic wants to run: ...' for an orchestrator or planner chat's own request, and 'The agent wants to run: ...' when the request can't be attributed."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -19651,12 +19774,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T06:39:59.600Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
       "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
-      "updatedAt": "2026-11-26T06:39:59.600Z",
+      "updatedAt": "2026-11-26T06:42:59.677Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19664,6 +19787,35 @@
         "label": "AcolyteDM793",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: reword four doc statements to match the code. Same Opus worker and worktree on d4a694e1, rebased onto sprint HEAD e51d35de for the DM-825 routing. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T06:43:24.788Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 3,
+      "id": "at_01m8b9gefm6jdd4ts7w0mymrka",
+      "kind": "work",
+      "number": 3,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
+      "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
+      "updatedAt": "2026-11-26T06:44:21.915Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM793",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Corrective attempt after re-review: a one-clause wording fix in agents.md:201 for approval headings. Same Opus worker and worktree on 5e54dbe4. The host exposes no effort selector.",
         "sessionId": null
       }
     }
