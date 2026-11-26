@@ -18276,21 +18276,127 @@
       "createdAt": "2026-11-26T04:06:15.004Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Run on c3a34df7 with a clean tree: 2 files, 21 tests (5 mapper and 16 feed tests). Log: local://dm-824-r1-vitest-ticket.txt",
+            "name": "npx vitest run src/renderer/src/app/runNotifications.test.ts src/renderer/src/app/useEventFeed.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "Run on c3a34df7, one file at a time, each bounded at 180 s. 19 files (16 App.*.test.tsx, ChatPane, TicketSource.force, useEventFeed), 202 tests, all exit 0. The file list was found by grep. Log: local://dm-824-r1-vitest-importers.txt",
+            "name": "npx vitest run <importers of useEventFeed/useShell/App/appHarness>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exit 0 on c3a34df7. Logs: local://dm-824-r1-tsc-*.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on c3a34df7. The first run on 6bd50906 failed (max-params in createFeedPoller, max-lines-per-function in the new describe). The cause was fixed in c3a34df7; that log is kept at local://dm-824-r1-lint-FAILED-6bd50906.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): exit 1 at both HEAD c3a34df7 and base 2e9ffb60, with byte-identical findings (diff exit 0). This change adds nothing and its new module has no findings. Logs: local://dm-824-r1-deadcode.txt, -deadcode-base-2e9ffb60.txt, -deadcode-comparison.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useEventFeed.test.tsx (jsdom), 'useEventFeed notifications':\n- 'raises nothing for the events before the baseline': events seeded before mount plus one tick give raised == [].\n- 'raises a new run.failed once with the folder and ids': exactly one {folder:'/a', kind:'run_failed', epicId, runId} across two ticks.\n- 'raises checkpoint_ready once per sprint across report revisions': report.submitted for sprint 1 rev 1 then rev 2, and sprint 2 revs 1-2, give exactly 2 raises.\nFix 25 replaced sprint.reported with report.submitted, which is what is tested."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "runNotifications.test.ts:\n- 'skips events missing their epic, run or sprint id';\n- 'skips every other kind, including the sprint.reported context id'.\nuseEventFeed.test.tsx:\n- the run.failed test includes an epicId-null run.failed and a run.canceled that raise nothing;\n- 'drops a failed raise without reporting it and keeps notifying': a rejected promise, an {ok:false} result and a synchronous throw leave errors (the onError/toast path) == [], later raises still go out, and folder tokens still advance."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 25: notificationRaises listens for report.submitted, not sprint.reported. The dedupe key is checkpoint_ready:<runId>:<payload.sprintId>, enforced by the hook-level notified Set in useEventFeed.ts. Tests:\n- runNotifications.test.ts 'gives every revision of one sprint report the same key and a later sprint a new one';\n- the useEventFeed test seeding report.submitted shaped like reports.ts (payload {sprintId, reportRevision}) across revisions and sprints;\n- 'does not repeat a notification when a re-created poller refetches'."
+          }
+        ],
+        "notes": "Tested revision: c3a34df75f7ed9264e6d048d034a08467dda23e9, clean tree, single PATH key (the Node 24.22.3 dir prepended).\nDedupe scope: the notified Set lives for the renderer's lifetime. After an app restart the poller baseline stops old events from notifying. A new report revision arriving after a restart, for a sprint already notified before it, would raise once more. Main's notifier still collapses `checkpoint_ready:<runId>` within 10 minutes.\nNo UI change, so no captures.\nMetrics are not self-reported; Main reads the session files.\n\nDiscoveries:\n- title: Make checkpoint-ready notification dedupe survive app restarts\n  reason: The renderer's checkpoint_ready:<runId>:<sprintId> dedupe set is in memory. After a restart, a later report revision (payload.reportRevision > 1) for an already-notified sprint raises again. Gating on reportRevision === 1, or persisting keys in main, would close this. Seen in src/core/services/reports.ts:319-323 (payload has reportRevision) and src/main/notify/notifyIpc.ts (key `<kind>:<runId>`, 10-minute window).\n  ticket: DM-824"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8b0gnpwsmxw0ny1w98az8y7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "runNotifications.ts (pure mapper)",
+            "location": "src/renderer/src/app/runNotifications.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "runNotifications.test.ts",
+            "location": "src/renderer/src/app/runNotifications.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useEventFeed.ts (raise wiring and dedupe)",
+            "location": "src/renderer/src/app/useEventFeed.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "useEventFeed.test.tsx (notification tests)",
+            "location": "src/renderer/src/app/useEventFeed.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs: vitest-ticket, vitest-importers, tsc x3, lint, deadcode, deadcode-base-2e9ffb60, deadcode-comparison, plus first-run logs for 6bd50906 including lint-FAILED-6bd50906",
+            "location": "local://dm-824-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-824-r1",
+        "changedFiles": [
+          "src/renderer/src/app/runNotifications.ts",
+          "src/renderer/src/app/runNotifications.test.ts",
+          "src/renderer/src/app/useEventFeed.ts",
+          "src/renderer/src/app/useEventFeed.test.tsx"
+        ],
+        "commits": [
+          "6bd509069411c67edc7d21461ea06cca9de29dcc",
+          "c3a34df75f7ed9264e6d048d034a08467dda23e9"
+        ],
+        "summary": "The renderer now asks main to notify new checkpoint-ready (report.submitted) and run.failed events from the folder event feed. Tested SHA c3a34df75f7ed9264e6d048d034a08467dda23e9 on work/dm-824-r1 (base 2e9ffb60).\n- New pure src/renderer/src/app/runNotifications.ts, `notificationRaises(events, folder)`:\n  - maps report.submitted to checkpoint_ready with key `checkpoint_ready:<runId>:<payload.sprintId>` (red-team fix 25; sprint.reported is a knowledge-context id and is ignored);\n  - maps run.failed to run_failed with key `run_failed:<runId>`;\n  - skips events missing epicId or runId, report.submitted without a string sprintId, and every other kind.\n  The request carries only {folder, kind, epicId, runId}, with no text: main reads the title.\n- useEventFeed.ts: pollerFor's onEvents (createFeedPoller) dispatches tokens as before, then calls raiseNotifications. onEvents only carries events after the poller baseline, so history never notifies on startup or app restart. A hook-level `notified` Set outlives re-created pollers (identity change, folder re-activated). A refetch or a later report revision for the same sprint therefore never re-raises.\n- raise runs inside Promise.resolve().then(...).catch(() => undefined). A rejection, an {ok:false} result or a synchronous throw is dropped: it never reaches onError or a toast, because main logs it.\n- createFeedPoller's dispatch, notified and onError are grouped into a FeedSinks object to satisfy lint max-params.\n- There is no visible UI change, so no screenshots were taken."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T04:45:23.931Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:09c51e5ba3f87541d3423cb2ee800ceda097721119c1c3a03adaad1ec69236cd",
       "ticketId": "tk_01m7x2qsm3cdm42efdd4xav6az",
-      "updatedAt": "2026-11-26T04:39:10.343Z",
+      "updatedAt": "2026-11-26T04:45:23.931Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18319,7 +18425,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T04:39:11.641Z",
+      "updatedAt": "2026-11-26T04:45:09.899Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18348,7 +18454,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T04:38:45.144Z",
+      "updatedAt": "2026-11-26T04:44:24.962Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
