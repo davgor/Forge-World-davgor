@@ -17614,7 +17614,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T02:59:10.831Z",
+      "updatedAt": "2026-11-26T03:15:03.106Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17629,21 +17629,166 @@
       "createdAt": "2026-11-26T02:56:09.278Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 151893,
+            "height": 1152,
+            "id": "im_01m8axry859w7v979fx8s49cn8",
+            "label": "DM-809 Agent rail to-do progress 1024x768 @82edfe55",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b8324de51d8f8fcf2b929fc85f1516dbce25c2e769b5a6fd0606d32db3e36ed5",
+            "width": 1536
+          },
+          {
+            "bytes": 182161,
+            "height": 1350,
+            "id": "im_01m8axsq7ppd1tvegdxvbjr6s3",
+            "label": "DM-809 Agent rail to-do progress 1440x900 @82edfe55",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "bee098be80c57f3094847addf8b4e89adab0954136343a0e49c73a46595df724",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "18/18 on 82edfe55 (8 s). First run on 0e89d726 failed 16/18 with ReferenceError: tree is not defined (dropped line); fixed in 4c65cc0d. Logs: local://dm-809-r1-vitest.txt, -checks-final.txt",
+            "name": "npx vitest run src/renderer/src/epic/EpicAgentPanel.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "9/9 on 82edfe55",
+            "name": "npx vitest run src/renderer/src/agentTree/AgentTree.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "15/15, 37/37, 19/19 and 25/25 on 82edfe55, each well under 180 s",
+            "name": "npx vitest run (importers: todoPanelModel.test.ts, useAgentChat.test.tsx, AgentChat.test.tsx, EpicWorkspace.test.tsx)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json, all exit 0 on 82edfe55",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 82edfe55. The first lint on 4c65cc0d failed max-lines-per-function x2 and was fixed in 82edfe55",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited): 278 findings on base 2d28e7ca and on 82edfe55. The diff with line numbers stripped adds nothing and removes nothing; this change adds no exports. Log: local://dm-809-r1-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Actual EpicWorkspace/EpicAgentPanel/AgentTree from 82edfe55, bundled with esbuild into an isolated Electron 42 renderer with a FakeBackend per-chat snapshot fixture (not a packaged release). Fresh page per viewport, sizes asserted [1440,900] and [1024,768], no horizontal overflow at 1024. Asserted: DM-201 3/7 'To-dos 3 of 7 done', DM-202 1/4, GUI Lexmechanic 2/5; Magos, Inquisitor and the terminal Lexmechanic show none; 9/9 label absent; start calls 0; terminal chat never subscribed. Both instances destroyed, app.exit, no electron.exe left.",
+            "name": "Electron visual capture",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx > 'EpicAgentPanel: to-do progress on worker rows' > 'shows a worker thread's 3/7 from the orchestrator's recorded list, and nothing on a row without one'. It asserts the role img 'To-dos 3 of 7 done' with text 3/7 on Acolyte:DM-201 (completed+abandoned closed, in_progress/blocked/pending open), none on Magos, exactly one .at-todos, and no 9/9 from the model label. The chat-rows test also asserts none on the terminal row and none on Magos. Passing on 82edfe55. Visual: im_01m8axry859w7v979fx8s49cn8 (1024x768), im_01m8axsq7ppd1tvegdxvbjr6s3 (1440x900)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx > 'EpicAgentPanel: to-do progress on chat rows' > 'reads a GUI chat row's own list without starting it, and never subscribes to a terminal row'. A GUI planner and a terminal chat are both 'exited', so a starting subscription would call start. It asserts the GUI row shows 3/7 from its own '' list, the terminal row shows none, and the terminal chat is never in callsOf('snapshot'). FakeAgentChat.callsOf('start') equals []. The existing terminal test also asserts callsOf('start') is []. The capture observed starts=0. Passing on 82edfe55."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The only red-team item, Fix 5, asks that the read-only worker thread view pass withoutTodoCalls(items). Base 2d28e7ca already does this in ThreadView (from DM-802/changescard), and this ticket keeps it. New regression test: 'hides the worker's own to-do tool calls in its read-only thread view' asserts the TodoWrite tool row is absent while the worker text shows. Passing on 82edfe55. The ordering parts of Fix 5 (requires edges) are plan edits, out of worker scope, and already reflected in the accepted order."
+          }
+        ],
+        "notes": "Tested revision: 82edfe55 on work/dm-809-r1, base 2d28e7ca, clean tree. Not integrated: Main owns integration. Visual findings: at 1024x768 the rail wraps rows, so the mono label sits on the second line after the elapsed time. It is readable, and on the planner row it starts the wrapped line. At 1440x900 the layout is the same. Both planners are record-named Lexmechanic (existing naming, not this ticket). Invocation notes: the first Vitest invocation never launched because a POSIX-form PATH entry gave 'node: command not found'. The first deadcode diff wrote to the nonexistent /tmp. Both were rerun with correct invocations; neither was a test result. I report no usage metrics myself; Main reads host session files.\nDiscoveries:\n- title: Distinguish same-named Lexmechanic planner rows in the epic agent tree\n  reason: An epic with two planner chats shows two identical 'Lexmechanic' rows (secondary 'Planner'), visible in the DM-809 captures. Only the to-do label or the age tells them apart. chatAgentNodes names every planner root Lexmechanic regardless of title.\n  ticket: DM-809"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8awgahymprvjacymr0ezhpp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "EpicAgentPanel.tsx",
+            "location": "src/renderer/src/epic/EpicAgentPanel.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "EpicAgentPanel.test.tsx",
+            "location": "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "AgentTree.tsx progress slot",
+            "location": "src/renderer/src/agentTree/AgentTree.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agentTree.css .at-todos",
+            "location": "src/renderer/src/agentTree/agentTree.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture harness and observations.json (fixture, capture.cjs)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm809-r1-capture",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest, vitest-2, vitest-final, tsc-lint, checks-final, deadcode, capture)",
+            "location": "local://dm-809-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-809-r1",
+        "changedFiles": [
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.tsx",
+          "src/renderer/src/agentTree/agentTree.css"
+        ],
+        "commits": [
+          "0e89d726687045f8ad4da6dd17fd73c108701e30",
+          "4c65cc0da3d7922d01bbf3d81c9877a95663c046",
+          "82edfe5591e4fe1d7fd316b7eff6df96f066624f"
+        ],
+        "summary": "Each epic Agent-tree row now shows a small mono closed/total to-do label from todoProgressLabel(phases), with aria-label 'To-dos N of M done'. Rows without a list show nothing. Worker thread rows read the owning chat's state.todos.get(threadId) from the same TranscriptFeed/useAgentChat state that already derives the threads. TranscriptFeed now reports todos alongside items and busy, and the lookup goes through owningChatId. GUI chat rows (planner, orchestrator, transfer, conversation) render AgentRowTodos, which calls useAgentChat({folder, chatId}, {autoStart: false}) and reads state.todos.get(''). Terminal-surface rows render nothing and never subscribe. Counts come only from recorded todo phases, never from the model-written thread label (the test and the capture both use a 9/9 label that never appears). AgentTree gains an optional progress(node) slot placed after elapsed time and before the last tool. It reuses the existing threadActivity elapsed and lastTool, so no second timer is added. Red-team Fix 5 is already satisfied on base: ThreadView passes withoutTodoCalls(threadTranscript(...)) (DM-802/changescard). This ticket adds a regression test for it. Two first failures were fixed by cause, not reruns. On 4c65cc0d's parent 0e89d726 my edit dropped the railTabs buildAgentTree line, which gave 'ReferenceError: tree is not defined'; 4c65cc0d restores it. Lint on 4c65cc0d failed max-lines-per-function in EpicAgentPanel and its new test describe; 82edfe55 extracts rowTodos and splits the describe. All final checks below ran on 82edfe55."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T03:19:53.210Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:37267332324bb6f05cb6c5265b4f99bf5c77e1457ce3e23ae28bd8c620c59554",
       "ticketId": "tk_01m7x2qsm3abz2zt0sn0xgbtx6",
-      "updatedAt": "2026-11-26T02:58:15.034Z",
+      "updatedAt": "2026-11-26T03:19:53.210Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17672,7 +17817,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0a77a7c00830e25f8d5c66c5bbe597d0781db7845f0ba914a91b9b415bd22623",
       "ticketId": "tk_01m7x2qsm3jtnhs0nzcpkcwz5k",
-      "updatedAt": "2026-11-26T02:58:45.611Z",
+      "updatedAt": "2026-11-26T03:19:39.278Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
