@@ -19508,7 +19508,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
       "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
-      "updatedAt": "2026-11-26T06:31:02.740Z",
+      "updatedAt": "2026-11-26T06:36:40.920Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19523,21 +19523,140 @@
       "createdAt": "2026-11-26T06:32:27.703Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "At 5e54dbe4 with a clean tree. Ran the five named files plus every importer of the changed guides, facts and docs: 18 files, 603 passed, 3 skipped, no failures on the first run. local://dm-793-r2-vitest.txt",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts src/mcp/skills.test.ts src/mcp/prompts.test.ts src/mcp/roles.test.ts src/core/knowledge/builtin.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: exit 0 each, at 5e54dbe4. local://dm-793-r2-tsc.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension: exit 0 at 5e54dbe4. local://dm-793-r2-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited). Ran at 5e54dbe4 and at base e51d35de in a temporary worktree, since removed, both with a single Windows-form PATH. Diff: 0 findings added; the head's unique set is a subset of the base's (270 vs 306). local://dm-793-r2-deadcode.txt, -base.txt, -diff.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/chat-shells.md 'Superseded in part (2026-11-20)' section. Unchanged from attempt 1; the review confirmed it."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "architecture.md: GUI chats section, IPC rows, bridge registrars, and the Notifications and Renderer paragraphs, now corrected for notification landing and rail contents. runbooks/agents.md: Chats, GUI chats, Approvals (corrected prompt-card wording), Notifications (corrected click-to-land), Subagents and the Agent tab (corrected rail and To-dos placement). The worker relay marker is in skills/worker.md:23 and in the orchestrator.worker-relay fact, with a kernel pointer at skills/orchestrator.md:15. The named vitest command passed at 5e54dbe4."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Comment cm_01m8b74zpqhc0pzqtvznnkazee on ep_01m7g1hqqpj4ywrmtarhbc0drp, confirmed by the review."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Amendments are implemented as in attempt 1, which the review confirmed: knowledge facts with kernel pointers, a 786-word kernel, restart resume, rail, tree, callsigns, claim-token binding, --forward-subagent-text, To-dos, activity line, Changes, Approvals, Notifications, magos/notify, and the channels. The To-dos card placement now matches the code: it is in the centre GUI chat, and the rail shows a per-row closed/total label. SKILLS_VERSION is left unchanged on Main's instruction. The skills.test 'moved past 1.14.0' test now asserts the relay marker text. Listed tests pass."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 14: magos-arbiter.md is under 400 tokens with a kernel pointer, and the callsign rule and version bump were not touched. Confirmed by the review. builtin.test passes."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runbooks/agents.md 'Switching between GUI and terminal' and architecture.md 'Surfaces': busy and pending refusals, the native Stop terminal and switch dialog with Cancel as the default and no side effects, the interruption warning, the same session kept, no automatic switch or bypass, and no claim that the app detects terminal idleness. Line 159 now says main refuses Forge setup and tooling-repair chats as unsupported. The review confirmed the rest."
+          }
+        ],
+        "notes": "The four review findings were each checked against the code at e51d35de before rewording; the files are cited in the summary. SKILLS_VERSION is left to sprint integration, per Main. Usage metrics are not self-reported; the orchestrator reads the host session files. The Delivery Standards revision 6 notice repeated the pinned revision, so no action was needed.\n\nDiscoveries:\n- title: Hide Switch to GUI for chats main refuses as unsupported\n  reason: ChatHeader.tsx:33 and the EpicAgentPanel SurfaceActions offer GUI or Switch to GUI for Forge setup and tooling-repair chats, but agentChatSessions.ts:776-777 always refuses them as unsupported. The person sees a button that can only fail.\n  ticket: DM-793\n- title: Raise or rebalance the run.recovery knowledge budget headroom\n  reason: run.recovery and run.started are close to the 1800-token budget. builtin.test 'leaves room for folder facts after run.recovery' failed in attempt 1 until the restart-resume fact was cut to one line.\n  ticket: DM-793"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8b8wcsq4spe0b989wc3ntp8",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Runbook",
+            "location": "docs/runbooks/agents.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Superseded-in-part section",
+            "location": "docs/design/chat-shells.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Knowledge facts",
+            "location": "skills/knowledge/orchestrator/worker-relay.md, magos-arbiter.md, restart-resume.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs",
+            "location": "local://dm-793-r2-vitest.txt, dm-793-r2-tsc.txt, dm-793-r2-lint.txt, dm-793-r2-deadcode.txt, dm-793-r2-deadcode-base.txt, dm-793-r2-deadcode-diff.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Notifications epic comment",
+            "location": "cm_01m8b74zpqhc0pzqtvznnkazee on ep_01m7g1hqqpj4ywrmtarhbc0drp",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-793-r1",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/design/chat-shells.md",
+          "docs/runbooks/agents.md",
+          "skills/knowledge/orchestrator/magos-arbiter.md",
+          "skills/knowledge/orchestrator/restart-resume.md",
+          "skills/knowledge/orchestrator/worker-relay.md",
+          "skills/orchestrator.md",
+          "skills/worker.md",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "d076eeaf",
+          "53c62364",
+          "06aeb0d9ca9c2d8bc5b2a623977d8a92ec958b30",
+          "5e54dbe4235d31099ef859ee82c99f5f64ab7e47"
+        ],
+        "summary": "Corrective attempt for DM-793. Rebased work/dm-793-r1 onto sprint HEAD e51d35de, which brings in the DM-825 notification routing, then reworded the four statements the review found unsupported by the code. (1) runbooks/agents.md:159: Codex, Cursor, Autonomous and custom CLIs have no GUI surface. Forge setup and tooling-repair chats have none either: the header and the epic Agent tab's Switch to GUI still offer the switch, but main refuses it as unsupported (ChatHeader.tsx:33, agentChatSessions.ts:776-777, EpicAgentPanel.tsx SurfaceActions). (2) agents.md Agent tab and architecture.md Renderer: the epic rail's Agents tab holds AgentTree, with a closed/total to-dos label on each row, and AgentChangesCard. TodoCard sits in the centre AgentChat, between the pending card and the composer, and shows that chat's own list (EpicAgentPanel.tsx railTabs and CentrePane; AgentChat.tsx:102). (3) agents.md Click to land and architecture.md Notifications: an epic-bound chat opens on its Agent tab at the owning chat, never a thread. Other folder chats open at their thread, project-less chats open on their own, a checkpoint target opens the checkpoint and an epic target opens the epic. promptId is not used (notificationNavigate.ts, landing.ts EpicAgentLanding). (4) agents.md GUI approvals: every Claude question offers free text, as Other, or as Answer when it has no options (claudeProtocol.ts:317). A question card is headed by its question and names no asker. An approval heading names a callsign, 'The Magos' or 'The agent' (PendingPromptCard.tsx:16-22), never the chat's name. The relay tests in skills.test.ts now assert the marker text in the fact and the worker guide, plus the relay wording, instead of duplicating the callsign test. SKILLS_VERSION is unchanged. Everything else from attempt 1 is unchanged: the Notifications-epic comment cm_01m8b74zpqhc0pzqtvznnkazee, the three knowledge facts, and the 786-word kernel."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T06:39:59.600Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
       "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
-      "updatedAt": "2026-11-26T06:33:14.327Z",
+      "updatedAt": "2026-11-26T06:39:59.600Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
