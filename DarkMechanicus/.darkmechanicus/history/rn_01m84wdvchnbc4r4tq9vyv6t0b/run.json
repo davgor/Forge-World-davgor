@@ -18822,8 +18822,45 @@
     },
     {
       "createdAt": "2026-11-26T05:00:02.567Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T05:43:31.793Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM790, two rounds. The harness starts Vite on 127.0.0.1 with strictPort, then the repo Electron, using offscreen windows at a forced scale of 1. Each state has a 15 s bound and the whole run 300 s. It exits nonzero on every listed failure. Runs on d8f1cd65 at 1280x800 and 1024x768 both captured 17/17 with exit 0, failures [], exact viewports and 0 Electron left."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "19/19 harness tests, including a new failing-case test for the agent-tool check. The preview mounts only the real EpicWorkspace, AgentChat and NotificationSettings over fakes, and reaches every state by real clicks."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Amendments in place: 17-state list; observations for tree, to-dos and approvals; checker rules (280+-1 and 40+-1, rail right of stage, to-dos scroll, card heading, needs-you header, badged rows, settings names). The agent-tool check now requires the Acolyte:DM-785 row."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "10 reattached PNGs opened by the reviewer: graph, agent-tool, agent-tree, rail-collapsed, chat-rail at 1280 and 1024 (composer visible after the .preview-chat 100vh fix), agent-todos, agent-stalled, agent-approval-named, agent-needs-you. Hashes match the run outputs."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Fix 1: no bindings; stamped callsigns. Fix 13: OVERALL_LIMIT_MS 300000 exceeds 17x15 s, with the nine-PNG list."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "bf8d03fa0ac52145681927d7eab14b2c7cfb6022",
+          "verification": "Squash of work/dm-790-r1 82edfe55..d8f1cd65 onto accepted DM-843 52ae561a, with no conflicts; all 8 paths are identical to the candidate ignoring EOL. No shebang in the new .mjs files. Main ran on the clean integrated HEAD with a single PATH key: the capture-agent-chat and e2e-agent-chat harness tests (49 passed, 1 POSIX-only skip) on the first run; node, web and fireguard tsc all exit 0. Worker evidence on d8f1cd65: both captures 17/17, 19/19 tests, tsc x3 plus preview tsc, lint; deadcode failed (inherited), 274 = 274 against 82edfe55."
+        },
+        "notes": "Tested revision d8f1cd65; integrated revision bf8d03fa. Attempt 1 (d542906f) was rejected for a clipped chat-rail capture. Retro: the temp Electron profile is left behind if the parent crashes hard; preview/ sits outside the permanent tsc/lint configs (allowed by the ticket), so it can rot unnoticed; renderer epic fixtures pull node:crypto into any browser preview; agentChatScenarios.tool has no callsign (Servitor-1 everywhere).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -18973,27 +19010,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "One real host run per size on d8f1cd65, each 17 PNGs plus observations.json, exit 0 (local://dm-790-r2-capture-*.txt). Data-ready waiting and the nonzero-exit paths are unchanged from attempt 1 and were confirmed by review."
+            "note": "InquisitorDM790, two rounds. The harness starts Vite on 127.0.0.1 with strictPort, then the repo Electron, using offscreen windows at a forced scale of 1. Each state has a 15 s bound and the whole run 300 s. It exits nonzero on every listed failure. Runs on d8f1cd65 at 1280x800 and 1024x768 both captured 17/17 with exit 0, failures [], exact viewports and 0 Electron left."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "vitest 19/19 for the pure helpers. The preview mounts only real components over fakes seeded from agentChatScenario.ts; the DM-785 callsign stamp on the tool scenario thread is fixture data, the same pattern as the tree stamp."
+            "note": "19/19 harness tests, including a new failing-case test for the agent-tool check. The preview mounts only the real EpicWorkspace, AgentChat and NotificationSettings over fakes, and reaches every state by real clicks."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Attached and opened on d8f1cd65 at 1280x800:\n- graph im_01m8b5gppzf7jjb1kjwsc67njm\n- agent-tool im_01m8b5ewarrgqc5k3rffsps6t2: tool card, Acolyte:DM-785 thread, rail Magos > Finished 1 > Acolyte:DM-785\n- agent-tree im_01m8b5hf0w9rkbye5g724q8kmb\n- rail-collapsed im_01m8b5j86jyk2p1g066es02b3r\n- chat-rail im_01m8b5daz6sh3xp3ahnjzqsv7e: composer visible, with Message Magos, the textbox and Stop at the bottom, and the Chat agents rail with Inquisitor:DM-2 selected\n- agent-todos im_01m8b5jwv6hpz17vnvdhjbsmys\n- agent-stalled im_01m8b5ks33nxxwj971hzmh5ax4\n- agent-approval-named im_01m8b5msyee1rrgwq2n365gdsk\n- agent-needs-you im_01m8b5nt8zjjamstxznvhpqrx0\nAlso chat-rail at 1024x768, im_01m8b5e0jrbd6n53m1m8dctjgn, with the composer visible."
+            "note": "10 reattached PNGs opened by the reviewer: graph, agent-tool, agent-tree, rail-collapsed, chat-rail at 1280 and 1024 (composer visible after the .preview-chat 100vh fix), agent-todos, agent-stalled, agent-approval-named, agent-needs-you. Hashes match the run outputs."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Amendments unchanged from attempt 1 (confirmed by review). The agent-tool state now also requires the named subagent row, and the real run passed it at both sizes."
+            "note": "Amendments in place: 17-state list; observations for tree, to-dos and approvals; checker rules (280+-1 and 40+-1, rail right of stage, to-dos scroll, card heading, needs-you header, badged rows, settings names). The agent-tool check now requires the Acolyte:DM-785 row."
           },
           {
             "criterionId": "c6",
             "met": true,
-            "note": "Fix 1 and Fix 13 are unchanged from attempt 1 (confirmed by review). The bound is 300 s, and the nine criterion-3 PNGs are reattached from d8f1cd65."
+            "note": "Fix 1: no bindings; stamped callsigns. Fix 13: OVERALL_LIMIT_MS 300000 exceeds 17x15 s, with the nine-PNG list."
           }
         ],
         "notes": "Limits:\n- Visual evidence is from the preview fixture surface, not the packaged app.\n- The DM-785 callsign is stamped in the preview only; agentChatScenario.ts is unchanged.\n- The 82edfe55 deadcode run used a detached checkout of this worktree, restored to work/dm-790-r1 at d8f1cd65 with a clean tree.\n\nDiscoveries:\n- title: Renderer epic test fixtures pull node:crypto into any browser preview\n  reason: src/renderer/src/epic/__mocks__/fixtures.ts → core/transfer/linearPacket → core/canonical.ts imports node:crypto, and scenario() always calls transferView(), so any Vite page using FakeBackend fails without a preview-side alias.\n  ticket: DM-790\n- title: The tool scenario's thread has no callsign\n  reason: agentChatScenarios.tool labels its thread 'Acolyte:DM-785 Inspect composer' but stamps no callsign, so every tree consumer names it Servitor-1. The preview stamps one; stamping it in agentChatScenario.ts would make the fixture consistent for all consumers.\n  ticket: DM-790"
@@ -19087,12 +19124,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T05:37:32.554Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T05:37:32.554Z",
+      "updatedAt": "2026-11-26T05:43:31.793Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19121,7 +19158,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T05:38:56.805Z",
+      "updatedAt": "2026-11-26T05:43:25.488Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19129,6 +19166,64 @@
         "label": "AcolyteDM825",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Corrective attempt after independent review: epic Agent landings open the owning chat that holds the card, with no thread. Same Opus worker and worktree on 645c0f08. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T05:45:45.168Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8b66vygf65949nd30kv45mf",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
+      "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
+      "updatedAt": "2026-11-26T05:45:45.168Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM793",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD bf8d03fa. The host exposes no effort selector.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T05:46:13.634Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8b67qr27ypknc3kby544h45",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
+      "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
+      "updatedAt": "2026-11-26T05:46:13.634Z",
+      "worker": {
+        "catalogRevision": "20261125-opus",
+        "effort": null,
+        "hostId": "omp-windows-agent-gui",
+        "label": "AcolyteDM844",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Opus worker per the person's resume-as-opus instruction. Windows host with verified Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3 and Electron 42.11.18, in a dedicated worktree from sprint HEAD bf8d03fa. The host exposes no effort selector.",
         "sessionId": null
       }
     }
@@ -20260,6 +20355,27 @@
       "number": 14,
       "recordedBy": "dm CLI",
       "row": 14,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main, single PATH key. On integrated bf8d03fa (DM-790 on top of DM-843), the harness tests passed first run (49 passed, 1 POSIX skip). Earlier row-15 integrations were verified at their own HEADs: DM-809 at 82edfe55 (57 files, 767 tests) and DM-823 at 2e9ffb60 (10 files, 135 tests). Later HEADs: c3a34df7 (31 files, 369 tests) and 52ae561a (8 files, 138 tests). DM-790 captures ran 17/17 at two viewports on d8f1cd65.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main on bf8d03fa: node, web and fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "bf8d03fa0ac52145681927d7eab14b2c7cfb6022",
+      "createdAt": "2026-11-26T05:43:58.181Z",
+      "id": "rk_01m8b63kf5n3n46jt2cy94pr12",
+      "number": 15,
+      "recordedBy": "dm CLI",
+      "row": 15,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
