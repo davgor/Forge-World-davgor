@@ -1245,7 +1245,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:901852fb2b3e65944c4299b422916f73e6b0b1f1d96b56e22587fdfbba083c8e",
       "ticketId": "tk_01m7gp4cenvqk3jmtjjjaj8c8j",
-      "updatedAt": "2026-11-26T18:39:37.771Z",
+      "updatedAt": "2026-11-26T18:48:44.226Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -1395,23 +1395,235 @@
     },
     {
       "createdAt": "2026-11-26T18:12:52.668Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-26T18:50:30.752Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Opaque 2400x1200 backdrop (Codex ImageGen 1774x887 with one recorded uniform lanczos3 resample, as the orchestrator approved), plus helm, console, teleport-pad, door-open, door-closed and viewscreen, all generated. The orchestrator inspected the composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2: no characters in the scenery, no text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "props.json holds each prop's measured size, foot line, opaqueBounds, helm/console standTop, viewscreen window and doorway, with keys matching DM-663 ChamberPropMetrics. chamberArt.test.ts passes in integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "salute.png (once, 10 fps) and type.png (loop, 8 fps, facing right) follow the 1536x1024 contract with 512 cells and are in mascot/atlas.json with per-frame anchors. The orchestrator inspected both: the same acolyte as the mascot. sprite.test.ts and mascotFrames.test.mjs pass, and frames.json is unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshots attached: composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2, full page with the loops im_01m8cjxnc01fpyzgf73m4d1sjx, and two loop frames, im_01m8cjxrns85vnqqszkrg666cq and im_01m8cjxvyktf2444qva9hn7hav."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "edc08476ad23234feb6d595ca53c4cd181312e3b",
+          "verification": "Tested head 16699def23b602e18e0f3a1da92adb7de402e173 merged into sprint/cults-s1 at edc08476. DM-661 and DM-662 each appended a section to docs/mascot-sprites.md and to the preview/mascot/mascot.tsx imports, so the merge conflicted; the orchestrator kept both sides. In the integration worktree the orchestrator then ran vitest on src/renderer/src/mascot, src/renderer/src/cults and scripts/mascotFrames.test.mjs (128/128 passed: chamberArt, magosAtlas, sprite, motion and the DM-663 chamber tests), npm run typecheck (exit 0) and oxlint (clean). package.json, the lockfile and resources/skitarii/mascot/frames.json are unchanged."
+        },
+        "notes": "Accepted. Requirements for DM-664: (1) the backdrop floor is at 0.832 of its height, but DM-663 FLOOR_RATIO assumes 0.88, so scale by the measured floorY or change the ratio; (2) place props by opaqueBounds, not by the full image width; (3) door-open and door-closed share a 1024x1536 canvas (outlines within 3 px). sharp was used only from the orchestrator's /tmp scratch install and is not a project dependency.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/mascot/chamberArt.test.ts: 5 tests passed at 16699def23b602e18e0f3a1da92adb7de402e173",
+            "name": "chamberArt.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/renderer/src/mascot/sprite.test.ts: 5 tests passed at 16699def",
+            "name": "sprite.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8 tests passed, including \"is exactly what the script makes from the atlases\"; resources/skitarii/mascot/frames.json unchanged (git diff empty)",
+            "name": "scripts/mascotFrames.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "src/renderer/src/cults/chamber: 3 files passed alongside the above (61 tests across 6 files in 2.1 s); no flakes or reruns",
+            "name": "cults chamber tests (DM-663 layout/state/effects)",
+            "status": "passed"
+          },
+          {
+            "detail": "node and web tsc clean at 16699def",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "preview/mascot/chamber.tsx, preview/mascot/mascot.tsx, chamberArt.test.ts, sprite.test.ts: 0 findings",
+            "name": "npx oxlint (touched code)",
+            "status": "passed"
+          },
+          {
+            "detail": "Every generated PNG opened and inspected; Vite preview actions.html captured in headless WebKit at 1400x1000; attachments im_01m8cjx94x0dh9w1rkfy8m20t2, im_01m8cjxj34ks821ztf16xz4396, im_01m8cjxnc01fpyzgf73m4d1sjx, im_01m8cjxrns85vnqqszkrg666cq, im_01m8cjxvyktf2444qva9hn7hav",
+            "name": "Visual inspection / preview capture",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Opaque 2400x1200 backdrop (Codex ImageGen 1774x887 with one recorded uniform lanczos3 resample, as the orchestrator approved), plus helm, console, teleport-pad, door-open, door-closed and viewscreen, all generated. The orchestrator inspected the composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2: no characters in the scenery, no text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "props.json holds each prop's measured size, foot line, opaqueBounds, helm/console standTop, viewscreen window and doorway, with keys matching DM-663 ChamberPropMetrics. chamberArt.test.ts passes in integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "salute.png (once, 10 fps) and type.png (loop, 8 fps, facing right) follow the 1536x1024 contract with 512 cells and are in mascot/atlas.json with per-frame anchors. The orchestrator inspected both: the same acolyte as the mascot. sprite.test.ts and mascotFrames.test.mjs pass, and frames.json is unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshots attached: composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2, full page with the loops im_01m8cjxnc01fpyzgf73m4d1sjx, and two loop frames, im_01m8cjxrns85vnqqszkrg666cq and im_01m8cjxvyktf2444qva9hn7hav."
+          }
+        ],
+        "notes": "Branch work/DM-662 from sprint/cults-s1 at 28d5e4ff. Tested revision 16699def23b602e18e0f3a1da92adb7de402e173 (macOS arm64). Not integrated: the orchestrator integrates.\nGeneration: Codex CLI exec with built-in ImageGen; build/mechanicus-cute-master.png attached to every call. Ids, sessions and prompts are in docs/mascot-sprites.md. No hand edits, vector stand-ins or Python pixel processing.\nBackdrop size: the tool returns a fixed 1774x887 (2:1). Two 2400x1200 requests (exec-45cace48…, exec-f176008b…) also returned 1774x887. Per the orchestrator's decision (option A), I resampled once and uniformly with sharp 0.34.5 / libvips 8.17.3 (scratch install in /tmp/cults-tools, not a project dependency, not committed): resize(2400,1200,{kernel:'lanczos3',fit:'fill'}). I inspected it at full size and at a 1:1 crop (im_01m8cjy2k4s1cxcnqg7xtsf5w8) and found no visible softness or ringing compared with the original. No other asset was resized.\nDoors: the tool won't keep a requested canvas size on edits. Both doors were therefore generated at 1024x1536, and the closed door is an ImageGen edit of the open frame, so the two frames line up (opaque bounds differ by ≤3 px).\nMeasurement: props.json is measured with sharp from the shipped PNGs' alpha. Opaque means alpha >128. A window or doorway is the largest rectangle with alpha ≤16. standTop is the longest column run whose top varies ≤4 px. Backdrop floorY is the first floor-band row under the brass trim. Keys follow DM-663 ChamberPropMetrics (helm/console standTop {left,right,y}, teleportPad, door {doorway}, viewscreen {window}, footY), plus image/images, opaqueBounds and backdrop{width,height,floorY}. The preview runs DM-663's chamberLayout directly on props.json; tsc accepts it.\nsprite.test.ts: expectAlignedFrames now takes MotionAction instead of keyof atlas.actions, because the new non-motion atlas keys widened the type. No behaviour change.\nVisual inspection: I opened every generated sheet and prop (see the chat transcript). The preview at http://127.0.0.1:5188/preview/mascot/actions.html (Vite, headless WebKit, viewport 1400x1000) showed the salute and type loops advancing (data-frame salute 2→5, type 3→0→2→5) and the composed chamber at 1280x800, with the door toggling and the outlines on the measured regions.\nFaint generator haze (alpha <16) reaches the cell edges in salute and type, as it does in the existing idle atlas. Alpha >16 margins are ≥37 px.\n\nDiscoveries:\n- title: DM-664 can feed props.json straight into chamberLayout\n  reason: The preview passes props.json to chamberLayout(ROOM, props, 6) and it typechecks. Props sit at the bottom of their alpha (footY), and the backdrop floor line is floorY 998/1200 (0.832). DM-663's FLOOR_RATIO is 0.88, so DM-664 should scale or offset the backdrop by floorY, as the preview does, or adopt 0.832. Prop images keep generous transparent margins (see opaqueBounds), so placing props by full image width leaves visible gaps. DM-664 may want to place by opaqueBounds.\n  ticket: DM-664\n"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8cgywswsjzmz5dx591z8n85",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:1a539dd87d816c80a1aa9e4d343ae21039d85af5b0165d3d463a9fd3400e8baf",
+            "label": "backdrop.png",
+            "location": "src/renderer/src/assets/chamber/backdrop.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:baf15605fec9dbbfc59d58b11c6ac0e1ee7c0a774852e9a65ebe9fa01f66055a",
+            "label": "console.png",
+            "location": "src/renderer/src/assets/chamber/console.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:b214d47fcebde86845489e810378f952362cf0406982fa42368332e82adbf72a",
+            "label": "door-closed.png",
+            "location": "src/renderer/src/assets/chamber/door-closed.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:4a851de0f38bc9ebf926eebfb5a458e3ccaf5cf7e9de583f211218138b89cd6d",
+            "label": "door-open.png",
+            "location": "src/renderer/src/assets/chamber/door-open.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:bdc0e99f717c14f75c15cea89d194bdce1abe46ce906a68e81a151e318f7c8c9",
+            "label": "helm.png",
+            "location": "src/renderer/src/assets/chamber/helm.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:10bb76b3f4e401574675cd742f180d05d26e5fca7c490a828aaa13539ff5e029",
+            "label": "teleport-pad.png",
+            "location": "src/renderer/src/assets/chamber/teleport-pad.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:5574c6ac02f8e48870d556c38b5fe8e9e0f523513086d8f02a2385a9f76a30f4",
+            "label": "viewscreen.png",
+            "location": "src/renderer/src/assets/chamber/viewscreen.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:105d482c9ebb0ad7a9dd6d088be2ebb6c6e4e5bc144b40ee5182dd24dce1fb29",
+            "label": "props.json",
+            "location": "src/renderer/src/assets/chamber/props.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:44f1830f79c85fadfb7c456888247699f0d8b4b55bcd44447aa9edf25afea5cf",
+            "label": "salute.png",
+            "location": "src/renderer/src/assets/mascot/salute.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:f1d0e2cdec6a28cce84c55d676d1299021b54691a91713da1e997a5d55abd443",
+            "label": "type.png",
+            "location": "src/renderer/src/assets/mascot/type.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:9d89aefa2c1bd3527f01efa07b46e6b0d8c9852f8e86420a9b9e04962597046f",
+            "label": "atlas.json",
+            "location": "src/renderer/src/assets/mascot/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:d7df55552e2fc2bf294809479f273810adb30a91f8cb0a295259019ac75c2ee7",
+            "label": "mascot-sprites.md",
+            "location": "docs/mascot-sprites.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-662",
+        "changedFiles": [
+          "docs/mascot-sprites.md",
+          "preview/mascot/chamber.tsx",
+          "preview/mascot/mascot.tsx",
+          "preview/mascot/preview.css",
+          "src/renderer/src/assets/chamber/backdrop.png",
+          "src/renderer/src/assets/chamber/console.png",
+          "src/renderer/src/assets/chamber/door-closed.png",
+          "src/renderer/src/assets/chamber/door-open.png",
+          "src/renderer/src/assets/chamber/helm.png",
+          "src/renderer/src/assets/chamber/props.json",
+          "src/renderer/src/assets/chamber/teleport-pad.png",
+          "src/renderer/src/assets/chamber/viewscreen.png",
+          "src/renderer/src/assets/mascot/atlas.json",
+          "src/renderer/src/assets/mascot/salute.png",
+          "src/renderer/src/assets/mascot/type.png",
+          "src/renderer/src/mascot/chamberArt.test.ts",
+          "src/renderer/src/mascot/sprite.test.ts"
+        ],
+        "commits": [
+          "16699def23b602e18e0f3a1da92adb7de402e173"
+        ],
+        "summary": "Generated the chamber with Codex built-in ImageGen from build/mechanicus-cute-master.png: a backdrop (uniformly resampled once with lanczos3 to 2400x1200, as the orchestrator approved), helm, console, teleport pad, open and closed blast doors, and a viewscreen. Generated the acolyte salute (one-shot, 10 fps) and type (loop, 8 fps) atlases to the mascot contract and added them to atlas.json with measured per-frame foot anchors. Measured props.json from alpha: sizes, footY, standTop, window, doorway; its keys follow DM-663 ChamberPropMetrics. Added chamberArt.test.ts. The preview now shows salute, type and a 1280x800 chamber composition laid out by chamberLayout. Documented provenance, prompts and measurements."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-26T18:48:36.931Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a36810c550428daea83ce10978d55b3c08812f747c2e50302e34572a0a07f7c0",
       "ticketId": "tk_01m7h7b8nabebk1hzqvgfv1j29",
-      "updatedAt": "2026-11-26T18:40:45.726Z",
+      "updatedAt": "2026-11-26T18:50:30.752Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -1582,6 +1794,35 @@
         "rationale": "Attempt 1 rejected at medium (character identity drift across atlases, order_all alpha haze); only eligible model, one effort step up.",
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-11-26T18:51:19.506Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ck59jjx77tdx60q6z88xaz",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:96c0c3a6778016804a85019fa5830399d9a864b4bd722bebb597d9f76836f301",
+      "ticketId": "tk_01m7h7b8naph0bde2sv3rftyxs",
+      "updatedAt": "2026-11-26T18:51:19.506Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-664-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [],
@@ -1597,6 +1838,34 @@
   "pauseReason": null,
   "reports": [],
   "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+  "rowChecks": [
+    {
+      "checks": [
+        {
+          "detail": "21 files, 310 tests passed at edc08476 (row 1: DM-622/661/662/663/737 combined with DM-623/624/625)",
+          "name": "vitest src/shared/cults src/main/cults src/renderer/src/mascot src/renderer/src/cults scripts/mascotFrames.test.mjs",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at edc08476",
+          "name": "npm run typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at edc08476",
+          "name": "oxlint src/shared/cults src/main/cults src/renderer/src/cults src/renderer/src/mascot",
+          "status": "passed"
+        }
+      ],
+      "commit": "edc08476ad23234feb6d595ca53c4cd181312e3b",
+      "createdAt": "2026-11-26T18:51:15.513Z",
+      "id": "rk_01m8ck55nrq3jfww71em2gcr6v",
+      "number": 1,
+      "recordedBy": "dm CLI",
+      "row": 1,
+      "sprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq"
+    }
+  ],
   "runId": "rn_01m8c3wsg4y98658gd76cfxxnz",
   "skillVersion": "1.16.0",
   "startedAt": "2026-11-26T14:24:47.944Z",
