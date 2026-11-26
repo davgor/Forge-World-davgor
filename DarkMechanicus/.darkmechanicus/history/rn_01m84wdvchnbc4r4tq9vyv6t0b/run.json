@@ -17416,8 +17416,30 @@
     },
     {
       "createdAt": "2026-11-26T02:30:38.159Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T02:54:03.858Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM820, two rounds. A busy Magos chat (orchestrator with a runId) with no pending prompt arms one unref'd timer (STALL_NOTIFY_MS 300 s). It fires exactly one run_stalled event per silent span and resets on any stdout line, on idle and on a pending prompt. Fake-timer tests for claude and omp: one call at 300 s, none at 299 999 ms; a line at 299 s moves the call to 599 s; idle starts a new span; [approval] never fires."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "New chat and worker chats never fire it, and the role check excludes the planner. Exit, stop and dispose reset the timer. vi.getTimerCount() is 0 after a mid-span exit and after dispose. A restart uses a fresh entry. The restored OMP turnActive line keeps interrupt and the surface-switch guard working for turns the agent starts itself (new test). The AttentionEvent union lives in pendingPrompts.ts with Extract-narrowed seams and an expectTypeOf shared-handler test; loggedAttention and bootstrap are unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "2d28e7caf2fa58da74424349e2f4755c2cbd8c54",
+          "verification": "Squash of work/dm-820-r1 312e3fe3..823b1d3f onto accepted DM-792 46e87d3f. One adjacency conflict in fakeAgentCli.mjs (DM-792 doc comment next to DM-820 slowMs) was resolved by keeping both, as the reviewer prescribed. All other paths are identical to the candidate ignoring EOL. Main ran on the clean merged HEAD with a single PATH key, all passing on the first run: fakeAgentCli, promptArbitration, pendingPrompts, agentChatWiring, agentChatIpc and the e2e harness test (6 files, 226 passed, 1 POSIX skip); agentChatSessions partitions claude 43, omp 38, rest 42 (123). node, web and fireguard tsc all exit 0. Worker evidence on 823b1d3f: deadcode is failed (inherited), with a diff against base 312e3fe3 that is empty (274 entries each)."
+        },
+        "notes": "Tested revision 823b1d3f; integrated revision 2d28e7ca (conflict resolved on integration and verified). History: at_01m8akvg expired on a missed heartbeat and was abandoned. at_01m8aqrw (29951db3) was rejected for deleting the OMP turnActive line and for a ts-prune program shift. Retro: ts-prune findings depend on which tsconfig program pulls a module in (the renderer integration test drags main modules into the web program).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -17480,12 +17502,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.test.ts, 'claude/omp run-stalled attention' (fake setTimeout and Date; [slow] held silent with FAKE_AGENT_SLOW_MS=60000), passed on 823b1d3f:\n- 'fires one run_stalled after 300 s of busy silence, once per silent span': nothing at 299,999 ms, exactly one {kind:'run_stalled', ref:{folder,id}, silentMs:300000} at 300,000 ms, nothing more after another 600 s and getTimerCount 0. A further line starts a new span, which fires a second time.\n- 'restarts the span at a line 299 s into the silence'.\n- 'ends the span when the turn goes idle, and fires again in a later busy silence'.\n- 'never fires while a prompt waits on the person'."
+            "note": "InquisitorDM820, two rounds. A busy Magos chat (orchestrator with a runId) with no pending prompt arms one unref'd timer (STALL_NOTIFY_MS 300 s). It fires exactly one run_stalled event per silent span and resets on any stdout line, on idle and on a pending prompt. Fake-timer tests for claude and omp: one call at 300 s, none at 299 999 ms; a line at 299 s moves the call to 599 s; idle starts a new span; [approval] never fires."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChatSessions.test.ts, for claude and omp, passed on 823b1d3f: 'never fires for a New chat' (orchestrator with no runId), 'never fires for a worker chat', 'leaves no stall timer once the agent exits' (timer count 1, then 0) and 'leaves no stall timer after dispose' (timer count 1, then 0). The timer is unref'd, and resetStall runs in ended() and stopEntry()."
+            "note": "New chat and worker chats never fire it, and the role check excludes the planner. Exit, stop and dispose reset the timer. vi.getTimerCount() is 0 after a mid-span exit and after dispose. A restart uses a fresh entry. The restored OMP turnActive line keeps interrupt and the surface-switch guard working for turns the agent starts itself (new test). The AttentionEvent union lives in pendingPrompts.ts with Extract-narrowed seams and an expectTypeOf shared-handler test; loggedAttention and bootstrap are unchanged."
           }
         ],
         "notes": "- Review fixes: P1 (restored OMP turnActive in emit, plus a regression test for a follow-up interrupt) and P2 (AttentionEvent defined only in pendingPrompts.ts; deadcode diff against base 312e3fe3 is empty) are both in 823b1d3f.\n- Type contract: 'takes one AttentionEvent notifier for both the prompt gate and the session manager' uses expectTypeOf. One (event: AttentionEvent) => void handler can be assigned to AgentChatSessionsDeps['onAttention'] and to createPromptArbitration's onAttention. The run_stalled member equals {kind:'run_stalled'; ref: ChatRef; silentMs: number} exactly, so it carries no prompt text.\n- loggedAttention is unchanged (the diff from 312e3fe3 for agentChatWiring.ts and bootstrap.ts is empty).\n- No UI change, so there is no visual evidence.\n- Tested revision: 823b1d3f, a clean tree on top of 312e3fe3. Not integrated; Main owns integration.\n- Usage metrics are left to the orchestrator's session-file read.\n\nDiscoveries:\n- title: ts-prune findings depend on which tsconfig program pulls a module in\n  reason: In attempt 2, a type-only import of ./promptArbitration from agentChatSessions.ts brought promptArbitration into the tsconfig.web.json program, through the renderer integration test. npm run deadcode then flagged 6 live exports and dropped 2. Moving the type to pendingPrompts.ts made the diff empty. The gate's output reflects how the web project's import graph reaches main modules, not whether an export is used, which makes it hard to tell inherited findings from new ones.\n  ticket: DM-820"
@@ -17558,12 +17580,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T02:43:59.319Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dfec628c1525be1f5f90ac2277f0684f40a4eb95798761ec77e267adb65a8752",
       "ticketId": "tk_01m7x2qsm38m3f80enx0je13rd",
-      "updatedAt": "2026-11-26T02:43:59.319Z",
+      "updatedAt": "2026-11-26T02:54:03.858Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18681,6 +18703,27 @@
       "number": 13,
       "recordedBy": "dm CLI",
       "row": 13,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main, single PATH key. On merged 2d28e7ca (DM-820 on top of DM-792): 6 files (226 passed, 1 POSIX skip) plus agentChatSessions partitions 43/38/42, all passing on the first run. Earlier row-14 integrations were verified at their own HEADs: DM-829 at 52bff6ac (6 files/111 tests), DM-827 at a803ec43 (45/548), DM-792 at 46e87d3f (e2e harness and fakeAgentCli, 140 passed). DM-792 built-app e2e: 8/8 in one fresh run on 97faa55f.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main on 2d28e7ca: node, web and fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "2d28e7caf2fa58da74424349e2f4755c2cbd8c54",
+      "createdAt": "2026-11-26T02:54:50.504Z",
+      "id": "rk_01m8awdxm8pw0gwf285wv1xwp2",
+      "number": 14,
+      "recordedBy": "dm CLI",
+      "row": 14,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
