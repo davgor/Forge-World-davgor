@@ -19325,21 +19325,151 @@
       "createdAt": "2026-11-26T05:45:45.168Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Run at 6e3e6ba9 together with every test importing the changed guides, facts or docs (18 files: plus knowledge/load, roles.runbook, server, transferKickoff, orchestratorKickoff, kanbanKickoff, orchestratorStart, skillInstall, startKanbanCard, terminalFiles, terminalLaunchSpec, terminalSessions.transfer, cli/main): 603 passed, 3 skipped. FIRST FAILURE at 8083f4f6: builtin.test 'built-in SPACE measurement facts > leaves room for folder facts after run.recovery' failed (34 < 50 tokens left). Fixed by shrinking the restart-resume fact (6e3e6ba9). skills.test re-ran at final d4a694e1 after the lint fix: 78/78. Logs: local://dm-793-r1-vitest-first-failure.txt, dm-793-r1-vitest.txt, dm-793-r1-vitest-skills.txt",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts src/mcp/skills.test.ts src/mcp/prompts.test.ts src/mcp/roles.test.ts src/core/knowledge/builtin.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json, all exit 0 at d4a694e1 (also at 6e3e6ba9). local://dm-793-r1-tsc2.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at d4a694e1. FIRST FAILURE at 6e3e6ba9: max-lines-per-function in src/mcp/skills.test.ts:109 (59 > 50); fixed by moving the relay tests into their own describe. local://dm-793-r1-lint-first-failure.txt, dm-793-r1-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited). Ran at d4a694e1 and at base bf8d03fa in a temporary worktree, since removed. Diff: 0 findings added; the head set is a subset of the base set (272 vs 330 lines; the removals are parser artifacts and channel constants that differ between runs, with no code change from this ticket). local://dm-793-r1-deadcode.txt, dm-793-r1-deadcode-base.txt, dm-793-r1-deadcode-diff.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/chat-shells.md lines 3-21. The section is dated 2026-11-20 and states the person's direction (each CLI's own structured mode, Skitarii --mode rpc-ui and Claude -p stream-json, no vendor SDK or adapter layer, a Terminal toggle). It lists the terminal rules that still hold (folder pinning, grants, quit hold, no idle stop, one owner at a time), the trust-dialog note (tracking a folder is the trust decision), and the memory guard as unverified in GUI mode, citing proto optional probe 2 in docs/reports/agent-chat-protocols.md. It also includes the Magos arbiter as the one sanctioned -p --no-session-persistence --tools \"\" use, in an empty temp folder with no grant."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "architecture.md: § Chats intro (surface rule), § GUI chats (src/main/agentChat) with the module table and the agentChat:* channels, the IPC table rows, the bridge registrar list, the decisions bullet, and line 330 rewritten for notifiedAttention. runbooks/agents.md: § Chats, GUI chats, Approvals, Notifications, Subagents, The epic's Agent tab (relay marker). skills/worker.md line 23: the relay marker treated as the person's words relayed by the orchestrator. skills/orchestrator.md line 15: pointer to the orchestrator.worker-relay fact, which defines the marker (pass it to the worker and post its answer). The named vitest command passed (see checks)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "add_comment cm_01m8b74zpqhc0pzqtvznnkazee on ep_01m7g1hqqpj4ywrmtarhbc0drp. It records that this epic supplies the structured approval and question (prompt) events the missing 'Hybrid chat workspace' prerequisite was meant to provide, and that it also ships OS notifications and their settings, overlapping that epic's scope. That epic's plan was not edited."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Integration override: no second SKILLS_VERSION bump; the relay-marker 'moved past 1.14.0' test is in skills.test.ts (describe 'the worker-relay marker'). Marker, arbiter and restart-resume each live in a knowledge fact with a kernel pointer of 10 words or fewer; wc -w skills/orchestrator.md = 786 (cap 800). Restart resume is documented in architecture.md, the runbook and the fact. Tree: rail, agent tree, callsigns, Magos only from records, claim-token binding (raw spawn prompt read in main before masking, only thread→attempt stored in activity-bindings.jsonl, binding wins over the label) and --forward-subagent-text are in both docs. Todos: the To-dos card (sources, lingering, successful calls hidden and failed kept, in-memory Claude to-dos), the activity line's 30 s stall warning, and the Changes card (file tools only, opens Source control). Approvals: who is arbitrated, what never is, the 60 s bound, escalation on invalid output, timeout or error, decidedBy magos with the reason, needs-you badges, and the new § Notifications (events, focus, click-to-land, the Settings section, native confirmation for loosening). Architecture: src/main/magos and src/main/notify, app_meta notificationSettings, the five channels, and bindings. Listed tests pass."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 14: the arbiter description is in skills/knowledge/orchestrator/magos-arbiter.md, well under 400 tokens (the builtin.test 400-token check passes), with a kernel pointer of 10 words or fewer. Neither the callsign rule nor the version bump was touched (s1-guide owns them). s1-bindstore was not treated as a requirement. Tests: builtin.test and skills.test pass."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runbooks/agents.md '#### Switching between GUI and terminal' and architecture.md '**Surfaces.**' cover: busy and pending refusals (turn running, queued message, waiting prompt, confirmation already open, terminal starting or stopping) and unsupported refusals; the native 'Stop terminal and switch' dialog with Cancel as the default and Escape answer and nothing stopped; the possible-interruption warning; the same session preserved; no automatic switch and no bypass. Both state that the app never infers or detects terminal idleness. Verified against agentChatWiring.ts:200-240 and agentChatSessions.ts:765-840."
+          }
+        ],
+        "notes": "Every doc claim was checked against the source on this branch, with file references in the docs. Behaviour confirmed this way includes: the Claude launch flags (agentChatLaunch.ts:66-74), ARBITRABLE_KINDS excluding omp (arbitrationRules.ts:50; the runbook says Skitarii approvals always come to the person), STALL_NOTIFY_MS 300000, the 60 s arbiter timeout, the 15-minute restart marker and its message text, decidedBy rendering (approvalModel.ts:191-211) and the UI labels ('Let the Magos arbitrate', 'The Magos is deciding…', 'Stop terminal and switch'). No UI changed, so there are no screenshots. Usage metrics: not self-reported; the host session files are expected to be read by the orchestrator. The notice repeating Delivery Standards revision 6 needed no action.\n\nDiscoveries:\n- title: Raise or rebalance the run.recovery knowledge budget headroom\n  reason: builtin.test 'leaves room for folder facts after run.recovery' leaves under 50 tokens at bf8d03fa plus one ~70-token fact. run.recovery uses about 1,750 of the 1,800 budget and run.started about 1,710, so any further orchestrator fact on those events will fail the test. The restart-resume fact had to be cut to one line.\n  ticket: DM-793"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8b66vygf65949nd30kv45mf",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Superseded-in-part section",
+            "location": "docs/design/chat-shells.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Architecture GUI chats, IPC, bridge",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Runbook chats/approvals/notifications/subagents/Agent tab",
+            "location": "docs/runbooks/agents.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Worker-relay fact",
+            "location": "skills/knowledge/orchestrator/worker-relay.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Magos-arbiter fact",
+            "location": "skills/knowledge/orchestrator/magos-arbiter.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Restart-resume fact",
+            "location": "skills/knowledge/orchestrator/restart-resume.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest, first failures, tsc, lint, deadcode + base diff)",
+            "location": "local://dm-793-r1-vitest.txt, dm-793-r1-vitest-first-failure.txt, dm-793-r1-vitest-skills.txt, dm-793-r1-tsc2.txt, dm-793-r1-lint.txt, dm-793-r1-lint-first-failure.txt, dm-793-r1-deadcode.txt, dm-793-r1-deadcode-base.txt, dm-793-r1-deadcode-diff.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Notifications epic comment",
+            "location": "cm_01m8b74zpqhc0pzqtvznnkazee on ep_01m7g1hqqpj4ywrmtarhbc0drp",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-793-r1",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/design/chat-shells.md",
+          "docs/runbooks/agents.md",
+          "skills/knowledge/orchestrator/magos-arbiter.md",
+          "skills/knowledge/orchestrator/restart-resume.md",
+          "skills/knowledge/orchestrator/worker-relay.md",
+          "skills/orchestrator.md",
+          "skills/worker.md",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "8083f4f6b4ec28f77bd5732c4877e401be362b76",
+          "6e3e6ba98870e5266504639f9722364702312498",
+          "d4a694e19bd94db75e6985c6f5c38870692601de"
+        ],
+        "summary": "Documentation for GUI chats, the epic Agent tab, the worker relay marker and the superseded terminal-only decision, checked against the code on bf8d03fa. chat-shells.md has a dated 'Superseded in part (2026-11-20)' section. architecture.md has a new section, GUI chats (src/main/agentChat), covering the modules, thread-attempt bindings, the surface switch and its native confirmation, restart resume, src/main/magos and src/main/notify, and the renderer rail, tree and relay. It also adds 11 IPC table rows for agentChat:*, settings:* and notifications:*, plus the preload surface. Two stale passages are fixed: the loggedAttention/onAttention text at l.330 now describes the notifiedAttention translator feeding the notifier, and the guarded-registrar list now includes agentChat:* and notifications:*. The decisions bullet and the activity-bindings paragraph are updated too. runbooks/agents.md covers the GUI default, GUI chats, switching between GUI and terminal (busy and pending refusals; the native 'Stop terminal and switch' dialog with Cancel as the default and no side effects, possible interruption, the same session kept, no automatic switch; no claim of terminal idle detection), the update restart, approval cards, the Magos arbiter, a new Notifications section, subagents (callsigns, claim-token binding, Agents toggle), the epic's Agent tab (agent tree, To-dos, Changes, activity line) and the worker relay. Following the planner override, the guides get the worker-relay marker, the Magos-arbiter description and the restart-resume message as knowledge facts (skills/knowledge/orchestrator/worker-relay.md, magos-arbiter.md, restart-resume.md). The kernel points to each in at most 10 words; skills/orchestrator.md is 786 words, under the 800 cap. skills/worker.md gets the relay rule next to the Board-message rule. SKILLS_VERSION is not bumped again (s1-guide already set 1.15.0). skills.test.ts adds a 'moved past 1.14.0' test for the worker-relay marker and a marker-presence test. The comment on Notifications epic ep_01m7g1hqqpj4ywrmtarhbc0drp is cm_01m8b74zpqhc0pzqtvznnkazee."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T06:09:13.393Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
       "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
-      "updatedAt": "2026-11-26T05:52:06.108Z",
+      "updatedAt": "2026-11-26T06:09:13.393Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19368,7 +19498,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
       "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
-      "updatedAt": "2026-11-26T05:50:12.506Z",
+      "updatedAt": "2026-11-26T06:04:49.023Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
