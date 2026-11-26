@@ -2739,7 +2739,138 @@
   "number": 1,
   "ownerMachineId": "mc_01m41707wstg1crxjbt3jw2ap5",
   "pauseReason": null,
-  "reports": [],
+  "reports": [
+    {
+      "content": {
+        "accepted": [
+          "DM-959",
+          "DM-960",
+          "DM-961",
+          "DM-962",
+          "DM-963",
+          "DM-964",
+          "DM-965",
+          "DM-966",
+          "DM-967",
+          "DM-968",
+          "DM-969",
+          "DM-958"
+        ],
+        "blocked": [],
+        "changes": {
+          "commits": [
+            "3ef0eb17040db3927c58fbfbf66d6bdf825afc2e",
+            "ed5f626a78a7046f97dc9fd2ff7b73539c77785e"
+          ],
+          "files": []
+        },
+        "checks": [
+          {
+            "detail": "PR CI",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "PR CI and local",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "PR #94 CI all shards green at 307389b7",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "95.06% branches at 83ff2d38",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "PR CI",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "PR CI; release v0.85.0 deployed",
+            "name": "build",
+            "status": "passed"
+          }
+        ],
+        "deployment": {
+          "commit": "3ef0eb17040db3927c58fbfbf66d6bdf825afc2e",
+          "environment": "GitHub Releases (deploy.yml on main; Windows and macOS installers)",
+          "instructions": "Install DarkMechanicus v0.85.0 (or let the app update) and open the DarkMechanicus Forge World member. 1) Open an epic plan, a ticket and the Kanban board: each appears in well under a second. 2) Press Sync now: views stay usable with a Syncing… badge. 3) Restart the app and open a member: the board shows at once with the badge. 4) Run a Skitarii chat for a few turns: Task Manager shows at most one DarkMechanicus.exe … get_project at a time, and the 'could not read Delivery Standards' notices stop. 5) Ask an agent to run get_capabilities: it answers in a couple of seconds. Note: the database migrates to schema v30; older app versions cannot open it afterwards.",
+          "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/94",
+          "verification": "deploy.yml run for 3ef0eb17 completed success; GitHub release DarkMechanicus v0.85.0 published 2026-11-26T00:37:59Z as Latest.",
+          "version": "v0.85.0"
+        },
+        "epicOutcome": null,
+        "epicVerification": "Epic standards reviewed against sprint 1 (the only sprint). Compared to the intended outcome: s1 met for plan/ticket/Kanban loads on the 10k fixture during sync (p95 98/36/20 ms); real-store click-to-paint met idle, during-sync unmeasured (c13 partial). s2 met (unchanged reconcile 0 write tx; pull of one card targeted to that card). s3 met (reconcile max hold 83 ms, flush 8.6 ms). s4 met on committed stores (CLI <2 s; 12 agents 374 calls, zero lock errors, no new codes). s5 met (Forge member renders with Syncing badge, screenshots attached). s6 met (single-flight get_project, 30 s absolute lifetime; 20-turn real chat evidence). Evidence preserved: docs/reports/performance-revamp.md + forge-performance-data/*.jsonl, docs/decisions/0007, attachments on DM-967/DM-958. Remaining for review: c13 during-sync measurement. Closeout (push, remote verified, worktree cleanup) happens at epic close after your checkpoint decision.",
+        "exitCriteria": [
+          {
+            "criterionId": "x1",
+            "met": true,
+            "note": "10k during sync p95 98/36/20 ms"
+          },
+          {
+            "criterionId": "x2",
+            "met": true,
+            "note": "0 write tx unchanged; targeted reads only"
+          },
+          {
+            "criterionId": "x3",
+            "met": true,
+            "note": "max holds 83 ms reconcile, 8.6 ms flush"
+          },
+          {
+            "criterionId": "x4",
+            "met": true,
+            "note": "committed fixture 374 calls, 0 lock errors, no new codes"
+          },
+          {
+            "criterionId": "x5",
+            "met": true,
+            "note": "Syncing badge screenshots"
+          },
+          {
+            "criterionId": "x6",
+            "met": true,
+            "note": "max 1 get_project in flight over 20 turns"
+          },
+          {
+            "criterionId": "x7",
+            "met": true,
+            "note": "DoD green; v0.85.0 deployed"
+          }
+        ],
+        "failed": [],
+        "followUps": [
+          {
+            "body": "Add a during-sync click-to-paint row to the revamp harness to close c13.",
+            "title": "Measure click-to-paint during a sync on the real store"
+          }
+        ],
+        "retro": null,
+        "risks": [
+          "c13 during-sync click-to-paint on the real store is unmeasured (idle p95 plan 475 ms, close to the 500 ms limit).",
+          "Uncommitted stores fall back to full reads on every miss (12-agent soak 203 calls vs 221 baseline); committed stores are unaffected.",
+          "Up to 3 owner processes per project can run at once."
+        ],
+        "standardsVerification": "Delivery Standards rev 5 pinned for all sprint tickets; rev 6 (verify tests in PR CI) applied to the re-gate: PR #94 CI 21/21 green, coverage local 95.06%.",
+        "summary": "Sprint 1 delivered and released as DarkMechanicus v0.85.0 (PR #94 squash-merged to main as 3ef0eb17; epic branch increment ed5f626a). Git-targeted reconcile, per-record short write transactions (no-op writes nothing), staged exports outside the write lock with backoff, worker-thread sync lane, Forge cached view with Syncing badge, Skitarii get_project single-flight, stamp-keyed storage status, one-pass epic/ticket open. 10k fixture during sync p95: plan 98 / ticket 36 / Kanban 20 ms (baseline 484/466/443). Reconcile write-lock max 83 ms (baseline 277). 12 CLI agents on a committed store: 374 calls vs 221 baseline, zero lock errors."
+      },
+      "contentHash": "sha256:3e31b9ad4ee8eda685a5a594ecc74919ad863aaf4750478c8126219fe3c5ddac",
+      "createdAt": "2026-11-26T00:39:25.993Z",
+      "id": "rp_01m8amnzh99apkdr5xyjkts56b",
+      "reportRevision": 1,
+      "scorecard": {
+        "snapshotHash": "sha256:ecf5dc06c58215d98561629ba0a9270017729666f360ec0a786cd35fad8452b3",
+        "snapshotId": "as_pkz78f811mfyx7b3n3j6v92sa9"
+      },
+      "sprintId": "sp_01m87qmc9xxgm96f3pxqn6r6x4",
+      "submittedBy": "dm CLI"
+    }
+  ],
   "revisionId": "rv_01m87s6whphx0bzc066yhz3kdv",
   "rowChecks": [
     {
@@ -2830,6 +2961,6 @@
   "runId": "rn_01m87sfbefgsbwaz6f1659wxbq",
   "skillVersion": "1.15.0",
   "startedAt": "2026-11-24T22:08:13.033Z",
-  "state": "running",
-  "updatedAt": "2026-11-24T22:08:13.033Z"
+  "state": "awaiting_checkpoint",
+  "updatedAt": "2026-11-26T00:39:26.655Z"
 }
