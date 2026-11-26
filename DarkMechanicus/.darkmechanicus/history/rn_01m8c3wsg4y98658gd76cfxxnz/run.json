@@ -1,0 +1,2058 @@
+{
+  "activeSprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq",
+  "attempts": [
+    {
+      "createdAt": "2026-11-26T14:27:54.501Z",
+      "decidedAt": "2026-11-26T14:52:20.901Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/design/cults.md sections 1-8: command/API, observed output, omp 19.2.1 / app 0.86.0 / macOS arm64, decision per question."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Entry check section names merged comms symbols (4470d885) and DM-619 (0b5991f2); notes takeAgentMailWake removed by DM-820 (946ae767)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/__fixtures__/omp-models.json and omp-usage.json; orchestrator grep confirms accountId/email/orgId/orgName redacted, no tokens."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Section 5: gate table with file:line for every untracked-folder check and a SanctumRegistry bypass at six gates; feasibility probed with db-mode workspace, grants and two-way mail."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Section 7: live Allow save via grant row (probe), extra folder via new grant + token file, revocation via setGrantAllowSave(false)/revokeChatGrant; section 8: union of member inboxes via readHumanAgentInbox and cult-status.json + session JSONL for activity."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "Sections 9-10: getPlan/openDraft/updatePlanDraft/validatePlan/savePlan symbols, observed stale-draft conflict, worker vs Magos edit/Save boundaries with the DM-900 run-ownership caveat."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "bacec81902debc30f5d708658598b323467ee108",
+          "verification": "Tested head b21684ec19e545b5f44a96b337d815dfd80a2e0c (docs + fixtures only, no TypeScript) merged --no-ff into sprint/cults-s1 at bacec819 after DM-737; no conflicts. Orchestrator read docs/design/cults.md sections 1-10 and grepped both fixtures: usage fixture account/email/org fields redacted, models fixture carries no account data."
+        },
+        "notes": "Orchestrator decisions on the worker's open questions: (1) every cult Magos grant is issued with explicit allowSave:false (DM-625). (2) The DM-900 run-ownership Save exception would let a Magos that starts/adopts a run on its target epic Save without the person: the epic intent requires Save to be human-gated via Allow save, so the grant-level runSave:false opt-out is in scope and owned by DM-738 (Plan Forge Save gate); DM-625 issues cult grants with it once available or DM-738 adds it at issue. (3) DM-625 must verify db-mode sanctum + chat start on a non-Git folder and cascade-delete dbProjectDir. (4) Windows timings for interrupt/exit/taskkill go to DM-626 and the DM-621 acceptance node. (5) takeAgentMailWake no longer exists (DM-820): DM-629 designs its standing wake on the current automatic delivery path. Usage metrics for this subagent are unavailable (host cannot meter subagent tokens); recorded at run level later.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Both ancestors of e3768e92; symbols named in cults.md Entry check.",
+            "name": "Entry check (git merge-base --is-ancestor 4470d885 and 0b5991f2 HEAD)",
+            "status": "passed"
+          },
+          {
+            "detail": "Interrupt by ESC and by ctx.abort: agent_end in 100-210 ms, PLOVER recalled. Idle aside reminder: PAUSE-ACK. Exits: ctx.shutdown 198 ms, /exit 399 ms, Ctrl+D 72 ms, SIGHUP 68 ms; process group gone. Without setupVersion overlay, /exit and Ctrl+D were blocked by the setup screen (documented).",
+            "name": "Real OMP PTY probes (omp 19.2.1, anthropic/claude-haiku-4-5, isolated cwd/session-dir/config)",
+            "status": "passed"
+          },
+          {
+            "detail": "Role capability sets; worker read-only on plan; Magos edits draft and cannot Save without allowSave and without a run; stale expectedDraftRevision -> conflict; live allow_save row flip honoured for same token; revoke -> unauthorized; db-mode sanctum under untracked userData/cults/<id> with grants, CLI-transport mail both ways and human reads.",
+            "name": "Core probes (throwaway vitest, deleted)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run (7 files): 214 passed. On e3768e92 + this commit (docs only).",
+            "name": "Targeted existing tests: drafts, plans, plansSaveAuthority, capabilities, authz, chatGrants, chatGrants.reach",
+            "status": "passed"
+          },
+          {
+            "detail": "rg for email/account/org ids/token patterns: no matches; both fixtures are valid JSON.",
+            "name": "Fixture redaction scan",
+            "status": "passed"
+          },
+          {
+            "detail": "No TypeScript changed (docs and JSON fixtures only).",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "No linted source changed.",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/design/cults.md sections 1-8: command/API, observed output, omp 19.2.1 / app 0.86.0 / macOS arm64, decision per question."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Entry check section names merged comms symbols (4470d885) and DM-619 (0b5991f2); notes takeAgentMailWake removed by DM-820 (946ae767)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/__fixtures__/omp-models.json and omp-usage.json; orchestrator grep confirms accountId/email/orgId/orgName redacted, no tokens."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Section 5: gate table with file:line for every untracked-folder check and a SanctumRegistry bypass at six gates; feasibility probed with db-mode workspace, grants and two-way mail."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Section 7: live Allow save via grant row (probe), extra folder via new grant + token file, revocation via setGrantAllowSave(false)/revokeChatGrant; section 8: union of member inboxes via readHumanAgentInbox and cult-status.json + session JSONL for activity."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "Sections 9-10: getPlan/openDraft/updatePlanDraft/validatePlan/savePlan symbols, observed stale-draft conflict, worker vs Magos edit/Save boundaries with the DM-900 run-ownership caveat."
+          }
+        ],
+        "notes": "Tested revision: e3768e92ec774263165cf1ba437c8a85a3aff533 (sprint/cults-s1) plus b21684ec19e545b5f44a96b337d815dfd80a2e0c (docs and fixtures only). Probes reused the person's OMP sign-in read-only (no login/token/export). No real chats, sessions, grants or app userData were touched. Probe scripts and temp files were deleted. Host: macOS arm64, not Windows. Metrics: host cannot report tokens or active time for this subagent.\n\nDiscoveries:\n- title: Orchestrator grants default to allowSave=true\n  reason: grants.ts:119 issueGrant sets canSave = (allowSave ?? role==='orchestrator'), so a Magos grant without an explicit allowSave can Save. Cult launch must pass allowSave:false.\n  ticket: DM-622\n- title: DM-900 run-ownership Save exception breaks the Plan Forge before-approval boundary\n  reason: requireSaveAuthority (plans.ts:372) lets an orchestrator without plan.save save an epic whose active run this machine owns. A Magos that owns such a run can Save before approval. Minimum safe change: a grant-level runSave opt-out.\n  ticket: DM-622\n- title: agent_mail_wakes table is dead schema\n  reason: takeAgentMailWake was removed in 946ae767 (DM-820), but the schema v16 table remains with no readers or writers.\n  ticket: DM-622\n- title: omp 19.2.1 setup screen blocks /exit and Ctrl+D without the overlay\n  reason: Without setupVersion: 3, the setup screen ignored /exit and Ctrl+D for 20 s. The app always passes the overlay, so this is only a risk if the overlay is missing.\n  ticket: DM-622"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c42z05yser4f5mvjrrgkyj",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:b1bac6bc7caafbd4a21c907d26f06e6544341b6cade795259636fa1f05c6b28f",
+            "label": "Cults decision record",
+            "location": "docs/design/cults.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:4581cb8d3e1f7f769bbe0879856fb5c9c6a3f05fee09ca5ce0c81d210e82cb21",
+            "label": "omp models --json fixture",
+            "location": "src/main/cults/__fixtures__/omp-models.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:c9873f8ec3e7b8cc0b294f46f4a351210177037b056190d8b726ded775489d7e",
+            "label": "omp usage --json fixture (redacted)",
+            "location": "src/main/cults/__fixtures__/omp-usage.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-622",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "src/main/cults/__fixtures__/omp-models.json",
+          "src/main/cults/__fixtures__/omp-usage.json"
+        ],
+        "commits": [
+          "b21684ec19e545b5f44a96b337d815dfd80a2e0c"
+        ],
+        "summary": "Investigation complete. docs/design/cults.md answers Q1-Q10 with evidence from omp 19.2.1 on macOS arm64 (real Haiku 4.5 PTY probes for interrupt, reminder and exit; core-layer probes for grants, sanctum, mail and plan authority). Redacted omp models/usage fixtures are under src/main/cults/__fixtures__/. Entry check passed. Key findings: ctx.abort() is a soft pause and context survives; a fixed-template sendMessage aside wakes an idle chat with a trusted reminder; ctx.shutdown() exits in about 200 ms; the cost tier comes from cost.output and pricingStatus; a db-mode sanctum works and needs a SanctumRegistry bypass at 6 gates; allow_save flips take effect live on the next dm call, but there is no service for it yet; there is no run-wide human mail read (union of member inboxes); terminalSessions.busy is not per member. Q10 boundary holds except DM-900's run-ownership Save exception and orchestrator allowSave defaulting to true."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T14:50:55.349Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c8d82019ec6df386f64294383ddacb817f23f0cd8e024a0183103a6ca6e78c77",
+      "ticketId": "tk_01m7gp4cdwzc44vr55dhvf2hnd",
+      "updatedAt": "2026-11-26T14:52:20.901Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-622-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:28:12.445Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": {
+        "details": "Lease expired at ~14:52Z: worker went >5 min between heartbeats while coding. Work in progress on work/DM-663 continues under a fresh claim; nothing was submitted on this attempt.",
+        "reason": "lease expired",
+        "retryable": true
+      },
+      "fencingToken": 1,
+      "id": "at_01m8c43ggxvxjyb572gaynraa2",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": "2026-11-26T14:53:35.258Z",
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "lease_expired",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
+      "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
+      "updatedAt": "2026-11-26T14:53:35.258Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-663-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:28:15.909Z",
+      "decidedAt": "2026-11-26T14:35:32.882Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Tests (14/14), typecheck and oxlint reproduced green at 5a2d3d38. Contract shape, Plan Forge fixed six, dynamic type rules (dyn_<n>, 24 cap, required immutable, retire-only-unassigned) and RosterIssue[] return are accepted as design decisions; the retry should keep them and fix only the above.",
+        "outcome": "rejected",
+        "reasons": [
+          "c2 unmet: editable default councils do not match the epic intent table. Delivery must be architecture_team_lead, implementation_engineering, quality, delivery_scrum (architecture missing). Audit / Red Team must be security, quality, architecture_team_lead, implementation_engineering (implementation missing). Research / Creative must be ui_ux, implementation_engineering, quality (worker used architecture_team_lead + ui_ux).",
+          "c1 partially unmet: ticket requires display names, descriptions and review contracts from the epic intent; worker-type descriptions are invented rather than taken from the intent's Worker types list (e.g. UI/UX: journeys, information architecture, interaction, accessibility and visual evidence). Display names should follow the intent (\"Implementation engineering\", \"Delivery/Scrum\", \"Architecture/team lead\").",
+          "Submission record is a placeholder (summary \"x\", empty evidence); evidence must be in the attempt itself.",
+          "Style: new files use double quotes and semicolons; the repository convention (src/shared/**) is single quotes, no semicolons."
+        ]
+      },
+      "evidence": {
+        "checks": [],
+        "criteria": [],
+        "notes": ""
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c43kx51j1vkap9549rgkd0",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": null,
+        "changedFiles": [],
+        "commits": [],
+        "summary": "x"
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "rejected",
+      "submittedAt": "2026-11-26T14:33:34.741Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7a7227e335a4b53109aec1f3c7afcda3f890caf99c6deeb2e1afa9a6f4372712",
+      "ticketId": "tk_01m7rxcsv7a9fy9n6vvw49xv02",
+      "updatedAt": "2026-11-26T14:35:32.882Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-737-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:35:43.250Z",
+      "decidedAt": "2026-11-26T14:39:05.757Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Six archetypes and six standard worker types plus custom with stable ids, intent display names/descriptions/review contracts; archetypes.test.ts 'catalog' and 'uses the intent display names'. Reviewed source."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Plan Forge fixed six required distinct slots; Delivery/Audit/Research defaults verified in source against the epic intent table (exact order); General none; Custom supplied; materializeRoster tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "validateRoster rejects blank/duplicate slots, Plan Forge removal/merge, unknown types, cap below required; validateRoster and cap coverage tests pass."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "createRunWorkerType assigns dyn_<n>, bounds fields, rejects built-in collisions and a 25th type; required immutable, retire only unassigned; Plan Forge six preserved; dynamic worker type test blocks pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "d21822496ec4760b0ef81722140cba1caeff98d5",
+          "verification": "Tested head 4832fbf469eeb75386f5f5e743a8c5bd853a40f2 merged --no-ff into sprint/cults-s1 at d2182249; orchestrator reran in the integration worktree: vitest src/shared/cults/archetypes.test.ts 15/15 passed, npm run typecheck passed, oxlint src/shared/cults clean."
+        },
+        "notes": "Accepted after rework. Decision for DM-623: persistence must retain retired dynamic types in `existing` so dyn_<n> numbers are never reused. Custom worker-type wording is the worker's own (intent defines none).",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "",
+            "name": "npx vitest run src/shared/cults/archetypes.test.ts (15/15 at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "npm run typecheck (at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "npx oxlint src/shared/cults (0 issues at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "full suite, coverage, deadcode, build: left to the acceptance node; host macOS arm64, not Windows",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Six archetypes and six standard worker types plus custom with stable ids, intent display names/descriptions/review contracts; archetypes.test.ts 'catalog' and 'uses the intent display names'. Reviewed source."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Plan Forge fixed six required distinct slots; Delivery/Audit/Research defaults verified in source against the epic intent table (exact order); General none; Custom supplied; materializeRoster tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "validateRoster rejects blank/duplicate slots, Plan Forge removal/merge, unknown types, cap below required; validateRoster and cap coverage tests pass."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "createRunWorkerType assigns dyn_<n>, bounds fields, rejects built-in collisions and a 25th type; required immutable, retire only unassigned; Plan Forge six preserved; dynamic worker type test blocks pass."
+          }
+        ],
+        "notes": ""
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c4h8rjf82r1dvaxvkgs0vw",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "archetypes.ts",
+            "location": "src/shared/cults/archetypes.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "archetypes.test.ts",
+            "location": "src/shared/cults/archetypes.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-737",
+        "changedFiles": [
+          "src/shared/cults/archetypes.ts",
+          "src/shared/cults/archetypes.test.ts"
+        ],
+        "commits": [
+          "ae442575caee58c545019aa89ea06c0ee5587d37",
+          "8fcb70762dc47990660638ea254ecb0095d5bede",
+          "5a2d3d388264decf0ab4e994b9516118dfe14fa9",
+          "4832fbf469eeb75386f5f5e743a8c5bd853a40f2"
+        ],
+        "summary": "Pure cult archetype catalog (6 archetypes, 6 standard worker types + custom) with intent display names, descriptions, purposes and review contracts; intent default councils (Delivery, Audit/Red Team analysis-only, Research/Creative); materializeRoster/validateRoster; run-scoped dynamic worker types. Repo style (single quotes, no semicolons). Tested revision 4832fbf469eeb75386f5f5e743a8c5bd853a40f2."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T14:38:01.930Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7a7227e335a4b53109aec1f3c7afcda3f890caf99c6deeb2e1afa9a6f4372712",
+      "ticketId": "tk_01m7rxcsv7a9fy9n6vvw49xv02",
+      "updatedAt": "2026-11-26T14:39:05.757Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-737-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 rejected (councils/text not from epic intent, placeholder submission) at medium; same only model, one effort step up.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:39:17.383Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": {
+        "details": "Lease expired ~15:01Z although the worker heartbeated at ~14:50Z; heartbeats did not carry leaseSeconds. Work continues on work/DM-623 under a fresh claim; nothing was submitted on this attempt.",
+        "reason": "lease expired",
+        "retryable": true
+      },
+      "fencingToken": 1,
+      "id": "at_01m8c4qsw7yqqg0aeat5kbwfb4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": "2026-11-26T15:01:44.168Z",
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "lease_expired",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
+      "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
+      "updatedAt": "2026-11-26T15:01:44.168Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-623-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:52:42.627Z",
+      "decidedAt": "2026-11-26T15:03:09.361Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompModels.test.ts lists signed-in anthropic models low→normal→high by label from the recorded fixtures; cheapest = anthropic/claude-haiku-4-5; unsigned providers excluded. Tier from cost.output/pricingStatus only (tierOf)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "parseOmpModels filters with isSafeModelId; test 'never returns an id that fails isSafeModelId' drops &, leading --, quotes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Missing/non-file OMP, signed out, timeout, failing models command, unrecognised output, not connected: each yields options [], a reason and cheapest() null, with no fallback."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "447170abd0eb6e232a559b9fb7d5be76024ffc1c",
+          "verification": "Tested head 8d40354b38947b8f9af4350d8dbd5380bb1fa13e merged --no-ff into sprint/cults-s1 at 447170ab; orchestrator reran in the integration worktree: vitest ompModels.test.ts + agentAuth.test.ts 90/90 passed, npm run typecheck exit 0, oxlint src/main/cults src/main/desktop/agentAuth.ts clean."
+        },
+        "notes": "Accepted. 'unpriced' tier added per the accepted decision record (section 4); unpriced sorts last and is never the cheapest default. getOmpSignIn reuses the agentAuth usage classifier via a private runStatusCommand helper (agentAuth tests unchanged and passing). Catalog wiring into bootstrap is left to the launch/IPC tickets.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 90 tests passed in 534 ms, first run; no reruns",
+            "name": "vitest src/main/cults/ompModels.test.ts src/main/desktop/agentAuth.test.ts @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc clean; the final edit, which only restructured the cache promise inside ompModels.ts, was re-checked with tsc -p tsconfig.node.json, which exited 0",
+            "name": "typecheck (npm run typecheck: node, web, fireguard) @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, no findings",
+            "name": "oxlint src/main/cults src/main/desktop/agentAuth.ts @ 8d40354b38947b8f9af4350d8dbd5380bb1fa13e",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. ts-prune lists only \"used in module\" exports for the new files, the same as archetypes.ts",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompModels.test.ts lists signed-in anthropic models low→normal→high by label from the recorded fixtures; cheapest = anthropic/claude-haiku-4-5; unsigned providers excluded. Tier from cost.output/pricingStatus only (tierOf)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "parseOmpModels filters with isSafeModelId; test 'never returns an id that fails isSafeModelId' drops &, leading --, quotes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Missing/non-file OMP, signed out, timeout, failing models command, unrecognised output, not connected: each yields options [], a reason and cheapest() null, with no fallback."
+          }
+        ],
+        "notes": "The ticket body types tier as low|normal|high, but the accepted decision record (docs/design/cults.md section 4) adds \"unpriced\" for pricingStatus !== fixed (apple/on-device). I followed the record: CultModelTier includes unpriced, unpriced models sort last, and cheapest() never picks one. To reuse the usage classifier, agentAuth.ts gained a private runStatusCommand helper (behaviour unchanged, agentAuth tests pass) and an exported getOmpSignIn. No caller in bootstrap.ts yet: the catalog's ompPath and signInChanged hooks are meant for the ticket that wires cults into main."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c5gc83dtxzmtqb3jsrvc4p",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:70e0d6131e410df152594070937d61bc53c7995ccc3c7ae54166d4ebf3be0b96",
+            "label": "src/main/cults/ompModels.ts",
+            "location": "src/main/cults/ompModels.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:bf09b02ef748a229fa8d432a668d1f7fc3ec8abe9a2af3b506336670f663a5c3",
+            "label": "src/main/cults/ompModels.test.ts",
+            "location": "src/main/cults/ompModels.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:131e4fb91564fc51b3d3ff830fd0f984161db566da3d5b7d42b12a41c7be4e00",
+            "label": "src/main/desktop/agentAuth.ts",
+            "location": "src/main/desktop/agentAuth.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-624",
+        "changedFiles": [
+          "src/main/cults/ompModels.ts",
+          "src/main/cults/ompModels.test.ts",
+          "src/main/desktop/agentAuth.ts"
+        ],
+        "commits": [
+          "8d40354b38947b8f9af4350d8dbd5380bb1fa13e"
+        ],
+        "summary": "DM-624 at 8d40354b38947b8f9af4350d8dbd5380bb1fa13e on work/DM-624 (from sprint/cults-s1 bacec819). src/main/cults/ompModels.ts runs `omp usage --json` and `omp models --json` shell-free via planCliLaunch with a 10 s timeout. It keeps chat models of signed-in providers whose selector passes isSafeModelId and returns CultModelOption {id: selector, provider, label, tier} sorted by tier, then label. The tier comes only from cost.output and pricingStatus (low <=5, high >=25, normal between, unpriced when pricingStatus is not fixed; see docs/design/cults.md section 4). cheapest() returns the first option, or null when the list is empty or the first option is unpriced. createOmpModelCatalog caches the list and reloads it on refresh() or when signInChanged() reports a different state. When OMP is not connected, missing, timed out or signed out, or `omp models` fails, the list is empty and has a reason. agentAuth.ts gains getOmpSignIn, which reuses the existing runner and classifyOmp/interpretStatus and returns only the provider names from reports/accountsWithoutUsage. getAgentAuthStatus behaves the same."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T15:01:52.461Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6e94a43af5229cde50378a166562b5cac01d1ce997fac2adec712d2ea796c24d",
+      "ticketId": "tk_01m7gp4cenza4c1sqncf40xq15",
+      "updatedAt": "2026-11-26T15:03:09.361Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-624-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:53:40.281Z",
+      "decidedAt": "2026-11-26T15:17:12.064Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberState.test.ts targeted orders / orders to all (6 and 24) / reports and mail, effects.test.ts packet timing and ring order; all pass in integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chamberState.test.ts run-state theatrics: pause freezes identically and resume equals never-paused; ending march, lightsDim when empty, killed blackout+sparks, lastMinute warning; room bounds at 800/1280/1920."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "acolyte modes tests: beam-in, wander/jump/climb/stumble on console tops, workers type, extras drill. motion.ts gains only an opt-in freeRoam flag (reviewed diff: same random draw consumed when unset); motion.test.ts unchanged and passing."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "determinism tests (same seed deep-equal, different seed differs) and staticChamber reduced-motion layout test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "2143db4c83fbaecf8bf1acd591ce08fa0cd99975",
+          "verification": "Tested head 2e163f52b8ad821e6c664b602244225eec63355b merged --no-ff into sprint/cults-s1 at 2143db4c (after DM-737, DM-622, DM-624); orchestrator reran in the integration worktree: vitest src/renderer/src/cults/chamber + src/renderer/src/mascot 111/111 passed, npm run typecheck exit 0, oxlint clean."
+        },
+        "notes": "Accepted. ChamberPropMetrics is a provisional shape; DM-664 maps DM-662's measured props.json onto it. Kill keeps the Magos bubble, clears acolytes'. New exports are unused until DM-664/665 (deadcode at acceptance node must see callers by then).",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/cults/chamber src/renderer/src/mascot at 2e163f52b8ad821e6c664b602244225eec63355b: 10 files, 111 tests passed in 2.1s on the first run. layout.test 9, effects.test 4, chamberState.test 25, motion.test plus the other mascot tests. No reruns.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "git diff sprint/cults-s1 -- src/renderer/src/mascot/motion.test.ts is empty, and the file passes in the run above.",
+            "name": "motion.test.ts unchanged",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web and fireguard tsconfigs) exit 0 at 2e163f52b8ad821e6c664b602244225eec63355b.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/renderer/src/cults src/renderer/src/mascot: 0 findings after splitting nextAction (complexity) and two long describe blocks.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. The new exports are consumed only by tests until DM-664/665 render them, so ts-prune may list them.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberState.test.ts targeted orders / orders to all (6 and 24) / reports and mail, effects.test.ts packet timing and ring order; all pass in integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chamberState.test.ts run-state theatrics: pause freezes identically and resume equals never-paused; ending march, lightsDim when empty, killed blackout+sparks, lastMinute warning; room bounds at 800/1280/1920."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "acolyte modes tests: beam-in, wander/jump/climb/stumble on console tops, workers type, extras drill. motion.ts gains only an opt-in freeRoam flag (reviewed diff: same random draw consumed when unset); motion.test.ts unchanged and passing."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "determinism tests (same seed deep-equal, different seed differs) and staticChamber reduced-motion layout test."
+          }
+        ],
+        "notes": "Commit 2e163f52b8ad821e6c664b602244225eec63355b on work/DM-663, based on sprint/cults-s1 e3768e92ec774263165cf1ba437c8a85a3aff533. Not pushed or merged.\nDesign choices for the orchestrator: (1) ChamberPropMetrics is my own shape modelled on DM-662's props.json description (helm/console standTop {left,right,y}, door.doorway, viewscreen.window, optional footY). props.json does not exist yet, so DM-664 maps the real file onto it and should check the key names (e.g. teleport-pad, door-open). (2) Without the opt-in freeRoam, motion.ts sends actors toward the highest platform 88% of the time; the chamber needs goofing around, so freeRoam skips that branch but still takes the draw. (3) Working and leaving acolytes walk at floor level (110 px/s) and drop from a platform first, rather than routing through motion.ts. (4) Killed clears acolyte bubbles and keeps the Magos's. (5) On ending, all report packets fire at once and the packets follow the Magos.\nAttempt 1 expired because I let the heartbeat lapse. Attempt 2 heartbeated with leaseSeconds 900 as instructed.\nDiscoveries:\n- title: Heartbeat progress is an object, metrics need full report shape\n  reason: heartbeat_attempt rejects a string progress (it needs {note}). record_attempt_metrics needs unit, accumulation 'delta' plus eventId, observedAt, source{kind,actor} and measurement{state:'missing',reason}. The worker guidance doesn't say this, which cost several round trips.\n  ticket: DM-663"
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c5j4hs6q5cx50x2xv5f2dy",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/layout.ts",
+            "location": "src/renderer/src/cults/chamber/layout.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/layout.test.ts",
+            "location": "src/renderer/src/cults/chamber/layout.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/chamberState.ts",
+            "location": "src/renderer/src/cults/chamber/chamberState.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/chamberState.test.ts",
+            "location": "src/renderer/src/cults/chamber/chamberState.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/effects.ts",
+            "location": "src/renderer/src/cults/chamber/effects.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/effects.test.ts",
+            "location": "src/renderer/src/cults/chamber/effects.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-663",
+        "changedFiles": [
+          "src/renderer/src/cults/chamber/layout.ts",
+          "src/renderer/src/cults/chamber/layout.test.ts",
+          "src/renderer/src/cults/chamber/chamberState.ts",
+          "src/renderer/src/cults/chamber/chamberState.test.ts",
+          "src/renderer/src/cults/chamber/effects.ts",
+          "src/renderer/src/cults/chamber/effects.test.ts",
+          "src/renderer/src/cults/chamber/testFixtures.ts",
+          "src/renderer/src/mascot/motion.ts"
+        ],
+        "commits": [
+          "2e163f52b8ad821e6c664b602244225eec63355b"
+        ],
+        "summary": "Pure seeded chamber simulation in src/renderer/src/cults/chamber/. layout.ts has chamberLayout (floor, helm flush right, door at the left edge, pad left of the helm, viewscreen in the upper middle third, up to 6 consoles spaced evenly, sprite scale from 1 at 6 down to 0.6 at 24). chamberState.ts has createChamber, applyChamberEvent, stepChamber and staticChamber: the acolyte modes arriving, wandering, working, saluting and leaving; the Magos picks one action by priority, with clip timings injected; bubbles; and the paused, ending, killed and lastMinute theatrics. effects.ts has distance-proportional packet arcs (600-1200 ms), the noosphere ring, beam-in and sparks. motion.ts gains an opt-in MotionSurfaces.freeRoam flag. The GraphMascot never sets it, so the mascot behaves exactly as before."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T15:16:05.893Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
+      "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
+      "updatedAt": "2026-11-26T15:17:12.064Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-663-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 lease expired (missed heartbeat, not a capability problem); same worker, model and effort continue the in-progress branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T15:01:47.708Z",
+      "decidedAt": "2026-11-26T15:18:44.384Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "appDatabase.test.ts: fresh DB at v5 with cult tables; v4 file upgrades keeping agent/folder-default/app-meta rows."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runState.test.ts: every event from every state; timer frozen while paused; unlimited never expires; cap 25 refused; timing bounds and derived backstop."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "duration.test.ts: 1m, 90hr, 2d, 1d 6h accepted; 0m, -1h, 5x, 30s refused; round-trip formatting."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultStore.test.ts: second active run refused (store and partial unique index), duplicate case-insensitive member name refused, delete cascades to zero rows in all 8 tables."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "cultStore.test.ts: ending a run denies pending petitions in the same transaction with one event each; rollback on event failure."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "cultStore.test.ts: archetype, target epic, Plan Forge slots, member worker type, reports persist across reopen; missing target/folder, duplicate slot coverage, wrong-member and oversize reports refused."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "cultStore.test.ts: run worker types and events persist; built-in/duplicate names and invalid retirement refused; retired types retained so next id is dyn_2; not added to the cult definition."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "70206da1aba0eeb3f0be8fc6a58e43bcff586a2c",
+          "verification": "Tested head 1fff550b613c22e2485bf7a5d04ee5d794d2cf74 merged --no-ff into sprint/cults-s1 at 70206da1 (after DM-737, DM-622, DM-624, DM-663); no conflicts. Orchestrator reran in the integration worktree: vitest src/shared/cults src/main/cults src/main/desktop/appDatabase.test.ts 177/177 passed (includes DM-624/DM-737 tests), npm run typecheck exit 0, oxlint clean."
+        },
+        "notes": "Accepted. Decisions recorded: deleteCult refuses with active_run_exists while a run is live (DM-626/DM-627 must end the run first, then delete, to satisfy the intent's 'deleting a cult ends any active run' cascade); expired shutdown only when the limit is used up; event kinds validated in the store with three worker_type_* kinds added; approved acolyte petitions raise the cap by the granted count, max 24.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "6 files, 159 tests passed in 1 run (no reruns): runState.test.ts, duration.test.ts, names.test.ts, archetypes.test.ts, cultStore.test.ts (real temp SQLite migrated from v4), appDatabase.test.ts.",
+            "name": "Targeted tests (npx vitest run src/shared/cults src/main/cults src/main/desktop/appDatabase.test.ts) at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc node, web and fireguard projects: no errors.",
+            "name": "npm run typecheck at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 with no findings (complexity ≤10, functions ≤50 lines).",
+            "name": "npx oxlint src/shared/cults src/main/cults src/main/desktop/appDatabase.ts src/main/desktop/appDatabase.test.ts at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node. Host is macOS arm64, not Windows, so the packaged Windows migration/reopen was not run here.",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "appDatabase.test.ts: fresh DB at v5 with cult tables; v4 file upgrades keeping agent/folder-default/app-meta rows."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runState.test.ts: every event from every state; timer frozen while paused; unlimited never expires; cap 25 refused; timing bounds and derived backstop."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "duration.test.ts: 1m, 90hr, 2d, 1d 6h accepted; 0m, -1h, 5x, 30s refused; round-trip formatting."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultStore.test.ts: second active run refused (store and partial unique index), duplicate case-insensitive member name refused, delete cascades to zero rows in all 8 tables."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "cultStore.test.ts: ending a run denies pending petitions in the same transaction with one event each; rollback on event failure."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "cultStore.test.ts: archetype, target epic, Plan Forge slots, member worker type, reports persist across reopen; missing target/folder, duplicate slot coverage, wrong-member and oversize reports refused."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "cultStore.test.ts: run worker types and events persist; built-in/duplicate names and invalid retirement refused; retired types retained so next id is dyn_2; not added to the cult definition."
+          }
+        ],
+        "notes": "Tested revision 1fff550b613c22e2485bf7a5d04ee5d794d2cf74 (branch work/DM-623 from sprint/cults-s1 d2182249). Host is macOS arm64; Windows was not exercised.\nDesign decisions to review:\n- deleteCult refuses with active_run_exists while a run of the cult is active. Cascading under live processes would orphan them; after the run ends, the cascade removes everything. If the orchestrator wants unconditional delete, it is a one-line removal.\n- A shutdown with reason 'expired' is legal only when a running run has actually used up its limit. completed and stopped are allowed from starting, running and paused. killed, interrupted and failed abort from any non-ended state.\n- Event kinds are checked by zod in the store, not by a SQL CHECK, so the pipeline can gain kinds without a table rebuild. petition_* is created/approved/denied; worker_type_created/retired/assigned were added for revision 5. Reports add no event (the ticket asks for none).\n- Ids: ct_/cr_/cp_ plus newUlid(). Member identity is (run_id, chat_id). Petition payload is the additional count or the folder path. Approving an acolytes petition raises the run cap by the granted count, clamped to 24.\n- A Plan Forge member cannot satisfy two slots because each member row holds one slot_id. Duplicate coverage means a second live member on a required slot, which is refused.\nProcess: the first attempt (at_01m8c4qsw7yqqg0aeat5kbwfb4) expired because heartbeats without leaseSeconds did not extend the lease. The orchestrator re-claimed it as this attempt. No claim-token writes after expiry.\nDiscoveries:\n- title: Heartbeat without leaseSeconds does not extend the lease\n  reason: Attempt 1 heartbeats at start and ~14:50Z succeeded, yet the claim expired at the packet's original 14:54Z. Passing leaseSeconds:900 extends it. Worker guidance does not mention this.\n  ticket: DM-623\n- title: record_attempt_metrics input shape is undocumented\n  reason: --describe lists only top-level fields. A missing report needs metric, unit, accumulation (+sequence or eventId), observedAt, source{kind,actor} and measurement{state,reason in not_reported|host_unavailable|partial_coverage}. This took several refused calls to learn.\n  ticket: DM-623"
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c610hwkj8nmb0a4n6b24nz",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "runState.ts",
+            "location": "src/shared/cults/runState.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cult.ts",
+            "location": "src/shared/cults/cult.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultStore.ts",
+            "location": "src/main/cults/cultStore.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "duration.ts",
+            "location": "src/shared/cults/duration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "names.ts",
+            "location": "src/shared/cults/names.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "appDatabase.ts (v5)",
+            "location": "src/main/desktop/appDatabase.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-623",
+        "changedFiles": [
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/shared/cults/runState.ts",
+          "src/shared/cults/runState.test.ts",
+          "src/shared/cults/duration.ts",
+          "src/shared/cults/duration.test.ts",
+          "src/shared/cults/names.ts",
+          "src/shared/cults/names.test.ts",
+          "src/shared/cults/cult.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultMembers.ts",
+          "src/main/cults/cultPetitions.ts"
+        ],
+        "commits": [
+          "a28e777d7db4c46e7222204e21614f2df646e8ba",
+          "3ee63c7e0fe25c5f4237dc90cf7825f3f296bdb6",
+          "1fff550b613c22e2485bf7a5d04ee5d794d2cf74"
+        ],
+        "summary": "App database v5 (the next migration after the checked-out V4) adds cults, cult_role_slots, cult_runs (partial unique index: at most one active run per cult), cult_members (display name unique per run, case-insensitive; slot XOR run worker type), cult_petitions, cult_events, cult_specialist_reports and cult_run_worker_types (retired rows kept so dyn_<n> ids are never reused). Pure src/shared/cults/runState.ts (transition with typed RunTransitionError, remainingMs frozen while paused and null when unlimited, cap 6/24, time-limit and shutdown-timing bounds, derived backstopMs, denyPendingPetitions), duration.ts (parseDuration/parseTimeLimit/formatDuration), names.ts (cultistName), and cult.ts (zod inputs and view types). src/main/cults/cultStore.ts wraps cultRuns/cultMembers/cultPetitions/cultRecords. Each write is one transaction with its pipeline event, and ending a run denies pending petitions in the same transaction. Consumes DM-737 archetypes.ts (materializeRoster/validateRoster/createRunWorkerType/retireRunWorkerType) unchanged. Tested revision 1fff550b613c22e2485bf7a5d04ee5d794d2cf74."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T15:17:47.600Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
+      "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
+      "updatedAt": "2026-11-26T15:18:44.384Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-623-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 lease expired (heartbeat did not extend lease; not a capability problem); same worker, model and effort continue the in-progress branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T15:18:58.151Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": {
+        "details": "Lease expired 15:33:58Z with no extending heartbeat; worker continued coding locally (nothing committed, nothing submitted). Re-claimed; orchestrator now runs a supervising heartbeat for the live claim.",
+        "reason": "lease expired",
+        "retryable": true
+      },
+      "fencingToken": 1,
+      "id": "at_01m8c70ev7fcg0bkt7pdtybbwx",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": "2026-11-26T16:48:08.652Z",
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "lease_expired",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a2fa0797f9672bb52b34c73469746d4091f971f429ce3f075f51ce3232bb0e82",
+      "ticketId": "tk_01m7gp4cena03atve2fwq9rbrn",
+      "updatedAt": "2026-11-26T16:48:08.652Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-625-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T16:48:12.078Z",
+      "decidedAt": "2026-11-26T17:53:49.897Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts the Magos in the folder...' and 'creates and registers a db-mode sanctum...': orchestrator grant allowSave false, charter as first prompt, chosen model."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts an acolyte with a worker grant...' and 'names an unnamed acolyte, and refuses a model id...'; member recorded via cultStore."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts refuses arbitrary untracked path, unregistered folder under sanctum root, removed sanctum, untracked folder cult. Reviewed bootstrap diff: gates = withSanctums(registry, sanctums) for chats/terminals/bridge handlers; folders list/reach/forge remain registry-only."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultLauncher.test.ts 'lists the folder ordinary chats only...' and 'ends the run, then deleting the cult removes...' (member chats, sanctum, registry entry, db project dir). Folder-cult revoked grant rows remain in that folder DB (revoked, unusable)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultLauncher.test.ts 'gives the Magos and a specialist the same target...' against a real epic; cultRules.test.ts Plan Forge vs ordinary prompts."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultRules.test.ts run-scoped worker type rules (rationale, contract, authority limits, required/optional) and launcher test starting an acolyte of a Magos-created type."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "28d5e4ffbcdb9d69a042f63e406b4ecff16ff229",
+          "verification": "Tested head 466453a1e9e32fab7d06ea1b206c1ba172475d09 merged --no-ff into sprint/cults-s1 at 28d5e4ff; no conflicts. Orchestrator ran vitest over src/main/cults src/shared/cults src/main/agents src/main/terminals src/main/desktop in the integration worktree: 2703 passed, 9 skipped, 3 failed. The 3 failures (sourceCheckoutIpc.test.ts x2, skitariiDmClient.test.ts x1) reproduce identically on work/DM-737 (origin/main e3768e92 + two unrelated files) and on DM-623's head, so they pre-exist on main; cause is macOS /var -> /private/var realpath, not DM-625. npm run typecheck exit 0; oxlint on touched dirs clean."
+        },
+        "notes": "Accepted. Sanctum is db-mode and NOT git-init'd; verified with the real Git adapter on a plain folder. Seams for later tickets: createCultLauncher has no production caller until DM-627 wires it over the bootstrap sanctum registry; graceful end types Ctrl+D via TerminalSessions.endChat and DM-626 swaps in ctx.shutdown via cult-control.json; CULT_TOOLS names are fixed and DM-629 must register exactly those. The DM-900 runSave opt-out remains owned by DM-738 (orchestrator decision), not DM-626.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/cults/cultLauncher.test.ts src/main/cults/cultRules.test.ts at 466453a1e9e32fab7d06ea1b206c1ba172475d09: 2 files, 24 tests passed (13 launcher, 11 rules), 2.4 s. An earlier run of the launcher file failed 10/13 with 'Hook timed out in 15000ms' in afterEach: diagnosed as a deterministic test bug, not a flake (terminalSessions.dispose waits for every PTY exit, and the fake PTY only records kills); fixed by exiting the fake PTYs during dispose, and one assertion that relied on a fake PTY exiting was changed to assert the recorded kill. No timeouts raised, no retries.",
+            "name": "ticket tests: cultLauncher.test.ts + cultRules.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/main/agents/{chatHandlers,chatStore,chatRecords,cliInstructions,agentMailDesktop} src/main/terminals/{terminalSessions,terminalFiles,terminalLaunchSpec} src/main/cults src/shared/cults at 466453a1: 36 files, 663 passed, 2 skipped (pre-existing platform skips).",
+            "name": "targeted regression tests (touched modules)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) exit 0 at 466453a1.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/main/cults plus the touched files in terminals/agents/desktop/shared: exit 0, no findings, at 466453a1.",
+            "name": "oxlint (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; note createCultLauncher/GRACEFUL_EXIT_MS have no production caller until DM-627/DM-626 construct the launcher",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "not verifiable here: macOS arm64 host, no packaged Windows build; launches were proven on the fake PTY host with real workspaces, grants and mail binding.",
+            "name": "packaged Windows OMP launch/grant evidence",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts the Magos in the folder...' and 'creates and registers a db-mode sanctum...': orchestrator grant allowSave false, charter as first prompt, chosen model."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts an acolyte with a worker grant...' and 'names an unnamed acolyte, and refuses a model id...'; member recorded via cultStore."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts refuses arbitrary untracked path, unregistered folder under sanctum root, removed sanctum, untracked folder cult. Reviewed bootstrap diff: gates = withSanctums(registry, sanctums) for chats/terminals/bridge handlers; folders list/reach/forge remain registry-only."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultLauncher.test.ts 'lists the folder ordinary chats only...' and 'ends the run, then deleting the cult removes...' (member chats, sanctum, registry entry, db project dir). Folder-cult revoked grant rows remain in that folder DB (revoked, unusable)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultLauncher.test.ts 'gives the Magos and a specialist the same target...' against a real epic; cultRules.test.ts Plan Forge vs ordinary prompts."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultRules.test.ts run-scoped worker type rules (rationale, contract, authority limits, required/optional) and launcher test starting an acolyte of a Magos-created type."
+          }
+        ],
+        "notes": "Tested revision: 466453a1e9e32fab7d06ea1b206c1ba172475d09 on work/DM-625 (base sprint/cults-s1 70206da1). Attempt 2 (attempt 1 at_01m8c70ev7fcg0bkt7pdtybbwx expired; no writes after expired_claim).\nDecisions followed: one SanctumRegistry, gates via withSanctums (resolve only); db mode; every member grant allowSave:false explicitly (Magos orchestrator, acolytes worker); --model checked by isSafeModelId (unsafe ids refused, not dropped), acolyte default cheapest(); DM-623 store used unchanged; deleteCult refuses an active run.\nNon-Git verification: the sanctum is NOT git-initialized. The launcher tests open desktop workspaces with the real Git adapter (no fake Git) on the plain sanctum folder: initializeRepository({mode:'db'}) succeeds, nothing is written into the sanctum (readdir empty, no .git), project.json lands in dbProjectDir, grants issue, the mailbox binds and the Magos starts there.\nGraceful end: Ctrl+D then 5 s then killPtyTree (design section 3 lists Ctrl+D as the fallback; the cult-control.json ctx.shutdown() path belongs to DM-626/DM-629 and can replace the input passed to TerminalSessions.endChat).\nSeams left: createCultLauncher is not constructed in bootstrap; DM-627 (IPC/cult service) should build it with the bootstrap SanctumRegistry, gates-based desktopWorkspace, endingTerminals chats, pool.close and cheapest(catalog). CULT_TOOLS names (cult_status, cult_summon_acolyte, cult_dismiss_acolyte, cult_list_acolytes, cult_petition, cult_order_all, cult_conclude_run, cult_conclude_service, cult_create_worker_type) are the contract the tools ticket should register.\nNot verified here: real OMP process launch and packaged Windows behaviour (macOS arm64 host; fake PTY).\nDiscoveries:\n- title: Run-ownership save exception still applies to a cult Magos\n  reason: plans.ts requireSaveAuthority lets an orchestrator without plan.save save an epic whose active run this machine owns (DM-900); allowSave:false alone does not stop a Plan Forge Magos that starts/adopts a run of its target epic (design record section 10). Not changed here.\n  ticket: DM-626\n- title: Folder-cult grant rows persist after cult delete\n  reason: No core service deletes grant rows; deleteCult revokes member grants and ends terminals, but in a folder cult the revoked rows remain in that folder's database (sanctum cults remove the whole db project).\n  ticket: DM-627\n- title: Cult launcher has no production caller yet\n  reason: deadcode (ts-prune) may report createCultLauncher/GRACEFUL_EXIT_MS until DM-627 wires the cult service; baseline or wire there.\n  ticket: DM-627"
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8cc3v9et3b747z34zve7m5c",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:a5254affe88c4f65d743ae4829cbeec128e2c36bbab674cf9a91e7ed652f5683",
+            "label": "cultLauncher.ts",
+            "location": "src/main/cults/cultLauncher.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:12079429f9c47daed52349b4ddca48e649d63d7151405125090305f72a01f595",
+            "label": "cultRules.ts",
+            "location": "src/main/cults/cultRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:c78903d7711a92f7ae7801c725e534747a8f1eec166cb9a2a44348fa869f046d",
+            "label": "sanctumRegistry.ts",
+            "location": "src/main/cults/sanctumRegistry.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:473b4a9273a8a609c9e62b11d9a79801f4e227834736773e4347554a43a02fad",
+            "label": "cultLauncher.test.ts",
+            "location": "src/main/cults/cultLauncher.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:cba68a764668d9322f8422a22abb6f3526aee4cc2526dce8359499a5ef9fa2da",
+            "label": "cultRules.test.ts",
+            "location": "src/main/cults/cultRules.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-625",
+        "changedFiles": [
+          "src/main/agents/__mocks__/chatFixtures.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultRules.test.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/sanctumRegistry.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/agents/chat.ts"
+        ],
+        "commits": [
+          "94f35ef8f2d639947fa5dd83de8b0392f931aa0e",
+          "ee933576b1223cde955c3c21ae4e48c855325290",
+          "466453a1e9e32fab7d06ea1b206c1ba172475d09"
+        ],
+        "summary": "Cult launch on sprint/cults-s1 (70206da1). New SanctumRegistry (src/main/cults/sanctumRegistry.ts): canonical realpath(userData)/cults/<cultId>, persisted in userData/cults/sanctums.json, written only by create/remove from a cult-store id (ct_<ulid>), resolve() answers only for a registered existing sanctum directly under the root; withSanctums() widens only resolve, so bootstrap's gates (chatHandlers trackedFolder/chatFolder, resolveLaunchFolder, desktopWorkspace -> issueChatCli/bindMailbox, requireTracked for dm:command, ChatMailDesk snapshot + sweep, context-delivery resolveFolder, terminal handlers) use folders.resolve(p) ?? sanctums.resolve(p) while folders.list/reach/forge stay registry-only. cultLauncher.ts: prepareWorkspace (folder still tracked, or sanctum created+registered and initialized db-mode), launch (startRun -> Magos -> 'started', abort 'failed' on error), startMagos (orchestrator, allowSave false, charter first prompt, cult Magos model), startAcolyte (worker, allowSave false, mission + worker-type contract, model default = cheapest(), isSafeModelId refusal, generated name, slot or run worker type), endMember (Ctrl+D + 5 s, then killPtyTree via new TerminalSessions.endChat which awaits grant revocation), deleteCult (refuses active run; ends terminals, deletes member chats, deletes cult, closes the sanctum workspace, removes sanctum and its dbProjectDir). cultRules.ts: inert generated Magos/acolyte rules (cap, time limit, cheapest model, tier reason, naming, petition before save/other folder, split by file, mailbox, shutdown protocol, Plan Forge target/quorum/completion, worker-type creation, acolyte boundaries) with cult_* tool constants; written per chat into its OMP folder and appended to the instructions file at every start (terminalFiles/terminalSessions). ChatRecord gets optional cultRunId/cultRole (legacy records load); chats:list and chats:listAll filter cult members in main. The launcher is not yet constructed in bootstrap: the cult service/IPC (DM-627) and supervision (DM-626) build it over the same SanctumRegistry instance."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T17:50:08.123Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a2fa0797f9672bb52b34c73469746d4091f971f429ce3f075f51ce3232bb0e82",
+      "ticketId": "tk_01m7gp4cena03atve2fwq9rbrn",
+      "updatedAt": "2026-11-26T17:53:49.897Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-625-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 lease expired (missed heartbeats, not a capability problem); same worker, model and effort continue the in-progress worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T17:54:04.763Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8cfwfavq5k3ppsqaxsbr6q0",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:901852fb2b3e65944c4299b422916f73e6b0b1f1d96b56e22587fdfbba083c8e",
+      "ticketId": "tk_01m7gp4cenvqk3jmtjjjaj8c8j",
+      "updatedAt": "2026-11-26T20:06:52.167Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-626-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T18:12:45.786Z",
+      "decidedAt": "2026-11-26T18:27:17.205Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Keep: atlas.json schema and anchors, magosAtlas.test.ts, the preview section, the provenance format, frame rates, the margin discipline and chronicle's power-down. Fix approach for the retry: first fix ONE canonical Magos design (the idle sheet frame 1, or a dedicated generated reference sheet) and pass it as an image input together with build/mechanicus-cute-master.png to every other atlas generation. Repeat the exact identity description in every prompt: staff head, hood with gold trim, lens layout, 2-3 mechadendrites, servo-arm. Regenerate any atlas that does not match it. Then lay all seven first frames side by side and check that identity holds. Regenerate order_all without the haze.",
+        "outcome": "rejected",
+        "reasons": [
+          "Character identity drifts between atlases, so the Magos would visibly morph whenever the chamber switches action. The ticket brief describes one character, and the orchestrator inspected all seven sheets: the staff head differs (spiked cog in idle; cog with glowing orb in order_all; skull cog in petition; green-gem cog in speak/summon/chronicle); the hood trim, lens layout and mechadendrite count/shape differ; the servo-arm appears only in petition and as a lens on a tendril elsewhere; and the gold hood trim is absent in several sheets. c4 ('recognisably the same' character with steady presentation) is therefore not met for an animated character.",
+          "order_all.png still carries a faint alpha haze across the background: 92.8% of sampled margin pixels have alpha 1-3 instead of 0 (orchestrator measurement on rows 0-20 and 512-532). The mascot contract and c1 ('true alpha') expect alpha 0 outside the figure.",
+          "order_all brief: the staff should be raised overhead; the sheet holds it diagonally across the body, with only frame 4 flaring."
+        ]
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 9 tests passed, single run, at cbe5d20f6ac389a62b834e052fb99e257696444b",
+            "name": "magosAtlas.test.ts + sprite.test.ts (vitest)",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs clean at cbe5d20f6ac389a62b834e052fb99e257696444b",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint magosAtlas.test.ts preview/mascot/mascot.tsx: exit 0",
+            "name": "oxlint (touched code)",
+            "status": "passed"
+          },
+          {
+            "detail": "All 7 PNGs 1536x1024 RGBA, corner alpha<=2, zero alpha>16 across cell borders, min margin 33px, foot-y spread <=5px per action",
+            "name": "atlas alpha/margin measurement",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/renderer/src/assets/magos/{idle,speak,order_one,order_all,summon,petition,chronicle}.png, each 1536x1024 RGBA true alpha, 3x2 of 512 cells, one figure per cell, >=33px margins, generated by Codex ImageGen from build/mechanicus-cute-master.png. Each atlas opened and inspected; attachments: idle im_01m8chjq17xcwzwmyjrhdv3ya6, speak im_01m8chjt9e7v76dfejy2fyyf31, order_one im_01m8chjxhrxsdk130nqwx1q528, order_all im_01m8chk0t4wwfbn759y21mbk92, summon im_01m8chk4253pz0q1y45avf84vr, petition im_01m8chk7ae365rgc19cz9p6mj4, chronicle im_01m8chkaje87h08hxtw581yktn"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "magos/atlas.json: schemaVersion, cell, frameOrder, per-action image/fps/loop/playback/facing/renderScale/fallback footAnchor and 6 row-major frames with per-frame footAnchor (x=256, y=bottommost alpha>128). magosAtlas.test.ts passes (all 7 actions, PNG headers 1536x1024, rects inside cells, anchors inside frames, loop/fps: idle 6 loop, speak 8 loop, petition loop, others once)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/mascot-sprites.md new section \"Magos atlases (DM-661)\": tool and invocation, ImageGen output file ids and session ids for all 7 (plus pre-framing ids for order_one/petition), shared brief + every action prompt, framing edit prompt, per-frame subject bounds."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Screenshot attachment im_01m8chjknyej1x2svpzf1w74n6: preview/mascot/actions.html (vite, headless WebKit, 1365x1807 full page) with new \"Magos actions\" section animating all 7 atlases below the mascot ones. Magos shares the mascot painted chibi style/palette (crimson hood with ivory step trim, brass, green lenses); faces left in all atlases except petition (front); feet on a steady baseline (per-frame foot y spread <=5px, anchored per frame)."
+          }
+        ],
+        "notes": "Tested revision cbe5d20f6ac389a62b834e052fb99e257696444b on work/DM-661 (from sprint/cults-s1 28d5e4ff). fps choices not fixed by the ticket: petition 4 fps loop, order_one/order_all/summon 8 fps once, chronicle 6 fps once. Magos atlases are not wired into sprite.ts (MotionAction) — DM-664 chamber work consumes magos/atlas.json directly. Preview cells use their own small renderer since MascotSprite is typed to the mascot atlas.\nDiscoveries:\n- title: Magos staff varies frame extents\n  reason: order_all/order_one staff reaches x 47-478 in cells; chamber layout should reserve the full 512 cell width around the helm rather than the body width.\n  ticket: DM-664"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8cgyp2tyyj7wf6xyhpwne7w",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "git:cbe5d20f6ac389a62b834e052fb99e257696444b",
+            "label": "Magos atlases + atlas.json",
+            "location": "src/renderer/src/assets/magos/",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:cbe5d20f6ac389a62b834e052fb99e257696444b",
+            "label": "Provenance",
+            "location": "docs/mascot-sprites.md#magos-atlases-dm-661",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-661",
+        "changedFiles": [
+          "docs/mascot-sprites.md",
+          "preview/mascot/mascot.tsx",
+          "src/renderer/src/assets/magos/atlas.json",
+          "src/renderer/src/assets/magos/idle.png",
+          "src/renderer/src/assets/magos/speak.png",
+          "src/renderer/src/assets/magos/order_one.png",
+          "src/renderer/src/assets/magos/order_all.png",
+          "src/renderer/src/assets/magos/summon.png",
+          "src/renderer/src/assets/magos/petition.png",
+          "src/renderer/src/assets/magos/chronicle.png",
+          "src/renderer/src/mascot/magosAtlas.test.ts"
+        ],
+        "commits": [
+          "cbe5d20f6ac389a62b834e052fb99e257696444b"
+        ],
+        "summary": "Seven Magos 6-frame atlases (idle, speak, order_one, order_all, summon, petition, chronicle) generated with Codex CLI ImageGen from build/mechanicus-cute-master.png (plus mascot idle atlas as style reference); order_one and petition got one ImageGen framing edit each for margins/alpha haze. atlas.json follows the mascot schema with per-frame foot anchors measured at alpha>128; magosAtlas.test.ts added; Magos section added to preview/mascot/actions.html; provenance section in docs/mascot-sprites.md."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "rejected",
+      "submittedAt": "2026-11-26T18:24:53.820Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7d92dbc66d0e40d3faaf93e8d6321803c0d7d57ca42247d30bf5a3ec44efb87b",
+      "ticketId": "tk_01m7h7b8metmbwww08eyk3x9q4",
+      "updatedAt": "2026-11-26T18:27:17.205Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-661-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort). Unknown requirement 'image-generation tool' verified by orchestrator: Codex CLI image_generation produced a PNG on this host (comment on ticket).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T18:12:52.668Z",
+      "decidedAt": "2026-11-26T18:50:30.752Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Opaque 2400x1200 backdrop (Codex ImageGen 1774x887 with one recorded uniform lanczos3 resample, as the orchestrator approved), plus helm, console, teleport-pad, door-open, door-closed and viewscreen, all generated. The orchestrator inspected the composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2: no characters in the scenery, no text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "props.json holds each prop's measured size, foot line, opaqueBounds, helm/console standTop, viewscreen window and doorway, with keys matching DM-663 ChamberPropMetrics. chamberArt.test.ts passes in integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "salute.png (once, 10 fps) and type.png (loop, 8 fps, facing right) follow the 1536x1024 contract with 512 cells and are in mascot/atlas.json with per-frame anchors. The orchestrator inspected both: the same acolyte as the mascot. sprite.test.ts and mascotFrames.test.mjs pass, and frames.json is unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshots attached: composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2, full page with the loops im_01m8cjxnc01fpyzgf73m4d1sjx, and two loop frames, im_01m8cjxrns85vnqqszkrg666cq and im_01m8cjxvyktf2444qva9hn7hav."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "edc08476ad23234feb6d595ca53c4cd181312e3b",
+          "verification": "Tested head 16699def23b602e18e0f3a1da92adb7de402e173 merged into sprint/cults-s1 at edc08476. DM-661 and DM-662 each appended a section to docs/mascot-sprites.md and to the preview/mascot/mascot.tsx imports, so the merge conflicted; the orchestrator kept both sides. In the integration worktree the orchestrator then ran vitest on src/renderer/src/mascot, src/renderer/src/cults and scripts/mascotFrames.test.mjs (128/128 passed: chamberArt, magosAtlas, sprite, motion and the DM-663 chamber tests), npm run typecheck (exit 0) and oxlint (clean). package.json, the lockfile and resources/skitarii/mascot/frames.json are unchanged."
+        },
+        "notes": "Accepted. Requirements for DM-664: (1) the backdrop floor is at 0.832 of its height, but DM-663 FLOOR_RATIO assumes 0.88, so scale by the measured floorY or change the ratio; (2) place props by opaqueBounds, not by the full image width; (3) door-open and door-closed share a 1024x1536 canvas (outlines within 3 px). sharp was used only from the orchestrator's /tmp scratch install and is not a project dependency.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/mascot/chamberArt.test.ts: 5 tests passed at 16699def23b602e18e0f3a1da92adb7de402e173",
+            "name": "chamberArt.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/renderer/src/mascot/sprite.test.ts: 5 tests passed at 16699def",
+            "name": "sprite.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8 tests passed, including \"is exactly what the script makes from the atlases\"; resources/skitarii/mascot/frames.json unchanged (git diff empty)",
+            "name": "scripts/mascotFrames.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "src/renderer/src/cults/chamber: 3 files passed alongside the above (61 tests across 6 files in 2.1 s); no flakes or reruns",
+            "name": "cults chamber tests (DM-663 layout/state/effects)",
+            "status": "passed"
+          },
+          {
+            "detail": "node and web tsc clean at 16699def",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "preview/mascot/chamber.tsx, preview/mascot/mascot.tsx, chamberArt.test.ts, sprite.test.ts: 0 findings",
+            "name": "npx oxlint (touched code)",
+            "status": "passed"
+          },
+          {
+            "detail": "Every generated PNG opened and inspected; Vite preview actions.html captured in headless WebKit at 1400x1000; attachments im_01m8cjx94x0dh9w1rkfy8m20t2, im_01m8cjxj34ks821ztf16xz4396, im_01m8cjxnc01fpyzgf73m4d1sjx, im_01m8cjxrns85vnqqszkrg666cq, im_01m8cjxvyktf2444qva9hn7hav",
+            "name": "Visual inspection / preview capture",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Opaque 2400x1200 backdrop (Codex ImageGen 1774x887 with one recorded uniform lanczos3 resample, as the orchestrator approved), plus helm, console, teleport-pad, door-open, door-closed and viewscreen, all generated. The orchestrator inspected the composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2: no characters in the scenery, no text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "props.json holds each prop's measured size, foot line, opaqueBounds, helm/console standTop, viewscreen window and doorway, with keys matching DM-663 ChamberPropMetrics. chamberArt.test.ts passes in integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "salute.png (once, 10 fps) and type.png (loop, 8 fps, facing right) follow the 1536x1024 contract with 512 cells and are in mascot/atlas.json with per-frame anchors. The orchestrator inspected both: the same acolyte as the mascot. sprite.test.ts and mascotFrames.test.mjs pass, and frames.json is unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshots attached: composed chamber im_01m8cjx94x0dh9w1rkfy8m20t2, full page with the loops im_01m8cjxnc01fpyzgf73m4d1sjx, and two loop frames, im_01m8cjxrns85vnqqszkrg666cq and im_01m8cjxvyktf2444qva9hn7hav."
+          }
+        ],
+        "notes": "Branch work/DM-662 from sprint/cults-s1 at 28d5e4ff. Tested revision 16699def23b602e18e0f3a1da92adb7de402e173 (macOS arm64). Not integrated: the orchestrator integrates.\nGeneration: Codex CLI exec with built-in ImageGen; build/mechanicus-cute-master.png attached to every call. Ids, sessions and prompts are in docs/mascot-sprites.md. No hand edits, vector stand-ins or Python pixel processing.\nBackdrop size: the tool returns a fixed 1774x887 (2:1). Two 2400x1200 requests (exec-45cace48…, exec-f176008b…) also returned 1774x887. Per the orchestrator's decision (option A), I resampled once and uniformly with sharp 0.34.5 / libvips 8.17.3 (scratch install in /tmp/cults-tools, not a project dependency, not committed): resize(2400,1200,{kernel:'lanczos3',fit:'fill'}). I inspected it at full size and at a 1:1 crop (im_01m8cjy2k4s1cxcnqg7xtsf5w8) and found no visible softness or ringing compared with the original. No other asset was resized.\nDoors: the tool won't keep a requested canvas size on edits. Both doors were therefore generated at 1024x1536, and the closed door is an ImageGen edit of the open frame, so the two frames line up (opaque bounds differ by ≤3 px).\nMeasurement: props.json is measured with sharp from the shipped PNGs' alpha. Opaque means alpha >128. A window or doorway is the largest rectangle with alpha ≤16. standTop is the longest column run whose top varies ≤4 px. Backdrop floorY is the first floor-band row under the brass trim. Keys follow DM-663 ChamberPropMetrics (helm/console standTop {left,right,y}, teleportPad, door {doorway}, viewscreen {window}, footY), plus image/images, opaqueBounds and backdrop{width,height,floorY}. The preview runs DM-663's chamberLayout directly on props.json; tsc accepts it.\nsprite.test.ts: expectAlignedFrames now takes MotionAction instead of keyof atlas.actions, because the new non-motion atlas keys widened the type. No behaviour change.\nVisual inspection: I opened every generated sheet and prop (see the chat transcript). The preview at http://127.0.0.1:5188/preview/mascot/actions.html (Vite, headless WebKit, viewport 1400x1000) showed the salute and type loops advancing (data-frame salute 2→5, type 3→0→2→5) and the composed chamber at 1280x800, with the door toggling and the outlines on the measured regions.\nFaint generator haze (alpha <16) reaches the cell edges in salute and type, as it does in the existing idle atlas. Alpha >16 margins are ≥37 px.\n\nDiscoveries:\n- title: DM-664 can feed props.json straight into chamberLayout\n  reason: The preview passes props.json to chamberLayout(ROOM, props, 6) and it typechecks. Props sit at the bottom of their alpha (footY), and the backdrop floor line is floorY 998/1200 (0.832). DM-663's FLOOR_RATIO is 0.88, so DM-664 should scale or offset the backdrop by floorY, as the preview does, or adopt 0.832. Prop images keep generous transparent margins (see opaqueBounds), so placing props by full image width leaves visible gaps. DM-664 may want to place by opaqueBounds.\n  ticket: DM-664\n"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8cgywswsjzmz5dx591z8n85",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:1a539dd87d816c80a1aa9e4d343ae21039d85af5b0165d3d463a9fd3400e8baf",
+            "label": "backdrop.png",
+            "location": "src/renderer/src/assets/chamber/backdrop.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:baf15605fec9dbbfc59d58b11c6ac0e1ee7c0a774852e9a65ebe9fa01f66055a",
+            "label": "console.png",
+            "location": "src/renderer/src/assets/chamber/console.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:b214d47fcebde86845489e810378f952362cf0406982fa42368332e82adbf72a",
+            "label": "door-closed.png",
+            "location": "src/renderer/src/assets/chamber/door-closed.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:4a851de0f38bc9ebf926eebfb5a458e3ccaf5cf7e9de583f211218138b89cd6d",
+            "label": "door-open.png",
+            "location": "src/renderer/src/assets/chamber/door-open.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:bdc0e99f717c14f75c15cea89d194bdce1abe46ce906a68e81a151e318f7c8c9",
+            "label": "helm.png",
+            "location": "src/renderer/src/assets/chamber/helm.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:10bb76b3f4e401574675cd742f180d05d26e5fca7c490a828aaa13539ff5e029",
+            "label": "teleport-pad.png",
+            "location": "src/renderer/src/assets/chamber/teleport-pad.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:5574c6ac02f8e48870d556c38b5fe8e9e0f523513086d8f02a2385a9f76a30f4",
+            "label": "viewscreen.png",
+            "location": "src/renderer/src/assets/chamber/viewscreen.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:105d482c9ebb0ad7a9dd6d088be2ebb6c6e4e5bc144b40ee5182dd24dce1fb29",
+            "label": "props.json",
+            "location": "src/renderer/src/assets/chamber/props.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:44f1830f79c85fadfb7c456888247699f0d8b4b55bcd44447aa9edf25afea5cf",
+            "label": "salute.png",
+            "location": "src/renderer/src/assets/mascot/salute.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:f1d0e2cdec6a28cce84c55d676d1299021b54691a91713da1e997a5d55abd443",
+            "label": "type.png",
+            "location": "src/renderer/src/assets/mascot/type.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:9d89aefa2c1bd3527f01efa07b46e6b0d8c9852f8e86420a9b9e04962597046f",
+            "label": "atlas.json",
+            "location": "src/renderer/src/assets/mascot/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:d7df55552e2fc2bf294809479f273810adb30a91f8cb0a295259019ac75c2ee7",
+            "label": "mascot-sprites.md",
+            "location": "docs/mascot-sprites.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-662",
+        "changedFiles": [
+          "docs/mascot-sprites.md",
+          "preview/mascot/chamber.tsx",
+          "preview/mascot/mascot.tsx",
+          "preview/mascot/preview.css",
+          "src/renderer/src/assets/chamber/backdrop.png",
+          "src/renderer/src/assets/chamber/console.png",
+          "src/renderer/src/assets/chamber/door-closed.png",
+          "src/renderer/src/assets/chamber/door-open.png",
+          "src/renderer/src/assets/chamber/helm.png",
+          "src/renderer/src/assets/chamber/props.json",
+          "src/renderer/src/assets/chamber/teleport-pad.png",
+          "src/renderer/src/assets/chamber/viewscreen.png",
+          "src/renderer/src/assets/mascot/atlas.json",
+          "src/renderer/src/assets/mascot/salute.png",
+          "src/renderer/src/assets/mascot/type.png",
+          "src/renderer/src/mascot/chamberArt.test.ts",
+          "src/renderer/src/mascot/sprite.test.ts"
+        ],
+        "commits": [
+          "16699def23b602e18e0f3a1da92adb7de402e173"
+        ],
+        "summary": "Generated the chamber with Codex built-in ImageGen from build/mechanicus-cute-master.png: a backdrop (uniformly resampled once with lanczos3 to 2400x1200, as the orchestrator approved), helm, console, teleport pad, open and closed blast doors, and a viewscreen. Generated the acolyte salute (one-shot, 10 fps) and type (loop, 8 fps) atlases to the mascot contract and added them to atlas.json with measured per-frame foot anchors. Measured props.json from alpha: sizes, footY, standTop, window, doorway; its keys follow DM-663 ChamberPropMetrics. Added chamberArt.test.ts. The preview now shows salute, type and a 1280x800 chamber composition laid out by chamberLayout. Documented provenance, prompts and measurements."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T18:48:36.931Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a36810c550428daea83ce10978d55b3c08812f747c2e50302e34572a0a07f7c0",
+      "ticketId": "tk_01m7h7b8nabebk1hzqvgfv1j29",
+      "updatedAt": "2026-11-26T18:50:30.752Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-662-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort). Unknown requirement 'image-generation tool' verified by orchestrator: Codex CLI image_generation produced a PNG on this host (comment on ticket).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T18:27:30.115Z",
+      "decidedAt": "2026-11-26T18:40:46.977Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Seven 1536x1024 RGBA atlases, 3x2 of 512 cells, generated by Codex ImageGen from the master plus the canonical idle. Inspected by the orchestrator: one consistent identity (staff head, hood piping, lens layout, two mechadendrites, servo-arm). Margin alpha is at most 2 (order_all haze removed); the residue is comparable to the shipped mascot atlases. Comparison im_01m8cjeqwg72wa2spj5d01xdr5."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "atlas.json uses the mascot schema, with per-frame foot anchors re-measured (spread <=3 px) and fallback anchors. order_all has renderScale 1.3 to normalize the body size after framing. magosAtlas.test.ts passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The docs/mascot-sprites.md Magos section records the canonical reference, identity spec, tool, every output and session id, the prompts, the edits and the subject bounds."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshot im_01m8cjev7vwmw9p06a4dte6s70 shows all seven animating beside the mascot. The Magos faces left except in petition (front), and his feet stay steady. order_all now raises the staff vertically overhead with a gold flare, then lowers it."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "ec5c4fe0891c3021894b108ab37faf670ee027e0",
+          "verification": "Tested head 3f3979d054e62f6450666f4a4667da7730ce8106 merged --no-ff into sprint/cults-s1 at ec5c4fe0. In the integration worktree the orchestrator ran vitest on src/renderer/src/mascot (72/72 passed, including magosAtlas.test.ts, sprite.test.ts and motion.test.ts) and oxlint on src/renderer/src/mascot and preview/mascot (clean). The orchestrator opened the first-frame comparison and the regenerated order_all sheet and confirmed one identity across all seven atlases."
+        },
+        "notes": "Accepted after rework. Notes for DM-664: read magos/atlas.json directly and honour order_all renderScale 1.3; the staff reaches x~31-478 within a cell, so reserve the full 512 cell width around the helm. Frame rates chosen by the worker: petition 4 fps loop, order_one/order_all/summon 8 fps once, chronicle 6 fps once.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 9 tests passed, single run, at 3f3979d054e62f6450666f4a4667da7730ce8106",
+            "name": "magosAtlas.test.ts + sprite.test.ts (vitest)",
+            "status": "passed"
+          },
+          {
+            "detail": "clean at 3f3979d054e62f6450666f4a4667da7730ce8106",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "magosAtlas.test.ts, preview/mascot/mascot.tsx: exit 0",
+            "name": "oxlint (touched code)",
+            "status": "passed"
+          },
+          {
+            "detail": "All 7 PNGs 1536x1024 RGBA; no alpha crosses cell borders; min alpha>16 margin 28px; 20px margin band max alpha 2 on every sheet (order_all was 80.7% nonzero up to alpha 4, now 0.65% at alpha 1; mascot idle.png shows similar alpha-1 residue); foot-y spread <=3px per action",
+            "name": "atlas alpha/margin measurement",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Seven 1536x1024 RGBA atlases, 3x2 of 512 cells, generated by Codex ImageGen from the master plus the canonical idle. Inspected by the orchestrator: one consistent identity (staff head, hood piping, lens layout, two mechadendrites, servo-arm). Margin alpha is at most 2 (order_all haze removed); the residue is comparable to the shipped mascot atlases. Comparison im_01m8cjeqwg72wa2spj5d01xdr5."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "atlas.json uses the mascot schema, with per-frame foot anchors re-measured (spread <=3 px) and fallback anchors. order_all has renderScale 1.3 to normalize the body size after framing. magosAtlas.test.ts passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The docs/mascot-sprites.md Magos section records the canonical reference, identity spec, tool, every output and session id, the prompts, the edits and the subject bounds."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preview screenshot im_01m8cjev7vwmw9p06a4dte6s70 shows all seven animating beside the mascot. The Magos faces left except in petition (front), and his feet stay steady. order_all now raises the staff vertically overhead with a gold flare, then lowers it."
+          }
+        ],
+        "notes": "Tested revision 3f3979d054e62f6450666f4a4667da7730ce8106 on work/DM-661 (base sprint/cults-s1 28d5e4ff; includes attempt-1 commit cbe5d20f6ac389a62b834e052fb99e257696444b). Orchestrator rejection points addressed: (1) identity unified via canonical idle + verbatim spec; (2) order_all haze removed (margin max alpha 1); (3) order_all staff vertical overhead with flare. Residual alpha 1-2 in up to 2.8% of margin pixels exists on canonical idle and order_one, matching the shipped mascot atlases; a cleanup edit on order_one returned an opaque background and was discarded. Frame-rate choices: petition 4 fps loop, order_one/order_all/summon 8 fps once, chronicle 6 fps once.\nDiscoveries:\n- title: Magos frame extents vary with staff\n  reason: order_one staff reaches x 31-470 in cells; chamber layout should reserve the full cell width around the helm.\n  ticket: DM-664"
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8chsnp39n6trb4frg8bwtfm",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "git:3f3979d054e62f6450666f4a4667da7730ce8106",
+            "label": "Magos atlases + atlas.json",
+            "location": "src/renderer/src/assets/magos/",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:3f3979d054e62f6450666f4a4667da7730ce8106",
+            "label": "Provenance",
+            "location": "docs/mascot-sprites.md (Magos atlases (DM-661))",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-661",
+        "changedFiles": [
+          "docs/mascot-sprites.md",
+          "preview/mascot/mascot.tsx",
+          "src/renderer/src/assets/magos/atlas.json",
+          "src/renderer/src/assets/magos/idle.png",
+          "src/renderer/src/assets/magos/speak.png",
+          "src/renderer/src/assets/magos/order_one.png",
+          "src/renderer/src/assets/magos/order_all.png",
+          "src/renderer/src/assets/magos/summon.png",
+          "src/renderer/src/assets/magos/petition.png",
+          "src/renderer/src/assets/magos/chronicle.png",
+          "src/renderer/src/mascot/magosAtlas.test.ts"
+        ],
+        "commits": [
+          "cbe5d20f6ac389a62b834e052fb99e257696444b",
+          "3f3979d054e62f6450666f4a4667da7730ce8106"
+        ],
+        "summary": "Seven Magos 6-frame atlases with one consistent identity. idle.png is the canonical Magos; speak, order_one, order_all, summon, petition and chronicle were regenerated by Codex CLI ImageGen with idle.png + build/mechanicus-cute-master.png as inputs and a written identity spec repeated verbatim (staff head, hood/gold piping, 2 large + 2 small lenses, two claw mechadendrites, hip servo-arm, robe trim). order_all now raises the staff vertically overhead with a golden flare, then lowers it; its haze was removed by generated edits. atlas.json re-measured; tests, preview, provenance updated."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T18:39:56.830Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7d92dbc66d0e40d3faaf93e8d6321803c0d7d57ca42247d30bf5a3ec44efb87b",
+      "ticketId": "tk_01m7h7b8metmbwww08eyk3x9q4",
+      "updatedAt": "2026-11-26T18:40:46.977Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-661-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 rejected at medium (character identity drift across atlases, order_all alpha haze); only eligible model, one effort step up.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T18:51:19.506Z",
+      "decidedAt": "2026-11-26T20:07:45.968Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultChamber.test.tsx 12/12. Orchestrator inspected im_01m8cqbwa5qjvfxd7d4dsdkgrr: backdrop and props, an untinted Magos at the helm, six distinctly tinted acolytes with name plates, three consoles with typing acolytes, and the viewscreen node rendered in the window (outside the aria-hidden scene layer)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests cover one loop, stopping on hide/show and off-screen, the 50 ms cap and reduced motion (no frame scheduled, staticChamber); the worker also checked scrolling in Chromium. Reduced-motion screenshot im_01m8cqc76mgrtavd2a7tn8c5f7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "sprite.ts is a single reader for the mascot and Magos atlases, including salute and type; sprite.test.ts is extended, and the existing MascotSprite, GraphMascot and SkitariiMascot tests pass unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "preview/cults/chamber.html runs at 6, 12 and 24 acolytes with no console errors: im_01m8cqbwa5qjvfxd7d4dsdkgrr, im_01m8cqbzgfgff0s24ecyzatd3k, im_01m8cqc3w8dfv63r1f4ygwyp6v."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "13bdd72fd749f72c5f094dca28c68efed6eb931d",
+          "verification": "Tested head 7e8f4484ac1614faf0314c38c91db1d34accfe7d merged --no-ff into sprint/cults-s1 at 13bdd72f with no conflicts. In the integration worktree the orchestrator ran vitest on src/renderer/src/cults, src/renderer/src/mascot, src/renderer/src/agents and scripts/mascotFrames.test.mjs (57 files, 624/624 passed), npm run typecheck (exit 0) and oxlint on cults, mascot and both preview dirs (exit 0). The orchestrator also opened the 6- and 24-acolyte screenshots."
+        },
+        "notes": "Accepted. Layout fix (orchestrator decision b, recorded on DM-663): props are placed by opaqueBounds, consoles get their own scale, FIXED_PROPS_SHARE is 0.55 and there is a helm.reserve for the staff. With the real props.json this gives 2/3/4/5/6 consoles at 800/1280/1600/1920/2560 px, covered by new tests. Two DM-663 assertions that encoded the old geometry were updated. Decisions: the drawn scene layer is aria-hidden and the viewscreen is a sibling node (DM-667 mounts ShrinePanel there); the events prop is an append-only log. Handed to DM-665: at 24 acolytes the name plates overlap (visible in the screenshot), and wanderers climb onto the helm beside the Magos.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "12 tests at 7e8f4484ac1614faf0314c38c91db1d34accfe7d (jsdom): per-member sprite, plate and hue; Magos untinted; click selects id; viewscreen node in the window and outside aria-hidden; scene aria-hidden; single rAF loop; hidden page cancels and visible page restarts; off-screen stops; 50 ms clamp; reduced motion schedules no rAF and matches staticChamber placement; each event applied once.",
+            "name": "CultChamber.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "The existing cases still pass, with new salute/type cases, a scale factor case and Magos-atlas cases over all 7 actions through the same reader.",
+            "name": "sprite.test.ts (extended)",
+            "status": "passed"
+          },
+          {
+            "detail": "56 files, 616 tests passed at 7e8f4484ac1614faf0314c38c91db1d34accfe7d. Includes MascotSprite, GraphMascot, SkitariiMascot, layout (with real props.json), chamberState, effects, chamberArt and magosAtlas.",
+            "name": "Targeted vitest: src/renderer/src/cults/chamber, src/renderer/src/mascot, src/renderer/src/agents",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web and fireguard tsconfigs: exit 0.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/renderer/src/cults/chamber src/renderer/src/mascot src/renderer/src/agents/SkitariiMascot.tsx preview/cults preview/mascot: no findings.",
+            "name": "oxlint (touched dirs)",
+            "status": "passed"
+          },
+          {
+            "detail": "Headless Chromium at 6/12/24 acolytes plus reduced motion. Images were opened and inspected; see notes for the attachment ids.",
+            "name": "Visual capture (preview/cults/chamber.html)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultChamber.test.tsx 12/12. Orchestrator inspected im_01m8cqbwa5qjvfxd7d4dsdkgrr: backdrop and props, an untinted Magos at the helm, six distinctly tinted acolytes with name plates, three consoles with typing acolytes, and the viewscreen node rendered in the window (outside the aria-hidden scene layer)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests cover one loop, stopping on hide/show and off-screen, the 50 ms cap and reduced motion (no frame scheduled, staticChamber); the worker also checked scrolling in Chromium. Reduced-motion screenshot im_01m8cqc76mgrtavd2a7tn8c5f7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "sprite.ts is a single reader for the mascot and Magos atlases, including salute and type; sprite.test.ts is extended, and the existing MascotSprite, GraphMascot and SkitariiMascot tests pass unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "preview/cults/chamber.html runs at 6, 12 and 24 acolytes with no console errors: im_01m8cqbwa5qjvfxd7d4dsdkgrr, im_01m8cqbzgfgff0s24ecyzatd3k, im_01m8cqc3w8dfv63r1f4ygwyp6v."
+          }
+        ],
+        "notes": "Tested revision: 7e8f4484ac1614faf0314c38c91db1d34accfe7d (branch work/DM-664, based on sprint/cults-s1 edc08476ad23234feb6d595ca53c4cd181312e3b). Host: macOS arm64.\n\nDecisions (orchestrator-approved):\n- Console layout (b): layout.ts fixed in this ticket; see the summary heading.\n- aria-hidden: aria-hidden=\"true\" is on the drawn scene layer (.cc-scene: backdrop, viewscreen frame, props, conduit, Magos, acolytes, effects). The `viewscreen` node renders in a sibling element, .cc-viewscreen-window, outside that layer at layout.viewscreen.window, so focusable Shrine controls stay accessible. DM-667 should mount ShrinePanel through the `viewscreen` prop, which lands in that node.\n- The events prop is an append-only log. Each new entry is applied once, in order. A shorter log resets the cursor to its end and replays nothing. While the loop is inactive (hidden, off-screen or reduced motion), new events are still applied at once with no stepping, so state stays current.\n- The backdrop is not hand-tuned. It is scaled by its measured floorY (998/1200) onto the layout floor (FLOOR_RATIO 0.88 is unchanged).\n- The simulation uses CHAMBER_CLIPS: one-shot timings read from the real atlases.\n\nVisual evidence: headless Chromium (playwright-core 1.33) on the Vite preview (preview/cults/chamber.html), room 1280x720, revision 7e8f4484ac1614faf0314c38c91db1d34accfe7d (the visual code is identical to bb04da1d; 7e8f only fixes a preview lint error).\n- 6 acolytes: im_01m8cqbwa5qjvfxd7d4dsdkgrr\n- 12 acolytes: im_01m8cqbzgfgff0s24ecyzatd3k\n- 24 acolytes: im_01m8cqc3w8dfv63r1f4ygwyp6v\n- reduced motion: im_01m8cqc76mgrtavd2a7tn8c5f7\n- crops at 2x: consoles im_01m8cqcaatx3tt1xxqzazdnfqy, Magos im_01m8cqcdeyxxk9hy23vkqa1wtf\nRead in the page through the DOM after about 9 s of demo feed: at 6, 12 and 24 acolytes, 3 consoles, 3 typing acolytes, the Magos playing order_all, data-animated=true, and no console errors. Clicking an acolyte sprite selected it (the preview state showed 'selected acolyte-3'). Scrolling the room off-screen set data-animated=false; scrolling back set it to true. With reducedMotion:'reduce', data-animated=false and the name plates stayed still across 1.5 s.\nInspected: the backdrop floor matches the prop feet. Door, pad and helm stand on the floor. Three acolyte-sized consoles have typing acolytes at their keyboard decks. The Magos stands untinted on the helm, with the conduit running to the right edge. Name plates are bordered in the member colours, and the viewscreen frames its node.\nFinding at 24 acolytes: wandering acolytes cluster and their name plates overlap (visible in im_01m8cqc3w8dfv63r1f4ygwyp6v). This is a density limit of the simulation and the plate width; no fix in this ticket.\nCommit note: bb04da1d and 7e8f4484 share a subject line. bb04da1d was committed while a preview lint error remained, and 7e8f4484 fixes it.\n\nDiscoveries:\n- title: Acolytes wander onto the helm beside the Magos\n  reason: DM-663 lists the helm top as a motion-engine platform, so wandering acolytes climb onto the Magos's pulpit (Vexa-9 beside the Magos in im_01m8cqbwa5qjvfxd7d4dsdkgrr and im_01m8cqcdeyxxk9hy23vkqa1wtf). The epic places the Magos alone at the helm; DM-663 could drop the helm from the surfaces' tickets, or mark it non-landable.\n  ticket: DM-663\n- title: Name plates overlap at 24 acolytes\n  reason: At 24 acolytes (sprite scale 0.6), wanderers cluster and their name plates overlap. DM-665 or DM-667 could shrink, stagger or hide unselected plates.\n  ticket: DM-665\n"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ck59jjx77tdx60q6z88xaz",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "CultChamber + MagosSprite + chamber.css + chamberArt",
+            "location": "src/renderer/src/cults/chamber/",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "Generalized sprite reader",
+            "location": "src/renderer/src/mascot/sprite.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "git:7e8f4484ac1614faf0314c38c91db1d34accfe7d",
+            "label": "Chamber preview",
+            "location": "preview/cults/chamber.html",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-664",
+        "changedFiles": [
+          "preview/cults/chamber.html",
+          "preview/cults/chamber.tsx",
+          "preview/cults/preview.css",
+          "preview/cults/vite.config.ts",
+          "preview/mascot/chamber.tsx",
+          "src/renderer/src/cults/chamber/CultChamber.test.tsx",
+          "src/renderer/src/cults/chamber/CultChamber.tsx",
+          "src/renderer/src/cults/chamber/MagosSprite.tsx",
+          "src/renderer/src/cults/chamber/chamber.css",
+          "src/renderer/src/cults/chamber/chamberArt.ts",
+          "src/renderer/src/cults/chamber/chamberState.test.ts",
+          "src/renderer/src/cults/chamber/layout.test.ts",
+          "src/renderer/src/cults/chamber/layout.ts",
+          "src/renderer/src/mascot/MascotSprite.tsx",
+          "src/renderer/src/mascot/sprite.test.ts",
+          "src/renderer/src/mascot/sprite.ts"
+        ],
+        "commits": [
+          "5542d13490b83efd11b2d2c371fc76d31187126c",
+          "f301783047883e3461107e8413d8f6d612129b99",
+          "bb04da1d0068bdfc6822f5cc012ad3d00a422954",
+          "7e8f4484ac1614faf0314c38c91db1d34accfe7d"
+        ],
+        "summary": "CultChamber renders the chamber from the DM-663 simulation and the DM-661/662 art. Layers, back to front: the backdrop (scaled so its measured floorY 998/1200 lands on the layout floor line, covering the room and bottom-aligned); the viewscreen; props placed by opaqueBounds (door-open/door-closed share the 1024x1536 canvas; the door shows open while a leaving acolyte passes it); a glowing conduit from the helm to the right edge; the untinted Magos (MagosSprite, magos/atlas.json) on helm.standTop; and the acolytes. Each acolyte is a MascotSprite with filter: hue-rotate(var(--member-hue)), a name plate under the feet bordered in the member colour, a selection highlight and data-member-id; a click calls onSelectMember(id). An empty effects layer is left for DM-665. One requestAnimationFrame loop drains the append-only events log through applyChamberEvent and calls stepChamber, with frame deltas clamped to 50 ms. The loop stops while the page is hidden (usePageVisible) or the room is off-screen (IntersectionObserver). Reduced motion renders staticChamber and schedules no frame. A ResizeObserver recomputes chamberLayout. sprite.ts is generalized: frameForMotion and spritePlacement take a SpriteSheet (atlas, images, cellSize, facing), with MASCOT_SHEET as the default, so existing callers are unchanged. The Magos sheet reuses the same reader. salute and type were added to the mascot image map, and MascotSprite accepts action and scale overrides. chamber.css uses scoped cc- classes and theme tokens. preview/cults/chamber.html runs a scripted demo feed with add/remove acolyte, toggle working, order one, order all, report, pause, resume, end, kill and last-minute buttons, plus a 6/12/24 switch.\n\n## layout.ts change (orchestrator decision (b), for the DM-663 comment)\nWith the real props.json, DM-663's layout fitted only one console at any width: door, pad and helm took 70% of the width at a shared prop scale, and the console is about a third of their combined width. Changes, all in src/renderer/src/cults/chamber/layout.ts:\n(1) PropImage gains optional opaqueBounds. Props are placed and spaced by their opaque part, and each placed prop exposes rect (the whole image) and bounds (the opaque part).\n(2) Consoles are scaled on their own: the opaque height equals the acolyte height (80 px), so the keyboard deck sits at chest height. A new consoleScale field is exposed.\n(3) FIXED_PROPS_SHARE changes from 0.7 to 0.55, measured on the opaque widths.\n(4) The helm gets a Magos reserve: half of the 512-cell width × 1.45 × the largest renderScale (1.3, order_all) around his feet, with the helm moved left only if the staff would leave the room. The pad sits left of that reserve. New fields: helm.reserve and magosCell.\n(5) The operator stands right of the console at its keyboard deck, facing left (operatorFacing 'left'), as the console art faces right.\nResult with props.json: 2 consoles at 800 px, 3 at 1280, 4 at 1600, 5 at 1920 and 6 at 2560 wide.\nNew tests on the real props.json: at least 3 consoles at 1280x800 and at least 4 at 1920; never more than 6; no overlaps between consoles, operator spots, door, pad and the Magos reserve, with 6 and 24 acolytes; props placed by opaque bounds. The bounds test in chamberState.test.ts also runs against props.json: acolytes stay in the room at 800/1280/1920 with 6 and 24 acolytes.\nAssertions I updated because they encoded the old geometry, all in layout.test.ts:\n- 'puts the helm flush right…': helm.rect right edge ≈ width became helm.reserve right edge ≈ width, and door.rect.x became door.bounds.x.\n- 'spreads up to six consoles…': operatorFacing 'right' became 'left', and the operator spot moved from left to right of the console. These checks are now in the shared expectSpacedLeftToRight helper.\nEvery other DM-663 test is unchanged and passes, including 'fits six consoles in the widest room' and 'the 7th worker drills'."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T20:06:17.712Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:96c0c3a6778016804a85019fa5830399d9a864b4bd722bebb597d9f76836f301",
+      "ticketId": "tk_01m7h7b8naph0bde2sv3rftyxs",
+      "updatedAt": "2026-11-26T20:07:45.968Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-664-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T20:07:59.445Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8cqhnpnw8h7vv1sccj0bpsm",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ecc2c385717b08eaa063589f1ede42f40b461b4c842940f03a33c878a16de1e0",
+      "ticketId": "tk_01m7h7b8nb6yep282nman4twmk",
+      "updatedAt": "2026-11-26T20:08:22.493Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-665-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    }
+  ],
+  "checkpoints": [],
+  "createdAt": "2026-11-26T14:24:32.260Z",
+  "endedAt": null,
+  "epicId": "ep_01m7gnwzbth5hqr5jjf9vf48v9",
+  "format": "darkmechanicus.run",
+  "formatVersion": 1,
+  "host": null,
+  "hostCatalogId": null,
+  "number": 1,
+  "ownerMachineId": "mc_01m8a6abp7f4tn10dhw1dmb7bv",
+  "pauseReason": null,
+  "reports": [],
+  "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+  "rowChecks": [
+    {
+      "checks": [
+        {
+          "detail": "21 files, 310 tests passed at edc08476 (row 1: DM-622/661/662/663/737 combined with DM-623/624/625)",
+          "name": "vitest src/shared/cults src/main/cults src/renderer/src/mascot src/renderer/src/cults scripts/mascotFrames.test.mjs",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at edc08476",
+          "name": "npm run typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at edc08476",
+          "name": "oxlint src/shared/cults src/main/cults src/renderer/src/cults src/renderer/src/mascot",
+          "status": "passed"
+        }
+      ],
+      "commit": "edc08476ad23234feb6d595ca53c4cd181312e3b",
+      "createdAt": "2026-11-26T18:51:15.513Z",
+      "id": "rk_01m8ck55nrq3jfww71em2gcr6v",
+      "number": 1,
+      "recordedBy": "dm CLI",
+      "row": 1,
+      "sprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq"
+    }
+  ],
+  "runId": "rn_01m8c3wsg4y98658gd76cfxxnz",
+  "skillVersion": "1.16.0",
+  "startedAt": "2026-11-26T14:24:47.944Z",
+  "state": "running",
+  "updatedAt": "2026-11-26T14:24:47.944Z"
+}
