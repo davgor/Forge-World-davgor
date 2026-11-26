@@ -588,8 +588,40 @@
     },
     {
       "createdAt": "2026-11-26T14:53:40.281Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T15:17:12.064Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberState.test.ts targeted orders / orders to all (6 and 24) / reports and mail, effects.test.ts packet timing and ring order; all pass in integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chamberState.test.ts run-state theatrics: pause freezes identically and resume equals never-paused; ending march, lightsDim when empty, killed blackout+sparks, lastMinute warning; room bounds at 800/1280/1920."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "acolyte modes tests: beam-in, wander/jump/climb/stumble on console tops, workers type, extras drill. motion.ts gains only an opt-in freeRoam flag (reviewed diff: same random draw consumed when unset); motion.test.ts unchanged and passing."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "determinism tests (same seed deep-equal, different seed differs) and staticChamber reduced-motion layout test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "2143db4c83fbaecf8bf1acd591ce08fa0cd99975",
+          "verification": "Tested head 2e163f52b8ad821e6c664b602244225eec63355b merged --no-ff into sprint/cults-s1 at 2143db4c (after DM-737, DM-622, DM-624); orchestrator reran in the integration worktree: vitest src/renderer/src/cults/chamber + src/renderer/src/mascot 111/111 passed, npm run typecheck exit 0, oxlint clean."
+        },
+        "notes": "Accepted. ChamberPropMetrics is a provisional shape; DM-664 maps DM-662's measured props.json onto it. Kill keeps the Magos bubble, clears acolytes'. New exports are unused until DM-664/665 (deadcode at acceptance node must see callers by then).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -642,22 +674,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "chamberState.test.ts. 'targeted orders': one packet goes from the Magos to that acolyte only and the Magos plays order_one; only the target salutes on arrival, then returns to its previous mode (working back to type, wandering back to the same motion state). 'orders to all' with 6 and 24 acolytes: a ring, the Magos plays order_all, and each acolyte salutes exactly once in order of distance from the helm. 'reports and mail': a report packet goes to the Magos, which plays speak on arrival and then idles; peer mail sends a packet between acolytes and nobody salutes. 'the Magos': priority order chronicle > petition > order_all > order_one > summon > speak > idle, with one-shot durations taken from the injected fps x frames. effects.test.ts: packet bounds (600/1200 ms, linear in distance), arc and arrival, ring arrival order and radius."
+            "note": "chamberState.test.ts targeted orders / orders to all (6 and 24) / reports and mail, effects.test.ts packet timing and ring order; all pass in integration."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chamberState.test.ts 'run-state theatrics'. Paused: every step returns the identical object across 10 s (stasis=true), and after resume the state deep-equals an unpaused run. Ending: one report packet per acolyte, all leaving, the Magos plays chronicle, each exits within 2 px of the door, is removed, and lightsDim is set only once the room is empty. Killed: all acolytes removed in a single event, blackout set, only sparks remain. lastMinute sets and clears warning. Bounds test: at 800/1280/1920 px with 6 and 24 acolytes, through order-all, ending and kill, every acolyte stays inside the room between floor and ceiling. Host is macOS arm64; the plan's platform is Windows. This logic is platform-independent."
+            "note": "chamberState.test.ts run-state theatrics: pause freezes identically and resume equals never-paused; ending march, lightsDim when empty, killed blackout+sparks, lastMinute warning; room bounds at 800/1280/1920."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "chamberState.test.ts 'acolyte modes'. Beam-in at the pad with a beam effect, then over 120 s the wanderers show walk, jump, climb and stumble and stand on console-* platforms. Workers walk to their console's operator spot and type. With 7 workers and 6 consoles, the 7th drills; when a console frees, the driller takes it. Dismissed acolytes walk out the door. Wandering uses motion.ts stepMotion with layout.surfaces, whose tickets are the console tops and the helm. motion.ts got only an opt-in freeRoam flag, so acolytes roam instead of always seeking the highest platform. The GraphMascot never sets it, and the default path is the same code with the same random draws. motion.test.ts is unchanged and passes."
+            "note": "acolyte modes tests: beam-in, wander/jump/climb/stumble on console tops, workers type, extras drill. motion.ts gains only an opt-in freeRoam flag (reviewed diff: same random draw consumed when unset); motion.test.ts unchanged and passing."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "chamberState.test.ts 'determinism': the same seed and event script deep-equal, and a different seed differs. effects.test 'sparks' are seeded. 'staticChamber': no effects, Magos elapsed 0, working acolytes at their console operator spot with pose type, the others in an even row between door and pad with pose idle, bubbles and warning kept, and the function is idempotent."
+            "note": "determinism tests (same seed deep-equal, different seed differs) and staticChamber reduced-motion layout test."
           }
         ],
         "notes": "Commit 2e163f52b8ad821e6c664b602244225eec63355b on work/DM-663, based on sprint/cults-s1 e3768e92ec774263165cf1ba437c8a85a3aff533. Not pushed or merged.\nDesign choices for the orchestrator: (1) ChamberPropMetrics is my own shape modelled on DM-662's props.json description (helm/console standTop {left,right,y}, door.doorway, viewscreen.window, optional footY). props.json does not exist yet, so DM-664 maps the real file onto it and should check the key names (e.g. teleport-pad, door-open). (2) Without the opt-in freeRoam, motion.ts sends actors toward the highest platform 88% of the time; the chamber needs goofing around, so freeRoam skips that branch but still takes the draw. (3) Working and leaving acolytes walk at floor level (110 px/s) and drop from a platform first, rather than routing through motion.ts. (4) Killed clears acolyte bubbles and keeps the Magos's. (5) On ending, all report packets fire at once and the packets follow the Magos.\nAttempt 1 expired because I let the heartbeat lapse. Attempt 2 heartbeated with leaseSeconds 900 as instructed.\nDiscoveries:\n- title: Heartbeat progress is an object, metrics need full report shape\n  reason: heartbeat_attempt rejects a string progress (it needs {note}). record_attempt_metrics needs unit, accumulation 'delta' plus eventId, observedAt, source{kind,actor} and measurement{state:'missing',reason}. The worker guidance doesn't say this, which cost several round trips.\n  ticket: DM-663"
@@ -724,12 +756,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T15:16:05.893Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
       "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
-      "updatedAt": "2026-11-26T15:16:05.893Z",
+      "updatedAt": "2026-11-26T15:17:12.064Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -742,23 +774,209 @@
     },
     {
       "createdAt": "2026-11-26T15:01:47.708Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-26T15:18:44.384Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "appDatabase.test.ts: fresh DB at v5 with cult tables; v4 file upgrades keeping agent/folder-default/app-meta rows."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runState.test.ts: every event from every state; timer frozen while paused; unlimited never expires; cap 25 refused; timing bounds and derived backstop."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "duration.test.ts: 1m, 90hr, 2d, 1d 6h accepted; 0m, -1h, 5x, 30s refused; round-trip formatting."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultStore.test.ts: second active run refused (store and partial unique index), duplicate case-insensitive member name refused, delete cascades to zero rows in all 8 tables."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "cultStore.test.ts: ending a run denies pending petitions in the same transaction with one event each; rollback on event failure."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "cultStore.test.ts: archetype, target epic, Plan Forge slots, member worker type, reports persist across reopen; missing target/folder, duplicate slot coverage, wrong-member and oversize reports refused."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "cultStore.test.ts: run worker types and events persist; built-in/duplicate names and invalid retirement refused; retired types retained so next id is dyn_2; not added to the cult definition."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "70206da1aba0eeb3f0be8fc6a58e43bcff586a2c",
+          "verification": "Tested head 1fff550b613c22e2485bf7a5d04ee5d794d2cf74 merged --no-ff into sprint/cults-s1 at 70206da1 (after DM-737, DM-622, DM-624, DM-663); no conflicts. Orchestrator reran in the integration worktree: vitest src/shared/cults src/main/cults src/main/desktop/appDatabase.test.ts 177/177 passed (includes DM-624/DM-737 tests), npm run typecheck exit 0, oxlint clean."
+        },
+        "notes": "Accepted. Decisions recorded: deleteCult refuses with active_run_exists while a run is live (DM-626/DM-627 must end the run first, then delete, to satisfy the intent's 'deleting a cult ends any active run' cascade); expired shutdown only when the limit is used up; event kinds validated in the store with three worker_type_* kinds added; approved acolyte petitions raise the cap by the granted count, max 24.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "6 files, 159 tests passed in 1 run (no reruns): runState.test.ts, duration.test.ts, names.test.ts, archetypes.test.ts, cultStore.test.ts (real temp SQLite migrated from v4), appDatabase.test.ts.",
+            "name": "Targeted tests (npx vitest run src/shared/cults src/main/cults src/main/desktop/appDatabase.test.ts) at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc node, web and fireguard projects: no errors.",
+            "name": "npm run typecheck at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 with no findings (complexity ≤10, functions ≤50 lines).",
+            "name": "npx oxlint src/shared/cults src/main/cults src/main/desktop/appDatabase.ts src/main/desktop/appDatabase.test.ts at 1fff550b613c22e2485bf7a5d04ee5d794d2cf74",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node. Host is macOS arm64, not Windows, so the packaged Windows migration/reopen was not run here.",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "appDatabase.test.ts: fresh DB at v5 with cult tables; v4 file upgrades keeping agent/folder-default/app-meta rows."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "runState.test.ts: every event from every state; timer frozen while paused; unlimited never expires; cap 25 refused; timing bounds and derived backstop."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "duration.test.ts: 1m, 90hr, 2d, 1d 6h accepted; 0m, -1h, 5x, 30s refused; round-trip formatting."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultStore.test.ts: second active run refused (store and partial unique index), duplicate case-insensitive member name refused, delete cascades to zero rows in all 8 tables."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "cultStore.test.ts: ending a run denies pending petitions in the same transaction with one event each; rollback on event failure."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "cultStore.test.ts: archetype, target epic, Plan Forge slots, member worker type, reports persist across reopen; missing target/folder, duplicate slot coverage, wrong-member and oversize reports refused."
+          },
+          {
+            "criterionId": "c11",
+            "met": true,
+            "note": "cultStore.test.ts: run worker types and events persist; built-in/duplicate names and invalid retirement refused; retired types retained so next id is dyn_2; not added to the cult definition."
+          }
+        ],
+        "notes": "Tested revision 1fff550b613c22e2485bf7a5d04ee5d794d2cf74 (branch work/DM-623 from sprint/cults-s1 d2182249). Host is macOS arm64; Windows was not exercised.\nDesign decisions to review:\n- deleteCult refuses with active_run_exists while a run of the cult is active. Cascading under live processes would orphan them; after the run ends, the cascade removes everything. If the orchestrator wants unconditional delete, it is a one-line removal.\n- A shutdown with reason 'expired' is legal only when a running run has actually used up its limit. completed and stopped are allowed from starting, running and paused. killed, interrupted and failed abort from any non-ended state.\n- Event kinds are checked by zod in the store, not by a SQL CHECK, so the pipeline can gain kinds without a table rebuild. petition_* is created/approved/denied; worker_type_created/retired/assigned were added for revision 5. Reports add no event (the ticket asks for none).\n- Ids: ct_/cr_/cp_ plus newUlid(). Member identity is (run_id, chat_id). Petition payload is the additional count or the folder path. Approving an acolytes petition raises the run cap by the granted count, clamped to 24.\n- A Plan Forge member cannot satisfy two slots because each member row holds one slot_id. Duplicate coverage means a second live member on a required slot, which is refused.\nProcess: the first attempt (at_01m8c4qsw7yqqg0aeat5kbwfb4) expired because heartbeats without leaseSeconds did not extend the lease. The orchestrator re-claimed it as this attempt. No claim-token writes after expiry.\nDiscoveries:\n- title: Heartbeat without leaseSeconds does not extend the lease\n  reason: Attempt 1 heartbeats at start and ~14:50Z succeeded, yet the claim expired at the packet's original 14:54Z. Passing leaseSeconds:900 extends it. Worker guidance does not mention this.\n  ticket: DM-623\n- title: record_attempt_metrics input shape is undocumented\n  reason: --describe lists only top-level fields. A missing report needs metric, unit, accumulation (+sequence or eventId), observedAt, source{kind,actor} and measurement{state,reason in not_reported|host_unavailable|partial_coverage}. This took several refused calls to learn.\n  ticket: DM-623"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8c610hwkj8nmb0a4n6b24nz",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "runState.ts",
+            "location": "src/shared/cults/runState.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cult.ts",
+            "location": "src/shared/cults/cult.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultStore.ts",
+            "location": "src/main/cults/cultStore.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "duration.ts",
+            "location": "src/shared/cults/duration.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "names.ts",
+            "location": "src/shared/cults/names.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "appDatabase.ts (v5)",
+            "location": "src/main/desktop/appDatabase.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-623",
+        "changedFiles": [
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/shared/cults/runState.ts",
+          "src/shared/cults/runState.test.ts",
+          "src/shared/cults/duration.ts",
+          "src/shared/cults/duration.test.ts",
+          "src/shared/cults/names.ts",
+          "src/shared/cults/names.test.ts",
+          "src/shared/cults/cult.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultMembers.ts",
+          "src/main/cults/cultPetitions.ts"
+        ],
+        "commits": [
+          "a28e777d7db4c46e7222204e21614f2df646e8ba",
+          "3ee63c7e0fe25c5f4237dc90cf7825f3f296bdb6",
+          "1fff550b613c22e2485bf7a5d04ee5d794d2cf74"
+        ],
+        "summary": "App database v5 (the next migration after the checked-out V4) adds cults, cult_role_slots, cult_runs (partial unique index: at most one active run per cult), cult_members (display name unique per run, case-insensitive; slot XOR run worker type), cult_petitions, cult_events, cult_specialist_reports and cult_run_worker_types (retired rows kept so dyn_<n> ids are never reused). Pure src/shared/cults/runState.ts (transition with typed RunTransitionError, remainingMs frozen while paused and null when unlimited, cap 6/24, time-limit and shutdown-timing bounds, derived backstopMs, denyPendingPetitions), duration.ts (parseDuration/parseTimeLimit/formatDuration), names.ts (cultistName), and cult.ts (zod inputs and view types). src/main/cults/cultStore.ts wraps cultRuns/cultMembers/cultPetitions/cultRecords. Each write is one transaction with its pipeline event, and ending a run denies pending petitions in the same transaction. Consumes DM-737 archetypes.ts (materializeRoster/validateRoster/createRunWorkerType/retireRunWorkerType) unchanged. Tested revision 1fff550b613c22e2485bf7a5d04ee5d794d2cf74."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-26T15:17:47.600Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
       "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
-      "updatedAt": "2026-11-26T15:15:28.671Z",
+      "updatedAt": "2026-11-26T15:18:44.384Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -766,6 +984,35 @@
         "label": "DM-623-worker-a2",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Attempt 1 lease expired (heartbeat did not extend lease; not a capability problem); same worker, model and effort continue the in-progress branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T15:18:58.151Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c70ev7fcg0bkt7pdtybbwx",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a2fa0797f9672bb52b34c73469746d4091f971f429ce3f075f51ce3232bb0e82",
+      "ticketId": "tk_01m7gp4cena03atve2fwq9rbrn",
+      "updatedAt": "2026-11-26T15:19:32.384Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-625-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
       }
     }
