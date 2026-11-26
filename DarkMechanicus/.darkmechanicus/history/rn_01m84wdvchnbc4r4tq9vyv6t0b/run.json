@@ -18274,8 +18274,35 @@
     },
     {
       "createdAt": "2026-11-26T04:06:15.004Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T04:52:30.804Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM824: runNotifications.ts:20-27 maps report.submitted to checkpoint_ready and run.failed to run_failed, sending only {folder, kind, epicId, runId}. It is called from onEvents (useEventFeed.ts:52-55); the poller records only the head on its first tick. Tests confirm nothing is raised before the baseline and exactly one raise per new run.failed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Events with a null epicId/runId or a missing sprintId are skipped (:20, :23), as are all other kinds (7 variants plus sprint.reported). A failed raise (sync throw, rejection or {ok:false}) is swallowed and never toasts (useEventFeed.ts:37), per the ticket text \"never toast, because main logs them\". Covered by tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 25: no sprint.reported listener. The key is checkpoint_ready:<runId>:<payload.sprintId>, so report revisions do not re-notify (test: sprint 1 rev 1/2 and sprint 2 rev 1/2 give 2 raises). The in-session notified set covers refetch and poller re-creation."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "c3a34df75f7ed9264e6d048d034a08467dda23e9",
+          "verification": "Fast-forward of sprint/agent-gui-s1 from 2e9ffb60 to the reviewed candidate c3a34df7 (same SHA; new blobs are i/lf). Main ran on the clean integrated HEAD with a single PATH key: src/renderer/src/app, App.sidebar and App.links, 31 files and 369 tests, all passing on the first run (maxWorkers=2). node/web/fireguard tsc all exit 0. Worker evidence on c3a34df7: 21 ticket tests, 202 tests in 19 importer files, tsc x3 and lint pass; deadcode failed (inherited), identical to base."
+        },
+        "notes": "Tested and integrated revision c3a34df7 (fast-forward). Main decision: the in-memory dedupe means a new report revision after an app restart notifies once more. The ticket does not cover restarts, Fix 25 targets in-session revisions, and main's notifier dedupe is also in memory. This goes to the retro as a product question about whether a resubmitted, now-approvable report should notify; it is not a defect.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -18323,17 +18350,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "useEventFeed.test.tsx (jsdom), 'useEventFeed notifications':\n- 'raises nothing for the events before the baseline': events seeded before mount plus one tick give raised == [].\n- 'raises a new run.failed once with the folder and ids': exactly one {folder:'/a', kind:'run_failed', epicId, runId} across two ticks.\n- 'raises checkpoint_ready once per sprint across report revisions': report.submitted for sprint 1 rev 1 then rev 2, and sprint 2 revs 1-2, give exactly 2 raises.\nFix 25 replaced sprint.reported with report.submitted, which is what is tested."
+            "note": "InquisitorDM824: runNotifications.ts:20-27 maps report.submitted to checkpoint_ready and run.failed to run_failed, sending only {folder, kind, epicId, runId}. It is called from onEvents (useEventFeed.ts:52-55); the poller records only the head on its first tick. Tests confirm nothing is raised before the baseline and exactly one raise per new run.failed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "runNotifications.test.ts:\n- 'skips events missing their epic, run or sprint id';\n- 'skips every other kind, including the sprint.reported context id'.\nuseEventFeed.test.tsx:\n- the run.failed test includes an epicId-null run.failed and a run.canceled that raise nothing;\n- 'drops a failed raise without reporting it and keeps notifying': a rejected promise, an {ok:false} result and a synchronous throw leave errors (the onError/toast path) == [], later raises still go out, and folder tokens still advance."
+            "note": "Events with a null epicId/runId or a missing sprintId are skipped (:20, :23), as are all other kinds (7 variants plus sprint.reported). A failed raise (sync throw, rejection or {ok:false}) is swallowed and never toasts (useEventFeed.ts:37), per the ticket text \"never toast, because main logs them\". Covered by tests."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 25: notificationRaises listens for report.submitted, not sprint.reported. The dedupe key is checkpoint_ready:<runId>:<payload.sprintId>, enforced by the hook-level notified Set in useEventFeed.ts. Tests:\n- runNotifications.test.ts 'gives every revision of one sprint report the same key and a later sprint a new one';\n- the useEventFeed test seeding report.submitted shaped like reports.ts (payload {sprintId, reportRevision}) across revisions and sprints;\n- 'does not repeat a notification when a re-created poller refetches'."
+            "note": "Fix 25: no sprint.reported listener. The key is checkpoint_ready:<runId>:<payload.sprintId>, so report revisions do not re-notify (test: sprint 1 rev 1/2 and sprint 2 rev 1/2 give 2 raises). The in-session notified set covers refetch and poller re-creation."
           }
         ],
         "notes": "Tested revision: c3a34df75f7ed9264e6d048d034a08467dda23e9, clean tree, single PATH key (the Node 24.22.3 dir prepended).\nDedupe scope: the notified Set lives for the renderer's lifetime. After an app restart the poller baseline stops old events from notifying. A new report revision arriving after a restart, for a sprint already notified before it, would raise once more. Main's notifier still collapses `checkpoint_ready:<runId>` within 10 minutes.\nNo UI change, so no captures.\nMetrics are not self-reported; Main reads the session files.\n\nDiscoveries:\n- title: Make checkpoint-ready notification dedupe survive app restarts\n  reason: The renderer's checkpoint_ready:<runId>:<sprintId> dedupe set is in memory. After a restart, a later report revision (payload.reportRevision > 1) for an already-notified sprint raises again. Gating on reportRevision === 1, or persisting keys in main, would close this. Seen in src/core/services/reports.ts:319-323 (payload has reportRevision) and src/main/notify/notifyIpc.ts (key `<kind>:<runId>`, 10-minute window).\n  ticket: DM-824"
@@ -18391,12 +18418,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T04:45:23.931Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:09c51e5ba3f87541d3423cb2ee800ceda097721119c1c3a03adaad1ec69236cd",
       "ticketId": "tk_01m7x2qsm3cdm42efdd4xav6az",
-      "updatedAt": "2026-11-26T04:45:23.931Z",
+      "updatedAt": "2026-11-26T04:52:30.804Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18425,7 +18452,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T04:45:09.899Z",
+      "updatedAt": "2026-11-26T04:50:17.772Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18454,7 +18481,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T04:44:24.962Z",
+      "updatedAt": "2026-11-26T04:50:16.571Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
