@@ -18446,21 +18446,195 @@
       "createdAt": "2026-11-26T04:06:45.860Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 160608,
+            "height": 1152,
+            "id": "im_01m8b4mp43mkg08c5ys4ccwrax",
+            "label": "DM-825 epic-bound chat click -> Agent tab, Lexmechanic chat (1024x768)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ea0803933eb6fa57e7d66e469b0648d1704b337570931766ac661fd8baf407fa",
+            "width": 1536
+          },
+          {
+            "bytes": 176801,
+            "height": 1350,
+            "id": "im_01m8b4nf3741tjg89c07e5ntfr",
+            "label": "DM-825 epic-bound chat click -> Agent tab, Lexmechanic chat (1440x900)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "301b1be352fe5a28f285e9e2c2aca10bce747be561f1b89fc8f05b2fe0faf6f2",
+            "width": 2160
+          },
+          {
+            "bytes": 187475,
+            "height": 1152,
+            "id": "im_01m8b4p7b8v1fhkjr5dp9jzzw4",
+            "label": "DM-825 checkpoint click -> checkpoint gate panel (1024x768)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "445d19cc7c28d0fc4a2b479f8d3e6f24a327760143ece2d8a85a6f7f055527a8",
+            "width": 1536
+          },
+          {
+            "bytes": 220152,
+            "height": 1350,
+            "id": "im_01m8b4pyh7747zqwcpy882zprr",
+            "label": "DM-825 checkpoint click -> checkpoint gate panel (1440x900)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "53962317dc30f65e2f1304d8fecef6d170034e425df387207408a70fcb910326",
+            "width": 2160
+          },
+          {
+            "bytes": 77296,
+            "height": 1152,
+            "id": "im_01m8b4qrf8wyga23abd7ckke36",
+            "label": "DM-825 folder chat click -> GUI chat opened (1024x768)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d2cf3a798ce29c7bac2b380af60a13facd2fa2dc3969e5fee6e2f5dc1b703be8",
+            "width": 1536
+          },
+          {
+            "bytes": 101745,
+            "height": 1152,
+            "id": "im_01m8b4rhrdpxnws3y2tpwytmd4",
+            "label": "DM-825 unknown chat click -> folder page fallback (1024x768)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "fc5dffa99dc4da602a6e5908b0fed91cdce98fc388eeeb393b6a96f6ef2d8260",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On 645c0f0 (clean tree), each file run separately with --maxWorkers=2 and a 180 s bound. Files: landing.test.ts 4/4, landingActions.test.ts 7/7, notificationNavigate.test.tsx 9/9, plus every importer of useShell, landing, landingActions and shellActions, and every App harness file: App.agentChats 8, App.agents 12, App.chats 19, App.clone 3, App.events 17, App.folderPage 8, App.footer 15, App.forge 3, App.forgeFolders 5, App.forgeSetup 26, App.forgeSource 4, App.links 2, App.sidebar 18, App.signIn 4, App.start 14, App.terminal 8, ChatPane 16, shellActions 51, EpicWorkspace.landing 5, TicketSource.force 4, metricsNavigation 10, OnboardingView 34. All 25 files passed; none was slow or retried. Log: local://dm-825-r1-vitest-645c0f0.txt",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all rc 0 on 645c0f0. Log: local://dm-825-r1-tsc-645c0f0.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension on 645c0f0: 0 warnings, 0 errors. The first run on d1da62db failed with 3 errors, all in my new code (complexity in openChatTarget, max-lines-per-function in the test describe and in useShell). b882a03 and 9935baa fix the causes; nothing was suppressed. Logs: dm-825-r1-lint.txt (d1da62db failure), dm-825-r1-lint-645c0f0.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited). Base 2e9ffb60 and head 645c0f0 both report the same 270 findings: 0 added, 0 removed (local://dm-825-r1-deadcode-diff.txt). The 9935baa run flagged my own routeNavigate export, which 645c0f0 makes module-private. .tsprune-ignore was not touched.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Built 645c0f0 (electron-vite build) and launched it in an isolated profile with the fake claude CLI. A throwaway driver, not committed, seeded a db-mode folder, a saved epic and a running run. It started an epic-bound planner chat and a plain folder chat through window.dm, then pushed real notifications:navigate targets from main via webContents.send on the notifier's channel. The 1024x768 window came from a freshly reloaded page; each capture asserted innerWidth/innerHeight and the PNG size (dpr 1.5). Driver probes: Agent toggle aria-pressed=true with 'Lexmechanic chat' shown; checkpoint gate aside present and Agent not pressed; folder chat selection {chatId, epicId:null} with the GUI chat shown; unknown chat falls back to the folder page (h1 e2e-repo). The app exited with code 0 and the isolated root was removed. Log: local://dm-825-r1-capture.txt",
+            "name": "Electron capture (visual)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (a local electron-vite build was run only to capture screenshots)",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "jsdom tests in notificationNavigate.test.tsx: 'opens an epic-bound chat on its epic’s Agent tab with the chat selected' checks the selection {folderPath, epicId}, the epicAgent landing handed to the epic view, and that the real workspaceReducer plus landingActions give layout 'agent', agentChatId and checkpointOpen false. 'keeps the thread…' covers threadId. 'opens the checkpoint panel of a checkpoint target’s epic' checks the epicCheckpoint landing and that reducing it gives checkpointOpen true. landingActions.test.ts covers both mappings through the reducer, including checkpoint from the Agent layout. Electron captures im_01m8b4mp43mkg08c5ys4ccwrax and im_01m8b4nf3741tjg89c07e5ntfr show the Agent tab with the Lexmechanic chat; im_01m8b4p7b8v1fhkjr5dp9jzzw4 and im_01m8b4pyh7747zqwcpy882zprr show the checkpoint gate."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "notificationNavigate.test.tsx tests: 'opens a folder chat in its folder' (selection includes chatId; chat heading shown); 'opens a project-less chat on its own' (agentPane chat); 'falls back to the named folder for a chat no loaded list holds' (folder selected; folder heading shown); 'ignores targets for folders that are not tracked, and an unknown project-less chat' (selection unchanged); 'subscribes once…and removes the listener on unmount' (onNavigate called once; unsubscribe called once after cleanup(); a later push changes nothing). Electron captures: im_01m8b4qrf8wyga23abd7ckke36 (folder chat opened) and im_01m8b4rhrdpxnws3y2tpwytmd4 (unknown chat falls back to the folder page)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "There is one Final red-team item, Fix 30. It adds dependency edges between other tickets (s1-settingsstore, s1-settingspage, s1-landing, s1-todocard) in the plan graph and states no code or tests for this ticket. Workers may not edit the plan, and ticket ordering is already recorded in the saved revision, so this ticket has nothing to implement for it. My changes stay inside the files this ticket names."
+          }
+        ],
+        "notes": "Tested revision: 645c0f08, branched from 2e9ffb60. Sprint HEAD c3a34df7 (DM-824) was not merged in; per Main, the merge-tree is clean.\n\nVisual limits: in the Agent captures the right rail is collapsed, so the Epic agents tree selection is not visible. Selection is shown by the centre stage opening the Lexmechanic chat and is asserted in the jsdom tests (agentChatId). The capture shows the planner chat rather than an orchestrator, because a seeded run has no orchestrator chat; both reach the same route through chat.epicId. The epic-only target (failed run, selectEpic) is covered by a jsdom test and was not captured. The capture driver lives in %TEMP%\\dm-825-capture and is not committed.\n\nRouting decision: a chat whose folder record is not a tracked folder opens nothing. A chat target whose chatId is not loaded opens the tracked folder the target names.\n\nUsage metrics: not self-reported, on the assumption that Main reads this host's session files for the run.\n\nDiscoveries:\n- title: Agent-tab landing does not reveal the selected chat in a collapsed Epic agents rail\n  reason: In the Electron capture (im_01m8b4mp43mkg08c5ys4ccwrax), open_agent selects the chat and the stage shows it, but the rail stays collapsed, so no treeitem is aria-selected or visible. After a notification click the person cannot see which agent in the tree holds the card. Expanding or revealing the rail on open_agent from a landing may be wanted.\n  ticket: DM-825"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8b0hkv4q89wpjqr8v8k0zxt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Notification navigate routing hook",
+            "location": "src/renderer/src/app/notificationNavigate.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "jsdom notification navigate tests",
+            "location": "src/renderer/src/app/notificationNavigate.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Landing union with epicAgent/epicCheckpoint",
+            "location": "src/renderer/src/app/landing.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "landingActions mapping",
+            "location": "src/renderer/src/epic/landingActions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (vitest/tsc/lint/deadcode/deadcode-diff/build/capture)",
+            "location": "local://dm-825-r1-vitest-645c0f0.txt, dm-825-r1-tsc-645c0f0.txt, dm-825-r1-lint-645c0f0.txt, dm-825-r1-deadcode-645c0f0.txt, dm-825-r1-deadcode-diff.txt, dm-825-r1-build-capture.txt, dm-825-r1-capture.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-825-r1",
+        "changedFiles": [
+          "src/renderer/src/app/landing.ts",
+          "src/renderer/src/app/landing.test.ts",
+          "src/renderer/src/app/notificationNavigate.ts",
+          "src/renderer/src/app/notificationNavigate.test.tsx",
+          "src/renderer/src/app/shellActions.ts",
+          "src/renderer/src/app/useShell.ts",
+          "src/renderer/src/epic/landingActions.ts",
+          "src/renderer/src/epic/landingActions.test.ts"
+        ],
+        "commits": [
+          "d1da62db1491b6269d5e38dc1479fb900dfcf915",
+          "b882a0325eae42ce9a518fa2f07ed778d51c9b01",
+          "9935baa95a8844dca2edc46b10c88f46fec2c923",
+          "645c0f0821243620e41203d8f9869c87d0bc7cea"
+        ],
+        "summary": "Clicking an OS notification now lands in the right place. useShell subscribes once to window.dm.notifications.onNavigate through the new useNotificationNavigate hook in src/renderer/src/app/notificationNavigate.ts. It keeps the newest folders, chats and actions in a ref (useLatest) and unsubscribes on unmount. Routing:\n- chat target, found in the loaded chats (allChats):\n  - project-less chat: openChat;\n  - tracked-folder chat with epicId: openEpicAgent(path, epicId, chatId, threadId);\n  - other folder chat: selectChat, or openThread when a threadId is given.\n- chat target not found: selectFolder of the target's folder when it is tracked; otherwise nothing.\n- checkpoint target: openEpicCheckpoint.\n- epic target: selectEpic.\n- a target whose folder is untracked is ignored. The folder is matched with sameFolder, so Windows spelling differences still match.\n\nNew landings in landing.ts: epicAgent {epicId, chatId, threadId} and epicCheckpoint {epicId}. landingActions maps them to open_agent {chatId, threadId} and open_checkpoint. ShellActions gains openEpicAgent and openEpicCheckpoint, following openEpicScorecard (showEpic, then land).\n\nThe first lint run on d1da62db failed: complexity and max-lines in my new code. b882a03 and 9935baa fix it by splitting openChatTarget, splitting the test describe and trimming useShell. Deadcode on 9935baa flagged my routeNavigate export; 645c0f0 makes it module-private. Every check below was rerun on 645c0f0 with a clean tree. Sprint HEAD moved to c3a34df7 (DM-824, fast-forward); Main reported its merge-tree against my branch is clean, so no rebase was done."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T05:21:56.036Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T05:00:56.487Z",
+      "updatedAt": "2026-11-26T05:21:56.036Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18489,7 +18663,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7522739313165d53bbbd7224f57a9c6b1b2109c97cd3ced0161d28479aa2979b",
       "ticketId": "tk_01m7x2qsm3wdpyqzp7dq11b1xf",
-      "updatedAt": "2026-11-26T05:00:50.025Z",
+      "updatedAt": "2026-11-26T05:21:09.098Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -18518,7 +18692,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T05:01:00.673Z",
+      "updatedAt": "2026-11-26T05:20:27.383Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
