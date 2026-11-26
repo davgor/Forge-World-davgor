@@ -1022,23 +1022,201 @@
     },
     {
       "createdAt": "2026-11-26T16:48:12.078Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-26T17:53:49.897Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts the Magos in the folder...' and 'creates and registers a db-mode sanctum...': orchestrator grant allowSave false, charter as first prompt, chosen model."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts an acolyte with a worker grant...' and 'names an unnamed acolyte, and refuses a model id...'; member recorded via cultStore."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts refuses arbitrary untracked path, unregistered folder under sanctum root, removed sanctum, untracked folder cult. Reviewed bootstrap diff: gates = withSanctums(registry, sanctums) for chats/terminals/bridge handlers; folders list/reach/forge remain registry-only."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultLauncher.test.ts 'lists the folder ordinary chats only...' and 'ends the run, then deleting the cult removes...' (member chats, sanctum, registry entry, db project dir). Folder-cult revoked grant rows remain in that folder DB (revoked, unusable)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultLauncher.test.ts 'gives the Magos and a specialist the same target...' against a real epic; cultRules.test.ts Plan Forge vs ordinary prompts."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultRules.test.ts run-scoped worker type rules (rationale, contract, authority limits, required/optional) and launcher test starting an acolyte of a Magos-created type."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "28d5e4ffbcdb9d69a042f63e406b4ecff16ff229",
+          "verification": "Tested head 466453a1e9e32fab7d06ea1b206c1ba172475d09 merged --no-ff into sprint/cults-s1 at 28d5e4ff; no conflicts. Orchestrator ran vitest over src/main/cults src/shared/cults src/main/agents src/main/terminals src/main/desktop in the integration worktree: 2703 passed, 9 skipped, 3 failed. The 3 failures (sourceCheckoutIpc.test.ts x2, skitariiDmClient.test.ts x1) reproduce identically on work/DM-737 (origin/main e3768e92 + two unrelated files) and on DM-623's head, so they pre-exist on main; cause is macOS /var -> /private/var realpath, not DM-625. npm run typecheck exit 0; oxlint on touched dirs clean."
+        },
+        "notes": "Accepted. Sanctum is db-mode and NOT git-init'd; verified with the real Git adapter on a plain folder. Seams for later tickets: createCultLauncher has no production caller until DM-627 wires it over the bootstrap sanctum registry; graceful end types Ctrl+D via TerminalSessions.endChat and DM-626 swaps in ctx.shutdown via cult-control.json; CULT_TOOLS names are fixed and DM-629 must register exactly those. The DM-900 runSave opt-out remains owned by DM-738 (orchestrator decision), not DM-626.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/cults/cultLauncher.test.ts src/main/cults/cultRules.test.ts at 466453a1e9e32fab7d06ea1b206c1ba172475d09: 2 files, 24 tests passed (13 launcher, 11 rules), 2.4 s. An earlier run of the launcher file failed 10/13 with 'Hook timed out in 15000ms' in afterEach: diagnosed as a deterministic test bug, not a flake (terminalSessions.dispose waits for every PTY exit, and the fake PTY only records kills); fixed by exiting the fake PTYs during dispose, and one assertion that relied on a fake PTY exiting was changed to assert the recorded kill. No timeouts raised, no retries.",
+            "name": "ticket tests: cultLauncher.test.ts + cultRules.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/main/agents/{chatHandlers,chatStore,chatRecords,cliInstructions,agentMailDesktop} src/main/terminals/{terminalSessions,terminalFiles,terminalLaunchSpec} src/main/cults src/shared/cults at 466453a1: 36 files, 663 passed, 2 skipped (pre-existing platform skips).",
+            "name": "targeted regression tests (touched modules)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, fireguard) exit 0 at 466453a1.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/main/cults plus the touched files in terminals/agents/desktop/shared: exit 0, no findings, at 466453a1.",
+            "name": "oxlint (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; note createCultLauncher/GRACEFUL_EXIT_MS have no production caller until DM-627/DM-626 construct the launcher",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "not verifiable here: macOS arm64 host, no packaged Windows build; launches were proven on the fake PTY host with real workspaces, grants and mail binding.",
+            "name": "packaged Windows OMP launch/grant evidence",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts the Magos in the folder...' and 'creates and registers a db-mode sanctum...': orchestrator grant allowSave false, charter as first prompt, chosen model."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultLauncher.test.ts 'starts an acolyte with a worker grant...' and 'names an unnamed acolyte, and refuses a model id...'; member recorded via cultStore."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts refuses arbitrary untracked path, unregistered folder under sanctum root, removed sanctum, untracked folder cult. Reviewed bootstrap diff: gates = withSanctums(registry, sanctums) for chats/terminals/bridge handlers; folders list/reach/forge remain registry-only."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultLauncher.test.ts 'lists the folder ordinary chats only...' and 'ends the run, then deleting the cult removes...' (member chats, sanctum, registry entry, db project dir). Folder-cult revoked grant rows remain in that folder DB (revoked, unusable)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultLauncher.test.ts 'gives the Magos and a specialist the same target...' against a real epic; cultRules.test.ts Plan Forge vs ordinary prompts."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultRules.test.ts run-scoped worker type rules (rationale, contract, authority limits, required/optional) and launcher test starting an acolyte of a Magos-created type."
+          }
+        ],
+        "notes": "Tested revision: 466453a1e9e32fab7d06ea1b206c1ba172475d09 on work/DM-625 (base sprint/cults-s1 70206da1). Attempt 2 (attempt 1 at_01m8c70ev7fcg0bkt7pdtybbwx expired; no writes after expired_claim).\nDecisions followed: one SanctumRegistry, gates via withSanctums (resolve only); db mode; every member grant allowSave:false explicitly (Magos orchestrator, acolytes worker); --model checked by isSafeModelId (unsafe ids refused, not dropped), acolyte default cheapest(); DM-623 store used unchanged; deleteCult refuses an active run.\nNon-Git verification: the sanctum is NOT git-initialized. The launcher tests open desktop workspaces with the real Git adapter (no fake Git) on the plain sanctum folder: initializeRepository({mode:'db'}) succeeds, nothing is written into the sanctum (readdir empty, no .git), project.json lands in dbProjectDir, grants issue, the mailbox binds and the Magos starts there.\nGraceful end: Ctrl+D then 5 s then killPtyTree (design section 3 lists Ctrl+D as the fallback; the cult-control.json ctx.shutdown() path belongs to DM-626/DM-629 and can replace the input passed to TerminalSessions.endChat).\nSeams left: createCultLauncher is not constructed in bootstrap; DM-627 (IPC/cult service) should build it with the bootstrap SanctumRegistry, gates-based desktopWorkspace, endingTerminals chats, pool.close and cheapest(catalog). CULT_TOOLS names (cult_status, cult_summon_acolyte, cult_dismiss_acolyte, cult_list_acolytes, cult_petition, cult_order_all, cult_conclude_run, cult_conclude_service, cult_create_worker_type) are the contract the tools ticket should register.\nNot verified here: real OMP process launch and packaged Windows behaviour (macOS arm64 host; fake PTY).\nDiscoveries:\n- title: Run-ownership save exception still applies to a cult Magos\n  reason: plans.ts requireSaveAuthority lets an orchestrator without plan.save save an epic whose active run this machine owns (DM-900); allowSave:false alone does not stop a Plan Forge Magos that starts/adopts a run of its target epic (design record section 10). Not changed here.\n  ticket: DM-626\n- title: Folder-cult grant rows persist after cult delete\n  reason: No core service deletes grant rows; deleteCult revokes member grants and ends terminals, but in a folder cult the revoked rows remain in that folder's database (sanctum cults remove the whole db project).\n  ticket: DM-627\n- title: Cult launcher has no production caller yet\n  reason: deadcode (ts-prune) may report createCultLauncher/GRACEFUL_EXIT_MS until DM-627 wires the cult service; baseline or wire there.\n  ticket: DM-627"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8cc3v9et3b747z34zve7m5c",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:a5254affe88c4f65d743ae4829cbeec128e2c36bbab674cf9a91e7ed652f5683",
+            "label": "cultLauncher.ts",
+            "location": "src/main/cults/cultLauncher.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:12079429f9c47daed52349b4ddca48e649d63d7151405125090305f72a01f595",
+            "label": "cultRules.ts",
+            "location": "src/main/cults/cultRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:c78903d7711a92f7ae7801c725e534747a8f1eec166cb9a2a44348fa869f046d",
+            "label": "sanctumRegistry.ts",
+            "location": "src/main/cults/sanctumRegistry.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:473b4a9273a8a609c9e62b11d9a79801f4e227834736773e4347554a43a02fad",
+            "label": "cultLauncher.test.ts",
+            "location": "src/main/cults/cultLauncher.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:cba68a764668d9322f8422a22abb6f3526aee4cc2526dce8359499a5ef9fa2da",
+            "label": "cultRules.test.ts",
+            "location": "src/main/cults/cultRules.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-625",
+        "changedFiles": [
+          "src/main/agents/__mocks__/chatFixtures.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultRules.test.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/sanctumRegistry.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/agents/chat.ts"
+        ],
+        "commits": [
+          "94f35ef8f2d639947fa5dd83de8b0392f931aa0e",
+          "ee933576b1223cde955c3c21ae4e48c855325290",
+          "466453a1e9e32fab7d06ea1b206c1ba172475d09"
+        ],
+        "summary": "Cult launch on sprint/cults-s1 (70206da1). New SanctumRegistry (src/main/cults/sanctumRegistry.ts): canonical realpath(userData)/cults/<cultId>, persisted in userData/cults/sanctums.json, written only by create/remove from a cult-store id (ct_<ulid>), resolve() answers only for a registered existing sanctum directly under the root; withSanctums() widens only resolve, so bootstrap's gates (chatHandlers trackedFolder/chatFolder, resolveLaunchFolder, desktopWorkspace -> issueChatCli/bindMailbox, requireTracked for dm:command, ChatMailDesk snapshot + sweep, context-delivery resolveFolder, terminal handlers) use folders.resolve(p) ?? sanctums.resolve(p) while folders.list/reach/forge stay registry-only. cultLauncher.ts: prepareWorkspace (folder still tracked, or sanctum created+registered and initialized db-mode), launch (startRun -> Magos -> 'started', abort 'failed' on error), startMagos (orchestrator, allowSave false, charter first prompt, cult Magos model), startAcolyte (worker, allowSave false, mission + worker-type contract, model default = cheapest(), isSafeModelId refusal, generated name, slot or run worker type), endMember (Ctrl+D + 5 s, then killPtyTree via new TerminalSessions.endChat which awaits grant revocation), deleteCult (refuses active run; ends terminals, deletes member chats, deletes cult, closes the sanctum workspace, removes sanctum and its dbProjectDir). cultRules.ts: inert generated Magos/acolyte rules (cap, time limit, cheapest model, tier reason, naming, petition before save/other folder, split by file, mailbox, shutdown protocol, Plan Forge target/quorum/completion, worker-type creation, acolyte boundaries) with cult_* tool constants; written per chat into its OMP folder and appended to the instructions file at every start (terminalFiles/terminalSessions). ChatRecord gets optional cultRunId/cultRole (legacy records load); chats:list and chats:listAll filter cult members in main. The launcher is not yet constructed in bootstrap: the cult service/IPC (DM-627) and supervision (DM-626) build it over the same SanctumRegistry instance."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-26T17:50:08.123Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a2fa0797f9672bb52b34c73469746d4091f971f429ce3f075f51ce3232bb0e82",
       "ticketId": "tk_01m7gp4cena03atve2fwq9rbrn",
-      "updatedAt": "2026-11-26T16:48:35.198Z",
+      "updatedAt": "2026-11-26T17:53:49.897Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
