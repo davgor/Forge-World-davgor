@@ -2259,8 +2259,45 @@
     },
     {
       "createdAt": "2026-11-26T22:12:13.365Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T22:17:56.921Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultSupervisor.test.ts running-time timer (fake clock): expires exactly at the limit, paused time is not counted, unlimited never fires, long limits re-arm in chunks with a single shutdown."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "cultSupervisor.test.ts graceful shutdown with the default and custom grace/window: conclude/wind_down, staged shutdown, backstop at grace+window+60s with nothing alive and no timers pending; Kill now."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Pause writes interrupt to every member's control file and closes the wake; resume reopens it with no restart (cultSupervisor.test.ts). Extension side: skitariiCultControl.test.ts. Wiring: skitariiMessaging.test.ts (watcher present only with a descriptor)."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultSupervisor.test.ts petitions: cap raised live, Allow save turned on via setGrantAllowSave, folder access as a new orchestrator grant with a 0600 token file and no restart; all revoked at run end; denials change nothing. Also grants.test.ts and chatGrants.test.ts."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "cultSupervisor.test.ts quit and restart: quit marks the run interrupted; startup recovery kills only processes whose command line names the member session folder, revokes left upgrades, clears control files and is idempotent; exact event sequence asserted; Magos death ends the run as failed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "1a4d75f16a6fb0c468ec66f065591cdbb61bf06a",
+          "verification": "Tested head f056f9040622dde2b944ed1da43da7e42c4f698f, which already contains sprint/cults-s1 51ef615d, merged --no-ff into sprint/cults-s1 at 1a4d75f1. In the integration worktree the orchestrator ran vitest over src/main/cults, src/shared/cults, src/main/terminals, src/main/agents, src/main/desktop, src/core/services/grants.test.ts, src/renderer/src/cults and src/renderer/src/mascot: 177 files, 3021 passed, 9 skipped, 3 failed. The 3 failures are the known pre-existing macOS realpath failures on main (sourceCheckoutIpc x2, skitariiDmClient x1), and skitariiMessaging.test.ts now passes. npm run typecheck exit 0; oxlint exit 0 on all touched directories, including resources/skitarii/extension."
+        },
+        "notes": "Accepted after rework (missed extension handler-count test, metrics shape). Approved design additions: the fixed-template control actions conclude (acolytes) and wind_down (Magos). Windows-native timing (ConPTY exit, taskkill, the CIM command-line lookup) is left to DM-621 on Windows. Hand-offs: DM-627 adds the supervisor IPC; DM-628 should make the extension watcher persist its last-applied seq, or have the supervisor rewrite control files per session, so a restart cannot replay entries; DM-629 must expose the folder-access grant to native tools, not only through the shell dm.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -2303,27 +2340,27 @@
           {
             "criterionId": "c6",
             "met": true,
-            "note": "src/main/cults/cultSupervisor.test.ts \"running-time timer\": expires exactly at limit (limit-1 still running); paused 7 days not counted, remaining exact 40 min after resume; unlimited has no timer over 365 days; 30-day limit re-armed in MAX_TIMEOUT_MS chunks, one shutdown_started. Tested at f056f9040622dde2b944ed1da43da7e42c4f698f."
+            "note": "cultSupervisor.test.ts running-time timer (fake clock): expires exactly at the limit, paused time is not counted, unlimited never fires, long limits re-arm in chunks with a single shutdown."
           },
           {
             "criterionId": "c7",
             "met": true,
-            "note": "src/main/cults/cultSupervisor.test.ts \"graceful shutdown\" it.each default and custom grace/window (30s/45s): conclude/wind_down sent, shutdown at grace, Magos shutdown at grace+window, backstop at +60s; at the backstop every fake PTY has exited, activeChats empty, no timers pending. Also ends early when the last member exits; Kill now test. Tested at f056f9040622dde2b944ed1da43da7e42c4f698f."
+            "note": "cultSupervisor.test.ts graceful shutdown with the default and custom grace/window: conclude/wind_down, staged shutdown, backstop at grace+window+60s with nothing alive and no timers pending; Kill now."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/cults/cultSupervisor.test.ts \"pause and resume\": interrupt written to every member control file, isWakeOpen false while paused, no restart (same spawns); resume writes resume and reopens the wake. Extension side: src/main/terminals/skitariiCultControl.test.ts (abort + PAUSED notice). Tested at f056f9040622dde2b944ed1da43da7e42c4f698f. Extension entry wiring: skitariiMessaging.test.ts (5 session_shutdown handlers with a descriptor, 4 without)."
+            "note": "Pause writes interrupt to every member's control file and closes the wake; resume reopens it with no restart (cultSupervisor.test.ts). Extension side: skitariiCultControl.test.ts. Wiring: skitariiMessaging.test.ts (watcher present only with a descriptor)."
           },
           {
             "criterionId": "c8",
             "met": true,
-            "note": "src/main/cults/cultSupervisor.test.ts \"petitions\": cap 1 to 3 (granted 2); Allow save on the live Magos grant plus chat record; folder access as an orchestrator grant (allowSave false) in a second tracked folder with token file, renewed by the live terminal, same single spawn. After killNow: allowSave false, folder grant inactive, token file removed, ledger empty. Denials change nothing; untracked folder refused. Core/ChatGrants: grants.test.ts, chatGrants.test.ts. Tested at f056f9040622dde2b944ed1da43da7e42c4f698f."
+            "note": "cultSupervisor.test.ts petitions: cap raised live, Allow save turned on via setGrantAllowSave, folder access as a new orchestrator grant with a 0600 token file and no restart; all revoked at run end; denials change nothing. Also grants.test.ts and chatGrants.test.ts."
           },
           {
             "criterionId": "c9",
             "met": true,
-            "note": "src/main/cults/cultSupervisor.test.ts \"quit and restart\": dispose ends all members, run interrupted; reconcileOnStartup marks the left run interrupted, reaps only matching pids (stranger pid untouched), revokes left Allow save, clears control files, is idempotent. \"event log\" test asserts the exact named event sequence (summoned, dismissed, petition_created/denied, paused, resumed, shutdown_started, concluded, shutdown_step, left, ended). Magos death leads to failed. Quit wiring in bootstrap.ts endingCults. Tested at f056f9040622dde2b944ed1da43da7e42c4f698f."
+            "note": "cultSupervisor.test.ts quit and restart: quit marks the run interrupted; startup recovery kills only processes whose command line names the member session folder, revokes left upgrades, clears control files and is idempotent; exact event sequence asserted; Magos death ends the run as failed."
           }
         ],
         "notes": "Attempt 2. The attempt-1 rejection is fixed: skitariiMessaging.test.ts expected 4 session_shutdown handlers, and the cult control watcher is the 5th. The test now stubs the descriptor env explicitly, so it does not depend on the shell running it. Metrics: active_ms and tokens_total were recorded missing (host_unavailable). The first try used non-enum metric names and was refused (\"reports.0.metric: Invalid option: expected one of tokens_input|...|active_ms|elapsed_ms|...\"). The worker-guidance addendum should list the enum metric names (active_ms, tokens_total).\nHost is macOS arm64. Windows-native timing (ConPTY exit, taskkill /t /f, PowerShell CIM command-line lookup in systemLeftovers) is not verified here; that is left to the acceptance node.\nBeyond the listed control codes: added fixed-template 'conclude' (acolytes) and 'wind_down' (Magos) actions at shutdown start. Neither carries peer text.\nGraceful member end: control-file shutdown, then Ctrl+D at 2 s, then killPtyTree at 5 s.\nBranch is not integrated into the epic worktree (worker scope; the orchestrator integrates).\nDiscoveries:\n- title: Folder-access grant only reachable from the Magos shell\n  reason: The upgrade is a token file for dm --repo <folder> --token-file <file>; dm_call does not expose the extra folder. Native tools should surface it.\n  ticket: DM-629\n- title: Supervisor needs IPC exposure\n  reason: createCultSupervisor is wired in bootstrap with no IPC channel; the UI and handlers must call start/pause/resume/stop/killNow/petition decisions and listen to cult_changed.\n  ticket: DM-627\n- title: Extension watcher re-applies entries after restart\n  reason: lastApplied is in memory, so a new session re-applies actions still in cult-control.json. The supervisor clears files on member exit, run end and startup reconcile; a crash between could still leave one until next startup.\n  ticket: DM-628"
@@ -2381,12 +2418,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T22:15:16.229Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:901852fb2b3e65944c4299b422916f73e6b0b1f1d96b56e22587fdfbba083c8e",
       "ticketId": "tk_01m7gp4cenvqk3jmtjjjaj8c8j",
-      "updatedAt": "2026-11-26T22:15:16.229Z",
+      "updatedAt": "2026-11-26T22:17:56.921Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -2394,6 +2431,35 @@
         "label": "DM-626-worker-a2",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Attempt 1 rejected for one missed existing test (extension handler count) and a refused metrics report, not a capability gap; already at the highest effort of the only eligible model, so same model and effort continue the branch.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T22:18:09.316Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8cz00h4m9ydparp8v2v3793",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:dc16abc62b8b8fb17c566f3ae52d56943ddbb82c8d045ef8782361dfe9a5f5c0",
+      "ticketId": "tk_01m7gp4cen96sc2ne0v5df9kb1",
+      "updatedAt": "2026-11-26T22:18:33.297Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-628-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
       }
     }
