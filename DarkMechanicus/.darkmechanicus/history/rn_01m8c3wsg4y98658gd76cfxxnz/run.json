@@ -19,7 +19,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c8d82019ec6df386f64294383ddacb817f23f0cd8e024a0183103a6ca6e78c77",
       "ticketId": "tk_01m7gp4cdwzc44vr55dhvf2hnd",
-      "updatedAt": "2026-11-26T14:33:23.127Z",
+      "updatedAt": "2026-11-26T14:36:43.402Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -48,7 +48,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
       "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
-      "updatedAt": "2026-11-26T14:30:52.876Z",
+      "updatedAt": "2026-11-26T14:34:43.989Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -61,8 +61,18 @@
     },
     {
       "createdAt": "2026-11-26T14:28:15.909Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T14:35:32.882Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Tests (14/14), typecheck and oxlint reproduced green at 5a2d3d38. Contract shape, Plan Forge fixed six, dynamic type rules (dyn_<n>, 24 cap, required immutable, retire-only-unassigned) and RosterIssue[] return are accepted as design decisions; the retry should keep them and fix only the above.",
+        "outcome": "rejected",
+        "reasons": [
+          "c2 unmet: editable default councils do not match the epic intent table. Delivery must be architecture_team_lead, implementation_engineering, quality, delivery_scrum (architecture missing). Audit / Red Team must be security, quality, architecture_team_lead, implementation_engineering (implementation missing). Research / Creative must be ui_ux, implementation_engineering, quality (worker used architecture_team_lead + ui_ux).",
+          "c1 partially unmet: ticket requires display names, descriptions and review contracts from the epic intent; worker-type descriptions are invented rather than taken from the intent's Worker types list (e.g. UI/UX: journeys, information architecture, interaction, accessibility and visual evidence). Display names should follow the intent (\"Implementation engineering\", \"Delivery/Scrum\", \"Architecture/team lead\").",
+          "Submission record is a placeholder (summary \"x\", empty evidence); evidence must be in the attempt itself.",
+          "Style: new files use double quotes and semicolons; the repository convention (src/shared/**) is single quotes, no semicolons."
+        ]
+      },
       "evidence": {
         "checks": [],
         "criteria": [],
@@ -82,17 +92,180 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-26T14:33:34.741Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7a7227e335a4b53109aec1f3c7afcda3f890caf99c6deeb2e1afa9a6f4372712",
       "ticketId": "tk_01m7rxcsv7a9fy9n6vvw49xv02",
-      "updatedAt": "2026-11-26T14:33:34.741Z",
+      "updatedAt": "2026-11-26T14:35:32.882Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
         "hostId": "omp-macbook-davgor",
         "label": "DM-737-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:35:43.250Z",
+      "decidedAt": "2026-11-26T14:39:05.757Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Six archetypes and six standard worker types plus custom with stable ids, intent display names/descriptions/review contracts; archetypes.test.ts 'catalog' and 'uses the intent display names'. Reviewed source."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Plan Forge fixed six required distinct slots; Delivery/Audit/Research defaults verified in source against the epic intent table (exact order); General none; Custom supplied; materializeRoster tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "validateRoster rejects blank/duplicate slots, Plan Forge removal/merge, unknown types, cap below required; validateRoster and cap coverage tests pass."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "createRunWorkerType assigns dyn_<n>, bounds fields, rejects built-in collisions and a 25th type; required immutable, retire only unassigned; Plan Forge six preserved; dynamic worker type test blocks pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "d21822496ec4760b0ef81722140cba1caeff98d5",
+          "verification": "Tested head 4832fbf469eeb75386f5f5e743a8c5bd853a40f2 merged --no-ff into sprint/cults-s1 at d2182249; orchestrator reran in the integration worktree: vitest src/shared/cults/archetypes.test.ts 15/15 passed, npm run typecheck passed, oxlint src/shared/cults clean."
+        },
+        "notes": "Accepted after rework. Decision for DM-623: persistence must retain retired dynamic types in `existing` so dyn_<n> numbers are never reused. Custom worker-type wording is the worker's own (intent defines none).",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "",
+            "name": "npx vitest run src/shared/cults/archetypes.test.ts (15/15 at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "npm run typecheck (at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "npx oxlint src/shared/cults (0 issues at 4832fbf469eeb75386f5f5e743a8c5bd853a40f2)",
+            "status": "passed"
+          },
+          {
+            "detail": "",
+            "name": "full suite, coverage, deadcode, build: left to the acceptance node; host macOS arm64, not Windows",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Six archetypes and six standard worker types plus custom with stable ids, intent display names/descriptions/review contracts; archetypes.test.ts 'catalog' and 'uses the intent display names'. Reviewed source."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Plan Forge fixed six required distinct slots; Delivery/Audit/Research defaults verified in source against the epic intent table (exact order); General none; Custom supplied; materializeRoster tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "validateRoster rejects blank/duplicate slots, Plan Forge removal/merge, unknown types, cap below required; validateRoster and cap coverage tests pass."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "createRunWorkerType assigns dyn_<n>, bounds fields, rejects built-in collisions and a 25th type; required immutable, retire only unassigned; Plan Forge six preserved; dynamic worker type test blocks pass."
+          }
+        ],
+        "notes": ""
+      },
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c4h8rjf82r1dvaxvkgs0vw",
+      "kind": "work",
+      "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "archetypes.ts",
+            "location": "src/shared/cults/archetypes.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "archetypes.test.ts",
+            "location": "src/shared/cults/archetypes.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-737",
+        "changedFiles": [
+          "src/shared/cults/archetypes.ts",
+          "src/shared/cults/archetypes.test.ts"
+        ],
+        "commits": [
+          "ae442575caee58c545019aa89ea06c0ee5587d37",
+          "8fcb70762dc47990660638ea254ecb0095d5bede",
+          "5a2d3d388264decf0ab4e994b9516118dfe14fa9",
+          "4832fbf469eeb75386f5f5e743a8c5bd853a40f2"
+        ],
+        "summary": "Pure cult archetype catalog (6 archetypes, 6 standard worker types + custom) with intent display names, descriptions, purposes and review contracts; intent default councils (Delivery, Audit/Red Team analysis-only, Research/Creative); materializeRoster/validateRoster; run-scoped dynamic worker types. Repo style (single quotes, no semicolons). Tested revision 4832fbf469eeb75386f5f5e743a8c5bd853a40f2."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "accepted",
+      "submittedAt": "2026-11-26T14:38:01.930Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7a7227e335a4b53109aec1f3c7afcda3f890caf99c6deeb2e1afa9a6f4372712",
+      "ticketId": "tk_01m7rxcsv7a9fy9n6vvw49xv02",
+      "updatedAt": "2026-11-26T14:39:05.757Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-737-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 rejected (councils/text not from epic intent, placeholder submission) at medium; same only model, one effort step up.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:39:17.383Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c4qsw7yqqg0aeat5kbwfb4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
+      "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
+      "updatedAt": "2026-11-26T14:39:17.383Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-623-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
