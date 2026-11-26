@@ -15961,21 +15961,141 @@
       "createdAt": "2026-11-25T23:05:49.970Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On 28434c8c with a clean tree: agentChat.test 14/14, pendingPrompts.test 14/14, agentChatIpc.test 14/14, preload index.test 8/8. agentChatSessions.test in 3 partitions: ^claude 35, ^omp 29, complement 41, all passed. The first run on baad6646 failed 1 IPC test (a test bug: mockReturnValueOnce bypassed the call log). It was fixed in 28434c8c and the whole set was rerun. Log: local://dm-819-r1-vitest-ipc-first-failure.txt.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "On 28434c8c, each file bounded at 180 s: agentChatWiring 18, claudeProtocol 54, ompProtocol 144, promptArbitration 31, todoLists 48, arbitrationRules 257, AgentChangesCard 6, AgentChat 19, PendingPromptCard 14, TodoCard 13, TurnActivityLine 9, agentChanges 7, agentChatModel 12, claudeProtocol.regression 51, ompProtocolRenderer 5, todoPanelModel 15, turnActivity 7, useAgentChat 37, ChatPane 16. agentChatSessions.integration ran in 2 --testNamePattern partitions: 4 and 36 passed.",
+            "name": "vitest consumers (AgentChatApi/FakeAgentChat/agentChatModel/agentChat main)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit for tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exited 0 on 28434c8c (local://dm-819-r1-typecheck-lint.txt).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exited 0 on 28434c8c.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited). Compared with local://dm-812-r2-deadcode.txt, the new entries are pendingPrompts ArbiterOutcome and the shared/desktop/notifications.ts exports. Both are already in local://dm-818-r2-deadcode.txt, so they predate this ticket. Dropped: arbiterRunner ArbiterResult and agentTreeModel AgentStatus. DM-819 adds no new finding: AttentionItem, attentionItemSchema and agentChatAttentionSchema are consumed.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'attention across a chat’s queued prompts': two queued worker approvals list two items with threadId 'thread:toolu_W', callsign Acolyte:DM-819, arbitration 'off' and the head shown. Other folders and null return []. JSON never contains the tool input. A second test clips the masked title to 200 characters, and the claim secret never appears. In 'attention pushes per queue or arbitration change', 'deciding' and 'escalated' appear in the items. The schema test (agentChat.test.ts 'agent chat attention') rejects tool, detail, options and titles over 200 characters."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Pushes go [first]→[first, second(shown:false)]→[second]→[] across an answer and native exit. A dedup test checks that a non-prompt line pushes nothing, that deciding→escalated pushes exactly once, and that deciding→Magos answer and deciding→person answer each push exactly one []. pendingPrompts.test checks that changed() runs after publish, escalation and clear. agentChatIpc.test checks that the channel is registered through guardIpc, an untrusted frame is refused, an unknown folder is refused 'unauthorized' before sessions are called, and extra keys are 'invalid_input'. preload index.test checks that attention maps to agentChat:attention, is appended last, and that pushes are validated."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 2 and Fix 3 are plan-ordering changes (requires lists), not code. Within this ticket, the attention method is appended last in the preload, FakeAgentChat and the AgentChatApi interface. FakeAgentChat comes from the accepted chatmodel predecessor DM-784, which is on the base, and is extended here. idleAgentChat no longer exists, because DM-784 cut it over to FakeAgentChat. bootstrap.ts is untouched, so no edit collides with it."
+          }
+        ],
+        "notes": "Base d2950fa0. Tested revision 28434c8c (clean tree, one PATH key). Visible UI change: none. The renderer reducer only ignores the new event, and nothing renders attention yet (s1-needsyou consumes it). The items deliberately exclude the escalation reason and prompt detail, because the ticket names only the listed fields. Queued prompts behind the head show arbitration 'off' until they reach the head, because DM-818 arbitrates only the head. I did not record attempt metrics: the orchestrator reads this host's session files."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8afak4js68fcdh53s1f85nj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Shared attention contract",
+            "location": "src/shared/agents/agentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Attention IPC handler",
+            "location": "src/main/agentChat/agentChatIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Session attention(folder) and pushAttention",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "PendingPrompts queue() and changed()",
+            "location": "src/main/agentChat/pendingPrompts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs on 28434c8c",
+            "location": "local://dm-819-r1-vitest-units.txt, local://dm-819-r1-vitest-sessions.txt, local://dm-819-r1-vitest-integration.txt, local://dm-819-r1-typecheck-lint.txt, local://dm-819-r1-deadcode.txt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First failure (kept) on baad6646",
+            "location": "local://dm-819-r1-vitest-ipc-first-failure.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-819-r1",
+        "changedFiles": [
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/main/agentChat/pendingPrompts.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/preload/index.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/renderer/src/agentChat/agentChatModel.ts"
+        ],
+        "commits": [
+          "baad6646f31a05b0c8fee9f15be76e33bf45caf2",
+          "28434c8cb737f8242e18a97ecc04e3715d442668"
+        ],
+        "summary": "Implemented agentChat:attention. Shared contract (src/shared/agents/agentChat.ts) adds AGENT_CHAT_CHANNELS.attention='agentChat:attention', agentChatAttentionSchema=z.strictObject({folder: nullable string}), attentionItemSchema/AttentionItem {chatId, promptId, kind, threadId, callsign, arbitration:'off'|'deciding'|'escalated', title (max 200), shown}, a push variant {type:'attention', folder, chatId, items}, and AgentChatApi.attention(request). PendingPrompts (DM-818) now keeps the prompts queued behind the head: queue() returns the head with its arbitration state, then the rest. A new optional dependency changed() is called after every update(), every escalation (an arbiter 'escalate' verdict, a non-approval or invalid verdict, or a rejected arbiter), and clear(). The session manager wires changed() to pushAttention(entry), which serializes the chat's attention list and pushes {type:'attention'} only when the list differs from the last push; it pushes [] when the queue empties or the chat exits (clearPrompts→clear()). AgentChatSessions.attention(folder) lists the queues of the folder's live entries, head shown. Titles are masked with maskAgentChatSecretsDeep and clipped to 200 characters. No tool input, prompt detail or options ever enter an item. agentChat:attention is registered in registerAgentChatIpc, which bootstrap already passes through guardIpc, so bootstrap.ts is unchanged. The handler resolves a non-null folder through chatFolder and refuses an untracked one as unauthorized. The preload appends agentChat.attention last, and FakeAgentChat gains attention() with attentionResult. agentChatModel's reducer ignores attention events (default branch), because each chat's own card still follows 'pending'. DM-821 integration point, agreed with Main: an arbiter escalation drives the feed through PendingPrompts' changed() → SessionManager.pushAttention, with no coupling to DM-821's onAttention, which stays notification-only. The read side is AgentChatSessions.attention(folder). Commits: baad6646 (feature), then 28434c8c (IPC test fix: the one-shot mock return bypassed the shared call log; the first-failure log is kept). Every check ran on 28434c8c with a clean tree and one PATH key."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-25T23:59:21.164Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dbb05817985edb4416eb94ec35648eff588560fb94552a145b330486acdf014d",
       "ticketId": "tk_01m7x2qsm3dx18xtam7rtsbepy",
-      "updatedAt": "2026-11-25T23:51:39.029Z",
+      "updatedAt": "2026-11-25T23:59:21.164Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16037,7 +16157,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fc45b07c8ee9d3d8e5942897932f935ab608dc0553aaec5a40f56dc7ac1a4fcd",
       "ticketId": "tk_01m7x2qsm3ywyp3j3arx1176ft",
-      "updatedAt": "2026-11-25T23:45:45.294Z",
+      "updatedAt": "2026-11-25T23:56:24.965Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -16066,7 +16186,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9c8cbc019c6bbeb8a8246292cfc347ead73dcc618690eeaed2bf1884b42b42a5",
       "ticketId": "tk_01m7x2qsm3pvbvbayh8mtxzxs7",
-      "updatedAt": "2026-11-25T23:52:15.227Z",
+      "updatedAt": "2026-11-25T23:58:52.646Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
