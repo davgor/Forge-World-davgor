@@ -19492,8 +19492,35 @@
     },
     {
       "createdAt": "2026-11-26T05:46:13.634Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-26T07:29:27.449Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "InquisitorDM844: restartResumed (e2e-agent-chat.mjs:1185-1201) requires exactly one claude-mode launch whose argv has --resume immediately before session U. restartTurn (:1084-1088) requires exactly one user_message equal to the restart text, followed by exactly Hello world. The marker is removed afterwards. Verdict sha b4ece549 matches local://dm-844-r1-verdict.json. Build and one e2e run on 2d992c02 with a clean tree, exit 0."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Plain quit writes no marker and every fake exits (:1236-1242). With an equal version (:1245-1266) the launch count is unchanged, the marker is consumed and exactly one restart message remains. This is deterministic because the marker is deleted synchronously before the version compare and the equal-version path schedules nothing; the app log line confirms it. Cleanup passes. Capture im_01m8b9dm1050wa49v1jhd9qg29 (1024x768) shows the restart message and reply."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 9: the seeder bundles via esbuild and uses createChatStore on the same root as bootstrap.ts:474, reading back through the store. Only the marker and the fake session file are written by hand, both inside the isolated profile. Fix 42 is plan text: no sprint1.md exists, and the saved rev-9 S2 goal already has the replacement wording."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s1",
+          "commit": "1d1f798b8c73c880a08f5661a60612485e290d92",
+          "verification": "Squash of work/dm-844-r1 bf8d03fa..2d992c02 onto accepted DM-793 1edd9bd9, no conflicts; both paths identical to the candidate ignoring EOL. Main ran on the clean integrated HEAD with a single PATH key: e2e and capture harness tests plus restartResume and its wiring (4 files, 98 passed, 1 POSIX skip) on first run; node, web and fireguard tsc all exit 0. Worker evidence on 2d992c02: build and the restart-resume e2e pass; harness 35, restartResume 27 and 17; tsc x3; lint; deadcode failed (inherited), 272 = 272."
+        },
+        "notes": "Tested revision 2d992c02; integrated revision 1d1f798b. DM-740 risk (reviewer F1, P1): on this host the epic-agent e2e step sometimes sees the 1440x900 window grow after its 10 s deadline. DM-792 r2 passed it at 02:07, and window code is unchanged. Before the acceptance-node e2e, diagnose the nondeterministic late resize; do not treat it as fixed. Retro P3: e2e-agent-chat.mjs:1214-1215 has a stale \"does not fit\" comment; the e2e log lacks an Electron process count line; phase 7 could also wait for a positive log signal.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -19553,17 +19580,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "In verdict.json, phase 'restart-resume resumed' shows a launch in mode claude (-p --input-format stream-json ...) with argv ending in --resume 0d5c8e2a-7f41-4b6e-9a3d-5e8f1c2b4a60, exactly one launch for U, and turn {ok:true, messages:1, reply:'Hello world'} for text '[App restarted after an update from v0.0.1 to v0.83.0: resume your run from get_run]', read through the chat store. markerRemoved is true. This was after npm run build on 2d992c02, with zero retries."
+            "note": "InquisitorDM844: restartResumed (e2e-agent-chat.mjs:1185-1201) requires exactly one claude-mode launch whose argv has --resume immediately before session U. restartTurn (:1084-1088) requires exactly one user_message equal to the restart text, followed by exactly Hello world. The marker is removed afterwards. Verdict sha b4ece549 matches local://dm-844-r1-verdict.json. Build and one e2e run on 2d992c02 with a clean tree, exit 0."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "In verdict.json, phase 'restart-resume equal version' (marker fromVersion 0.83.0, runtime 0.83.0) shows launches still 1 after a 5000 ms wait, the marker consumed and the transcript still holding exactly one restart message. 'restart-resume plain quit' shows markerWritten false. The PNG is attachment im_01m8b9dm1050wa49v1jhd9qg29, which I opened: the Agent tab shows Magos with YOU '[App restarted after an update from v0.0.1 to v0.83.0: resume your run from get_run]', ASSISTANT 'Hello world', header v0.83.0, run RUNNING. verdict.json can't be an image attachment (PNG/JPEG only), so it is listed under artifacts with its sha256 and copied to local://dm-844-r1-verdict.json."
+            "note": "Plain quit writes no marker and every fake exits (:1236-1242). With an equal version (:1245-1266) the launch count is unchanged, the marker is consumed and exactly one restart message remains. This is deterministic because the marker is deleted synchronously before the version compare and the equal-version path schedules nothing; the app log line confirms it. Cleanup passes. Capture im_01m8b9dm1050wa49v1jhd9qg29 (1024x768) shows the restart message and reply."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 9 (code) is implemented: the chat is seeded through createChatStore({root:<userData>/agents/chats}).createChat(...) for the tracked folder's realpath, using an esbuild-bundled seeder as in first-prompt-smoke.mjs, and the transcript is read back through the same store (restartSeed and restartTranscript). Its test is the 'restart-resume seeding' describe block in scripts/e2e-agent-chat.test.mjs, which restates restartMarkerSchema rules (strict keys, x.y.z, ISO datetime, at most 20 non-empty chats) and checks the store's NewChat shape. Fix 42 is plan scope (sprint1.md and S2 GOAL text; no such file in the repo, and workers may not edit the plan). With Main's agreement it is reported here for Main to carry into the plan. Required S2 GOAL replacement, exactly: replace \"An update restart brings the Magos's GUI chat back on its own.\" with \"The restart resume shipped in Sprint 1 (s1-resume) is re-verified by s2-deliverycheck.\" As written, its sprint1.md replacements (s1-resumee2e→s1-resumee2e, s1-resume→s1-resume) are no-ops."
+            "note": "Fix 9: the seeder bundles via esbuild and uses createChatStore on the same root as bootstrap.ts:474, reading back through the store. Only the marker and the fake session file are written by hand, both inside the isolated profile. Fix 42 is plan text: no sprint1.md exists, and the saved rev-9 S2 goal already has the replacement wording."
           }
         ],
         "notes": "The app version is set by the harness wrapper (app.setVersion from package.json), because an unpackaged Electron entry reports Electron's own version. The runtime/header version observed is 0.83.0. This is a fixture of the isolated source build, not proof of any installed version. No real CLIs, credentials, installer or live-host restart were used: the update restart is simulated by writing the marker before launch, the same path Restart now's setBeforeInstall hook writes. record_attempt_metrics was not sent: Main reads host session files for this run.\n\nDiscoveries:\n- title: Make the e2e epic-agent step's wide window fit scaled displays\n  reason: On this host (1707x1019 logical work area, 150% scaling) resizeWindow to 1440x900 never reaches the size, so the existing `--steps ready,epic-agent,quit` fails at its deadline (dev run on b4786dfb, lastProbe view 1024x768). DM-790 used offscreen windows at forced scale 1 for this reason.\n  ticket: DM-844\n- title: Run the full e2e harness at the package version\n  reason: Before this ticket the wrapper did not set the app version, so app.getVersion() in the built-app e2e reported Electron's 42.11.18 (see the header in the dev failure capture). This is fixed in the shared wrapper; any earlier e2e evidence that read the version saw Electron's.\n  ticket: DM-844"
@@ -19619,12 +19646,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-26T06:43:51.321Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
       "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
-      "updatedAt": "2026-11-26T06:43:51.321Z",
+      "updatedAt": "2026-11-26T07:29:27.449Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -21115,6 +21142,27 @@
       "number": 16,
       "recordedBy": "dm CLI",
       "row": 16,
+      "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
+    },
+    {
+      "checks": [
+        {
+          "detail": "Main, single PATH key. On integrated 1d1f798b (DM-844 on top of DM-793), the e2e and capture harness tests plus restartResume and its wiring passed on first run (4 files, 98 passed, 1 POSIX skip). DM-793 was verified at 1edd9bd9: rubric.docs, src/mcp and src/core/knowledge, 38 files, 863 tests. The DM-844 built-app restart-resume e2e passed in one run on 2d992c02.",
+          "name": "Row targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Main on 1d1f798b: node, web and fireguard tsc --noEmit all exit 0. No full-suite, coverage, build, deadcode or deployment claim; those belong to DM-740.",
+          "name": "typecheck",
+          "status": "passed"
+        }
+      ],
+      "commit": "1d1f798b8c73c880a08f5661a60612485e290d92",
+      "createdAt": "2026-11-26T07:29:53.101Z",
+      "id": "rk_01m8bc5hed8r8r1rsxnzn89j9k",
+      "number": 17,
+      "recordedBy": "dm CLI",
+      "row": 17,
       "sprintId": "sp_01m7wwrct9wjcj6kh6w90t8h1w"
     }
   ],
