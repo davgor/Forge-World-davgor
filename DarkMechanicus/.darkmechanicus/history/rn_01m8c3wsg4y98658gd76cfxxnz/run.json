@@ -3,23 +3,187 @@
   "attempts": [
     {
       "createdAt": "2026-11-26T14:27:54.501Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-26T14:52:20.901Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/design/cults.md sections 1-8: command/API, observed output, omp 19.2.1 / app 0.86.0 / macOS arm64, decision per question."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Entry check section names merged comms symbols (4470d885) and DM-619 (0b5991f2); notes takeAgentMailWake removed by DM-820 (946ae767)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/__fixtures__/omp-models.json and omp-usage.json; orchestrator grep confirms accountId/email/orgId/orgName redacted, no tokens."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Section 5: gate table with file:line for every untracked-folder check and a SanctumRegistry bypass at six gates; feasibility probed with db-mode workspace, grants and two-way mail."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Section 7: live Allow save via grant row (probe), extra folder via new grant + token file, revocation via setGrantAllowSave(false)/revokeChatGrant; section 8: union of member inboxes via readHumanAgentInbox and cult-status.json + session JSONL for activity."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "Sections 9-10: getPlan/openDraft/updatePlanDraft/validatePlan/savePlan symbols, observed stale-draft conflict, worker vs Magos edit/Save boundaries with the DM-900 run-ownership caveat."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "bacec81902debc30f5d708658598b323467ee108",
+          "verification": "Tested head b21684ec19e545b5f44a96b337d815dfd80a2e0c (docs + fixtures only, no TypeScript) merged --no-ff into sprint/cults-s1 at bacec819 after DM-737; no conflicts. Orchestrator read docs/design/cults.md sections 1-10 and grepped both fixtures: usage fixture account/email/org fields redacted, models fixture carries no account data."
+        },
+        "notes": "Orchestrator decisions on the worker's open questions: (1) every cult Magos grant is issued with explicit allowSave:false (DM-625). (2) The DM-900 run-ownership Save exception would let a Magos that starts/adopts a run on its target epic Save without the person: the epic intent requires Save to be human-gated via Allow save, so the grant-level runSave:false opt-out is in scope and owned by DM-738 (Plan Forge Save gate); DM-625 issues cult grants with it once available or DM-738 adds it at issue. (3) DM-625 must verify db-mode sanctum + chat start on a non-Git folder and cascade-delete dbProjectDir. (4) Windows timings for interrupt/exit/taskkill go to DM-626 and the DM-621 acceptance node. (5) takeAgentMailWake no longer exists (DM-820): DM-629 designs its standing wake on the current automatic delivery path. Usage metrics for this subagent are unavailable (host cannot meter subagent tokens); recorded at run level later.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Both ancestors of e3768e92; symbols named in cults.md Entry check.",
+            "name": "Entry check (git merge-base --is-ancestor 4470d885 and 0b5991f2 HEAD)",
+            "status": "passed"
+          },
+          {
+            "detail": "Interrupt by ESC and by ctx.abort: agent_end in 100-210 ms, PLOVER recalled. Idle aside reminder: PAUSE-ACK. Exits: ctx.shutdown 198 ms, /exit 399 ms, Ctrl+D 72 ms, SIGHUP 68 ms; process group gone. Without setupVersion overlay, /exit and Ctrl+D were blocked by the setup screen (documented).",
+            "name": "Real OMP PTY probes (omp 19.2.1, anthropic/claude-haiku-4-5, isolated cwd/session-dir/config)",
+            "status": "passed"
+          },
+          {
+            "detail": "Role capability sets; worker read-only on plan; Magos edits draft and cannot Save without allowSave and without a run; stale expectedDraftRevision -> conflict; live allow_save row flip honoured for same token; revoke -> unauthorized; db-mode sanctum under untracked userData/cults/<id> with grants, CLI-transport mail both ways and human reads.",
+            "name": "Core probes (throwaway vitest, deleted)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run (7 files): 214 passed. On e3768e92 + this commit (docs only).",
+            "name": "Targeted existing tests: drafts, plans, plansSaveAuthority, capabilities, authz, chatGrants, chatGrants.reach",
+            "status": "passed"
+          },
+          {
+            "detail": "rg for email/account/org ids/token patterns: no matches; both fixtures are valid JSON.",
+            "name": "Fixture redaction scan",
+            "status": "passed"
+          },
+          {
+            "detail": "No TypeScript changed (docs and JSON fixtures only).",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "No linted source changed.",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/design/cults.md sections 1-8: command/API, observed output, omp 19.2.1 / app 0.86.0 / macOS arm64, decision per question."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Entry check section names merged comms symbols (4470d885) and DM-619 (0b5991f2); notes takeAgentMailWake removed by DM-820 (946ae767)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/__fixtures__/omp-models.json and omp-usage.json; orchestrator grep confirms accountId/email/orgId/orgName redacted, no tokens."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Section 5: gate table with file:line for every untracked-folder check and a SanctumRegistry bypass at six gates; feasibility probed with db-mode workspace, grants and two-way mail."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Section 7: live Allow save via grant row (probe), extra folder via new grant + token file, revocation via setGrantAllowSave(false)/revokeChatGrant; section 8: union of member inboxes via readHumanAgentInbox and cult-status.json + session JSONL for activity."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "Sections 9-10: getPlan/openDraft/updatePlanDraft/validatePlan/savePlan symbols, observed stale-draft conflict, worker vs Magos edit/Save boundaries with the DM-900 run-ownership caveat."
+          }
+        ],
+        "notes": "Tested revision: e3768e92ec774263165cf1ba437c8a85a3aff533 (sprint/cults-s1) plus b21684ec19e545b5f44a96b337d815dfd80a2e0c (docs and fixtures only). Probes reused the person's OMP sign-in read-only (no login/token/export). No real chats, sessions, grants or app userData were touched. Probe scripts and temp files were deleted. Host: macOS arm64, not Windows. Metrics: host cannot report tokens or active time for this subagent.\n\nDiscoveries:\n- title: Orchestrator grants default to allowSave=true\n  reason: grants.ts:119 issueGrant sets canSave = (allowSave ?? role==='orchestrator'), so a Magos grant without an explicit allowSave can Save. Cult launch must pass allowSave:false.\n  ticket: DM-622\n- title: DM-900 run-ownership Save exception breaks the Plan Forge before-approval boundary\n  reason: requireSaveAuthority (plans.ts:372) lets an orchestrator without plan.save save an epic whose active run this machine owns. A Magos that owns such a run can Save before approval. Minimum safe change: a grant-level runSave opt-out.\n  ticket: DM-622\n- title: agent_mail_wakes table is dead schema\n  reason: takeAgentMailWake was removed in 946ae767 (DM-820), but the schema v16 table remains with no readers or writers.\n  ticket: DM-622\n- title: omp 19.2.1 setup screen blocks /exit and Ctrl+D without the overlay\n  reason: Without setupVersion: 3, the setup screen ignored /exit and Ctrl+D for 20 s. The app always passes the overlay, so this is only a risk if the overlay is missing.\n  ticket: DM-622"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8c42z05yser4f5mvjrrgkyj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:b1bac6bc7caafbd4a21c907d26f06e6544341b6cade795259636fa1f05c6b28f",
+            "label": "Cults decision record",
+            "location": "docs/design/cults.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:4581cb8d3e1f7f769bbe0879856fb5c9c6a3f05fee09ca5ce0c81d210e82cb21",
+            "label": "omp models --json fixture",
+            "location": "src/main/cults/__fixtures__/omp-models.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:c9873f8ec3e7b8cc0b294f46f4a351210177037b056190d8b726ded775489d7e",
+            "label": "omp usage --json fixture (redacted)",
+            "location": "src/main/cults/__fixtures__/omp-usage.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-622",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "src/main/cults/__fixtures__/omp-models.json",
+          "src/main/cults/__fixtures__/omp-usage.json"
+        ],
+        "commits": [
+          "b21684ec19e545b5f44a96b337d815dfd80a2e0c"
+        ],
+        "summary": "Investigation complete. docs/design/cults.md answers Q1-Q10 with evidence from omp 19.2.1 on macOS arm64 (real Haiku 4.5 PTY probes for interrupt, reminder and exit; core-layer probes for grants, sanctum, mail and plan authority). Redacted omp models/usage fixtures are under src/main/cults/__fixtures__/. Entry check passed. Key findings: ctx.abort() is a soft pause and context survives; a fixed-template sendMessage aside wakes an idle chat with a trusted reminder; ctx.shutdown() exits in about 200 ms; the cost tier comes from cost.output and pricingStatus; a db-mode sanctum works and needs a SanctumRegistry bypass at 6 gates; allow_save flips take effect live on the next dm call, but there is no service for it yet; there is no run-wide human mail read (union of member inboxes); terminalSessions.busy is not per member. Q10 boundary holds except DM-900's run-ownership Save exception and orchestrator allowSave defaulting to true."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-26T14:50:55.349Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c8d82019ec6df386f64294383ddacb817f23f0cd8e024a0183103a6ca6e78c77",
       "ticketId": "tk_01m7gp4cdwzc44vr55dhvf2hnd",
-      "updatedAt": "2026-11-26T14:50:04.494Z",
+      "updatedAt": "2026-11-26T14:52:20.901Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -35,20 +199,24 @@
       "decidedAt": null,
       "decision": null,
       "evidence": null,
-      "failure": null,
+      "failure": {
+        "details": "Lease expired at ~14:52Z: worker went >5 min between heartbeats while coding. Work in progress on work/DM-663 continues under a fresh claim; nothing was submitted on this attempt.",
+        "reason": "lease expired",
+        "retryable": true
+      },
       "fencingToken": 1,
       "id": "at_01m8c43ggxvxjyb572gaynraa2",
       "kind": "work",
       "number": 1,
       "outputs": null,
-      "reconciledAt": null,
+      "reconciledAt": "2026-11-26T14:53:35.258Z",
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
       "state": "lease_expired",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
       "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
-      "updatedAt": "2026-11-26T14:50:04.492Z",
+      "updatedAt": "2026-11-26T14:53:35.258Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -268,6 +436,64 @@
         "label": "DM-623-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:52:42.627Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8c5gc83dtxzmtqb3jsrvc4p",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6e94a43af5229cde50378a166562b5cac01d1ce997fac2adec712d2ea796c24d",
+      "ticketId": "tk_01m7gp4cenza4c1sqncf40xq15",
+      "updatedAt": "2026-11-26T14:53:18.584Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-624-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-26T14:53:40.281Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8c5j4hs6q5cx50x2xv5f2dy",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
+      "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
+      "updatedAt": "2026-11-26T14:53:40.281Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-663-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 lease expired (missed heartbeat, not a capability problem); same worker, model and effort continue the in-progress branch.",
         "sessionId": null
       }
     }
