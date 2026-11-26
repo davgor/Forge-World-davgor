@@ -590,21 +590,146 @@
       "createdAt": "2026-11-26T14:53:40.281Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/cults/chamber src/renderer/src/mascot at 2e163f52b8ad821e6c664b602244225eec63355b: 10 files, 111 tests passed in 2.1s on the first run. layout.test 9, effects.test 4, chamberState.test 25, motion.test plus the other mascot tests. No reruns.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "git diff sprint/cults-s1 -- src/renderer/src/mascot/motion.test.ts is empty, and the file passes in the run above.",
+            "name": "motion.test.ts unchanged",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web and fireguard tsconfigs) exit 0 at 2e163f52b8ad821e6c664b602244225eec63355b.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint src/renderer/src/cults src/renderer/src/mascot: 0 findings after splitting nextAction (complexity) and two long describe blocks.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node. The new exports are consumed only by tests until DM-664/665 render them, so ts-prune may list them.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberState.test.ts. 'targeted orders': one packet goes from the Magos to that acolyte only and the Magos plays order_one; only the target salutes on arrival, then returns to its previous mode (working back to type, wandering back to the same motion state). 'orders to all' with 6 and 24 acolytes: a ring, the Magos plays order_all, and each acolyte salutes exactly once in order of distance from the helm. 'reports and mail': a report packet goes to the Magos, which plays speak on arrival and then idles; peer mail sends a packet between acolytes and nobody salutes. 'the Magos': priority order chronicle > petition > order_all > order_one > summon > speak > idle, with one-shot durations taken from the injected fps x frames. effects.test.ts: packet bounds (600/1200 ms, linear in distance), arc and arrival, ring arrival order and radius."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chamberState.test.ts 'run-state theatrics'. Paused: every step returns the identical object across 10 s (stasis=true), and after resume the state deep-equals an unpaused run. Ending: one report packet per acolyte, all leaving, the Magos plays chronicle, each exits within 2 px of the door, is removed, and lightsDim is set only once the room is empty. Killed: all acolytes removed in a single event, blackout set, only sparks remain. lastMinute sets and clears warning. Bounds test: at 800/1280/1920 px with 6 and 24 acolytes, through order-all, ending and kill, every acolyte stays inside the room between floor and ceiling. Host is macOS arm64; the plan's platform is Windows. This logic is platform-independent."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chamberState.test.ts 'acolyte modes'. Beam-in at the pad with a beam effect, then over 120 s the wanderers show walk, jump, climb and stumble and stand on console-* platforms. Workers walk to their console's operator spot and type. With 7 workers and 6 consoles, the 7th drills; when a console frees, the driller takes it. Dismissed acolytes walk out the door. Wandering uses motion.ts stepMotion with layout.surfaces, whose tickets are the console tops and the helm. motion.ts got only an opt-in freeRoam flag, so acolytes roam instead of always seeking the highest platform. The GraphMascot never sets it, and the default path is the same code with the same random draws. motion.test.ts is unchanged and passes."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "chamberState.test.ts 'determinism': the same seed and event script deep-equal, and a different seed differs. effects.test 'sparks' are seeded. 'staticChamber': no effects, Magos elapsed 0, working acolytes at their console operator spot with pose type, the others in an even row between door and pad with pose idle, bubbles and warning kept, and the function is idempotent."
+          }
+        ],
+        "notes": "Commit 2e163f52b8ad821e6c664b602244225eec63355b on work/DM-663, based on sprint/cults-s1 e3768e92ec774263165cf1ba437c8a85a3aff533. Not pushed or merged.\nDesign choices for the orchestrator: (1) ChamberPropMetrics is my own shape modelled on DM-662's props.json description (helm/console standTop {left,right,y}, door.doorway, viewscreen.window, optional footY). props.json does not exist yet, so DM-664 maps the real file onto it and should check the key names (e.g. teleport-pad, door-open). (2) Without the opt-in freeRoam, motion.ts sends actors toward the highest platform 88% of the time; the chamber needs goofing around, so freeRoam skips that branch but still takes the draw. (3) Working and leaving acolytes walk at floor level (110 px/s) and drop from a platform first, rather than routing through motion.ts. (4) Killed clears acolyte bubbles and keeps the Magos's. (5) On ending, all report packets fire at once and the packets follow the Magos.\nAttempt 1 expired because I let the heartbeat lapse. Attempt 2 heartbeated with leaseSeconds 900 as instructed.\nDiscoveries:\n- title: Heartbeat progress is an object, metrics need full report shape\n  reason: heartbeat_attempt rejects a string progress (it needs {note}). record_attempt_metrics needs unit, accumulation 'delta' plus eventId, observedAt, source{kind,actor} and measurement{state:'missing',reason}. The worker guidance doesn't say this, which cost several round trips.\n  ticket: DM-663"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8c5j4hs6q5cx50x2xv5f2dy",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/layout.ts",
+            "location": "src/renderer/src/cults/chamber/layout.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/layout.test.ts",
+            "location": "src/renderer/src/cults/chamber/layout.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/chamberState.ts",
+            "location": "src/renderer/src/cults/chamber/chamberState.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/chamberState.test.ts",
+            "location": "src/renderer/src/cults/chamber/chamberState.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/effects.ts",
+            "location": "src/renderer/src/cults/chamber/effects.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/renderer/src/cults/chamber/effects.test.ts",
+            "location": "src/renderer/src/cults/chamber/effects.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-663",
+        "changedFiles": [
+          "src/renderer/src/cults/chamber/layout.ts",
+          "src/renderer/src/cults/chamber/layout.test.ts",
+          "src/renderer/src/cults/chamber/chamberState.ts",
+          "src/renderer/src/cults/chamber/chamberState.test.ts",
+          "src/renderer/src/cults/chamber/effects.ts",
+          "src/renderer/src/cults/chamber/effects.test.ts",
+          "src/renderer/src/cults/chamber/testFixtures.ts",
+          "src/renderer/src/mascot/motion.ts"
+        ],
+        "commits": [
+          "2e163f52b8ad821e6c664b602244225eec63355b"
+        ],
+        "summary": "Pure seeded chamber simulation in src/renderer/src/cults/chamber/. layout.ts has chamberLayout (floor, helm flush right, door at the left edge, pad left of the helm, viewscreen in the upper middle third, up to 6 consoles spaced evenly, sprite scale from 1 at 6 down to 0.6 at 24). chamberState.ts has createChamber, applyChamberEvent, stepChamber and staticChamber: the acolyte modes arriving, wandering, working, saluting and leaving; the Magos picks one action by priority, with clip timings injected; bubbles; and the paused, ending, killed and lastMinute theatrics. effects.ts has distance-proportional packet arcs (600-1200 ms), the noosphere ring, beam-in and sparks. motion.ts gains an opt-in MotionSurfaces.freeRoam flag. The GraphMascot never sets it, so the mascot behaves exactly as before."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T15:16:05.893Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4f1453d600534d90fd1fa9bfbde8f78ae45fc56de0c5efdb5256b7bbdc69a959",
       "ticketId": "tk_01m7h7b8nahwr58zhg4eg9vz5w",
-      "updatedAt": "2026-11-26T15:02:48.877Z",
+      "updatedAt": "2026-11-26T15:16:05.893Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -633,7 +758,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:49d76d158ff00f59060d493d8fce1198a1655efc29fc6b7e71723d6b0b155b97",
       "ticketId": "tk_01m7gp4cend17spheyqqzwjvfn",
-      "updatedAt": "2026-11-26T15:02:30.322Z",
+      "updatedAt": "2026-11-26T15:15:28.671Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
