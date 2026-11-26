@@ -17614,7 +17614,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2bc1609d689c883123cb3c585a691132fd8bd5ea197eacbbd140ec22590e65a1",
       "ticketId": "tk_01m7x2qsm39ncwd8v2j1zrmn1s",
-      "updatedAt": "2026-11-26T03:36:15.948Z",
+      "updatedAt": "2026-11-26T03:42:02.733Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -17830,21 +17830,118 @@
       "createdAt": "2026-11-26T02:56:36.810Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "On 93033e36 with a clean tree:\n- notifyIpc, notifier, windowPolicy, index, preload/index, settingsIpc and ipcGuard: 7 files, 82 tests.\n- agentChatWiring: 29 tests.\n- bootstrap: 6 tests.\n- Every renderer test importing fakeDm, fakeBackend or their harnesses, found by grep (146 files): 3 partitions of 50/50/46 files with 647/557/605 tests, each under 180 s.\nEarlier SHAs failed, and those first-failure logs are kept:\n- b493e6a0: the index.test electron mock lacked setAppUserModelId; the guard refusal was asserted as a reject.\n- a6fb3d9f's predecessor: the bootstrap.test electron mock lacked Notification, and the question-callsign expectation was wrong.\nThe causes were fixed, never rerun unchanged.",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json all exit 0 on 93033e36. The first run on 233f5dbc failed on test typing (log kept) and was fixed in b6c76967.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension exits 0 on 93033e36. b6c76967 failed max-lines-per-function (log kept); fixed by extracting startNotifications and chatAttention and by splitting a describe.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "failed (inherited). The 270 findings on 93033e36 compared with 274 on base 2d28e7ca (line numbers ignored):\n- Removed: notifications.ts NOTIFICATION_CHANNELS, NavigateTarget, navigateTargetSchema and notificationRaiseSchema.\n- Added: nothing.\nAn intermediate NotificationRaiseRequest export was made module-local.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatWiring.test.ts 'attention reaches the OS notifier':\n- An escalated worker approval through the fake CLI reaches notify with exactly title 'Acolyte:DM-442 needs you', key prompt:req_T1_worker_approval and target {chat, folder, chatId, threadId, promptId}, with no tool input.\n- An own-thread question gives 'Magos needs you' / 'has a question: …'.\n- A stall through the seam handed to the GUI manager gives '<title> went quiet', key stall:<chatId>:<since>.\nnotifyIpc.test.ts:\n- Refuses an untracked folder (unauthorized), bad epic or run ids, an unknown kind, extra keys, renderer text, a missing folder and a non-object (invalid_input), without reading a workspace.\n- A valid raise reads the epic title from the stub workspace, builds 'Checkpoint ready: <title>' or 'Run failed: <title>' with the correct targets, and shows once per runId through the real notifier."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "windowPolicy.test.ts: applyAppUserModelId sets com.davgor.darkmechanicus only on win32, matching package.json build.appId.\nindex.test.ts 'desktop startup app id': it is set once Electron is ready, with 0 windows existing, before createMainWindow.\npreload/index.test.ts 'preload bridge notifications':\n- notifications is appended last.\n- raise invokes notifications:raise with only its request.\n- onNavigate forwards a valid target and drops 7 invalid pushes.\nThe subscription test also maps onNavigate to notifications:navigate."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Final red-team Fix 2 is a plan-dependency change (s1-settingsstore requires contract/routing/chatmodel; s1-notifier requires chatmodel so s1-notifyboot inherits it). It is reflected in the saved revision this ticket was claimed under. Workers may not edit the plan, and it states no tests. In code, the shared-file edits it serializes are appended at the end of DmApi, the preload dm object, FakeDm and FakeBackend, and build on the accepted settings, notifier and chat-model predecessors at base 2d28e7ca."
+          }
+        ],
+        "notes": "Visual evidence: no renderer surface changed. This ticket adds only main wiring, a preload API and test fakes, so no Electron capture was taken. The native Windows toast (DM-822 notifier rendering) was not captured. Whether a toast appears under the installed AppUserModelId is not visually proven here, only unit-tested (the id value and when it is set).\nFirst-failure logs are kept as local://dm-823-r1-*-FAILED-<sha>.txt.\nToolchain: the POSIX-form PATH key could not resolve node, so the Windows-form single PATH key was used, as the contract allows.\nUsage metrics: not self-reported; left to the orchestrator's session-file read.\n\nDiscoveries:\n- title: Prompt dedupe key is not chat-scoped\n  reason: The ticket mandates the key prompt:<promptId>. Vendor prompt ids come from the CLI (fixtures show req_T1_worker_approval), so two chats whose CLIs reuse an id within 10 minutes would suppress the second notification. A key of prompt:<chatId>:<promptId> would avoid it. Seen in agentChatWiring.ts notifiedAttention and the fake CLI fixtures.\n  ticket: DM-823\n- title: Nothing in the renderer raises or consumes notifications yet\n  reason: dm.notifications.raise and onNavigate now exist, but no renderer code calls raise on checkpoint-ready or run-failed, or routes a navigate target. Until a ticket wires the renderer, clicks only focus the window, and the two run events never notify.\n  ticket: DM-823"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8awh5eabpj8n0az20f8mce6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "notifyIpc.ts (notifications:raise handler)",
+            "location": "src/main/notify/notifyIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "notifyIpc.test.ts",
+            "location": "src/main/notify/notifyIpc.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Check logs (local://dm-823-r1-*.txt: tsc x3, lint, vitest main-a/agentChatWiring/bootstrap/renderer-1..3, deadcode, deadcode-base-2d28e7ca, deadcode-comparison, kept FAILED first-failure logs)",
+            "location": "local://dm-823-r1-*.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-823-r1",
+        "changedFiles": [
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/index.ts",
+          "src/main/index.test.ts",
+          "src/main/notify/notifyIpc.ts",
+          "src/main/notify/notifyIpc.test.ts",
+          "src/main/windowPolicy.ts",
+          "src/main/windowPolicy.test.ts",
+          "src/preload/index.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/fakeNotifications.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/desktop/api.ts",
+          "src/shared/desktop/notifications.ts"
+        ],
+        "commits": [
+          "233f5dbc495a7ac08eaacff8041f8c2dfd348e65",
+          "b6c76967e75aa40980d8125d40373a540fc21256",
+          "c9f5c25014af0503a6a2a6d1948b1c5c8ebec423",
+          "b493e6a05a74864cc366d095c98e86ad5f9e5589",
+          "a6fb3d9fbb0bb0ae60acfaa5563e5b6645984da8",
+          "93033e3644d8f35935b8ce2aaae59afe974c2512"
+        ],
+        "summary": "Wired OS notifications into the app on work/dm-823-r1 (base 2d28e7ca, tested HEAD 93033e36).\n- agentChatWiring.ts: loggedAttention is removed. wireAgentChats takes `attention: AgentChatAttention` ({notify, chat(ref), onError}) and builds one AttentionEvent→NotificationEvent translator. It is passed both to the Magos gate (createPromptArbitration onAttention) and to the GUI session manager (AgentChatOwnerDeps now includes onAttention, so DM-820 run_stalled flows through it).\n  - approval_needed: title '<callsign or chat title> needs you', body 'wants to run: <prompt title>', key prompt:<promptId>, target {kind:'chat', folder, chatId, threadId?, promptId}.\n  - question: same title, body 'has a question: <title>'.\n  - run_stalled: title '<chat title> went quiet', body 'No output for 5 minutes.', key stall:<chatId>:<span start = now - silentMs>, target {kind:'chat', folder, chatId}.\n  - Only the prompt title reaches text, never detail or tool input. The DM-822 notifier masks, strips and clips it.\n  - Untitled chats fall back to their root callsign (Magos/Lexmechanic). A notifier failure is caught and logged, never thrown into the gate or session.\n- ArbiterWiring no longer carries onAttention.\n- New src/main/notify/notifyIpc.ts: createNotifyHandlers and registerNotifyIpc on the guarded registrar for notifications:raise.\n  - It validates with parseInput(notificationRaiseSchema) (strict, ids only), then requireTracked.\n  - Main reads the title itself with workspaces.get(tracked).getEpic({epicId}).title.\n  - checkpoint_ready → 'Checkpoint ready: <title>', target {kind:'checkpoint', folder, epicId}.\n  - run_failed → 'Run failed: <title>', target {kind:'epic', folder, epicId}.\n  - Key <kind>:<runId>. The answer is CommandResult<null>.\n- bootstrap.ts: a new startNotifications step creates createNotifier with Electron Notification, BrowserWindow.getAllWindows, settings.notifications() and sendToWindows, and registers notifyIpc. The notifier reaches createChatProcesses → createChatOwners through chatAttention(store, notify). It is disposed on bridge close.\n- windowPolicy.ts: new pure applyAppUserModelId(platform, set). index.ts calls it inside whenReady before createMainWindow, with app.setAppUserModelId. It sets com.davgor.darkmechanicus on win32 only.\n- Shared and preload:\n  - NotificationsApi was added to notifications.ts and `notifications` appended last in DmApi.\n  - preload exposes dm.notifications {raise → notifications:raise, onNavigate}. onNavigate validates each push with navigateTargetSchema.safeParse and drops invalid ones.\n  - The new FakeNotifications is used by FakeDm and FakeBackend.\n- Tests:\n  - notifyIpc.test.ts covers the guard, untracked folder, bad ids, extra key, renderer text and the title read, with once-per-runId through the real notifier.\n  - agentChatWiring.test.ts covers an escalated worker approval end to end through the fake CLI, an own-thread question through the fake CLI, a stall through the seam handed to the GUI manager, and a failing notifier.\n  - windowPolicy.test.ts and index.test.ts check the app id is set only on win32 and before the first window.\n  - preload/index.test.ts checks raise channel forwarding and that onNavigate drops 7 invalid pushes.\n  - bootstrap.test.ts: the electron mock gains Notification.\n- agentChatSessions.ts is untouched, so its 3-partition run was not required."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T03:48:50.931Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0a77a7c00830e25f8d5c66c5bbe597d0781db7845f0ba914a91b9b415bd22623",
       "ticketId": "tk_01m7x2qsm3jtnhs0nzcpkcwz5k",
-      "updatedAt": "2026-11-26T03:36:26.704Z",
+      "updatedAt": "2026-11-26T03:48:50.931Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
