@@ -19144,21 +19144,146 @@
       "createdAt": "2026-11-26T05:30:38.876Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 134688,
+            "height": 1152,
+            "id": "im_01m8b69hwdsrdj4snr987v4nya",
+            "label": "DM-825 r2 worker-approval target (threadId) -> owning Lexmechanic chat with prompt card (1024x768)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "78b743f76cf75ccfce4f85799c9200979cf799bd6b7c0495d1dacea113360254",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On bca8bd28 (clean tree), each file run separately with --maxWorkers=2 and a 180 s bound. Files: landing.test.ts 4/4, landingActions.test.ts 7/7, notificationNavigate.test.tsx 9/9, plus every importer of landing, landingActions, shellActions and useShell (and all App harness files): 16 App.*.test.tsx files, ChatPane 16, shellActions 51, EpicWorkspace.landing 5, TicketSource.force 4, metricsNavigation 10, OnboardingView 34. All 25 files passed, with no retries. Log: local://dm-825-r2-vitest.txt",
+            "name": "npx vitest run <each test file you touched>",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit on tsconfig.node.json, tsconfig.web.json and fireguard/tsconfig.json: all rc 0 on bca8bd28. Log: local://dm-825-r2-tsc.txt",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension: 0 warnings, 0 errors on bca8bd28. Log: local://dm-825-r2-lint.txt",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed (inherited). bca8bd28 reports 270 findings, the same set as base 2e9ffb60: 0 added, 0 removed. .tsprune-ignore is untouched. Log: local://dm-825-r2-deadcode.txt",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "Built bca8bd28 (electron-vite) and launched it in an isolated profile with the fake claude CLI. The window was 1024x768 from a freshly reloaded page, and every capture asserted the size. New step: the epic's planner chat ran the fixture turn [worker_approval]. The snapshot's pending prompt was req_T2_worker_approval, kind approval, threadId 'thread:toolu_T2_claim_worker'. The driver then pushed {kind:'chat', folder, chatId: planner, threadId, promptId} on notifications:navigate. The probe passed: Agent pressed, the stage shows 'Lexmechanic chat', no ' thread' view, and the alertdialog card 'Acolyte:DM-442 wants to run: echo tests' with Allow once and Deny inside the owning chat. The earlier landings (Agent, checkpoint, folder chat, unknown chat) also passed in the same run. The app exited with code 0. A first driver run crashed on a variable-name clash in the throwaway driver itself; it launched no Electron process that survived, and I removed its leftover temp root. Log: local://dm-825-r2-capture.txt",
+            "name": "Electron capture (visual)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (a local electron-vite build was run only for the capture)",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Tests in notificationNavigate.test.tsx:\n- 'opens an epic-bound chat on its epic’s Agent tab with the chat selected': landing {epicAgent, epicId, chatId}; reducer state has layout agent, agentChatId MAGOS, agentThreadId null.\n- 'opens a worker request (a thread target) on the owning chat that holds its card, with no thread': target threadId 'chat_worker'; landing has no threadId; agentChatId MAGOS.id, agentThreadId null.\n- 'opens the checkpoint panel…': checkpointOpen true.\nlandingActions.test.ts maps epicAgent to open_agent with threadId null, and covers checkpoint from the Agent layout. Electron capture im_01m8b69hwdsrdj4snr987v4nya shows a real worker-approval target with a threadId landing on the Lexmechanic chat with the Acolyte:DM-442 approval card (Allow once / Deny) visible at 1024x768. Attempt-1 captures for the Agent tab and checkpoint panel remain valid for those routes."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Unchanged from attempt 1, which the review confirmed; the tests rerun green on bca8bd28. They cover: folder chat opens; project-less chat opens; unknown chat falls back to its folder; untracked targets are ignored; onNavigate subscribed once and unsubscribed on unmount. Folder-chat openThread is unchanged. The same capture run re-verified the folder-chat and unknown-chat landings."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 30 adds dependency edges to the plan graph between other tickets. It asks for no code or tests in this ticket, and workers cannot edit the plan. The review confirmed this in attempt 1."
+          }
+        ],
+        "notes": "Tested revision: bca8bd28, based on 2e9ffb60. Main reported that the attempt-1 merge-tree onto sprint HEAD c3a34df7 was clean; this fix touches only my own DM-825 files.\n\nThe capture driver is a throwaway in %TEMP%\\dm-825-capture and is not committed. I attached only the required worker-approval capture this round; attempt 1's six attachments cover the other routes, whose code is unchanged.\n\nUsage metrics: not self-reported, on the assumption that Main reads this host's session files.\n\nDiscoveries:\n- title: Agent-tab landing does not reveal the selected chat in a collapsed Epic agents rail\n  reason: In the captures (im_01m8b69hwdsrdj4snr987v4nya), the rail stays collapsed after a notification landing; only a '1' badge shows on the rail icon. The person cannot see in the tree which worker raised the request, although the card names it (Acolyte:DM-442).\n  ticket: DM-825"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8b5b6ww7a2ryzeg0r5eqmy8",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Notification navigate routing",
+            "location": "src/renderer/src/app/notificationNavigate.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "jsdom tests",
+            "location": "src/renderer/src/app/notificationNavigate.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Landing union",
+            "location": "src/renderer/src/app/landing.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "landingActions mapping",
+            "location": "src/renderer/src/epic/landingActions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "r2 check logs",
+            "location": "local://dm-825-r2-vitest.txt, dm-825-r2-tsc.txt, dm-825-r2-lint.txt, dm-825-r2-deadcode.txt, dm-825-r2-build-capture.txt, dm-825-r2-capture.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-825-r1",
+        "changedFiles": [
+          "src/renderer/src/app/landing.ts",
+          "src/renderer/src/app/landing.test.ts",
+          "src/renderer/src/app/notificationNavigate.ts",
+          "src/renderer/src/app/notificationNavigate.test.tsx",
+          "src/renderer/src/app/shellActions.ts",
+          "src/renderer/src/app/useShell.ts",
+          "src/renderer/src/epic/landingActions.ts",
+          "src/renderer/src/epic/landingActions.test.ts"
+        ],
+        "commits": [
+          "d1da62db1491b6269d5e38dc1479fb900dfcf915",
+          "b882a0325eae42ce9a518fa2f07ed778d51c9b01",
+          "9935baa95a8844dca2edc46b10c88f46fec2c923",
+          "645c0f0821243620e41203d8f9869c87d0bc7cea",
+          "bca8bd28abf7c193871e76ab10b866b35a709f0f"
+        ],
+        "summary": "Corrective attempt for review P1 (c1). An epic Agent landing now always opens the owning chat, with no thread. A worker-approval notification target carries the worker's threadId (DM-823 agentChatWiring), and it now lands on the orchestrator or planner chat whose AgentChat shows the PendingPromptCard, not on the read-only ThreadView.\n\nChanges in commit bca8bd28, on top of 645c0f08 from attempt 1:\n- EpicAgentLanding is now {kind:'epicAgent', epicId, chatId}; threadId is gone.\n- ShellActions.openEpicAgent(path, epicId, chatId) loses its threadId parameter.\n- landingActions maps epicAgent to open_agent {chatId, threadId:null}.\n- notificationNavigate no longer passes threadId for epic-bound chats. Folder-chat openThread is unchanged.\n- Tests: a {kind:'chat', folder, chatId: MAGOS.id, threadId:'chat_worker'} target now expects landing {epicAgent, epicId, chatId: MAGOS.id} and workspace state agentChatId MAGOS.id with agentThreadId null. The landingActions and landing fixtures were updated to match."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-26T05:48:54.322Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0e019c95cbea0f8b5759be516c7e438e4c4fafc045bad48a1c8eb1d8e7dc35e3",
       "ticketId": "tk_01m7x2qsm3k2937v502xtpct02",
-      "updatedAt": "2026-11-26T05:43:25.488Z",
+      "updatedAt": "2026-11-26T05:48:54.322Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19182,12 +19307,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:ca29c75bbc1e570a4e366ee061ce61a9eeebc425c1a8f11cd65746ef152a805d",
       "ticketId": "tk_01m7x2qsm33wb5nzxjm2d59j03",
-      "updatedAt": "2026-11-26T05:45:45.168Z",
+      "updatedAt": "2026-11-26T05:48:26.494Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
@@ -19211,12 +19336,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8998vazv4mdf8ntqx94nmec",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:b2ac6a4f5c72af5b6018074ac994d1b4a356f8521178ca2f32d3636cc0f6befe",
       "ticketId": "tk_01m7x2qsm315xqckha6c1fmhqs",
-      "updatedAt": "2026-11-26T05:46:13.634Z",
+      "updatedAt": "2026-11-26T05:47:55.701Z",
       "worker": {
         "catalogRevision": "20261125-opus",
         "effort": null,
