@@ -17115,21 +17115,125 @@
       "createdAt": "2026-11-27T07:29:39.387Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "13/13 passed at e2ba90c6f328c641eae3b228edf27237401b0cfb (4 new waiveDelivery tests)",
+            "name": "npx vitest run src/core/services/deliveries.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "3 files, 139 tests passed",
+            "name": "npx vitest run src/core/commands/capabilities.test.ts src/mcp/roles.test.ts src/mcp/server.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8 files, 906 tests passed",
+            "name": "npx vitest run related wiring tests (schemas, workspace.grants, stubApi, desktop handlers, cli main, authz, mcp validation, crossRepoBoundary)",
+            "status": "passed"
+          },
+          {
+            "detail": "all tsconfig projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 (after splitting the waiver describe for max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (WaiveDeliveryInput baselined like RecordDeliveryInput)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/core/services/deliveries.test.ts 'waiveDelivery releases the hold': delivery_pending blocker on sprint 2 work via getReadyTickets (computeExecution) before; desktop waives with a reason (trimmed) after a failed check; waiver view kind waiver, passed true, reason; sprint 2 work now ready; getRun().deliveries lists check+waiver; run.delivery_waived event. 'waiveDelivery refuses': orchestrator/worker/reviewer/planner/reader get unauthorized (workspace and service), empty/blank/2001-char reasons invalid_input, before-checkpoint/no-delivery/unknown sprint/not-owned refused."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "COMMAND_CAPABILITIES waiveDelivery: 'checkpoint.approve' (capabilities.test human-only list includes waiveDelivery); no MCP tool: src/mcp/roles.test.ts 'has no waive_delivery tool for any role' (not listed, call -> not_found, api untouched) and HUMAN_ONLY_TOOLS regex includes waive; src/mcp/server.test.ts HUMAN_ONLY includes waiveDelivery so the adapted-command test proves no tool adapts it, forbidden list includes waive_delivery."
+          }
+        ],
+        "notes": "Tested revision e2ba90c6f328c641eae3b228edf27237401b0cfb (branch work2/dm-839 from origin/sprint/agent-gui-s2 9231d4d4, which contains DM-837 and DM-838). Ownership: approveCheckpoint itself uses loadRun without an ownership check; I applied requireOwnedRun (run_not_owned) like recordDelivery and the advance path, because a waiver is a stored, exported delivery_checks row that must land in the owning machine's database to release its hold. Orchestrator may overrule. Waiver preconditions reuse deliveringSprint (active run or completed+final sprint, sprint in pinned plan, declares delivery, past checkpoint); it deliberately does not require an accepted passing increment or refuse a folder of repositories, since the ticket lists only run/sprint/delivery-declared/passed-checkpoint preconditions. The reason is trimmed and validated both in the zod schema (trim().min(1).max(2000)) and in the service (direct callers). Event run.delivery_waived payload {deliveryCheckId, sprintId, reason}; run_history outbox enqueued. waiveDelivery was added to DESKTOP_COMMANDS (src/shared/desktop/api.ts) so the desktop IPC can reach it for DM-841's RunBar Waive button; no renderer/UI change in this ticket, so no screenshots (no visible surface changed). WaiveDeliveryInput was added to .tsprune-ignore following DM-837's RecordDeliveryInput precedent: it is consumed by deliveries.ts (type-only import), which ts-prune reports as unused. recordDelivery's insert was refactored into a shared insertDeliveryRecord helper (behavior unchanged; all existing recordDelivery tests pass)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dyhv1vae9xh5bwj2hx3h3t",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "deliveries service (waiveDelivery)",
+            "location": "src/core/services/deliveries.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "waiver tests",
+            "location": "src/core/services/deliveries.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "MCP no-waive tests",
+            "location": "src/mcp/roles.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-839",
+        "changedFiles": [
+          "docs/architecture.md",
+          ".tsprune-ignore",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/execution.ts",
+          "src/core/services/deliveries.test.ts",
+          "src/core/services/deliveries.ts",
+          "src/mcp/roles.test.ts",
+          "src/mcp/server.test.ts",
+          "src/shared/desktop/api.ts",
+          "src/shared/domain/api.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "f13a2fb3031bbafed51f2e589b52d0d95988a985",
+          "e2ba90c6f328c641eae3b228edf27237401b0cfb"
+        ],
+        "summary": "Person-only waiveDelivery(ctx,{runId,sprintId,reason,idempotencyKey?}) in src/core/services/deliveries.ts: requires checkpoint.approve (human-only), requireOwnedRun, recordDelivery's run/sprint/declared-delivery/passed-checkpoint refusals, a trimmed 1-2000 char reason; inserts a kind 'waiver' delivery_checks row with verdict_json {reason} as the run's next number, appends run.delivery_waived and enqueues run_history, inside withIdempotency. Wired: commandSchemas waiveDelivery, COMMANDS entry in commands/execution.ts, COMMAND_CAPABILITIES waiveDelivery: 'checkpoint.approve', CommandApi method + WaiveDeliveryInput, stubApi flag, DESKTOP_COMMANDS allowlist. No MCP tool. Docs: architecture.md Delivery waiver bullet."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T07:39:01.053Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e2ef2fbde53db5a60e8a17df1db15f4a3e8ac7616fe86f37f55c312c9e67945",
       "ticketId": "tk_01m7x2qsm3c2vmwwhwhv3g5m2x",
-      "updatedAt": "2026-11-27T07:31:24.521Z",
+      "updatedAt": "2026-11-27T07:39:01.053Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
