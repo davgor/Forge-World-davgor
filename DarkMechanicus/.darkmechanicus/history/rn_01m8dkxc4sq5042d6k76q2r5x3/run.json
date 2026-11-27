@@ -21974,7 +21974,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d1d13eeacdf09e54efb27915b5cd210c1d89320d794543a6fd11dd156673f242",
       "ticketId": "tk_01m8dkt127e1brptd3ghcm12jq",
-      "updatedAt": "2026-11-27T13:27:44.353Z",
+      "updatedAt": "2026-11-27T13:31:20.563Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21987,8 +21987,31 @@
     },
     {
       "createdAt": "2026-11-27T12:56:09.941Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T13:33:00.149Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "EpicAgentPanel/EpicWorkspace/headerView tests: empty Agent tab shows Magos and Lexmechanic cards; Lexmechanic -> startPlanner once with {folder, epicId}, no_agent sign-in text, started chat selected; Magos opens Start run via openStartRun and never calls startOrchestrator; disabled reasons follow the header's shared startRunBlocker (complete, no plan, draft view, active run, open transfer); AgentPickerDialog same cards/rules, Escape/backdrop close, closes on success, stays on problem (Inquisitor verified first tip; orchestrator-requested additions tested)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "epic-agent-picker 1280 (im_01m8ej006m4ab396gggjqxr25p) and 1024 (im_01m8ej1gr51twnb3704sr29b2t) and agent-empty (im_01m8ej2zysp3nt3npyvvhj5qjw) inspected by worker and Inquisitor: 'No agents yet' with both cards, Magos greyed with the active-run reason in agent-empty, nothing clipped."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "1c3a1d05ac7104a37b688f261eabd0124a5eeb00",
+          "verification": "On sprint/agent-gui-s3 at 1c3a1d05: EpicAgentPanel*, EpicWorkspace*, headerView, capture-agent-chat tests 13 files 232/232 (serial); capture-agent-chat 35 states failures []; node --check scripts/e2e-agent-chat.mjs exit 0; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 9a231883 -> ac8b1188 -> 146fa984. Inquisitor first REJECTed for an unmigrated e2e probe step (scripts/e2e-agent-chat.mjs step 6 clicked the removed 'Start planner') - fixed to click .arc[data-role=planner]; orchestrator also required the Magos card to mirror the header exactly (Linear transfer, completed epic, draft view) via one shared startRunBlocker. Capture 35 states/540 s. Integrated as 1c3a1d05.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -22068,12 +22091,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "vitest run of EpicAgentPanel.test.tsx + EpicWorkspace.test.tsx passed (62 tests). EpicAgentPanel.test.tsx: 'starting an agent on an empty epic' (both cards, Lexmechanic->startPlanner once + returned chat selected over a newer default, no_agent text), 'starting the Magos' (Magos->Start run dialog, startOrchestrator never called; disabled with 'Save the plan first' and 'A run is active; its Magos is in the list'), 'AgentPickerDialog' (same cards/rules, Escape closes, Magos->openStartRun+close, Lexmechanic->startPlanner+select+close). EpicWorkspace.test.tsx: Magos card -> openStartRun opens StartRunDialog."
+            "note": "EpicAgentPanel/EpicWorkspace/headerView tests: empty Agent tab shows Magos and Lexmechanic cards; Lexmechanic -> startPlanner once with {folder, epicId}, no_agent sign-in text, started chat selected; Magos opens Start run via openStartRun and never calls startOrchestrator; disabled reasons follow the header's shared startRunBlocker (complete, no plan, draft view, active run, open transfer); AgentPickerDialog same cards/rules, Escape/backdrop close, closes on success, stays on problem (Inquisitor verified first tip; orchestrator-requested additions tested)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "epic-agent-picker.png (attachment im_01m8ej006m4ab396gggjqxr25p, 1280x800; also 1024x768 im_01m8ej1gr51twnb3704sr29b2t) from scripts/capture-agent-chat.mjs state epic-agent-picker: empty Agent tab, 'No agents yet', Magos and Lexmechanic role cards where Start planner was. Inspected: both enabled, no clipping. agent-empty.png (im_01m8ej2zysp3nt3npyvvhj5qjw) shows the active-run disabled reason."
+            "note": "epic-agent-picker 1280 (im_01m8ej006m4ab396gggjqxr25p) and 1024 (im_01m8ej1gr51twnb3704sr29b2t) and agent-empty (im_01m8ej2zysp3nt3npyvvhj5qjw) inspected by worker and Inquisitor: 'No agents yet' with both cards, Magos greyed with the active-run reason in agent-empty, nothing clipped."
           }
         ],
         "notes": "Shared helper: none added for DM-1032; both tickets reuse AgentRolePicker unchanged. AgentPickerDialog(ws, onClose) is exported from src/renderer/src/epic/AgentPickerDialog.tsx for s3-agenttabs to mount from the tab-strip '+' (not mounted anywhere yet, per ticket; the rail gets no '+ Agent'). EpicRolePicker (same file) is the shared epic picker used by the empty tab and the dialog.\nMagos 'run exists' rule uses an ACTIVE run (isActiveRunState), the same test the header's Start run uses; a finished run leaves Magos enabled. Header Start run now calls ws.openStartRun too (one convention).\nDialog closes after Lexmechanic only when startPlanner returned a chat and no problem; a refusal or problem stays shown in the dialog.\nCapture: harness ran at 1280x800 and 1024x768 (source = worktree at 9a231883, pre-commit identical tree), 'Captured 31 states' both, all observation checks passed. Inspected epic-agent-picker.png (both cards enabled, Magos checked, art 160px, no clipping, 'No agents yet' heading, no Start planner button) and agent-empty.png (active run: Magos dimmed with 'A run is active; its Magos is in the list', Lexmechanic checked). The dialog form has no capture state (no mount yet); covered by jsdom tests only.\nCapture-state merge note: STATES gains 'epic-agent-picker' after 'agent-role-picker'; OVERALL_LIMIT_MS 465000 -> 480000. Parallel tickets adding states must keep both and re-sum.\nDiscoveries:\n- title: Magos picker card ignores an open Linear transfer\n  reason: headerView.ts hides Start run while a Linear transfer is open (hasOpenTransfer), but the ticket only specifies the no-saved-plan and active-run reasons, so the Magos card stays enabled and opens StartRunDialog, where queue_run is refused by the server. A third disabled reason would match the header's rule.\n  ticket: DM-1031"
@@ -22119,12 +22142,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T13:12:51.439Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:95544faad3eee52adc8986bc163f2fad8dfaba910f5e4c43c979292a3ad5dafa",
       "ticketId": "tk_01m8dcdtn3kmnsxa703d9341hc",
-      "updatedAt": "2026-11-27T13:12:51.439Z",
+      "updatedAt": "2026-11-27T13:33:00.149Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -22356,7 +22379,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8c947227ad02e1f6d94bef22926f6c18216c9730e8f2610aa951aed5420b7ceb",
       "ticketId": "tk_01m8dcdtn2qxhcs1xmfzp90jbb",
-      "updatedAt": "2026-11-27T13:29:50.247Z",
+      "updatedAt": "2026-11-27T13:32:54.301Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
