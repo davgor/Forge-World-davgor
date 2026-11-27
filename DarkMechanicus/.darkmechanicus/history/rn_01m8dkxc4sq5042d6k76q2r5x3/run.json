@@ -14201,8 +14201,31 @@
     },
     {
       "createdAt": "2026-11-27T05:41:50.618Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:36:08.630Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "open_agent sets agentReveal; useRailReveal/RightRail reveal expands the rail once and AgentTree useRevealSelected opens hidden ancestors/Finished group; EpicAgentPanel.reveal.test covers notification, ActivityTab and tree-click at a narrow window; screenshots im_01m8dtpagwqcb62kkabk9arz50 (notification) and im_01m8dtqf0qejv50zsr13crh087 (Activity) at 1024x768 show the selected row with no Expand click; baseline im_01m8dtrnzfsxn9vf86pa7nwt8m keeps the 40 px strip."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "open_agent clears selectedTicketId/activity/ticketScorecard; reveal test asserts the Ticket DM-202 panel and .ew-main.has-panel are gone; capture check 'no ticket panel over the rail' passes; Activity screenshot shows the full 280 px rail."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "036a364f4932de50ddecb351f570a64e4b3e0012",
+          "verification": "Worker merged the sprint tip into work2/dm-1014 (9685ad54; 24 capture states, OVERALL_LIMIT_MS 375 s = 24x15 s + 15 s). On the integration branch: npx vitest run capture-agent-chat.test.mjs, EpicAgentPanel.reveal.test.tsx, AgentTree.test.tsx, RightRail.test.tsx, AgentChat.test.tsx -> 80/80; node scripts/capture-agent-chat.mjs -> 24 states, failures []; typecheck exit 0."
+        },
+        "notes": "Tested cff6672c (+ merge 9685ad54); integrated as 036a364f. Inquisitor ACCEPT, no DM-1013 regression. P3 discovery: agentReveal is cleared only when the rail mounts, so a landing while NoAgents shows (or leaving the layout first) leaves it set (workspaceState.ts:240 / EpicAgentPanel.tsx:323). Discovery: selecting the Agent tab by hand with a ticket selected still floats the ticket panel over the rail.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -14282,12 +14305,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Notification: EpicAgentPanel.reveal.test.tsx runs at 1024 px (matchMedia max-width:1099px) with the rail starting collapsed. An epicAgent landing on the Acolyte:DM-2 chat expands the rail with that row aria-selected. The reveal is taken once, so a later collapse stands. Activity tab: Open chat expands the rail and opens the Finished group so the selected Acolyte:DM-202 row shows. Tree click: the row stays selected in the expanded rail. AgentTree.test covers opening hidden ancestors and scrolling once, with no scroll on an in-tree click. Screenshots landing-notification.png (im_01m8dtpagwqcb62kkabk9arz50) and landing-activity.png (im_01m8dtqf0qejv50zsr13crh087) are from 1024x768 captures with no Expand click. The rail-collapsed baseline is im_01m8dtrnzfsxn9vf86pa7nwt8m."
+            "note": "open_agent sets agentReveal; useRailReveal/RightRail reveal expands the rail once and AgentTree useRevealSelected opens hidden ancestors/Finished group; EpicAgentPanel.reveal.test covers notification, ActivityTab and tree-click at a narrow window; screenshots im_01m8dtpagwqcb62kkabk9arz50 (notification) and im_01m8dtqf0qejv50zsr13crh087 (Activity) at 1024x768 show the selected row with no Expand click; baseline im_01m8dtrnzfsxn9vf86pa7nwt8m keeps the 40 px strip."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "open_agent clears selectedTicketId, activity and ticketScorecard (workspaceState.test 'agent landing reveal'). In EpicAgentPanel.reveal.test, the Activity tab test checks that after Open chat the 'Ticket DM-202' panel and the .ew-main.has-panel class are gone and the rail shows the thread. In the landing-activity.png capture (im_01m8dtqf0qejv50zsr13crh087), ticketPanel is false and the full 280 px rail is visible."
+            "note": "open_agent clears selectedTicketId/activity/ticketScorecard; reveal test asserts the Ticket DM-202 panel and .ew-main.has-panel are gone; capture check 'no ticket panel over the rail' passes; Activity screenshot shows the full 280 px rail."
           }
         ],
         "notes": "Test case 'Land on Acolyte:DM-2 from a notification': by design (landing.ts), a notification lands on the chat that holds the card, never on a thread. The test and the capture therefore use a GUI worker chat titled Acolyte:DM-2 bound to the epic. A worker thread is reached through the Activity tab path, and the tree reveal covers it there. Design decision: open_agent (every 'Open chat' link and the notification landing) now closes the ticket panel, not only the ActivityTab path, because the panel is absolutely positioned over the stage and covers the rail whatever the link was. The capture harness overall limit goes from 300 s to 360 s only because 2 states were added (21 x 15 s = 315 s); the per-state deadline is unchanged. Visual evidence: captures from the repo's Electron preview harness (preview/epic-agent over renderer fakes) at 1024x768, revision cff6672c. The landing-notification state shows the rail expanded with Acolyte:DM-2 highlighted. The landing-activity state shows the ticket panel closed, Finished 1 expanded and Acolyte:DM-1 highlighted. Rail-collapsed is the baseline at the same width. No git stash was used. Discoveries:\n- title: Switching to the Agent tab manually with a ticket selected still floats the ticket panel over the rail\n  reason: SidePanel in EpicWorkspace.tsx renders whenever selectedTicketId is set, whatever the layout. Only open_agent now closes it; show_layout 'agent' keeps a selected ticket's panel over the epic rail. I did not change this (outside c2's ActivityTab landing).\n  ticket: DM-1014"
@@ -14328,12 +14351,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:24:22.463Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T06:24:22.463Z",
+      "updatedAt": "2026-11-27T06:36:08.630Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -15763,7 +15786,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ae924049bbbed53db220d0d14ba53a6df8672aac7f4f13bb042e5c198ea188a4",
       "ticketId": "tk_01m7x2qsm3qrvqr33byx2h8gnp",
-      "updatedAt": "2026-11-27T06:29:48.226Z",
+      "updatedAt": "2026-11-27T06:37:14.099Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -15792,7 +15815,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0ea5bb1c2993d591afbf487214768b2efbd9976dae67039a272e26d44ff39e71",
       "ticketId": "tk_01m7x2qsm3w53vgc7h7hg9s4rb",
-      "updatedAt": "2026-11-27T06:29:47.921Z",
+      "updatedAt": "2026-11-27T06:33:25.032Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -15807,21 +15830,111 @@
       "createdAt": "2026-11-27T06:27:42.019Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "18/18 passed at 718c73e4 (real temp git repos; first run, no reruns needed)",
+            "name": "npx vitest run src/core/services/deliveryVerify.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsc projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean (one max-lines-per-function finding in the test fixed by splitting a describe before the final run)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "deliveryVerify.ts verifyDelivery builds checks in the specified order with exact names; tests assert the name order (fast-forward test, NAMES) and fail-closed behaviour: 'fails every check when git answers nothing' (stub adapter, all 6 failed), 'fails when isAncestor, changedPaths or mergeBase cannot answer'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "deliveryVerify.test.ts real-repo tests: squash after unrelated main commit passes with 'squash-merged: 3 files match'; main missing other.txt fails Carries the increment naming other.txt only; differing feature.txt fails naming it; deleted-at-both path matches."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Tests 'release tag and version' (missing tag, non-vN.N.N, no tag, tag not containing commit, package.json 1.1.0 at v1.2.0 each fail) and 'installed app version' (1.1.0, unpackaged, null, observed 1.2.5 != 1.3.0, malformed 1.3 fail; packaged 1.3.0 and 1.2.0 pass); release/verifyInstalled false leave only 3 checks; compareVersions 0.10.0>0.9.0, refuses 1.2, v1.2.0, 1.2.0-beta."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 32: mergeBase rule in squashCheck + test 'passes a squash merge after main edited a file the increment also changed' (detail 'squash-merged: 2 files match; merged with target changes: shared.txt'); mergeBase adapter+test already landed with DM-833. Fix 38: contentAt confirms absence via listFiles + scripted-adapter test 'fails when showFile answers null for a path listFiles still lists'. Fix 37: ticket's stated alternative taken for this module (header comment: the check trusts the recording process, not a security boundary); the desktop installedApp record option is s2-installed/s2-record scope."
+          }
+        ],
+        "notes": "Tested revision 718c73e4834889c00777aea2bce17e123edfd22f on work2/dm-836 from origin/sprint/agent-gui-s2 36e9ff33. Limit: listFiles itself answers [] when git fails, so a git failure at both showFile and listFiles still reads as absence (residual of Fix 38 as specified). Usage metrics not self-reported (orchestrator reads host session files)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dv0ct3gxr21w252efp6a9a",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "deliveryVerify",
+            "location": "src/core/services/deliveryVerify.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "deliveryVerify tests",
+            "location": "src/core/services/deliveryVerify.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-836",
+        "changedFiles": [
+          "src/core/services/deliveryVerify.ts",
+          "src/core/services/deliveryVerify.test.ts"
+        ],
+        "commits": [
+          "718c73e4834889c00777aea2bce17e123edfd22f"
+        ],
+        "summary": "New src/core/services/deliveryVerify.ts: verifyDelivery(git, context, claim, verifiedAt) returns DeliveryVerdict {passed, checks, reasons, releaseVersion, installedVersion, verifiedAt} with checks in order: Delivered commit exists, On the target branch, Carries the increment, [Release tag, Release version when delivery.release], [Installed app version when delivery.verifyInstalled]. Read-only GitAdapter calls only (commitParents, isAncestor, changedPaths, mergeBase, showFile, listFiles). Fail-closed: passed only when every check made passed; null git answers fail. claim.commit must be a hex commit id (so an option-like name can never reach safeArg and throw). Check 3 per red-team Fix 32: ancestor => passed; otherwise I's first parent P, changedPaths(P,I), T=M^1, B=mergeBase(I,T); a path passes if content(I)==content(M) or content(T)!=content(B) ('merged with target changes: ...' in the detail); fails only on a path the target did not change and M does not match (at most 5 listed). Fix 38: showFile null counts as absence only when listFiles(ref,path) is empty, otherwise the path fails as unreadable. Fix 37: took the ticket's stated alternative for s2-verify, documenting in the module header that Installed app version trusts the recording process and is not a security boundary (the desktop app_meta installedApp record belongs to s2-installed/s2-record). releaseVersion is set only when Release version passed. compareVersions: strict N.N.N, numeric (BigInt) compare, -1/0/1 or null."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:37:21.037Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:25983b26c36a292013a304923eeaeb1624754f6591e21e8610cd1d96bd2485e2",
       "ticketId": "tk_01m7x2qsm3yd6erf7bwppserh8",
-      "updatedAt": "2026-11-27T06:29:55.212Z",
+      "updatedAt": "2026-11-27T06:37:21.037Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -15850,7 +15963,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T06:32:02.923Z",
+      "updatedAt": "2026-11-27T06:35:23.988Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
