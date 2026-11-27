@@ -12564,23 +12564,148 @@
     },
     {
       "createdAt": "2026-11-27T04:44:51.946Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T05:30:54.136Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbitrationRules.ts:139-144; arbitrationRules.test.ts FILE_EDIT_CONTENT cases on win32/linux and outside cases; promptArbitration.test.ts 'a Write whose content holds $HOME and // reaches the arbiter'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "promptArbitration.ts request() returns context_unavailable before startArbiter; promptArbitration.test.ts failed-context-read test, agentChatWiring.test.ts wiring test, arbiterContext.test.ts rejections."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "worktreeRoots.ts async execFile/realpath.native, no execFileSync; worktreeRoots.test.ts async/shared read test; promptArbitration.test.ts 'worktree roots before a slot' tests."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "worktreeRoots.test.ts 'a tracked subfolder allows only that subfolder' (real git) and 'a junction at wt/sub is never a root' (passed; dir-symlink variant skipped, EPERM); Inquisitor junction repro on 3d7905b5 escalates outside_folder."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "1789e79b77963ae3ba2c5d99a1295fe50431fd4f",
+          "verification": "On the integration branch: npx vitest run arbitrationRules, worktreeRoots, arbiterContext, promptArbitration, agentChatWiring tests -> 367 passed, 1 skipped (dir-symlink EPERM); npm run typecheck exit 0."
+        },
+        "notes": "Tested 3d7905b5 (rework of 7ed81505 after Inquisitor REJECT on c4); Inquisitor re-review ACCEPT with junction repro now escalating; integrated as 1789e79b.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "after fixing 6 test expectations for the new behaviour; reviewer re-ran once: 363 passed",
+            "name": "targeted vitest (5 files) at 7ed81505",
+            "status": "passed"
+          },
+          {
+            "detail": "366 passed, 1 failed: the new dir-symlink test used it.each context wrongly (test bug, TS2339); fixed, then worktreeRoots.test.ts alone 6 passed/1 skipped",
+            "name": "targeted vitest (5 files) at 3d7905b5, worker run",
+            "status": "failed"
+          },
+          {
+            "detail": "366 passed, 1 skipped (dir symlink EPERM on this host; junction variant passed)",
+            "name": "targeted vitest (5 files) at 3d7905b5, Inquisitor run",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after the test fix",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbitrationRules.ts:139-144; arbitrationRules.test.ts FILE_EDIT_CONTENT cases on win32/linux and outside cases; promptArbitration.test.ts 'a Write whose content holds $HOME and // reaches the arbiter'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "promptArbitration.ts request() returns context_unavailable before startArbiter; promptArbitration.test.ts failed-context-read test, agentChatWiring.test.ts wiring test, arbiterContext.test.ts rejections."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "worktreeRoots.ts async execFile/realpath.native, no execFileSync; worktreeRoots.test.ts async/shared read test; promptArbitration.test.ts 'worktree roots before a slot' tests."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "worktreeRoots.test.ts 'a tracked subfolder allows only that subfolder' (real git) and 'a junction at wt/sub is never a root' (passed; dir-symlink variant skipped, EPERM); Inquisitor junction repro on 3d7905b5 escalates outside_folder."
+          }
+        ],
+        "notes": "Discoveries:\n- title: The arbiter path scan splits path values and quoted command paths at spaces\n  reason: scanText splits file_path values and quoted Bash paths on whitespace (TOKEN_SPLIT), so an absolute path under a folder whose name contains a space escalates as outside_folder; promptArbitration tests had to use a space-free scratch root.\n  ticket: DM-1011\n- title: Directory-symlink variant of the worktree-root link test never runs on Windows hosts without Developer Mode\n  reason: The dir-symlink case in worktreeRoots.test.ts skips with EPERM here; only the junction case ran. CI on Linux should run it.\n  ticket: DM-1011"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dn43bagedwng4bt9w67ng9",
       "kind": "work",
       "number": 1,
-      "outputs": null,
-      "reconciledAt": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1011",
+        "changedFiles": [
+          "src/main/magos/arbitrationRules.ts",
+          "src/main/magos/arbitrationRules.test.ts",
+          "src/main/magos/worktreeRoots.ts",
+          "src/main/magos/worktreeRoots.test.ts",
+          "src/main/magos/arbiterContext.ts",
+          "src/main/magos/arbiterContext.test.ts",
+          "src/main/agentChat/promptArbitration.ts",
+          "src/main/agentChat/promptArbitration.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "7ed81505e42b5eeb4685a8b97e98dbc8e66c6d84",
+          "3d7905b512c060a37eed413dce8ed2824677abc1"
+        ],
+        "summary": "Arbiter over-escalation and correctness follow-ups. Write/Edit/MultiEdit/NotebookEdit content fields (content, old_string/new_string, edits, new_source) are no longer path-scanned; file_path/notebook_path still are and must be present (missing -> outside_folder). readArbiterContext rejects on a failed read and the gate escalates with cause context_unavailable without starting the arbiter. Root discovery is async (execFile, realpath.native; 60 s cache; shared in-flight read) and runs in ArbiterJob.admit() before the job joins the slot queue. A tracked repo/sub allows only sub inside each registered worktree, never a repo root and never a place reached through a junction/symlink (realpath must equal the joined path). docs/architecture.md updated."
+      },
+      "reconciledAt": "2026-11-27T05:29:54.944Z",
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "lease_expired",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T05:29:54.943Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ab0ddf23cc81092948eb108c90bab4aeac3ecc4d726dc1959baa0ca3ce4066f0",
       "ticketId": "tk_01m8d4j2gbt85m3bx7y53f8qs4",
-      "updatedAt": "2026-11-27T04:59:52.209Z",
+      "updatedAt": "2026-11-27T05:30:54.136Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
