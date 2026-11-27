@@ -4708,21 +4708,128 @@
       "createdAt": "2026-11-27T14:15:32.338Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 35 tests passed on eda5582c93947ddf20ebc3fc0f5ee707b772ae10 (vitest 4.1.12).",
+            "name": "Named ticket tests: chamberFeed.test.ts, bubbleLines.test.ts, CultPage.chamber.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "25 files, 376 tests passed on eda5582c93947ddf20ebc3fc0f5ee707b772ae10. Includes new main tests: cultPipeline 'an order written in one exclusive step (DM-667)' and cultControl 'order_all and the pipeline (DM-667)'.",
+            "name": "Touched-module tests (src/renderer/src/cults/**, App.cults, styles, theme.contrast, cssBalance, main cultControl, cultPipeline, cultHandlers, dynamicWorkerTypes, planForgeCouncil)",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 on eda5582c93947ddf20ebc3fc0f5ee707b772ae10 (node, web, integration-ui, preview, fireguard).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension: no findings on eda5582c93947ddf20ebc3fc0f5ee707b772ae10.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found, no baseline entries added, on eda5582c93947ddf20ebc3fc0f5ee707b772ae10.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "14 PNGs at 1280x800 and 900x700 of revision eda5582c93947ddf20ebc3fc0f5ee707b772ae10, each opened and inspected; DOM observations recorded per capture (listed in notes).",
+            "name": "Visual verification (preview/cults-page, Electron 42.11.18 offscreen capture)",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberFeed.test.ts (20 tests) proves each mapping: memberJoined/memberLeft, working, activity->bubble once per tool call, magosBusy, petitionPending, runState incl. killed, lastMinute on under 60 s and off at shutdown and never for Unlimited, Magos->acolyte orderSent{to}+first-line bubble, order_all -> exactly one orderSent{to:'all'}, reportSent, peerMail, events/no-sender entries ignored, the same snapshot or page twice gives nothing, overlapping pages animate once, entries before mount are never replayed, the feed opens on the current state. CultPage.chamber.test.tsx shows the same through the page ('replays no history...', 'shows an order to all as one order...'). The DM-634 race is closed in main (cultPipeline/cultControl tests). Screenshots: live-* (im_01m8evmr349bam3fy2jgqna51x, im_01m8evmvp0fv6zyyf4vgdrm4z5), order-all-* (im_01m8evmz7myj8k2cch9bx2pvma, im_01m8evn316ttzq3hnmp5w3ap5g) show only post-mount mail animated, and one ring for the order."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "bubbleLines.test.ts (9 tests): each tool-kind template (edit/write 'Sanctifying', read 'Consulting the archive:', bash 'Invoking the rite of', grep/web_search 'Scrying the noosphere for'), 'Using {tool}' fallback (unknown tool, empty target, prototype key), 60-character cap with ellipsis, mail first non-empty line, 14 quips including the three named, quip due after 20 s idle and at most once per 30 s, seeded determinism, markup and control characters kept literal. In the page, the bubble renders '<b>Schema</b> first.' as text with no <b> element (CultPage.chamber.test.tsx). Screenshots live-1280x800 (im_01m8evmr349bam3fy2jgqna51x) shows the literal '<b>Schema</b> first: zod at the IPC edge.' bubble; live-900x700 (im_01m8evmvp0fv6zyyf4vgdrm4z5) shows 'Scrying the noosphere for useChamberLog'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "CultPage.chamber.test.tsx (8 tests): a sprite click opens 'Inspector: Acolyte Vox-4' (the roster's MemberInspector) and marks the sprite and roster chip selected; each acolyte's robe --member-hue equals memberHue(index), its roster chip hue, its bubble colour memberColor(index) and its pipeline name colour; the Shrine renders compact in the viewscreen with Enlarge opening the sandboxed dialog; 'No offering yet' before any publish; no active run shows the dark empty room (cc-lights-off, not animated, no Magos/acolytes/bubbles) while past runs keep only the drawer's read-only pipeline. Screenshots: sprite-inspector (im_01m8evnew1bpjqt128cjthjpc7, im_01m8evnjd37bmcmtyrmnj235m6), shrine-html (im_01m8evnpds2704m7nevyqm88hp, im_01m8evntsah39a8mqpw13j6ej4), shrine-enlarged (im_01m8evnyb1fxk4rqsdrkz960rt, im_01m8evp1wg9pn94nm1h6p0mjs6), dark (im_01m8evp5e2wwdetmsec41j8a01, im_01m8evp8zk1f7jcpq2qqn9m01x), reduced-motion order outlines (im_01m8evn7nf01s398457bagxxkd, im_01m8evnb89p1y2sensnmppar4v)."
+          }
+        ],
+        "notes": "Tested and committed revision: eda5582c93947ddf20ebc3fc0f5ee707b772ae10 on work/DM-667 (from sprint/cults-s1 6c9fa8a4). Not pushed or merged.\n\nDM-634 discovery, fixed in main (orchestrator asked to be told): CultPipeline gains exclusive(runId, work), which runs on the same per-run serialization chain as page()'s sync. cultCommands orderAll now calls sendOrder and recordOrder inside deps.pipeline.exclusive(run.id, ...), and bootstrap passes the one pipeline instance to both the dispatcher and serveCults. A pipeline read asked during the send waits until the order_all event exists, so an order's messages are never served ungrouped. Tests: cultPipeline.test 'holds a page asked while the order is sent until its event is recorded' and cultControl.test 'sends and records the order inside the run pipeline's exclusive step'. The renderer feed still keys an order_all effect by its own seq and orderId.\n\nOther design points: chamberState memberJoined gains an optional present flag, so members already in the room at mount stand on the floor with no beam or summon. useChamberLog(run, entries, seed) replaces the snapshot-only log; RoomScene is keyed by run id, so reopening the page or switching runs starts from the current state. Past runs show no chamber, only the drawer's read-only pipeline. Reduced motion is unchanged: the chamber applies events statically, and an order outlines its recipients' name plates instead of drawing a ring (order-all-reduced captures). The ShrinePanel mount from DM-632 decision A is kept unchanged (compact; Enlarge works, see shrine-enlarged captures).\n\nScreenshot record (revision eda5582c93947ddf20ebc3fc0f5ee707b772ae10, surface preview/cults-page over renderer fakes, Electron 42.11.18 offscreen, scale 1, each image opened and inspected):\n- live 1280x800 im_01m8evmr349bam3fy2jgqna51x / 900x700 im_01m8evmvp0fv6zyyf4vgdrm4z5: running run, 3 working at consoles plus 1 wandering idle; Magos bubble 'Sweep the nave of stale imports.' with an order packet; acolyte bubbles (literal '<b>Schema</b>...' / 'Scrying the noosphere for useChamberLog'); a mail packet.\n- order-all 1280x800 im_01m8evmz7myj8k2cch9bx2pvma / 900x700 im_01m8evn316ttzq3hnmp5w3ap5g: one ring from the helm; Magos bubble 'Conclude your reports within three minutes.'\n- order-all-reduced 1280x800 im_01m8evn7nf01s398457bagxxkd / 900x700 im_01m8evnb89p1y2sensnmppar4v: prefers-reduced-motion; no ring; all four name plates outlined.\n- sprite-inspector 1280x800 im_01m8evnew1bpjqt128cjthjpc7 / 900x700 im_01m8evnjd37bmcmtyrmnj235m6: a real click on Vox-4's sprite opens 'Inspector: Acolyte Vox-4' (magenta border = its hue) and highlights the roster row.\n- shrine-html 1280x800 im_01m8evnpds2704m7nevyqm88hp / 900x700 im_01m8evntsah39a8mqpw13j6ej4: Shrine HTML in the viewscreen (100x48 / 44x21 CSS px thumbnail) with Enlarge.\n- shrine-enlarged 1280x800 im_01m8evnyb1fxk4rqsdrkz960rt / 900x700 im_01m8evp1wg9pn94nm1h6p0mjs6: the Enlarge dialog with details and the sandboxed view (test content served by the capture host).\n- dark 1280x800 im_01m8evp5e2wwdetmsec41j8a01 / 900x700 im_01m8evp8zk1f7jcpq2qqn9m01x: no active run; room scenery under the lights-off shade, no Magos or acolytes, viewscreen empty.\nObservation: at 900x700 the room is narrow (about 270 px), so name plates crowd and some clip at the room's left edge; this is the existing DM-664/665 layout, not changed here.\n\nCapture note: the captures used a throwaway Electron script (deleted). Several windows in one Electron process failed on this host (renderer mach rendezvous 'Permission denied'), and CDP reduced-motion emulation hung, so each state ran in its own process, using --force-prefers-reduced-motion for the reduced states. The first 400 s capture loop hung on the CDP attach and was killed; nothing was retried for green.\n\nDiscoveries:\n- title: Electron capture of several windows per process fails on macOS host\n  reason: In an offscreen Electron 42 capture, the second BrowserWindow's load fails with ERR_FAILED after 'bootstrap_look_up ... MachPortRendezvousServer: Permission denied'; debugger.attach + Emulation.setEmulatedMedia hung. One process per state works. scripts/capture-agent-chat.electron.cjs opens several windows per process and may hit the same issue on this host.\n  ticket: DM-667"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ens17jcjz1y5bxdm19mnnz",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:17a5b2b41c68288ce0722c37e2c87a18d44b7118d96d474a2c8bfff8027455b8",
+            "label": "chamberFeed.ts",
+            "location": "src/renderer/src/cults/chamber/chamberFeed.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:72cfa51bfcbf8010edde4314816d3f25ca9b74c0eee9baf32fee3a936b3d84de",
+            "label": "bubbleLines.ts",
+            "location": "src/renderer/src/cults/chamber/bubbleLines.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-667",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/cultPipeline.test.ts",
+          "src/main/cults/cultPipeline.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/renderer/src/cults/CultPage.chamber.test.tsx",
+          "src/renderer/src/cults/CultPage.test.tsx",
+          "src/renderer/src/cults/CultPage.tsx",
+          "src/renderer/src/cults/chamber/CultChamber.tsx",
+          "src/renderer/src/cults/chamber/bubbleLines.test.ts",
+          "src/renderer/src/cults/chamber/bubbleLines.ts",
+          "src/renderer/src/cults/chamber/chamber.css",
+          "src/renderer/src/cults/chamber/chamberFeed.test.ts",
+          "src/renderer/src/cults/chamber/chamberFeed.ts",
+          "src/renderer/src/cults/chamber/chamberState.ts",
+          "src/renderer/src/cults/useCultPage.ts"
+        ],
+        "commits": [
+          "9acf533065df0cc643cc423d255e157d0d575d63",
+          "d9a9c177050ceef91a29cf36bb60eb10e3c279f0",
+          "eda5582c93947ddf20ebc3fc0f5ee707b772ae10"
+        ],
+        "summary": "Live chamber on the Cult page. chamberFeed.ts (pure) turns run snapshots and pipeline entries into chamber events exactly once: it opens on the run as it is now (acolytes already present, no beam, no history), diffs snapshots by facts (join/leave, working, tool-call bubble, magosBusy, petitionPending, runState, lastMinute for timed runs only), handles each pipeline seq once and ignores entries sent before mount; Magos->acolyte = bubble + orderSent{to}, order_all = one orderSent{to:'all'}, acolyte->Magos = reportSent, acolyte->acolyte = peerMail; seeded idle quips after 20 s idle, at most once per 30 s per acolyte. bubbleLines.ts (pure) phrases tool calls by kind (Sanctifying / Consulting the archive / Invoking the rite of / Scrying the noosphere for), falls back to 'Using {tool}', takes a mail's first non-empty line, caps at 60 chars, has 14 quips, and keeps everything plain text. CultPage RoomScene reads useCultPipeline and feeds useChamberLog; members get memberHue (same as roster and pipeline); a sprite click opens the roster's inspector; the Shrine stays compact in the viewscreen with Enlarge; no active run shows the dark empty chamber (scenery under a lights-off shade, no actors, no animation). DM-634 race fixed in main: cult_order_all now sends the order's messages and records its order_all event inside one CultPipeline.exclusive step, so no pipeline sync can serve the messages alone."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T16:01:28.309Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4fdbc2d94412a539e6600ca37d59851ee6298cead574171e6f7c6788590671a6",
       "ticketId": "tk_01m7h7b8nb7azg12kxa84kh609",
-      "updatedAt": "2026-11-27T14:16:02.417Z",
+      "updatedAt": "2026-11-27T16:01:28.309Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
