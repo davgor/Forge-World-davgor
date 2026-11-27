@@ -18992,7 +18992,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:127305273a844f91ff02ebb7420c574291a56459e41980672b0e0e1780fba12f",
       "ticketId": "tk_01m8dcdtn2d681aybznyvtsywh",
-      "updatedAt": "2026-11-27T11:30:20.691Z",
+      "updatedAt": "2026-11-27T11:41:18.404Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19007,21 +19007,150 @@
       "createdAt": "2026-11-27T11:26:48.853Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "4 files, 319 tests passed (includes fakeAgentCli byte-for-byte replay of the 4 new goldens and the catalog/LF assertions)",
+            "name": "npx vitest run src/main/agentChat/claudeProtocol.test.ts src/main/agentChat/ompProtocol.test.ts src/main/agentChat/fakeAgentCli.test.ts src/integration-ui/ompProtocolRenderer.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on 0db2927d",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 0db2927d",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "node -e parse of every new .jsonl line (CR/timestamp/T1 checks included):\nclaude/image_in.in.jsonl 1 lines parsed ids: session_T1,uuid_T1_image_in all ids contain T1\nclaude/image_in.out.jsonl 8 lines parsed ids: session_T1,uuid_T1_1..8,msg_T1_image_in all ids contain T1 echo:true\nclaude/image_result.in.jsonl 1 lines parsed ids: session_T1,uuid_T1_image_result all ids contain T1\nclaude/image_result.out.jsonl 7 lines parsed ids: session_T1,uuid_T1_1..7,msg_T1_image_tool,toolu_T1_read_image,msg_T1_image_answer all ids contain T1\nomp/image_in.in.jsonl 1 lines parsed ids: req_T1_image_in all ids contain T1\nomp/image_in.out.jsonl 11 lines parsed ids: req_T1_image_in all ids contain T1 echo:true\nomp/image_result.in.jsonl 1 lines parsed ids: req_T1_image_result all ids contain T1\nomp/image_result.out.jsonl 22 lines parsed ids: req_T1_image_result,call_T1_read_image all ids contain T1",
+            "name": "node -e parse of new jsonl lines",
+            "status": "passed"
+          },
+          {
+            "detail": "{\"mime\":\"image/png\",\"width\":64,\"height\":64}",
+            "name": "npx tsx -e inspectImageBytes(swatch.png)",
+            "status": "passed"
+          },
+          {
+            "detail": "no non-test source files changed (docs, fixtures and two test files only)",
+            "name": "npx vitest related --run <changed source files>",
+            "status": "skipped"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-chat-images.md sections 1-5 answer Q1-5; each field row marked O (with file:line or inline type excerpt, e.g. sdk.d.ts:7035-7041, messages.d.ts:3671-3676/308-312/4589-4596, rpc-types.ts:53-55, LIVE probes) or I. Sources table records @anthropic-ai/claude-agent-sdk 0.3.331 and @anthropic-ai/sdk 1.14.0 with sha512 integrity, shasum and tarball sha256. Report ends with the \"Image contract\" table (encoder shape, decoder path, size rule, which DM limit wins, per CLI)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "image_in/image_result .in/.out pairs for claude and omp under src/main/agentChat/__fixtures__/; every id contains T1; both image_in.out replies are exactly \"received image image/png 132 6f7ffeeb8892\"; node -e parse output in checks; inspectImageBytes(swatch.png) => {\"mime\":\"image/png\",\"width\":64,\"height\":64}."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Report §3 \"Whether S1's encoder chunks outbound frames\": git grep rpc_chunk in ompProtocol.ts is empty, but encodeOmpCommand -> ompWriteFrame (ompFraming.ts:95-107) chunks frames > maxFrameBytes on v2, and OMP 18.20.2 refuses them. §6 records both optional probes: OMP image turn ran (answer \"Red\"), plus inbound-chunk and 2/60 MiB line probes and a read-tool image result probe; Claude probe not run with exact error \"Error: spawnSync claude ENOENT\" / where.exe \"INFO: Could not find files for the given pattern(s).\"."
+          }
+        ],
+        "notes": "Limits/risks: Claude fields are O from types or I; no live Claude turn (not installed). The orchestrator-extracted help-only claude.exe in temp was deliberately not used. OMP probes used the person's existing OMP sign-in from fresh temp folders with --no-session (two small model turns, ~0.02 USD each per reported usage); no credentials entered, no personal images.\nTicket adjustment (report to orchestrator): ticket said \"Tests: none\", but the exact fixture-catalog assertions in claudeProtocol.test.ts:98 and ompProtocol.test.ts:120 fail on any new pair, so I listed image_in/image_result there (beside worker_approval/worker_claim).\nDecision/objection for DM-854: the ticket offered \"chunk or refuse image_too_large above maxFrameBytes\"; both are wrong for OMP 18.20.2 (chunks refused live; refusing >1 MiB blocks ordinary screenshots). Contract: send unchunked; image_too_large only above maxReassembledFrameBytes. DM-854's OMP size test must be phrased accordingly (report \"Consequences for later tickets\").\n\nDiscoveries:\n- title: Decide whether agent tool-result image blobs may be WebP\n  reason: Live OMP 18.20.2 read of a PNG returns {type:'image', mimeType:'image/webp'} (re-encoded, 200x200), and Claude Read may re-encode. DM-854 lifts only PNG/JPEG, so real OMP image results will show \"1 image (image/webp, not shown)\", putting sprint criterion x3 (inline thumbnails for agent image results) at risk.\n  ticket: DM-850\n- title: Remove host-to-CLI rpc_chunk from ompWriteFrame and the chunked golden's host half\n  reason: OMP 18.20.2 answers inbound rpc_chunk with \"Unknown command: rpc_chunk\" (live probe; rpc-input.ts has no reassembly), yet ompFraming.ts:95-107 chunks any host frame > maxFrameBytes on v2 and omp/chunked.in.jsonl pins that. Unreachable for 20,000-char text, reachable for image prompts.\n  ticket: DM-850\n- title: Correct agent-chat-protocols.md \"rpc_chunk in both directions\" and follow_up images\n  reason: The DM-769 report says chunking applies both directions and lists follow_up without images; OMP v18.20.2 source (rpc-types.ts:55, docs/rpc.md:104-109) and the live probe show follow_up takes images and chunking is CLI->host only.\n  ticket: DM-850"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec430nqpwds1cpm7g0z87c",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Image wire contract report",
+            "location": "docs/reports/agent-chat-images.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:6f7ffeeb88929a8a2e34ea973c871f069be70cbaf1459fff345db59453934435",
+            "label": "Fixture image swatch.png (132 B, sha256 6f7ffeeb88929a8a2e34ea973c871f069be70cbaf1459fff345db59453934435)",
+            "location": "src/main/agentChat/__fixtures__/images/swatch.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "claude image_in golden pair",
+            "location": "src/main/agentChat/__fixtures__/claude/image_in.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "claude image_result golden pair",
+            "location": "src/main/agentChat/__fixtures__/claude/image_result.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "omp image_in golden pair",
+            "location": "src/main/agentChat/__fixtures__/omp/image_in.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "omp image_result golden pair",
+            "location": "src/main/agentChat/__fixtures__/omp/image_result.in.jsonl",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-850",
+        "changedFiles": [
+          "docs/reports/agent-chat-images.md",
+          "src/main/agentChat/__fixtures__/images/swatch.png",
+          "src/main/agentChat/__fixtures__/claude/image_in.in.jsonl",
+          "src/main/agentChat/__fixtures__/claude/image_in.out.jsonl",
+          "src/main/agentChat/__fixtures__/claude/image_result.in.jsonl",
+          "src/main/agentChat/__fixtures__/claude/image_result.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/image_in.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/image_in.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/image_result.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/image_result.out.jsonl",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.test.ts"
+        ],
+        "commits": [
+          "0db2927dfa9756e3e51daf31fc8e72438015888f"
+        ],
+        "summary": "Wrote docs/reports/agent-chat-images.md (Q1-5 answered with every field marked O/I, package versions + integrity, live probes, fixtures, ending with the Image contract table) and committed swatch.png (64x64 red PNG, 132 bytes, sha256 6f7ffeeb8892...) plus image_in/image_result golden pairs for claude and omp. Key findings: OMP 18.20.2 REFUSES host->CLI rpc_chunk (\"Unknown command: rpc_chunk\", live) but accepts unchunked lines up to at least 60 MiB, so the contract sends image prompts unchunked and throws image_too_large only above maxReassembledFrameBytes (64 MiB). S1 encoder (encodeOmpCommand -> ompWriteFrame in ompFraming.ts) DOES chunk outbound frames > maxFrameBytes on v2, which OMP refuses. Live OMP image turn answered \"Red\"; OMP read tool returns images as image/webp (not PNG), which DM-854's PNG/JPEG-only blob rule leaves \"not shown\". Claude probe not possible (claude not installed: spawnSync claude ENOENT). Ticket adjustment: added image_in/image_result to the two fixture catalog assertions (claudeProtocol.test.ts:98, ompProtocol.test.ts:120) so the existing exact-catalog tests stay green; DM-854 adds translation expectations."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T11:42:37.085Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e2baad61e3399716ab36f93bf794f1c26b399e5008f377fa72edc1c7ace58fb7",
       "ticketId": "tk_01m7x2qsm3r58w9zs394qfxshx",
-      "updatedAt": "2026-11-27T11:30:21.815Z",
+      "updatedAt": "2026-11-27T11:42:37.085Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19050,7 +19179,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3b8cfc04da84750236dcebe2644185dd605c6a64dc1b4e21af0205973321e768",
       "ticketId": "tk_01m8dcdtn33t3sbga5dn7rd3sf",
-      "updatedAt": "2026-11-27T11:30:30.401Z",
+      "updatedAt": "2026-11-27T11:42:38.913Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19079,7 +19208,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7b108fe6b29fac6e7b3b33d8b5de83729e9f60720c26d7747d086d60a0b6491f",
       "ticketId": "tk_01m7x2qsm36jdzebeysf4mgna8",
-      "updatedAt": "2026-11-27T11:30:19.285Z",
+      "updatedAt": "2026-11-27T11:40:14.785Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19094,21 +19223,86 @@
       "createdAt": "2026-11-27T11:28:13.774Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 24 tests passed (after final commit)",
+            "name": "npx vitest run src/main/windowPolicy.test.ts src/main/index.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "2 files, 24 tests",
+            "name": "npx vitest related --run src/main/windowPolicy.ts src/main/index.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean (first run flagged startDesktop max-lines-per-function 52>50; fixed by extracting nameAppForNotifications)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (AppProfile made module-private after first run flagged it)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/windowPolicy.test.ts describe applyAppUserModelId: default home -> com.davgor.darkmechanicus (=package.json build.appId, also with case/trailing-slash variant); isolated C:\\tmp\\e2e-profile -> .isolated.<sha256 12hex>, stable; C:\\TMP\\E2E-PROFILE same id; different homes differ; darwin/linux/freebsd set nothing. src/main/index.test.ts: default startup sets installed id, DARKMECHANICUS_HOME=e2e-profile sets isolated id from resolved home, before first window. 24/24 pass."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots. Hash input is the lower-cased win32.resolve(home), so trailing separators and / vs \\ also normalise. Native toast display under the unregistered isolated id was not exercised (ticket accepts toasts may not show)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec6nyeptbmyj7ymrk17zex",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1036",
+        "changedFiles": [
+          "src/main/windowPolicy.ts",
+          "src/main/windowPolicy.test.ts",
+          "src/main/index.ts",
+          "src/main/index.test.ts"
+        ],
+        "commits": [
+          "40a249938849fc058cbeec422f6a04136aa06c86",
+          "dcbfdb1a7e434d5c3130aaef505584c0c1e92ea9"
+        ],
+        "summary": "applyAppUserModelId(platform, set, {home, defaultHome}) now sets com.davgor.darkmechanicus only when the resolved Dark Mechanicus home equals the default (~/.darkmechanicus), compared as lower-cased win32.resolve paths; any other home gets com.davgor.darkmechanicus.isolated.<first 12 hex of sha256(lower-cased resolved win32 path)>. Non-win32 sets nothing. index.ts gets the homes via resolveHomeDir(process.env, app.getPath(\"home\")) and resolveHomeDir({}, ...) in a new nameAppForNotifications() helper (extracted to keep startDesktop under max-lines-per-function). No Start-menu shortcuts created."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T11:42:57.625Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5aac72c46c24d82d697f5a93f88e0da296f31f4ab009a18ebf2789bffc1798fc",
       "ticketId": "tk_01m8dcdtn35w7aq3qhc5q4wb2c",
-      "updatedAt": "2026-11-27T11:33:12.447Z",
+      "updatedAt": "2026-11-27T11:42:57.625Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19137,7 +19331,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a1a70d096d776c99bebefbab2a76cb92460da5dcb21ab875ad4d86d38e314512",
       "ticketId": "tk_01m8dcdtn3npezcm5hbw1cnbbx",
-      "updatedAt": "2026-11-27T11:33:08.092Z",
+      "updatedAt": "2026-11-27T11:39:44.085Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19166,7 +19360,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:41eedc580bf3f2889211bf9628c87e416bd7c281327b59eaab7b15d4f1bac002",
       "ticketId": "tk_01m8dcyt9hxev281c1ampk1fcj",
-      "updatedAt": "2026-11-27T11:33:11.923Z",
+      "updatedAt": "2026-11-27T11:39:54.672Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19195,7 +19389,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T11:33:15.861Z",
+      "updatedAt": "2026-11-27T11:39:18.207Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
