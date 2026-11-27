@@ -12994,21 +12994,141 @@
       "createdAt": "2026-11-27T04:54:14.882Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 39090,
+            "height": 800,
+            "id": "im_01m8dpzx18e2s4nbhw1vyb1znh",
+            "label": "DM-1012 chat-rail-legacy 1280x800: legacy thread Servitor-2 + stamped Servitor-1, tree and transcript agree",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "177eab009cc633245f1d17fd9ac61897a2f0d7fa6c05df36fa62dec8614d29f9",
+            "width": 1280
+          },
+          {
+            "bytes": 38166,
+            "height": 768,
+            "id": "im_01m8dq155yqbxm1jc3e25a7dmt",
+            "label": "DM-1012 chat-rail-legacy 1024x768: legacy thread Servitor-2 + stamped Servitor-1, tree and transcript agree",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "68029081be610afeff1d6851a6a771b8aac0fdf8dce39d0a91e2191ed8e02ca0",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "One invocation at 6538447b over 14 files (callsign, chatAgentNodes, AgentTree, threadModel, ThreadBlock, capture-agent-chat.test.mjs, ChatTranscript, AgentChat, epicAgentsView, EpicAgentPanel, OrchestratorFeed.thread, ActivityTab.thread, ChatPane, agentChatSessions): 346 passed, 3 failed. The 3 failures were genuine expectation changes (ChatTranscript x2, AgentChat x1 expected a legacy thread's raw label); tests updated in fe7c7cd6 and those 2 files then passed 29/29. No reruns-for-green; no flakes observed.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "All four tsc projects clean at fe7c7cd6 (an earlier run caught a test typing error, fixed).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean at fe7c7cd6 (earlier max-lines-per-function hit fixed by moving the new main test into its own describe).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports after baselining subagentCallsign (renderer-only shared export) in .tsprune-ignore.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured all 18 states at 1280x800 and 1024x768 with all observation checks passing, including new chat-rail-legacy.",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "jsdom test src/renderer/src/agentTree/AgentTree.test.tsx 'assigns unique Servitor-N callsigns' renders the agent tree from a transcript fixture with one legacy and one stamped thread: callsigns are exactly Servitor-1 and Servitor-2, no duplicates (ticket test case). Also chatAgentNodes.test.ts (mixed legacy/stamped/forged -> Servitor-2,1,3,4), callsign.test.ts servitorOrdinals uniqueness, and screenshot im_01m8dpzx18e2s4nbhw1vyb1znh / im_01m8dq155yqbxm1jc3e25a7dmt (chat-rail-legacy: tree Servitor-2 + Servitor-1)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "AgentTree.test.tsx 'names a live legacy thread alike in the tree and its transcript block, from first render through main's stamp': tree and ThreadBlock both show Servitor-2 on first render and after the restamp. agentChatSessions.test.ts 'stamps a live legacy thread with the Servitor ordinal the renderer already shows' proves main stamps the live legacy thread with ordinal 4 (renderer's name) among stamped 1,2 and another legacy thread. chatAgentNodes.test.ts and callsign.test.ts show a new stamped Servitor never renumbers a legacy one. Screenshots show transcript block and tree agreeing."
+          }
+        ],
+        "notes": "Tested revision fe7c7cd620ac64a32330daad4ef711402140b86c on work2/dm-1012 (pushed to origin), based on sprint/agent-gui-s2 994bec6f. Screenshot surface: preview/epic-agent ?state=chat-rail-legacy in the repo's Electron via scripts/capture-agent-chat.mjs; scenario: one running legacy thread (no callsign) and one running stamped Servitor-1; findings: tree rows Magos > Servitor-2 (selected), Servitor-1; transcript blocks Servitor-2 and Servitor-1; no duplicate, no raw label. Limits: a legacy thread whose label parses as a keyed callsign (e.g. 'Acolyte:DM-2 ...') is still restamped by main as that unverified Acolyte when its next live event arrives (resolveCallsign unchanged), so its name can change from Servitor-N then; out of scope here. Usage metrics not self-reported (orchestrator reads host session files).\n\nDiscoveries:\n- title: Restamp of a legacy thread with a keyed label can still rename it after first render\n  reason: src/main/agentChat/agentChatSessions.ts threadCallsign -> resolveCallsign parses a legacy thread's model label, so a pre-callsign thread labelled 'Acolyte:DM-2 ...' shows Servitor-N in the renderer (labels are never trusted for legacy threads) but becomes Acolyte:DM-2 (unverified) once main stamps its next live event. Rare (needs a live pre-callsign thread) but contradicts 'stable from first render' for that case.\n  ticket: DM-1012\n- title: Preview agent-tool state stamps a fixture thread the scenario stores unstamped\n  reason: preview/epic-agent/agent.tsx (around line 127) adds an Acolyte:DM-785 callsign to the 'tool' scenario's thread, while agentChatScenario.ts stores it without one; AgentChat.test now sees it as Servitor-1. Stamping the scenario itself would remove the preview override and make the fixture modern.\n  ticket: DM-1012"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dnn932pkhhbbvq5jh1c7ay",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "chat-rail-legacy screenshot 1280x800",
+            "location": "im_01m8dpzx18e2s4nbhw1vyb1znh",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "chat-rail-legacy screenshot 1024x768",
+            "location": "im_01m8dq155yqbxm1jc3e25a7dmt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1012",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/architecture.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/renderer/src/agentChat/__mocks__/agentChatScenario.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.test.tsx",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.test.ts",
+          "src/renderer/src/agents/ChatTranscript.test.tsx",
+          "src/renderer/src/agents/ThreadBlock.tsx",
+          "src/renderer/src/agents/ThreadBlock.test.tsx",
+          "src/renderer/src/agents/threadModel.ts",
+          "src/renderer/src/agents/threadModel.test.ts",
+          "src/shared/agents/callsign.ts",
+          "src/shared/agents/callsign.test.ts"
+        ],
+        "commits": [
+          "6538447b749ab0fede1df925dd3e5f0d7c8ed243",
+          "fe7c7cd620ac64a32330daad4ef711402140b86c"
+        ],
+        "summary": "Root cause: the renderer numbered unstamped (legacy) threads Servitor-1.. on its own while main numbered stamped Servitors from 1 counting only stamped threads, so a chat mixing both showed Servitor-1 twice; main then restamped a live legacy thread with its own next ordinal, so its tree name changed after first render while the transcript ThreadBlock showed the raw label (DM-812/DM-797). Fix: shared servitorOrdinals() in src/shared/agents/callsign.ts gives every thread its ordinal from the records (stamped Servitors keep theirs; legacy or root-forged threads take, in item order, the lowest ordinal nothing else holds; new stamps are always above every held ordinal so a legacy ordinal never shifts). nextServitorOrdinal now takes that map. Main (agentChatSessions.storedCallsigns) seeds ordinals and next from it, so a live legacy thread is stamped with the ordinal the renderer already shows. chatAgentNodes (agent tree) and transcriptTree (ThreadBlock) name legacy threads the same way, so both surfaces agree from first render. Added preview state chat-rail-legacy + capture checks; docs/architecture.md callsign row updated; .tsprune-ignore baselines subagentCallsign (shared export used only by the renderer, the repo's established pattern). Behaviour change reviewers should know: transcript blocks of legacy threads now read Servitor-N instead of their model-written label (ChatTranscript/AgentChat tests updated accordingly); a lost thread (no thread item) keeps its label/request callsign as before."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:25:53.573Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:21:54.072Z",
+      "updatedAt": "2026-11-27T05:25:53.573Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
