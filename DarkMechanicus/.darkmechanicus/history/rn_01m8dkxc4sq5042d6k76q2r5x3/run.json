@@ -22473,8 +22473,35 @@
     },
     {
       "createdAt": "2026-11-27T13:03:40.915Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T14:14:26.843Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions 'chat images' tests (claude+omp): staged swatch sent with [tool] look reaches the fake CLI (echo 'received image image/png <len> <sha12>'); stored and pushed user_message carry only the ref; base64 only in the single input frame, never in transcript files or pushes; queued sends keep images (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Unknown or other-chat id -> invalid_input before start (no process spawned) and on a running chat (stdin unchanged, nothing stored/pushed); WebP refused for person sends; image_too_large before any write."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "[image] turn stores exactly one tool_call with one ref and exactly <id>.png under chat-images/<folderStoreId>/<chatId>/; refused tool image -> 'image not shown (invalid)'; IPC tests: untrusted sender unauthorized, unknown key/data URL invalid_input, untracked folder unauthorized, missing chat not_found; stageImage/send imageIds registered through registerAgentChatIpc and removed from NOT_YET_HANDLED (decision 4)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "c99a8d9e8336e0a123faa852196972b2a4bf71f9",
+          "verification": "On sprint/agent-gui-s3 at c99a8d9e: agentChatSessions -t \"chat images\" 12/12 (claude+omp incl. restart-delete test); chatImages, agentChatIpc, agentChatWiring, fakeAgentCli 193/193 (serial); typecheck exit 0; lint exit 0; deadcode No new dead exports found."
+        },
+        "notes": "Tested 81e83309/e6087f4b/d6acde0b + restart fix d4137ab4 (merge 4c149c67); integrated as c99a8d9e. Inquisitor security review ACCEPT. Orchestrator-requested fix: newEntry seeds imageWork from the previous entry so deleteChat after a restart waits for in-flight tool images (regression test fails without it). Recorded failed check: worker post-merge src/main/agentChat run had agentChatSessions.test.ts:975 omp interrupt-deadline test time out (14.4 s vs 10 s under load; 4.8 s alone); Inquisitor found the diff does not touch that path; pre-existing slow real-supervisor launch tracked for the acceptance node. P3: entry.toolCalls keeps every tool_call for process lifetime.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -22532,17 +22559,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.test.ts \"<kind> chat images > sends a staged image by id\" (claude and omp). Stages swatch.png and sends [tool] look with its id. The assistant_text contains the fake echo \"received image image/png <len> <sha12>\". The stored and pushed user_message hold images:[ref]. The transcript files under agents/chats and the pushes do not contain the base64. Passed at 81e83309 and e6087f4b."
+            "note": "agentChatSessions 'chat images' tests (claude+omp): staged swatch sent with [tool] look reaches the fake CLI (echo 'received image image/png <len> <sha12>'); stored and pushed user_message carry only the ref; base64 only in the single input frame, never in transcript files or pushes; queued sends keep images (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChatSessions.test.ts \"refuses an unknown id or one staged for another chat\": invalid_input before start with no child spawned. After start, r.writes (stdin) is unchanged, with no user/prompt frames, an empty transcript and no item pushes. Both CLIs passed."
+            "note": "Unknown or other-chat id -> invalid_input before start (no process spawned) and on a running chat (stdin unchanged, nothing stored/pushed); WebP refused for person sends; image_too_large before any write."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agentChatSessions.test.ts \"keeps an [image] tool result\": exactly one tool_call with one image ref. readdirSync of chat-images/<folderStoreId>/<chatId> equals [<id>.png], and chatImages.read returns the bytes. \"drops a tool image the store refuses\" checks the note. agentChatIpc.test.ts \"agent chat images over IPC\": guarded registration; untrusted sender -> unauthorized (refused list), unknown key and data: URL -> invalid_input, untracked folder -> unauthorized, not_found mapped. stageImage is also in the generic guard/unknown-key/malformed loops."
+            "note": "[image] turn stores exactly one tool_call with one ref and exactly <id>.png under chat-images/<folderStoreId>/<chatId>/; refused tool image -> 'image not shown (invalid)'; IPC tests: untrusted sender unauthorized, unknown key/data URL invalid_input, untracked folder unauthorized, missing chat not_found; stageImage/send imageIds registered through registerAgentChatIpc and removed from NOT_YET_HANDLED (decision 4)."
           }
         ],
         "notes": "Preload unchanged. stageImage lives on AgentChatSessions (sessions own chatImages and the store), so the IPC handler needs no new deps. AgentChatSessionsDeps.chatImages is required. No visible UI change, so no screenshots. Usage metrics left to the orchestrator host-session read.\n\nDiscoveries:\n- title: Make the interrupt-deadline session test robust to suite load\n  reason: src/main/agentChat/agentChatSessions.test.ts:975 (omp variant) timed out at 10 s (14.4 s) in a full src/main/agentChat run on the loaded host. Run alone it takes about 5-6 s because it waits on a real fake-CLI child, so it has little headroom under parallel load.\n  ticket: DM-856"
@@ -22598,12 +22625,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T13:53:06.848Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5491e8db93beaf5e939b1187333958d363933970cbef9c5915adb276a9a34bce",
       "ticketId": "tk_01m7x2qsm3t6qxh7wsrftbmm40",
-      "updatedAt": "2026-11-27T13:53:06.848Z",
+      "updatedAt": "2026-11-27T14:14:26.843Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -23213,7 +23240,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8b03caf8f9b8847017fb0bc14f9a06100346d88820b5beca6b3f6bf36330486f",
       "ticketId": "tk_01m8dkt14a3capavp133rvvn2f",
-      "updatedAt": "2026-11-27T14:07:40.967Z",
+      "updatedAt": "2026-11-27T14:11:01.793Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -23242,7 +23269,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:86ea5f09c215f7b35594f80ce07f81cd0a07d5fd7eda85fc0968cd3985749bd1",
       "ticketId": "tk_01m8dkt14azr394m037xn1a7j4",
-      "updatedAt": "2026-11-27T14:05:47.299Z",
+      "updatedAt": "2026-11-27T14:12:25.030Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
