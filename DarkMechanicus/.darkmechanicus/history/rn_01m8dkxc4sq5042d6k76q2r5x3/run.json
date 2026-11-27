@@ -19328,8 +19328,36 @@
     },
     {
       "createdAt": "2026-11-27T11:27:28.121Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:23:05.669Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Touched protocol/schema tests, fakeAgentCli and agentChatSessions pass (Inquisitor 475/475); question_multi goldens replayed for both CLIs, LF-only."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Claude multi answer 'A, C' in option order, OMP selectedOptions ['A','C'] / array form values; unknown or repeated ids throw invalid_input with pending unchanged and nothing written; progress {1,2} then {2,2}."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/reports/agent-chat-protocols.md records the verified Claude encoding from claude.exe 2.1.332 (TFn join ', ' with JSON-string quoting); Inquisitor confirmed the same encoder/parser pair in the host's claude.exe 2.1.331."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "b54bfaf2c372fbacede55b697d74623acfd34a7d",
+          "verification": "On sprint/agent-gui-s3 at b54bfaf2: agentChat, claudeProtocol, ompProtocol, ompPrompts, fakeAgentCli tests -> 335/335 (serial; one file path did not match and was not run - agentChatSessions passed 475-test Inquisitor run); typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested c7b09ec5; integrated as b54bfaf2. Inquisitor ACCEPT. Recorded failed check: worker's vitest related had 3 forgeResolver timeouts (15 s) under load; 16/16 alone at 8-10 s each. Renderer still sends single optionId (DM-1034 renders multi-select).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -19387,17 +19415,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "All five listed files pass (plus ompPrompts.test.ts); question_multi goldens are translated and exactly encoded in claudeProtocol.test.ts and ompProtocol.test.ts, and replayed byte-for-byte for both CLIs in fakeAgentCli.test.ts."
+            "note": "Touched protocol/schema tests, fakeAgentCli and agentChatSessions pass (Inquisitor 475/475); question_multi goldens replayed for both CLIs, LF-only."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "claudeProtocol.test.ts: A-D answered option_2+option_0 gives \"A, C\" (unit and golden); unknown/duplicate/text-less ids leave the prompt pending with no lines or events; progress 1/2 -> 2/2 and 1/3..3/3. ompProtocol.test.ts: A-D answered option_2+option_0 gives selectedOptions [\"A\",\"C\"]; unknown/repeated ids keep \"ask\" pending; progress 1/2 -> 2/2; golden [\"SQLite\",\"Postgres\"]. agentChatSessions.test.ts: unknown/duplicate optionIds reject invalid_input, pending unchanged, nothing written; then progress 1/2 -> 2/2 and the golden line is written."
+            "note": "Claude multi answer 'A, C' in option order, OMP selectedOptions ['A','C'] / array form values; unknown or repeated ids throw invalid_input with pending unchanged and nothing written; progress {1,2} then {2,2}."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Observed on the Windows host: npm pack @anthropic-ai/claude-code-win32-x64@2.1.332 (tgz sha256 69362d15b1d9817a1b346b65be57e901ce581a1119a2cf1cf9ca448b62ed1f66), claude.exe sha256 e6652f9170a07df45f1db3e0520f1df0f7b385181ff74f70f49398a67b5fd320. Offset 350925034: function TFn(e){return e.map((t)=>t.includes(\", \")||t.includes('\"')?_(t):t).join(\", \")}; offset 370664584 (AskUserQuestion dialog): if(Vl)la=TFn(Ra.map(Ci)); offset 350926772 (SDK answers check): a multiSelect array answer goes through TFn. JSON-string quoting is inferred from the paired parser V, which JSON.parses quoted entries. No Claude CLI is installed on the host; the binary was fetched from the npm registry and read, not executed. Recorded in docs/reports/agent-chat-protocols.md and the claudeProtocol.ts comment."
+            "note": "docs/reports/agent-chat-protocols.md records the verified Claude encoding from claude.exe 2.1.332 (TFn join ', ' with JSON-string quoting); Inquisitor confirmed the same encoder/parser pair in the host's claude.exe 2.1.331."
           }
         ],
         "notes": "No visible UI change: the renderer (PendingPromptCard/useAgentChat) still sends a single optionId, which a multi prompt accepts as one selection; it does not yet render multi/progress/descriptions or send optionIds.\nThe ticket names the fake scenario \"multiselect\" while the expected goldens are question_multi: both [multiselect] and [question_multi] select it.\nGoldens follow the ticket testCases: the Claude golden uses options A-D (answer \"A, C\"), the OMP golden SQLite/Postgres/MySQL/DuckDB (selectedOptions [\"SQLite\",\"Postgres\"]); unit tests cover A-D -> [\"A\",\"C\"] for OMP.\nUsage metrics not reported by me (left to the orchestrator's host-session read).\n\nDiscoveries:\n- title: Render multi-select questions and progress in the GUI prompt card\n  reason: src/renderer/src/agentChat/PendingPromptCard.tsx and useAgentChat.ts answer with one optionId and ignore the new multi, progress and option description fields, so a person still cannot pick several options in the GUI until the renderer sends optionIds (skip if a later ticket of this epic already owns it).\n  ticket: DM-1033\n- title: Make forgeResolver git tests fit their 15 s timeout under parallel load\n  reason: In vitest related (114 files in parallel) three src/main/desktop/forgeResolver.test.ts tests timed out at 15 s; run alone on the same commit they pass but take 8-10 s each (README.md resolver 8.0 s, scheduled resolver 10.0 s), leaving little margin on a loaded Windows host.\n  ticket: DM-1033"
@@ -19464,12 +19492,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:08:43.449Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3b8cfc04da84750236dcebe2644185dd605c6a64dc1b4e21af0205973321e768",
       "ticketId": "tk_01m8dcdtn33t3sbga5dn7rd3sf",
-      "updatedAt": "2026-11-27T12:08:43.449Z",
+      "updatedAt": "2026-11-27T12:23:05.669Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20199,21 +20227,102 @@
       "createdAt": "2026-11-27T12:03:46.989Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "122/122 passed at bcbeae05 (incl. 6 new image tests: claude+omp swatch echo/image_in golden, [image] turn1 golden + turn2 T2 renumbering, two images in order with and without keyword)",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (all 5 tsconfigs)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after splitting withImageEcho/echoImages to satisfy complexity<=10",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No test files found (the .mjs is spawned, not imported); fake-CLI consumers run explicitly instead (next check)",
+            "name": "npx vitest related --run src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "295 passed, 1 skipped, 1 FAILED: restartResume.wiring.test.ts > restart resume over the omp GUI session manager > switches a legacy terminal Magos to the GUI and resumes ... 'Test timed out in 15000ms' in the 8-file parallel run under host load. Diagnosis: alone it takes 7.9 s with this change and 9.1 s with the base fakeAgentCli.mjs (claude variant 7.5 s vs 10.4 s), so it is near its 15 s limit independent of this change; not chased per orchestrator note.",
+            "name": "npx vitest run <fake-CLI consumers: agentChatSessions, agentChatWiring, agentProcess, fakeAgentShim, restartResume.wiring, windowsAgentJob, arbiterRunner, scripts/e2e-agent-chat.test.mjs>",
+            "status": "failed"
+          },
+          {
+            "detail": "no TS exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build / Fireguard",
+            "status": "skipped"
+          },
+          {
+            "detail": "no visible UI change (test fixture only)",
+            "name": "visual capture",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "fakeAgentCli.test.ts: '<protocol> echoes received image for swatch.png ...' asserts 'received image image/png 132 6f7ffeeb8892' (computed from swatch.png) as reply text in claude and omp; '<protocol> a turn with two images echoes two lines in order ...' asserts png-then-jpeg lines (image_in) and jpeg-then-png lines followed by 'Red' ([image] keyword) in both modes. 122/122 pass at bcbeae05."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "fakeAgentCli.test.ts: '<protocol> [image] replays image_result: turn 1 equals the golden and turn 2 renumbers T1 to T2' (stdout === image_result.out.jsonl, then === golden.replaceAll('T1','T2')); image_in golden input turn 1 stdout === image_in.out.jsonl; generic loop still replays [image_in]/[image_result] byte-for-byte. Both protocols, passing at bcbeae05."
+          }
+        ],
+        "notes": "Design choices: (1) an image turn without a scenario keyword replays image_in (needed so the image_in golden input reproduces its golden, whose reply is the echo alone); with a keyword the echo is prepended to that scenario's first assistant text. Scenarios with no assistant text block (e.g. approval-only goldens) carry no echo. (2) OMP replay now substitutes the golden's own prompt response id (not only req_T<N>_prompt) with the sent id, so app-sent ids correlate for image goldens; non-image goldens are unaffected. (3) OMP image_in user echo mirrors the sent images (PNG), not OMP's real WebP re-encoding (documented in DM-850 report).\nDiscoveries:\n- title: Make restartResume.wiring 'resumes its same session once' tests robust to host load\n  reason: In an 8-file vitest run on this host the omp variant timed out at 15000 ms; alone it takes 7.5-10.4 s with either the base or the changed fake CLI, i.e. it consumes over half its timeout and fails under parallel load. Find what makes it slow (process spawns/restarts) rather than raising the timeout.\n  ticket: DM-855"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ee7s5dpsqy2vtqswdjvbhr",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Fake agent CLI with image echo",
+            "location": "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Image echo tests",
+            "location": "src/main/agentChat/fakeAgentCli.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-855",
+        "changedFiles": [
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "docs/reports/agent-chat-protocols.md"
+        ],
+        "commits": [
+          "bcbeae0515832e17f01b67cc5443146458ede23e"
+        ],
+        "summary": "fakeAgentCli.mjs now echoes received images: a user turn carrying images (Claude `image` content blocks with base64 source, OMP `images`) starts the reply text (first assistant text block, first streamed text_delta, Claude result.result) with one `received image <mime> <decoded bytes> <sha12>` line per image, in order, before the chosen scenario's own text. Keyword selection is unchanged; `[image]` aliases `image_result` and renumbers T1->TN like every scenario. An image turn with no scenario keyword replays `image_in`, whose reply is the echo alone (so the image_in golden input reproduces image_in.out byte-for-byte) and whose OMP user echo mirrors the sent text+images. OMP replays now answer the prompt id they were sent in place of the golden's own response id (image goldens use req_T1_image_in/req_T1_image_result rather than req_T1_prompt; behaviour for all other goldens is unchanged); the generic byte-for-byte loop now sends each OMP golden's own prompt id. Frames the echo does not touch keep their golden bytes. Docs: agent-chat-protocols.md fake-CLI paragraph updated. Tested revision bcbeae05."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:24:38.184Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:66ed166cea172cb94697f6fec3b50476b01150512489ea3c3a71136fe57606f1",
       "ticketId": "tk_01m7x2qsm37e6r53h18hdckbd4",
-      "updatedAt": "2026-11-27T12:18:08.053Z",
+      "updatedAt": "2026-11-27T12:24:38.184Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -20242,7 +20351,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2107347c4052db56d3a378b03fdbc0c00de51d712f1f9840f2799f6d1d4613cf",
       "ticketId": "tk_01m8dcdtn2xkd7f5xbmptwqes9",
-      "updatedAt": "2026-11-27T12:19:30.912Z",
+      "updatedAt": "2026-11-27T12:22:46.924Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20271,7 +20380,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ced66177bf8f5e9596c3514e33f2a90ddad44c1390f5e34bf9f208b376a56a45",
       "ticketId": "tk_01m8dcdtn2drvnxy638e2kqcr1",
-      "updatedAt": "2026-11-27T12:19:29.124Z",
+      "updatedAt": "2026-11-27T12:22:50.513Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20410,7 +20519,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9c7789a633e02082107bbb5c63dafc0f958f96613756acf346bab679188dbbb1",
       "ticketId": "tk_01m7x2qsm3hz2evbwgft2w3620",
-      "updatedAt": "2026-11-27T12:17:54.708Z",
+      "updatedAt": "2026-11-27T12:22:40.081Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
