@@ -19330,21 +19330,146 @@
       "createdAt": "2026-11-27T11:27:28.121Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "4 files, 227 tests passed after the final edits",
+            "name": "npx vitest run src/shared/agents/agentChat.test.ts src/main/agentChat/claudeProtocol.test.ts src/main/agentChat/ompProtocol.test.ts src/main/agentChat/ompPrompts.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "116 tests passed, incl. byte-for-byte question_multi replay for both personas and the multiselect echo test",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "132 tests passed (486 s on the loaded host)",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "113/114 files passed; 3 tests in src/main/desktop/forgeResolver.test.ts timed out at 15 s in the parallel run. Alone on the same commit all 16 pass, those tests taking 8-10 s each. forgeResolver reaches agentChat only through a type-only import of AgentChatSessions start, which this ticket does not change. Reported failed per the flake policy; see Discoveries.",
+            "name": "npx vitest related --run <changed source files>",
+            "status": "failed"
+          },
+          {
+            "detail": "exit 0 on c7b09ec5",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (AgentChatAnswer baselined: main-only, flagged by tsconfig.web.json)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "All five listed files pass (plus ompPrompts.test.ts); question_multi goldens are translated and exactly encoded in claudeProtocol.test.ts and ompProtocol.test.ts, and replayed byte-for-byte for both CLIs in fakeAgentCli.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "claudeProtocol.test.ts: A-D answered option_2+option_0 gives \"A, C\" (unit and golden); unknown/duplicate/text-less ids leave the prompt pending with no lines or events; progress 1/2 -> 2/2 and 1/3..3/3. ompProtocol.test.ts: A-D answered option_2+option_0 gives selectedOptions [\"A\",\"C\"]; unknown/repeated ids keep \"ask\" pending; progress 1/2 -> 2/2; golden [\"SQLite\",\"Postgres\"]. agentChatSessions.test.ts: unknown/duplicate optionIds reject invalid_input, pending unchanged, nothing written; then progress 1/2 -> 2/2 and the golden line is written."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Observed on the Windows host: npm pack @anthropic-ai/claude-code-win32-x64@2.1.332 (tgz sha256 69362d15b1d9817a1b346b65be57e901ce581a1119a2cf1cf9ca448b62ed1f66), claude.exe sha256 e6652f9170a07df45f1db3e0520f1df0f7b385181ff74f70f49398a67b5fd320. Offset 350925034: function TFn(e){return e.map((t)=>t.includes(\", \")||t.includes('\"')?_(t):t).join(\", \")}; offset 370664584 (AskUserQuestion dialog): if(Vl)la=TFn(Ra.map(Ci)); offset 350926772 (SDK answers check): a multiSelect array answer goes through TFn. JSON-string quoting is inferred from the paired parser V, which JSON.parses quoted entries. No Claude CLI is installed on the host; the binary was fetched from the npm registry and read, not executed. Recorded in docs/reports/agent-chat-protocols.md and the claudeProtocol.ts comment."
+          }
+        ],
+        "notes": "No visible UI change: the renderer (PendingPromptCard/useAgentChat) still sends a single optionId, which a multi prompt accepts as one selection; it does not yet render multi/progress/descriptions or send optionIds.\nThe ticket names the fake scenario \"multiselect\" while the expected goldens are question_multi: both [multiselect] and [question_multi] select it.\nGoldens follow the ticket testCases: the Claude golden uses options A-D (answer \"A, C\"), the OMP golden SQLite/Postgres/MySQL/DuckDB (selectedOptions [\"SQLite\",\"Postgres\"]); unit tests cover A-D -> [\"A\",\"C\"] for OMP.\nUsage metrics not reported by me (left to the orchestrator's host-session read).\n\nDiscoveries:\n- title: Render multi-select questions and progress in the GUI prompt card\n  reason: src/renderer/src/agentChat/PendingPromptCard.tsx and useAgentChat.ts answer with one optionId and ignore the new multi, progress and option description fields, so a person still cannot pick several options in the GUI until the renderer sends optionIds (skip if a later ticket of this epic already owns it).\n  ticket: DM-1033\n- title: Make forgeResolver git tests fit their 15 s timeout under parallel load\n  reason: In vitest related (114 files in parallel) three src/main/desktop/forgeResolver.test.ts tests timed out at 15 s; run alone on the same commit they pass but take 8-10 s each (README.md resolver 8.0 s, scheduled resolver 10.0 s), leaving little margin on a loaded Windows host.\n  ticket: DM-1033"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec59br4hj2p0hhmbn7sv78",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Golden claude/question_multi.in.jsonl",
+            "location": "src/main/agentChat/__fixtures__/claude/question_multi.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Golden omp/question_multi.in.jsonl",
+            "location": "src/main/agentChat/__fixtures__/omp/question_multi.in.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Golden claude/question_multi.out.jsonl",
+            "location": "src/main/agentChat/__fixtures__/claude/question_multi.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Golden omp/question_multi.out.jsonl",
+            "location": "src/main/agentChat/__fixtures__/omp/question_multi.out.jsonl",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1033",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__fixtures__/claude/question_multi.in.jsonl",
+          "src/main/agentChat/__fixtures__/claude/question_multi.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/question_multi.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/question_multi.out.jsonl",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/main/agentChat/ompPrompts.test.ts",
+          "src/main/agentChat/ompPrompts.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "c7b09ec5b2c8f2223456dd7e2f806efadaf0bee0"
+        ],
+        "summary": "Multi-select questions now travel end to end.\nContract: agentChatAnswerSchema is a union of two strict objects, so exactly one of optionId / optionIds (1-50 nonempty ids) is accepted (a union instead of .refine gives the xor in the inferred type; same accept/reject behavior). Question prompts gain optional multi, option description and progress {index,total}; old persisted prompts still parse. New shared type AgentChatAnswer flows through AgentChatSessions.answer, the IPC handler, ClaudeCommand and OmpCommand (baselined in .tsprune-ignore like other main-only shared types, since tsconfig.web.json does not use it).\nClaude: questionPrompt sets multi from multiSelect === true, copies descriptions and fills progress from questionIndex/questions.length; a multi answer is the chosen labels in option order (free text last), encoded as Claude Code 2.1.332 does (TFn: joined with \", \", a label containing \", \" or a quote JSON-quoted); unknown/duplicate ids, empty free text, or optionIds on a single question or an approval are refused and the prompt stays pending.\nOMP: fieldPrompt sets multi, descriptions and progress from held.index/fields.length; optionIds map to selectedOptions (ask; customInput too when \"text\" is chosen) or an array value (form multi); the JSON-array free-text path (selections) is removed, so typed JSON is literal free text; single-select unchanged.\nFake CLI: [multiselect] (alias of the new question_multi goldens) asks a 4-option multi then a single question for both personas and echoes the answers it actually received as assistant text \"answers: {...}\". Goldens are LF (eol=lf attribute). docs/reports/agent-chat-protocols.md records the verified Claude encoding. No renderer change, so no visible UI change and no screenshots."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:08:43.449Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3b8cfc04da84750236dcebe2644185dd605c6a64dc1b4e21af0205973321e768",
       "ticketId": "tk_01m8dcdtn33t3sbga5dn7rd3sf",
-      "updatedAt": "2026-11-27T12:02:07.144Z",
+      "updatedAt": "2026-11-27T12:08:43.449Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19900,7 +20025,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T12:00:11.053Z",
+      "updatedAt": "2026-11-27T12:07:46.653Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -19924,12 +20049,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:66ed166cea172cb94697f6fec3b50476b01150512489ea3c3a71136fe57606f1",
       "ticketId": "tk_01m7x2qsm37e6r53h18hdckbd4",
-      "updatedAt": "2026-11-27T12:03:46.989Z",
+      "updatedAt": "2026-11-27T12:07:17.567Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19953,12 +20078,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:2107347c4052db56d3a378b03fdbc0c00de51d712f1f9840f2799f6d1d4613cf",
       "ticketId": "tk_01m8dcdtn2xkd7f5xbmptwqes9",
-      "updatedAt": "2026-11-27T12:03:47.572Z",
+      "updatedAt": "2026-11-27T12:07:26.377Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19982,17 +20107,46 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:ced66177bf8f5e9596c3514e33f2a90ddad44c1390f5e34bf9f208b376a56a45",
       "ticketId": "tk_01m8dcdtn2drvnxy638e2kqcr1",
-      "updatedAt": "2026-11-27T12:03:48.031Z",
+      "updatedAt": "2026-11-27T12:07:25.235Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1030",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T12:04:31.018Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ee945ax8gvrhptve4mwpc8",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c8a4d8e3ea9b83aa376d9014b8725f3f1255eb3eda4652a323065af26cd8ffe7",
+      "ticketId": "tk_01m8dcytbfrfv5501z6n67f1ee",
+      "updatedAt": "2026-11-27T12:04:31.018Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1048",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
