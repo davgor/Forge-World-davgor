@@ -21960,21 +21960,137 @@
       "createdAt": "2026-11-27T12:47:17.405Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "After merging the sprint tip (96cff53e): 12 files, 544 passed, 3 skipped (pre-existing POSIX-only runIf in agentProbeNode.test.ts): src/shared/agents/models.test.ts src/main/agentChat/ompModels.test.ts src/main/agentChat/ompProtocol.test.ts src/main/agentChat/agentChatIpc.test.ts src/shared/agents/agentChat.test.ts src/renderer/src/__mocks__/fakeAgentChat.test.ts src/preload/index.test.ts src/main/agentChat/fakeAgentCli.test.ts src/main/agentChat/agentChatSessions.test.ts src/main/agentChat/agentChatWiring.test.ts src/renderer/src/agents/AgentChoice.test.tsx src/main/desktop/agentProbeNode.test.ts",
+            "name": "npx vitest run <touched test files>",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on 96cff53e",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 96cff53e",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found; agentChatModelsSchema baselined in .tsprune-ignore (used by main, only in-module for the web project, like AgentChatAnswer before)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          },
+          {
+            "detail": "No visible UI change: catalog kind renders the same typed Model field and hint as before for OMP in New chat (NewChatFields.tsx); the picker dropdown is not in this ticket",
+            "name": "UI screenshots",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "npx vitest run src/shared/agents/models.test.ts src/main/agentChat/ompModels.test.ts passes (25 tests). models.test.ts: featured on the host fixture equals Fable 5.2, Haiku 5.5, Mythos 5.2, Opus 5.5, Sonnet 5.5, GPT-6 Astra, GPT-6 Luna, GPT-6.1 Sol, GPT-6.1 Terra with 20 under More (Claude 16, Codex 4); synthetic claude-opus-6 (6.0.0) replaces Opus 5.5 on both paths; dated ids (incl. a synthetic newest dated) never feature; sessionless input without identity gives the same grouping."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ompModels.test.ts: live fake-omp chat -> agentChat:models handler writes exactly one get_available_models on the session stdin, starts no process, returns the 29 normalized options; the same chat before start uses `omp models --json` through the real fake shim and returns identical options (live===sessionless); catalog runner gets argv [models,--json] (no shell, verbatimArguments false, launch has no shell field; runProcess spawns shell:false), timeout 15000 and timed_out -> timeout error; cache 10 min per executablePath+version, refresh reruns; unsafe ids dropped on both paths (also models.test.ts). ompProtocol.test.ts covers the reducer request/reply; agentChatIpc.test.ts covers strict zod and guardIpc."
+          }
+        ],
+        "notes": "Measurement: host session files are read by the orchestrator; no record_attempt_metrics sent. Design notes: (1) AgentChatSessions gained ompRequest(ref, 'get_available_models') returning null when the chat has no live initialized OMP process; replies route via a new CommandResultEvent internal translator event and never reach events/IPC/store. (2) ProcessRunner/runProcess take an optional maxOutputChars (the 64 KiB probe cap would cut large catalogs; host output is 10.5 KB for 29 models). (3) agentChat:models with chatId falls back to the chat agent sessionless catalog when the chat is not running. (4) Branch contains a merge of origin/sprint/agent-gui-s3 at e619b241 (DM-854/1028/1032/1034). Session-path 15 s timeout is implemented in agentChatSessions (OMP_REQUEST_TIMEOUT_MS) but not unit-tested with fake timers (the rig runs real child processes); the sessionless timeout is tested via the runner contract.\n\nDiscoveries:\n- title: Add the Skitarii model picker that consumes agentChat:models\n  reason: agentModels('omp') is now {kind:'catalog'} but NewChatFields.tsx/useAgentModelChoice.ts still render the typed Model field for it; featuredModels/providerLabel are exported for the dropdown but no renderer uses them yet (ModelGroup/FeaturedModels types left unexported to satisfy deadcode).\n  ticket: DM-1053"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8egqecx5nwe2tmn5ffprntg",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Catalog service",
+            "location": "src/main/agentChat/ompModels.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Redacted host catalog fixture (29 models)",
+            "location": "src/main/agentChat/__fixtures__/omp/models.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "featuredModels and ChatModelOption",
+            "location": "src/shared/agents/models.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1053",
+        "changedFiles": [
+          ".gitattributes",
+          ".tsprune-ignore",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__fixtures__/omp/models.json",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/main/agentChat/ompModels.test.ts",
+          "src/main/agentChat/ompModels.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/translatorEvents.ts",
+          "src/main/desktop/agentProbe.ts",
+          "src/main/desktop/agentProbeNode.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/renderer/src/agents/NewChatFields.tsx",
+          "src/renderer/src/agents/useAgentModelChoice.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/models.test.ts",
+          "src/shared/agents/models.ts"
+        ],
+        "commits": [
+          "a09a518acf79f6482bf598941589eec6f8f45864",
+          "96cff53e49dcbd051b7660173c15fd7905db4cc6"
+        ],
+        "summary": "Skitarii (OMP) model catalog served two ways with one normalization. shared/agents/models.ts: agentModels('omp') is {kind:'catalog'} (New chat keeps its typed model field for catalog, so no visible UI change; the dropdown is a later ticket); ChatModelOption {provider,id,name,line,revision,efforts,images,contextWindow} via chatModelOption/chatModelOptions (identity first, else name version token; revisions normalized 5.5.0->5.5; ids whose provider, id or provider/id fail isSafeModelId are dropped, never trimmed); pure featuredModels (highest revision per provider+line, dated -YYYYMMDD ids never featured, Anthropic first then alphabetical; rest grouped by provider) and providerLabel (Claude/Codex/name). New main/agentChat/ompModels.ts: sessionModels(ref) sends get_available_models over the live session RPC stdin through a new AgentChatSessions.ompRequest (reply surfaced by the reducer as a main-only command_result internal event, never a transcript item; 15 s timeout; rejected on exit/stop); catalogModels(agentId) runs `omp models --json` through windowsAgentProgram (npm shim followed to its script, node.exe, no cmd.exe), argv only via runProcess (shell:false), 15 s timeout, 4 MiB output cap (runProcess gained an optional cap), 10-minute cache keyed by executablePath+version with refresh; chatModels(ref) uses the live session else the chat agent catalog. IPC agentChat:models {folder|null, chatId|agentId, refresh?} strict zod union behind guardIpc, wired in bootstrap startAgentChats, preload and FakeAgentChat. Fake OMP answers get_available_models and `models --json` from src/main/agentChat/__fixtures__/omp/models.json, redacted from this host omp 18.20.2 reply (29 models; only provider,id,name,identity,thinking.efforts,input,contextWindow,maxTokens,reasoning; no costs/URLs/account ids); .gitattributes pins fixture JSON to LF. Merged current origin/sprint/agent-gui-s3 (DM-854 image blobs) into the branch; conflicts in ompProtocol/ompReducer/ompProtocol.test/.tsprune-ignore resolved keeping both sides."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T13:34:20.239Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d1d13eeacdf09e54efb27915b5cd210c1d89320d794543a6fd11dd156673f242",
       "ticketId": "tk_01m8dkt127e1brptd3ghcm12jq",
-      "updatedAt": "2026-11-27T13:31:20.563Z",
+      "updatedAt": "2026-11-27T13:34:20.239Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22350,7 +22466,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5491e8db93beaf5e939b1187333958d363933970cbef9c5915adb276a9a34bce",
       "ticketId": "tk_01m7x2qsm3t6qxh7wsrftbmm40",
-      "updatedAt": "2026-11-27T13:29:59.637Z",
+      "updatedAt": "2026-11-27T13:34:08.526Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22379,7 +22495,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8c947227ad02e1f6d94bef22926f6c18216c9730e8f2610aa951aed5420b7ceb",
       "ticketId": "tk_01m8dcdtn2qxhcs1xmfzp90jbb",
-      "updatedAt": "2026-11-27T13:32:54.301Z",
+      "updatedAt": "2026-11-27T13:34:03.378Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22408,12 +22524,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1f114b4ad5f121fb16406eb9b84a14d4df41aeaff48b90ae903aae5ebd13aa9d",
       "ticketId": "tk_01m8dcytbfh56d35k3n64vvrbe",
-      "updatedAt": "2026-11-27T13:29:26.222Z",
+      "updatedAt": "2026-11-27T13:33:30.623Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1049",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T13:33:53.557Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ekcs0nfjvp8wb1df06anmr",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:811a6e0eb2ec50f360cea8e6362a2ef480b7c40e5f96aed24cfb69b9e2ce9b4c",
+      "ticketId": "tk_01m7x2qsm3jp1ratj0jv43msdx",
+      "updatedAt": "2026-11-27T13:35:23.074Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-858",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
