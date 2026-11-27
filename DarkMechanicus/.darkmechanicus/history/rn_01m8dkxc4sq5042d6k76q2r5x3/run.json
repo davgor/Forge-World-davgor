@@ -17284,7 +17284,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2332bb84635d0a455f3fd62cf67f1261069b1cb5ba74cc16717e468017ff55a8",
       "ticketId": "tk_01m7x2qsm3vs0qc6kssq9x24zs",
-      "updatedAt": "2026-11-27T07:50:30.057Z",
+      "updatedAt": "2026-11-27T07:54:19.606Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -17313,7 +17313,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:49fc0e7a369ba1b19b9c28b0d8288d10408bfc661f63cb52ef92f22485420316",
       "ticketId": "tk_01m7x2qsm38g04ee84qhtvmbmg",
-      "updatedAt": "2026-11-27T07:50:41.755Z",
+      "updatedAt": "2026-11-27T07:54:45.001Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -17328,21 +17328,96 @@
       "createdAt": "2026-11-27T07:47:19.487Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "1 file, 5 tests passed (23.3s, tests 15.2s) on the final tip; the run before the lint fixes was also 5/5",
+            "name": "npx vitest run src/integration/sprintDelivery.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, all five tsconfigs, on the final tip",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on the final tip; the first run flagged complexity in workspaceHarness openOptions and max-lines-per-function in a test describe, both fixed",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/integration/sprintDelivery.test.ts, describe \"a sprint that declares delivery\", first test: hold (waiting + delivery_pending), refused claim naming record_delivery, failed record #1 before origin/main, passing record #2 over a squash-merged main and tag v1.2.0, released claim; passed in npx vitest run"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Same file: too-old installed 1.1.0 test (only Installed app version fails, hold stays); describe \"the person's waiver\" (orchestrator unauthorized, desktop waiver releases); describe \"a sprint without delivery\" (no hold; set-then-clear delivery restores contentHash(sprint)); npx vitest run src/integration/sprintDelivery.test.ts: 5 passed"
+          }
+        ],
+        "notes": "Deterministic: no timers; a real temp repo per test via createGitRepo; the delivered commit is the squash on main (origin/main), contained in tag v1.2.0 whose package.json says 1.2.0. Sprints carry no stored contentHash field, so the sprint hash is core/canonical contentHash of the saved bundle sprint. Checks run serially on a loaded host."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dzj69zapq6f1rcanh7q3yx",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "sprint delivery integration test",
+            "location": "src/integration/sprintDelivery.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "harness serverInfo option",
+            "location": "src/test/workspaceHarness.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-847",
+        "changedFiles": [
+          "src/integration/sprintDelivery.test.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "9ed9348ddbd4d00bd9be554275db3fa8c895de36"
+        ],
+        "summary": "New src/integration/sprintDelivery.test.ts drives the real command table (workspace commands) over a real temp git repository (src/test/gitRepo.ts). Scenario 1: two-sprint plan, Sprint 1 delivery {main, release, verifyInstalled}; run started, work accepted, increment squashed onto epic/x and accepted, report submitted, desktop approveAndAdvance; Sprint 2 work ticket is waiting with [delivery_pending sprint 1] and claimTicket is refused (unmet_prerequisite, message names record_delivery); record_delivery before refs/remotes/origin/main exists stores check #1 failed (On the target branch: origin/main is unknown here) and the hold stays; then the epic branch is squashed onto main, update-ref refs/remotes/origin/main, package.json {version:1.2.0} committed and tagged v1.2.0; a record from an orchestrator workspace opened with serverInfo {version 1.2.0, packaged true} passes all six checks (Carries the increment = squash-merged; installed source = session serverInfo), the ticket is ready and the claim succeeds. Scenario 2: same with packaged 1.1.0: only Installed app version fails, hold stays. Scenario 3: orchestrator waiveDelivery is unauthorized and the hold stays; desktop waiveDelivery stores a waiver and releases the claim. Scenario 4: the same plan without delivery has no delivery_pending and the claim succeeds. Scenario 5: sprint saved without delivery, then with delivery (hash differs), then delivery:null: no delivery key and contentHash(sprint) equals the original. Helper change: src/test/workspaceHarness.ts OpenOptions gains serverInfo (applied in open(), keeping openOptions under the complexity limit). No production code changed; no defect found in accepted S2 tickets."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T07:56:23.874Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c906a5d708d7f81f3c28168621579cb6f85ebff5b8d53c3074e8b5d686ccc560",
       "ticketId": "tk_01m7x2qsm3gwp5mtdqe24gnjg0",
-      "updatedAt": "2026-11-27T07:50:33.453Z",
+      "updatedAt": "2026-11-27T07:56:23.874Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -17355,23 +17430,115 @@
     },
     {
       "createdAt": "2026-11-27T07:47:19.553Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T07:54:48.281Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/architecture.md: Sprint delivery bullet (delivery field, hash rule with deliveryCompat.test, warnings, diff, run-warning hash), consolidated Sprint delivery checks bullet (record_delivery run.delivery orchestrator-only, fail-closed checks, installed source preference, waiveDelivery desktop-only checkpoint.approve, delivery_checks v37 dv ids exported only when present, delivery_pending hold with latest-check-wins and adoption guard, get_run.deliveries), checkpoint approval vs delivery; listed doc tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/runbooks/auto-update.md 'Sprint delivery checks' section: installed-version observation (installed_app record, serverInfo packaged, header, HKCU DisplayVersion), Restart now and the 15-minute restart marker with the pre-restart record instruction, and the skipped-release waiver via waiveDelivery."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "a0d5a8c4d197987c5fe5623cf1a53bd0120562c6",
+          "verification": "Docs-only; integrated cleanly. On the integration branch: npx vitest run src/core/space/rubric.docs.test.ts src/core/knowledge/builtin.test.ts -> 70/70. Orchestrator read the architecture and runbook diffs."
+        },
+        "notes": "Tested c4ed612d; integrated as a0d5a8c4. Reviewed by the orchestrator (docs-only). Note: runbook names the waiveDelivery command; DM-841 adds the RunBar Waive button - wording may need a touch once it lands.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Test Files 2 passed (2), Tests 70 passed (70)",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts src/core/knowledge/builtin.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "docs-only change, no types touched",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "oxlint covers src/scripts/preview only; no files in scope changed",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/architecture.md: Sprint delivery bullet (delivery field, hash rule with deliveryCompat.test, warnings, diff, run-warning hash), consolidated Sprint delivery checks bullet (record_delivery run.delivery orchestrator-only, fail-closed checks, installed source preference, waiveDelivery desktop-only checkpoint.approve, delivery_checks v37 dv ids exported only when present, delivery_pending hold with latest-check-wins and adoption guard, get_run.deliveries), checkpoint approval vs delivery; listed doc tests pass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/runbooks/auto-update.md 'Sprint delivery checks' section: installed-version observation (installed_app record, serverInfo packaged, header, HKCU DisplayVersion), Restart now and the 15-minute restart marker with the pre-restart record instruction, and the skipped-release waiver via waiveDelivery."
+          }
+        ],
+        "notes": "No UI changes, so no screenshots. Did not touch skills/orchestrator.md or src/core/version.ts (DM-845 owns them); architecture.md references skills/orchestrator.md for the orchestrator procedure, which DM-845 writes."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dzj6c1z0na9wgq67xp17y9",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "architecture.md",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "auto-update.md",
+            "location": "docs/runbooks/auto-update.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-846",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/auto-update.md"
+        ],
+        "commits": [
+          "c4ed612d3733db4f1e2c494345bacb44efc25bd9"
+        ],
+        "summary": "Docs only. docs/architecture.md: new Sprint delivery bullet under Sprint acceptance nodes (delivery {target, release, verifyInstalled}, absent unless set and never defaulted so older plans keep their content hash, guarded by src/core/plan/deliveryCompat.test.ts; warnings delivery_without_acceptance, delivery_final_sprint, delivery_multi_repo; diff/run-warning hash). The separate Delivery hold and Delivery waiver paragraphs (DM-838/839) were consolidated into one Sprint delivery checks bullet under Runs, readiness, and attempts: record_delivery (run.delivery, orchestrator only, refusals), fail-closed verifyDelivery checks in order incl. installed source preference, waiveDelivery (desktop only, checkpoint.approve), delivery_checks storage (schema v37, dv ids, deliveryChecks exported only when present), delivery_pending hold with the latest-check-wins rule and adoption guard, get_run.deliveries. Integration-target bullet now names declared sprint delivery as the person's step; Sprint checkpoints gained an Approval and sprint delivery bullet (approval activates the hold, not PR authorization; PR/rollout before checkpoint; person controls live-host restart; legacy post-checkpoint delivery is a separate explicitly authorized exception). docs/runbooks/auto-update.md: new Sprint delivery checks section after Verify an update landed (installed-version observation: installed_app observation, get_capabilities server.version/server.packaged from app.asar, header label, HKCU uninstall DisplayVersion as observed by s2-deliverycheck; Restart now and agents/restart-resume.json marker in userData, 15-minute lifetime, only on Restart now, resume only when the version increased; no release when no release path changed per scripts/release-paths.mjs, and the person's waiver). The desktop has no waive button yet, so the runbook names the desktop waiveDelivery command rather than a UI control."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T07:53:23.482Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cef7d0c61661158b166a2106d3933df602c6028e8330bade2fe5aacc1cac6005",
       "ticketId": "tk_01m7x2qsm39qrtzz7n6ch0xf33",
-      "updatedAt": "2026-11-27T07:50:35.907Z",
+      "updatedAt": "2026-11-27T07:54:48.281Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
