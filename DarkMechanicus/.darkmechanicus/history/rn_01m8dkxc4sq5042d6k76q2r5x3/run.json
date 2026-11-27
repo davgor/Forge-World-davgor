@@ -27759,8 +27759,35 @@
     },
     {
       "createdAt": "2026-11-27T22:53:13.923Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T23:23:08.387Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "read output matches goldens from the real Electron 42 AX fixture; refs map to backendDOMNodeId; untrusted marking; maxChars truncation; no password value, bullets or length in either mode — password class via DOM.describeNode (fail-closed) and, after orchestrator-requested hardening, every descendant of a password field dropped regardless of editable (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "click: scroll into view, box model, press/release at quad centre; type: secret_refused before any CDP command, password_field refused incl. a field turned into password after read, focus/insertText/Enter; press from a fixed key table; stale_ref after navigation or node removal."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Abort mid-op stops remaining commands, pending command rejected at once; 20 s deadline → timeout; paused_by_person reason preserved, others → stopped; detach → re-attach next op but not after stop; idempotent detach; screenshot PNG via capturePage, empty/failed → navigation_failed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "65e2889f1ebe208d29ab5033a31f9af8d3441c83",
+          "verification": "On sprint/agent-gui-s4 at 65e2889f: src/main/browser tests 4 files 295/295; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested fa6f990e + hardening 0e1e81be (merge 6dc43719); integrated as 65e2889f. Inquisitor security review ACCEPT; eight CDP methods only, none reading cookies/storage/network bodies. Accepted: DOM.describeNode and DOM.scrollIntoViewIfNeeded beyond DM-851's GO list (both read-only, confirmed on Electron 42). Service ticket must wait for first paint, own the temp screenshot copy/sweep and view_hidden.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -27813,17 +27840,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "browserDriver.test.ts \"browser driver read\" and \"read redaction and clipping\": the golden TREE_GOLDEN/TEXT_GOLDEN from __fixtures__/axTree.json; ref->backendDOMNodeId map e1..e10 -> 7,8,9,11,13,24,18,19,33,35 checked through the getBoxModel params; untrusted:true; maxChars clipping at a line boundary with truncated; no bullets, password value, length or \"Password\" name in either mode; a field whose describeNode fails shows as a password field. Also checked on real Electron (smoke check)."
+            "note": "read output matches goldens from the real Electron 42 AX fixture; refs map to backendDOMNodeId; untrusted marking; maxChars truncation; no password value, bullets or length in either mode — password class via DOM.describeNode (fail-closed) and, after orchestrator-requested hardening, every descendant of a password field dropped regardless of editable (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Tests \"browser driver click\" (exact scrollIntoViewIfNeeded, getBoxModel, mousePressed/mouseReleased at the quad centre), \"type and press\" (describeNode, focus, insertText, Enter keyDown/keyUp; dmg_ and claim tokens -> secret_refused with zero commands; password fields, including one switched after the read -> password_field; the Enter/Tab table), and \"stale refs\" (did-navigate -> stale_ref with zero commands; removed-node CDP errors -> stale_ref). Real Electron smoke confirmed."
+            "note": "click: scroll into view, box model, press/release at quad centre; type: secret_refused before any CDP command, password_field refused incl. a field turned into password after read, focus/insertText/Enter; press from a fixed key table; stale_ref after navigation or node removal."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Tests \"browser driver abort and deadline\": the session abort during getBoxModel stops before the mouse events; a per-op abort rejects a pending DOM.focus at once with paused_by_person; an aborted session refuses ops and attach; the 20 s deadline -> timeout with no further commands. \"attach and detach\": a detach event -> re-attach on the next op; no re-attach once aborted; detach is idempotent. \"screenshot\": PNG bytes from capturePage; empty or rejected capture -> navigation_failed."
+            "note": "Abort mid-op stops remaining commands, pending command rejected at once; 20 s deadline → timeout; paused_by_person reason preserved, others → stopped; detach → re-attach next op but not after stop; idempotent detach; screenshot PNG via capturePage, empty/failed → navigation_failed."
           }
         ],
         "notes": "Tested revision: dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25 (work commit fa6f990eeecc8a54b900912ddd3d6bf509d19c26 plus a merge of origin/sprint/agent-gui-s4 at 4f904a75).\nInterface choice: the packet signature createBrowserDriver(contents, {signal}) is kept, with signal optional and meant as the agent-session signal. Because browserOwnership.beginAgentOp hands out one signal per op, every op also accepts an optional {signal}; the browser service can pass the lease signal there. An abort with reason paused_by_person rejects with paused_by_person (a valid browserErrorCode), and every other reason with stopped.\nDriver read returns {untrusted, content, truncated} only; the service adds url and title from the WebContents for the browserReadResult reply. Navigation detection uses the WebContents did-navigate event (main frame, cross-document).\nMagos DM-867 screenshot decision ({image, path, url}; 0600 temp PNG in a 0700 mkdtemp dir plus the sweep; view_hidden refusal for hidden/off-window views): this ticket only produces the PNG Buffer from capturePage. Writing the temp copy, sweeping it and the visibility (view_hidden) check belong to the browser server/service ticket that owns the view, not to this driver.\nNo visible UI change, so no screenshots were attached.\nDiscoveries:\n- title: Gate agent input and screenshots on a painted, visible view\n  reason: The real-Electron smoke of browserDriver on a just-loaded, not yet painted window dropped CDP Input.dispatchMouseEvent and Enter keyDown with no error, and capturePage rejected with UnknownVizError. After one animation frame, everything worked. The browser service should wait for the first paint (or ready-to-show) before admitting agent ops, as the probe effectively did. Otherwise click/press report success while doing nothing.\n  ticket: DM-866\n- title: Record DOM.describeNode and DOM.scrollIntoViewIfNeeded in the agent-browser probe report\n  reason: docs/reports/agent-browser.md item 1 assumes a password node is identifiable, but on Electron 42.11.18 the AX tree has no protected/password marker: role textbox, bullet value, and an editable StaticText child repeating the bullets. Safe redaction needs DOM.describeNode (type attribute), which worked from backendNodeId with no DOM.getDocument. The report's GO list should name both commands this driver uses.\n  ticket: DM-866"
@@ -27868,12 +27895,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T23:16:24.539Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0cad1fa520daf20934e978c5392029c6955e8b6c0666fb1111dcd0b274468841",
       "ticketId": "tk_01m7x2qsm3f10mdt57mm939tq1",
-      "updatedAt": "2026-11-27T23:16:24.539Z",
+      "updatedAt": "2026-11-27T23:23:08.387Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27886,8 +27913,35 @@
     },
     {
       "createdAt": "2026-11-27T22:54:02.516Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T23:19:49.911Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Seven browser_* commands require browser.drive (orchestrator and worker only; AGENT_ONLY; never desktop/planner/reviewer/reader) and refuse the desktop transport; screenshot also requires attachment.write; failures rethrown with the contract's fixed messages (browser.test.ts, capabilities/authz tests; Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Screenshot path validated before any read/delete (absolute, dm-browser-shot-* directly under realpath(os.tmpdir()), lstat real directory, regular file ≤ MAX_IMAGE_BYTES), staged as evidence via stageAttachmentFile, folder removed in finally; agents receive only the attachment; refusal tests for link, missing, oversize, outside temp, wrong name, nested, junction, relative."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "DM_BROWSER_PIPE never inherited in any letter case, passed only from the issued CLI env, stripped by withGrant, hermeticEnv and every script filter; --describe and dm call browser_navigate tested; client never falls back to the naming pipe."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "0ed1d03560cf9052b9afb57f0f0c729c2692a62c",
+          "verification": "On sprint/agent-gui-s4 at 0ed1d035: DM-867 touched tests 10 files 616 passed + 1 environment skip (serial); typecheck exit 0; lint exit 0; deadcode lists only NormalizedTarget, SiteStore (DM-862) and BrowserApi (DM-861) awaiting consumers this sprint."
+        },
+        "notes": "Tested 13b2cc08 (+ merge c648eacf). Inquisitor security review ACCEPT. Approved contract change: screenshot reply carries a temp path for core to stage. Temporary AWAITING_DM_868 exclusion in src/mcp/server.test.ts (exactly the 7 commands) — DM-868 deletes it. .tsprune-ignore gains BROWSER_ARGS, BrowserErrorCode, BrowserReply, BrowserRequest (node-only consumers). Discoveries: browser server must check browser.drive; withGrant must set DM_BROWSER_PIPE only for browser.drive grants; Skitarii extension needs a browser route (DM-868). Integrated as 0ed1d035.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -27930,17 +27984,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/commands/browser.test.ts: each of 6 commands sends its op+args and returns reply data; worker and orchestrator allowed; planner/reviewer/reader/desktop refused 'unauthorized' naming browser.drive with nothing sent (incl. screenshot); desktop transport refused with nothing sent; all browser error codes map to DomainError with fixed messages. src/core/authz.test.ts 'driving the in-app browser' and exact role sets; capabilities.test.ts matrix + 'browser capabilities'; workspace.grants.test.ts worker grant set."
+            "note": "Seven browser_* commands require browser.drive (orchestrator and worker only; AGENT_ONLY; never desktop/planner/reviewer/reader) and refuse the desktop transport; screenshot also requires attachment.write; failures rethrown with the contract's fixed messages (browser.test.ts, capabilities/authz tests; Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "browser.test.ts 'browser_screenshot: staging' stages a fake-written temp PNG in mkdtemp(tmpdir,'dm-browser-shot-') as purpose evidence (default label 'Browser screenshot', caller label honoured), result has no path, folder deleted, attachment readable via getAttachment; folder removed on staging failure; refusals tested: file link/junction, missing, over-limit (folder removed); outside temp, wrong folder name, nested, junction folder, relative (never removed)."
+            "note": "Screenshot path validated before any read/delete (absolute, dm-browser-shot-* directly under realpath(os.tmpdir()), lstat real directory, regular file ≤ MAX_IMAGE_BYTES), staged as evidence via stageAttachmentFile, folder removed in finally; agents receive only the attachment; refusal tests for link, missing, oversize, outside temp, wrong name, nested, junction, relative."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "terminalEnv.test.ts 'passes the browser address only from the issued CLI env and never inherits one in any letter case' (chat kinds, headless, login, arbiter); hermeticEnv deletes it; capture/e2e script env tests include DM_BROWSER_PIPE; browser.test.ts client tests prove DM_BROWSER_PIPE (not DM_DESKTOP_PIPE) is the address; src/cli/main.test.ts 'dm and the browser commands' prints --describe browser_navigate (capability browser.drive, fields as,url, no repo opened) and dm call browser_navigate reaches the command."
+            "note": "DM_BROWSER_PIPE never inherited in any letter case, passed only from the issued CLI env, stripped by withGrant, hermeticEnv and every script filter; --describe and dm call browser_navigate tested; client never falls back to the naming pipe."
           }
         ],
         "notes": "Contract change (approved by the Magos): browserScreenshotResultSchema now {image, url, path}; the DM-861 schema had no path so core could not stage the PNG required by c2. The main-side screenshot server ticket MUST write the copy into a fresh mkdtemp('dm-browser-shot-') folder (0700) directly under os.tmpdir() as a 0600 file and sweep uncollected copies after a timeout. MCP inventory test carries AWAITING_DM_868 (exactly these 7, asserted) for DM-868 to delete. Server-side enforcement of browser.drive (authorize/verifyOperation on the browser control server) is not in this ticket: this ticket proves the client/command side (grant without browser.drive -> unauthorized, nothing dispatched). Tested revision c648eacf (DM-867 commit 13b2cc08 merged with origin/sprint/agent-gui-s4 4f904a75).\n\nDiscoveries:\n- title: Pass DM_BROWSER_PIPE to native-route browser_* dm children in the Skitarii extension\n  reason: resources/skitarii/extension/dmClient.ts dmChildEnv passes DM_DESKTOP_PIPE only to name_chat and scrubs every other DM_* address, so browser_* calls made through the extension's native route will answer desktop_unavailable even when the chat env holds DM_BROWSER_PIPE. The MCP/extension ticket (DM-868) should add a browser_* route.\n  ticket: DM-867\n- title: Browser control server must enforce browser.drive in its authorize/verify hooks\n  reason: Core checks browser.drive per command, but a chat could speak to DM_BROWSER_PIPE directly; per the DM-860 review the server-side protocol must check the live grant's browser.drive in authorize and/or verifyOperation, with a test that a grant without it is unauthorized and nothing dispatched. chatGrants.withGrant must also set DM_BROWSER_PIPE only when the grant holds browser.drive (currently it only strips it).\n  ticket: DM-867"
@@ -28019,12 +28073,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T23:14:05.066Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:95b3d7d741d541381b5c77dfc170974c33e325bfb9d17ff5f9679a0f0af25020",
       "ticketId": "tk_01m7x2qsm3qqffyqqtwpk4z2jf",
-      "updatedAt": "2026-11-27T23:14:05.066Z",
+      "updatedAt": "2026-11-27T23:19:49.911Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -28039,26 +28093,170 @@
       "createdAt": "2026-11-27T23:04:27.311Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "88/88 passed at f37cce757172c6680eb70143b432852dc8396f3d (work commit 2941a375 merged with origin/sprint/agent-gui-s4 0ed1d035)",
+            "name": "npx vitest run src/main/browser/browserSession.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects clean at f37cce757172c6680eb70143b432852dc8396f3d (work commit 2941a375 merged with origin/sprint/agent-gui-s4 0ed1d035)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at f37cce757172c6680eb70143b432852dc8396f3d (work commit 2941a375 merged with origin/sprint/agent-gui-s4 0ed1d035)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no finding for browserSession exports; it reports pre-existing dead exports from other tickets (originPolicy NormalizedTarget, siteStore SiteStore, browserApi BrowserApi), not touched here",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserSession.test.ts 'hardenBrowserSession permissions and downloads' (20 permission names denied, check + device false, downloads preventDefault+cancel+log), 'requests by literal host'/'by page and frame'/'by resolved address'/'connected address' (refused subresources cancelled, allowed pass); 'cancels login / select-client-certificate without credentials'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browserSession.test.ts 'hardenBrowserContents' describes: popups denied and reported; each of will-navigate, will-redirect, will-frame-navigate tested for allow (always/once/about:blank), ask (preventDefault + onAsk origin/href, incl. unreadable list) and deny (file:, javascript:, data:, dm-attachment:, metadata, userinfo, app page); 'denies a redirect to file: even from an allowed origin'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "browserSession.test.ts 'partitions and web preferences': agentPartition persist:dm-browser-<folderStoreId>/projectless, rejects ''/default/non-id; signInPartition unique non-persist dm-browser-signin-<uuid>; none equal '' or default; BROWSER_WEB_PREFERENCES exact, frozen, no preload; 'never registers a protocol handler' (fake protocol.handle throws, never called; app-scheme requests cancelled) and 'refuses to harden a session that handles dm-attachment/dm-chat-image'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 44: partitions keyed by folderStoreId (test uses folderStoreId, case-insensitive win32 id gives same partition). Fix 51: DNS lookup of names with refusal on any refused address / failed lookup, and details.ip check in onHeadersReceived ('requests by resolved address', 'connected address (DNS rebinding)' tests). Fix 54: 'browser download cancelled <origin>' logged once per item (test). Fix 55: sign-in story stated in browserSession.ts doc and signInPartition doc; the toolbar label and runbook text belong to the panel/docs tickets."
+          }
+        ],
+        "notes": "Tested revision f37cce757172c6680eb70143b432852dc8396f3d (work commit 2941a375 merged with origin/sprint/agent-gui-s4 0ed1d035). Electron behaviour probed on the installed Electron 42.11.18 with throwaway scripts outside the repo (details.ip present in onHeadersReceived at runtime; will-frame-navigate precedes and, when prevented, suppresses will-navigate). The select-client-certificate callback() with no certificate relies on Electron's documented app-event contract (certificate optional); not exercised against a real client-certificate server. A DNS lookup failure cancels the request (fail closed), which also refuses names only a proxy can resolve. No UI change, so no screenshots. Usage metrics not recorded by the worker (left to the orchestrator's session read).\n\nDiscoveries:\n- title: Wire hardenBrowserSession/hardenBrowserContents into the browser view host\n  reason: browserSession.ts exports (agentPartition, signInPartition, BROWSER_WEB_PREFERENCES, hardenBrowserSession with lookup=dns.promises.lookup(host,{all:true}), hardenBrowserContents) have no production consumer yet; the view-creating ticket must apply both to every agent and sign-in view and add the Fix 55 'Private tab' toolbar label.\n  ticket: DM-864\n- title: originPolicy refuses about:srcdoc, so srcdoc iframes are denied by will-frame-navigate\n  reason: normalizeTarget('about:srcdoc') returns {refused:'scheme'} (originPolicy.test.ts asserts it); hardenBrowserContents applies it to will-frame-navigate, so pages using srcdoc iframes lose them. Fail-closed, but worth a decision.\n  ticket: DM-864"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fm1gdfac6gx2sv29czj7bp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browserSession.ts",
+            "location": "src/main/browser/browserSession.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserSession.test.ts",
+            "location": "src/main/browser/browserSession.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-864",
+        "changedFiles": [
+          "src/main/browser/browserSession.ts",
+          "src/main/browser/browserSession.test.ts"
+        ],
+        "commits": [
+          "2941a375c7dd7053672b4d048b37a5a9fdefdb61",
+          "f37cce757172c6680eb70143b432852dc8396f3d"
+        ],
+        "summary": "Added src/main/browser/browserSession.ts (no Electron imports, structural interfaces like hardenWebContents): agentPartition(folderStoreId|null) = persist:dm-browser-<folderStoreId> | persist:dm-browser-projectless (throws unless a 32-hex folderStoreId, so never '' / default / per-run attachmentKey; Fix 44), signInPartition() = dm-browser-signin-<uuid> (in memory; doc states Fix 55: sign-in for agent work happens in the agent tab under Take control, the Sign-in tab is the person's private scratch tab), BROWSER_WEB_PREFERENCES (frozen: sandbox, contextIsolation, no nodeIntegration, webSecurity, no insecure content, no spellcheck, no preload). hardenBrowserSession(session,{lookup,log}): throws if dm-attachment/dm-chat-image is handled on the session and never calls protocol.handle; permission request -> callback(false), check -> false, device permission -> false; will-download -> preventDefault + item.cancel + log 'browser download cancelled <origin>' once per item (Fix 54); onBeforeRequest answered async: frames by normalizeTarget, subresources by decideSubresource (page origin from details.frame.url, else webContents URL, else null = fail closed), then non-IP public names resolved via deps.lookup (dns.promises.lookup all:true) and cancelled if any address is blocked, or loopback/private from a non-local page, or lookup fails/empty; onHeadersReceived checks details.ip the same way and cancels + logs on mismatch (DNS rebinding, Fix 51). hardenBrowserContents(contents,{appUrl,sites,onAsk,onPopupBlocked}): setWindowOpenHandler -> deny + onPopupBlocked(url); will-frame-navigate, will-navigate, will-redirect -> decideNavigation (allow proceeds, ask -> preventDefault + onAsk(origin, href), deny -> preventDefault); devtools-opened -> closeDevTools; login and select-client-certificate -> preventDefault + callback() with no credentials/certificate. Electron 42.11.18 probes (throwaway scripts outside the repo) confirmed: details.ip is present at runtime in onHeadersReceived though electron.d.ts omits it; a main-frame navigation fires will-frame-navigate first and will-navigate only if not prevented, so the person is asked once. Type-level test proves Electron's Session and WebContents satisfy the structural interfaces. Nothing wires these into a view yet (the browser host/panel ticket does)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T23:20:47.669Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5f27eafd4d8a8250e194f5d96c45a0511bde96569d0719b10c71de7bbbdd8eb4",
       "ticketId": "tk_01m7x2qsm3vr3qpknbc4z8dmz4",
-      "updatedAt": "2026-11-27T23:13:06.234Z",
+      "updatedAt": "2026-11-27T23:20:47.669Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-864",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T23:21:54.047Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fn1ekznxkt06yxhc57bf2h",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a37334d388938d7448ed8e16028870f56afd33b7fe57e91ce589abdae513a511",
+      "ticketId": "tk_01m7x2qsm3xpda0y2r7cj2x6z7",
+      "updatedAt": "2026-11-27T23:21:54.047Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-868",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T23:22:29.450Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fn2h6atyvs3z7jgd8mp453",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:15599298727cb916b0caa382958016ae3e2c89fd27a4e4e36c9a8902985f3a25",
+      "ticketId": "tk_01m7x2qsm3tav7pyq88kvemvfx",
+      "updatedAt": "2026-11-27T23:22:29.450Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-875",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
