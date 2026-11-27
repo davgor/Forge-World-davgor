@@ -27330,7 +27330,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8fd4208116340c400da893f8390ae45588c8f3fff50d17d5e646bfb5f9d4084d",
       "ticketId": "tk_01m8fgjarb5wmgha5wfr6cr85b",
-      "updatedAt": "2026-11-27T22:58:09.700Z",
+      "updatedAt": "2026-11-27T23:06:06.725Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -27489,8 +27489,40 @@
     },
     {
       "createdAt": "2026-11-27T22:40:15.695Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T23:03:25.881Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "normalizeTarget admits only http/https without userinfo, blocked hosts or secrets; file/data/blob/app schemes and app page denied; ~30 adversarial URLs fed through by the Inquisitor (case, whitespace, backslashes, IPv4 alternate forms, IPv6 mapped/compat/NAT64/SIIT/6to4, metadata incl. fd00:ec2::254, 100.100.100.200, 168.63.129.16, IDN, zone ids) — no bypass."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "decideNavigation (taking normalizeTarget output) allows only the folder's always list or the tab's once set; empty/unreadable list asks; localhost scoped by port; localhost.evil.example public."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Subresources: loopback/private reachable only from loopback/private pages, null origins never qualify; site store per folderStoreId, 0600 atomic queued writes, exact normalized origins only, ≤200, corrupt file → empty with one log line."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 44 folderStoreId naming with restart test; Fix 51 mapped/compat/NAT64 (+ SIIT, 6to4) classified by carried IPv4, fd00:ec2::254 and 100.100.100.200 blocked, RFC1918/fc00::/7 local; DNS/connected-IP checks belong to s3-browsersession (classifyHost exported)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "4f904a7530bc25e72d1206f1ade31207df2bdb42",
+          "verification": "On sprint/agent-gui-s4 at 4f904a75: src/main/browser tests (originPolicy, siteStore, browserOwnership) 269/269; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested fce804bd/a396470b + orchestrator-requested hardening 304facc8 (block 168.63.129.16, CGNAT 100.64/10 private, SIIT/6to4 classified by carried IPv4); merge 3c8996ed; integrated as 4f904a75. Inquisitor security review ACCEPT. Deadcode: NormalizedTarget, SiteStore await consumers this sprint.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -27538,22 +27570,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "originPolicy.test.ts 'normalizeTarget' describes: accepted table (http/https only), 'refuses the scheme of' (file, data, javascript, blob, chrome, devtools, dm-attachment, dm-chat-image, ftp, ws, view-source, mailto), userinfo table, 'refuses the link-local or metadata host' (v4, alternate v4 forms, v6, mapped/compatible/NAT64, fd00:ec2::254, 100.100.100.200, metadata.google.internal), secret table (dmg_, at_, ka_, percent-encoded) and app-page test; classifyHost table."
+            "note": "normalizeTarget admits only http/https without userinfo, blocked hosts or secrets; file/data/blob/app schemes and app page denied; ~30 adversarial URLs fed through by the Inquisitor (case, whitespace, backslashes, IPv4 alternate forms, IPv6 mapped/compat/NAT64/SIIT/6to4, metadata incl. fd00:ec2::254, 100.100.100.200, 168.63.129.16, IDN, zone ids) — no bypass."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "originPolicy.test.ts 'decideNavigation': allow only on always list or once set; empty list and null (unreadable) list -> ask; localhost scoped by port/scheme/host (5173 vs 5174, https, 127.0.0.1, localhost.evil.example); refused targets deny even when listed; IDN punycode match."
+            "note": "decideNavigation (taking normalizeTarget output) allows only the folder's always list or the tab's once set; empty/unreadable list asks; localhost scoped by port; localhost.evil.example public."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "originPolicy.test.ts 'decideSubresource allows/denies' (loopback/private only from loopback/private page; remote page denied localhost/127.x/[::1]/RFC1918/fc00::/7). siteStore.test.ts: add/list/remove, restart, 'never stores the non-normalized or refused origin', 'keeps at most 200', corrupt-file table (loads empty, logs once, file untouched), writes via writePrivateFile with no staged files left."
+            "note": "Subresources: loopback/private reachable only from loopback/private pages, null origins never qualify; site store per folderStoreId, 0600 atomic queued writes, exact normalized origins only, ≤200, corrupt file → empty with one log line."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 44: site files are named by folderStoreId(canonical path) (siteStore.ts fileOf; test checks file name and restart persistence); folderStoreId.ts already on the sprint branch. Fix 51 (s3-origin part): IPv4-mapped/compatible forms, fd00:ec2::254 and 100.100.100.200 refused; RFC1918 and fc00::/7 allowed as subresources only from private/loopback pages (classifyHost and decideSubresource tables). The DNS-resolution/details.ip half of Fix 51 is assigned to s3-browsersession; classifyHost is exported for it."
+            "note": "Fix 44 folderStoreId naming with restart test; Fix 51 mapped/compat/NAT64 (+ SIIT, 6to4) classified by carried IPv4, fd00:ec2::254 and 100.100.100.200 blocked, RFC1918/fc00::/7 local; DNS/connected-IP checks belong to s3-browsersession (classifyHost exported)."
           }
         ],
         "notes": "Tested revision d26652c6 (work2/dm-862 merged with origin/sprint/agent-gui-s4 47793bd6). Targeted: originPolicy.test.ts + siteStore.test.ts 223/223 passed.\nDesign notes: normalizeTarget(url, appUrl?) returns {origin, href} | {refused: invalid_url|scheme|userinfo|blocked_host|secret_refused|app_page}; about:blank -> {origin:null, href}. decideNavigation takes the normalizeTarget RESULT (not a bare origin string) plus {always: string[]|null, once: Set}, so an un-normalized or refused value cannot reach the allow path; null (unreadable) list -> ask. decideSubresource(url, pageOrigin|null) -> allow|deny. classifyHost(host) is exported for s3-browsersession's dns.lookup / details.ip checks (Fix 51 second half, not this ticket). Secret detection reuses maskAgentChatSecretsDeep on the raw input, the parsed href and its percent-decoded form. Subresource rule additionally denies userinfo and secret-bearing URLs (fail-closed, beyond the literal text). Blocked v4 range is 0.0.0.0/8 (not just 0.0.0.0); *.localhost names are treated as loopback (Chromium resolves them locally); NAT64 64:ff9b::/96 embedded v4 is classified like mapped/compatible forms.\nSiteStore: createSiteStore({root, log, platform?}); root is the <userData>/browser/sites directory (same convention as chatImages' root); list/add/remove take the folder's canonical path (null = projectless) and name the file by folderStoreId (Fix 44). add throws invalid_input for a non-normalized/refused origin and capacity_exceeded for the 201st; a file with any invalid/duplicate/over-cap entry, wrong version, extra key or non-JSON loads as empty and logs once per file per store; changes are serialized; unchanged lists are not rewritten.\ndeadcode (expected, per epic rule): NormalizedTarget (originPolicy.ts:26) and SiteStore (siteStore.ts:39) are type exports for the browser session / browser panel IPC tickets (s3-browsersession) that wire the policy and store; other listed findings (BrowserApi, BrowserRequest, BrowserErrorCode, BrowserReply) pre-exist from DM-861. No .tsprune-ignore change.\nNo UI change; no screenshots needed.\nFix 44 scope: folderStoreId already exists on the sprint branch (src/main/agentChat/folderStoreId.ts, integrated earlier); this ticket only consumes it for site file names. Fix 51 scope here: mapped/compatible v6 forms, fd00:ec2::254, 100.100.100.200 refused; RFC1918 and fc00::/7 subresources only from private/loopback pages. DNS-resolution and details.ip checks belong to s3-browsersession."
@@ -27606,12 +27638,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T22:58:05.387Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6da49ca3c9f96f2504423c3cc97dfd40ecec6e6dcfd64553497377a66294ca2d",
       "ticketId": "tk_01m7x2qsm3d1czbqnvce4b91kx",
-      "updatedAt": "2026-11-27T22:58:05.387Z",
+      "updatedAt": "2026-11-27T23:03:25.881Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27640,7 +27672,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0cad1fa520daf20934e978c5392029c6955e8b6c0666fb1111dcd0b274468841",
       "ticketId": "tk_01m7x2qsm3f10mdt57mm939tq1",
-      "updatedAt": "2026-11-27T22:56:42.491Z",
+      "updatedAt": "2026-11-27T23:04:55.056Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27669,12 +27701,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:95b3d7d741d541381b5c77dfc170974c33e325bfb9d17ff5f9679a0f0af25020",
       "ticketId": "tk_01m7x2qsm3qqffyqqtwpk4z2jf",
-      "updatedAt": "2026-11-27T22:59:03.044Z",
+      "updatedAt": "2026-11-27T23:02:23.961Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-867",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T23:04:27.311Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fm1gdfac6gx2sv29czj7bp",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:5f27eafd4d8a8250e194f5d96c45a0511bde96569d0719b10c71de7bbbdd8eb4",
+      "ticketId": "tk_01m7x2qsm3vr3qpknbc4z8dmz4",
+      "updatedAt": "2026-11-27T23:06:24.362Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-864",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
