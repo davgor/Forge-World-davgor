@@ -20097,8 +20097,31 @@
     },
     {
       "createdAt": "2026-11-27T11:30:28.641Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:40:07.789Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Named tests 251/251 (Inquisitor rerun): v37->v38 upgrade with old rows null, CHECK-constrained role, {epicId, role} and single filters and paging, rename keeps epic/role, agents refused provision/rename, provisioning from main's chat record incl. legacy transfer/board/run bindings."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Inquisitor rebuilt the fixture and CLI bundle from the branch and ran list_agent_peers {epicId:E, role:'planner'} with a Magos orchestrator grant: exactly epic E's Lexmechanic returned."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "c3c74997cdd0e8ed4b9963a85cb9093c6b4814fb",
+          "verification": "On sprint/agent-gui-s3 at c3c74997: one serial run of migrations, agentMail, chatMailboxes, cli main, meta, mcp server tests -> 404/404; typecheck exit 0; lint exit 0; deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested c259fbc4; integrated as c3c74997. Inquisitor ACCEPT (security: epic_id/chat_role written only from main's records via mail.manage; filters only narrow; Skitarii dm_agent_peers validates). Recorded failed check: worker's vitest related run had 15 load timeouts + integration-ui agentChatSessions 39/40 alone; Inquisitor reproduced the same near-limit test ('retains OMP responses…', 13.6 s of 15 s) at base and branch - pre-existing, tracked for the acceptance node. Worker scope addition: Skitarii extension dm_agent_peers takes the filters.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -20141,12 +20164,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "npx vitest run src/core/db/migrations.test.ts src/core/services/agentMail.test.ts src/main/agents/chatMailboxes.test.ts: 251/251 passed. migrations.test.ts 'schema v38' covers the v37->v38 upgrade (new columns, old rows null, no data loss) and the CHECK constraint. agentMail.test.ts 'trusted epic and role of peers' covers: planner for epic E listed with {epicId:E, role:'planner'}; epic-only and role-only filters; paging; rename keeps epic and role; caller cannot set them (agent provision/rename unauthorized; grant role never becomes chat role). chatMailboxes.test.ts 'trusted epic and role from the chat record' covers: provisioning passes the record's epicId and role; Magos finds exactly the Lexmechanic; legacy transfer/conversation/run bindings; refresh on rename and binding."
+            "note": "Named tests 251/251 (Inquisitor rerun): v37->v38 upgrade with old rows null, CHECK-constrained role, {epicId, role} and single filters and paging, rename keeps epic/role, agents refused provision/rename, provisioning from main's chat record incl. legacy transfer/board/run bindings."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Real dm CLI bundled from the branch (src/cli/main.ts), fixture folder with epics E and F. Chats were provisioned through main's provisionAll/bindChatMailbox: Lexmechanic(E), Magos(E), Lexmechanic(F), unbound planner. The Magos chat got an orchestrator grant. Output of dm call list_agent_peers {epicId:E, role:'planner'}: only me_01m8ed5cdvrbgt636fhkgm526g 'Lexmechanic', epicId E, role planner. Full output in notes."
+            "note": "Inquisitor rebuilt the fixture and CLI bundle from the branch and ran list_agent_peers {epicId:E, role:'planner'} with a Magos orchestrator grant: exactly epic E's Lexmechanic returned."
           }
         ],
         "notes": "c2 command output:\n$ dm call get_agent_identity\n{\n  \"ok\": true,\n  \"data\": {\n    \"endpointId\": \"me_01m8ed5cdw3xfpwszthmqcktbc\",\n    \"name\": \"Magos\",\n    \"role\": \"orchestrator\",\n    \"boundAt\": \"2026-11-27T11:44:59.851Z\"\n  }\n}\n\n$ dm call list_agent_peers '{\"epicId\":\"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\"role\":\"planner\"}'\n{\n  \"ok\": true,\n  \"data\": {\n    \"peers\": [\n      {\n        \"endpointId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n        \"name\": \"Lexmechanic\",\n        \"epicId\": \"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\n        \"role\": \"planner\"\n      }\n    ],\n    \"nextAfterId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n    \"hasMore\": false\n  }\n}\n\n$ dm call list_agent_peers '{}'\n{\n  \"ok\": true,\n  \"data\": {\n    \"peers\": [\n      {\n        \"endpointId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n        \"name\": \"Lexmechanic\",\n        \"epicId\": \"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\n        \"role\": \"planner\"\n      },\n      {\n        \"endpointId\": \"me_01m8ed5cdwcp19p7cvhwsrh4kp\",\n        \"name\": \"Lexmechanic (unbound)\",\n        \"epicId\": null,\n        \"role\": \"planner\"\n      },\n      {\n        \"endpointId\": \"me_01m8ed5cdwx0a8j9n1beqw4c1k\",\n        \"name\": \"Lexmechanic (other epic)\",\n        \"epicId\": \"ep_01m8ed5cdj5xwqy90tzwm1pv5v\",\n        \"role\": \"planner\"\n      }\n    ],\n    \"nextAfterId\": \"me_01m8ed5cdwx0a8j9n1beqw4c1k\",\n    \"hasMore\": false\n  }\n}\n\n$ dm call list_agent_peers '{\"role\":\"captain\"}'\n{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"invalid_input\",\n    \"message\": \"Invalid listAgentPeers input at role: Invalid option: expected one of \\\"planner\\\"|\\\"orchestrator\\\"|\\\"worker\\\"|\\\"reviewer\\\"\"\n  }\n}\n\n\nOne deviation from the ticket text: MailboxChat makes role and the epic-binding fields optional, because tombstone and suspend paths build ids-only chats; every real chat path passes the full record via mailboxChat(). The native dm_agent_peers tool was extended too (outside the listed files, same behaviour). Metrics not recorded by me (the orchestrator reads host session files).\n\nDiscoveries:\n- title: Give integration-ui agentChatSessions tests headroom or less work under load\n  reason: src/integration-ui/agentChatSessions.test.ts has tests taking ~8s alone that time out at 15s under host load. A different test failed in each of 3 runs ('retains OMP responses…', 'claude removes actionable prompts…', 'stop preserves its transport deadline…'), with base and branch timings equal.\n  ticket: DM-1047"
@@ -20207,12 +20230,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:18:21.259Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T12:18:21.259Z",
+      "updatedAt": "2026-11-27T12:40:07.789Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -20225,8 +20248,30 @@
     },
     {
       "createdAt": "2026-11-27T12:03:46.989Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:40:42.810Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "fakeAgentCli tests in both modes check the swatch echo 'received image image/png 132 6f7ffeeb8892' and two-image turns in both orders."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "[image] turn 1 equals image_result.out.jsonl, turn 2 equals it with T1->T2; image_in turn 1 equals image_in.out.jsonl; both modes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "58c56baaf836f05d05d6879f25bfdad31c1bf816",
+          "verification": "On sprint/agent-gui-s3 at cf21fcd4 (DM-1047, DM-855, DM-1027 merged): one serial run of fakeAgentCli, claudeProtocol, ompProtocol, ChatComposer, AgentChat, EpicAgentPanel, styles, capture-agent-chat tests -> 450/450; capture-agent-chat 29 states failures []; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested bcbeae05 (+ merge 3aea2856); integrated as 58c56baa. Orchestrator reviewed the diff (fixture + tests + one doc line). Recorded failed check: worker's run of the 8 fake-CLI consumer files had restartResume.wiring 'switches a legacy terminal Magos…' time out at 15 s (7.9-9.1 s alone) - load-sensitive, tracked for the acceptance node.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -20274,12 +20319,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "fakeAgentCli.test.ts: '<protocol> echoes received image for swatch.png ...' asserts 'received image image/png 132 6f7ffeeb8892' (computed from swatch.png) as reply text in claude and omp; '<protocol> a turn with two images echoes two lines in order ...' asserts png-then-jpeg lines (image_in) and jpeg-then-png lines followed by 'Red' ([image] keyword) in both modes. 122/122 pass at bcbeae05."
+            "note": "fakeAgentCli tests in both modes check the swatch echo 'received image image/png 132 6f7ffeeb8892' and two-image turns in both orders."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "fakeAgentCli.test.ts: '<protocol> [image] replays image_result: turn 1 equals the golden and turn 2 renumbers T1 to T2' (stdout === image_result.out.jsonl, then === golden.replaceAll('T1','T2')); image_in golden input turn 1 stdout === image_in.out.jsonl; generic loop still replays [image_in]/[image_result] byte-for-byte. Both protocols, passing at bcbeae05."
+            "note": "[image] turn 1 equals image_result.out.jsonl, turn 2 equals it with T1->T2; image_in turn 1 equals image_in.out.jsonl; both modes."
           }
         ],
         "notes": "Design choices: (1) an image turn without a scenario keyword replays image_in (needed so the image_in golden input reproduces its golden, whose reply is the echo alone); with a keyword the echo is prepended to that scenario's first assistant text. Scenarios with no assistant text block (e.g. approval-only goldens) carry no echo. (2) OMP replay now substitutes the golden's own prompt response id (not only req_T<N>_prompt) with the sent id, so app-sent ids correlate for image goldens; non-image goldens are unaffected. (3) OMP image_in user echo mirrors the sent images (PNG), not OMP's real WebP re-encoding (documented in DM-850 report).\nDiscoveries:\n- title: Make restartResume.wiring 'resumes its same session once' tests robust to host load\n  reason: In an 8-file vitest run on this host the omp variant timed out at 15000 ms; alone it takes 7.5-10.4 s with either the base or the changed fake CLI, i.e. it consumes over half its timeout and fails under parallel load. Find what makes it slow (process spawns/restarts) rather than raising the timeout.\n  ticket: DM-855"
@@ -20317,12 +20362,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:24:38.184Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:66ed166cea172cb94697f6fec3b50476b01150512489ea3c3a71136fe57606f1",
       "ticketId": "tk_01m7x2qsm37e6r53h18hdckbd4",
-      "updatedAt": "2026-11-27T12:24:38.184Z",
+      "updatedAt": "2026-11-27T12:40:42.810Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -20335,8 +20380,36 @@
     },
     {
       "createdAt": "2026-11-27T12:03:47.572Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:41:14.556Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ChatComposer.test.tsx (12 tests) + AgentChat/EpicAgentPanel tests: Enter/Shift+Enter/IME, Send->Stop while busy, chips (agent, context, N queued), placeholders, auto-grow to 40% then scroll, maxLength, relay sends relayMessage('th_1','check the tests') to chat_orch (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "git grep for agent-chat-hint / rows={3} in agentChat and epic finds nothing; both composers mount ChatComposer."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agent-composer-1024.png (im_01m8ef9qsq0ndkaj46jwk1acsw) and -1440.png (im_01m8efcyayv39r3aw8h3f6nzwd) inspected by worker and Inquisitor: rounded glass card, two-line auto-grown draft, chips, round Send and square Stop; empty leading slot for DM-857."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "cf21fcd476327dfbbdf9a54f61d41b82073cec38",
+          "verification": "On sprint/agent-gui-s3 at cf21fcd4 (DM-1047, DM-855, DM-1027 merged): one serial run of fakeAgentCli, claudeProtocol, ompProtocol, ChatComposer, AgentChat, EpicAgentPanel, styles, capture-agent-chat tests -> 450/450; capture-agent-chat 29 states failures []; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested e6bba957; integrated as cf21fcd4. Inquisitor ACCEPT. P3: useAutoGrow rebuilds its ResizeObserver on every keystroke.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -20416,17 +20489,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The named three files pass (with styles.test.ts and capture-agent-chat.test.mjs: 117 tests). ChatComposer.test.tsx covers Enter/Shift+Enter two-line send+clear, IME isComposing, blank/failed send, double Enter in flight, Send->Stop while busy and Stop calls stop, chips incl. \"2 queued\", placeholders, auto-grow to the 40% cap and pane-resize recompute (stubbed scrollHeight/clientHeight), maxLength, leading/trailing slots. AgentChat.test.tsx: Message/Reply placeholders, chips, Stop replaces Send with 2 queued. EpicAgentPanel.test.tsx: relay Enter sends relayMessage(th_1, \"check the tests\") to chat_orch, relay placeholder/sr-only note/18000 limit, epic chat chips."
+            "note": "ChatComposer.test.tsx (12 tests) + AgentChat/EpicAgentPanel tests: Enter/Shift+Enter/IME, Send->Stop while busy, chips (agent, context, N queued), placeholders, auto-grow to 40% then scroll, maxLength, relay sends relayMessage('th_1','check the tests') to chat_orch (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "git grep -n \"agent-chat-hint\\|rows={3}\" src/renderer/src/agentChat src/renderer/src/epic returns nothing (exit 1). AgentChat mounts ChatComposer via its Composer wrapper; EpicAgentPanel RelayComposer renders ChatComposer."
+            "note": "git grep for agent-chat-hint / rows={3} in agentChat and epic finds nothing; both composers mount ChatComposer."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agent-composer-1024.png (im_01m8ef9qsq0ndkaj46jwk1acsw) and agent-composer-1440.png (im_01m8efcyayv39r3aw8h3f6nzwd) from the agent-composer capture state at e6bba957: left pane idle with a two-line draft, chips \"Magos · Skitarii\" / \"dark-mechanicus\" / \"2 queued\" and a round crimson arrow Send; right pane busy (working) with a square Stop. Inspected: 18px frosted glass card (rgba(33,27,24,0.7), blur 16px), Send radius 50% 32x32, Stop radius 8px 32x32, card width 480/688 px (<=760). Also inspected 1440 agent-worker: relay composer centred with \"Message Acolyte:DM-2 (through Magos)…\"."
+            "note": "agent-composer-1024.png (im_01m8ef9qsq0ndkaj46jwk1acsw) and -1440.png (im_01m8efcyayv39r3aw8h3f6nzwd) inspected by worker and Inquisitor: rounded glass card, two-line auto-grown draft, chips, round Send and square Stop; empty leading slot for DM-857."
           }
         ],
         "notes": "Scope additions: App.tsx (ChatPane gets folderName to feed the context chip), preview/ and scripts/capture-agent-chat* (new agent-composer state, 29 states, 450 s bound), scripts/e2e-agent-chat.mjs (Send is now icon-only, relay note moved to sr-only description), styles.test.ts (glass test now targets .chat-composer; new radius/760px test). The epic context chip uses the epic title because EpicDetailView has no key. The ticket example \"Magos · Skitarii\" is matched as <callsign or node name> · <CLI display name>; an ordinary folder chat with no root callsign shows the CLI name alone. Visual evidence comes from the preview harness (real renderer components in Electron), not the packaged app. Token/active-time metrics not self-reported (host session files are read by the orchestrator)."
@@ -20494,12 +20567,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:32:12.346Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2107347c4052db56d3a378b03fdbc0c00de51d712f1f9840f2799f6d1d4613cf",
       "ticketId": "tk_01m8dcdtn2xkd7f5xbmptwqes9",
-      "updatedAt": "2026-11-27T12:32:12.346Z",
+      "updatedAt": "2026-11-27T12:41:14.556Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20841,8 +20914,40 @@
     },
     {
       "createdAt": "2026-11-27T12:11:57.026Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:43:18.588Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatImages.ts validates size/type/dimensions before any write, atomic private write, per-chat directories under folderStoreId|projectless, read limited to the chat's own directory, deleteChat in transcript->images->index order; chatImages.test and chatStoreDelete.test (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dm-chat-image handler: 200 PNG/JPEG with stored type, 404 for unknown/malformed/traversing/encoded separators without lookup, 405 for non-GET, nosniff and immutable private cache; chatImageProtocol.test."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "registerAttachmentScheme registers dm-attachment and dm-chat-image privileged in one call before ready (index.ts:89); handler registered once on the default session (bootstrap.ts:1038, 1368) - Inquisitor read the code."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 44 storage by folderStoreId with restart test (new key 200, old key 404); Fix 45 img-src only gains dm-chat-image: in PROD_CSP and DEV_CSP (cspChatImage.test)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "b4b84f686ed925b771b87255e08ebc37d20bec59",
+          "verification": "On sprint/agent-gui-s3 at b4b84f68: the 5 touched test files -> 68/68; typecheck exit 0; lint exit 0; deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested 07d50429; integrated as b4b84f68. Inquisitor security review ACCEPT, no defects. putToolImage accepts WebP for tool results per decision 2. For DM-856: use the chatImages instance created in startDesktopBridge.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -20895,22 +21000,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "chatImages.test.ts: swatch PNG + test JPEG round-trip with measured refs; SVG, truncated PNG, >10 MiB refused invalid_input with no files under root; bad chat ids refused; read refuses other chat, projectless vs folder, upper-case/suffixed/traversing ids; deleteChat removes dir and keeps sibling; projectless dir. chatStoreDelete.test.ts: chatStore.deleteChat removes the chat images."
+            "note": "chatImages.ts validates size/type/dimensions before any write, atomic private write, per-chat directories under folderStoreId|projectless, read limited to the chat's own directory, deleteChat in transcript->images->index order; chatImages.test and chatStoreDelete.test (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chatImageProtocol.test.ts: 200 with image/png and image/jpeg + nosniff/immutable; 404 for unknown id/chat/key, malformed, .., %2e%2e, %2f, %5c and wrong scheme (no lookup call); 404 on lookup throw; 405 with Allow: GET for POST/PUT/DELETE/HEAD."
+            "note": "dm-chat-image handler: 200 PNG/JPEG with stored type, 404 for unknown/malformed/traversing/encoded separators without lookup, 405 for non-GET, nosniff and immutable private cache; chatImageProtocol.test."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "attachmentProtocol.test.ts asserts one registerSchemesAsPrivileged call listing dm-attachment and dm-chat-image (standard, secure); index.ts:89 is the only caller, before whenReady. bootstrap.ts startChatImageProtocol registers on the electron protocol module (default session) beside startAttachmentProtocol; reviewer to read bootstrap.ts ~l.1034-1043 and ~l.1366."
+            "note": "registerAttachmentScheme registers dm-attachment and dm-chat-image privileged in one call before ready (index.ts:89); handler registered once on the default session (bootstrap.ts:1038, 1368) - Inquisitor read the code."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 44: store dirs keyed by folderStoreId, URLs keep per-run key mapped via pathForKey; restart test in chatImageProtocol.test.ts. Fix 45: dm-chat-image: added to img-src in PROD_CSP and DEV_CSP only, both exported; cspChatImage.test.ts asserts exact img-src. The e2e naturalWidth assertion belongs to s3-e2eimg, not this ticket."
+            "note": "Fix 44 storage by folderStoreId with restart test (new key 200, old key 404); Fix 45 img-src only gains dm-chat-image: in PROD_CSP and DEV_CSP (cspChatImage.test)."
           }
         ],
         "notes": "Tested revision 07d504295e70b71e8f3804ae8e303c231b9d9a97 on work2/dm-853 (base origin/sprint/agent-gui-s3 90ffe056). Deviation from ticket text, per binding Fix 44: put/read/deleteChat take {folder: canonical path|null, chatId}, not folderKey. Per s3-decisions #2, added putToolImage (PNG/JPEG/WebP, minimal WebP header parser for VP8/VP8L/VP8X); put stays PNG/JPEG. writePrivateFile now accepts string|Uint8Array. No visible UI change (no renderer surface consumes the scheme yet), so no screenshots. Consumers: stageImage/send wiring (DM-856) should use the chatImages instance created in startDesktopBridge (currently passed only to createChatProcesses and startChatImageProtocol)."
@@ -20975,12 +21080,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:35:29.934Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9c7789a633e02082107bbb5c63dafc0f958f96613756acf346bab679188dbbb1",
       "ticketId": "tk_01m7x2qsm3hz2evbwgft2w3620",
-      "updatedAt": "2026-11-27T12:35:29.934Z",
+      "updatedAt": "2026-11-27T12:43:18.588Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21009,7 +21114,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b40ef946f51738e24953086910203702319e6dc016f965d285d1459e00b6f969",
       "ticketId": "tk_01m7x2qsm3025aarbw206tv8hk",
-      "updatedAt": "2026-11-27T12:35:29.386Z",
+      "updatedAt": "2026-11-27T12:40:47.951Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
