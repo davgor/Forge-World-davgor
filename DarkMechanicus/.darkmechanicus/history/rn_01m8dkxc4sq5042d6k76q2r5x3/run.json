@@ -15798,8 +15798,30 @@
     },
     {
       "createdAt": "2026-11-27T06:27:11.509Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:51:37.284Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "TicketEditor shows DeliveryFields only for acceptance tickets; Apply sends exactly [{op:'update_sprint', sprint, patch:{delivery}}] with null when cleared (matches DM-831 sprintInput.delivery); DeliveryFields.test and TicketEditor.test (DM-299 vs DM-202); screenshots im_01m8dvtegx64ykbzw6p395dhfw / im_01m8dvx09n0v1bgsfrfwkazx0m / im_01m8dvy62ykrb0j70vae8ds5bh / im_01m8dvvspd1f2d68d9sxvv5kpv (real EpicWorkspace/TicketEditor over test fakes; final harness capture is DM-848)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "formToDelivery trims and validates with epicBranchName (a..b and blank refused, Apply disabled, click refused); release off forces and disables verifyInstalled; deliveryForm.test and DeliveryFields.test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "ecf9c62986d5b52a7b8ac637350f6707ea4edb5d",
+          "verification": "On the integration branch at e48632d2 (DM-835, DM-840, DM-1020 merged): one serial run of the 14 touched test files -> 787 passed, 1 skipped; typecheck exit 0; lint exit 0 (incl. preview); capture-agent-chat 24 states, failures []."
+        },
+        "notes": "Tested 7548ecba; integrated as ecf9c629. Inquisitor ACCEPT. P3 discoveries: the success message is lost because the post-apply draft reload changes the DeliveryFields key and remounts it (test fake never applies the op); Apply is enabled when nothing changed and bumps the draft revision.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -15884,12 +15906,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "DeliveryFields.test.tsx: Apply emits exactly [[{op:update_sprint,sprint:sp_2,patch:{delivery:{target:main,release:true,verifyInstalled:true}}}]]; clearing emits patch {delivery:null}. TicketEditor.test.tsx DM-840 block: section shown on acceptance node DM-299 and applying sends one update_sprint op through updatePlanDraft; work ticket DM-202 has no section. Screenshots im_01m8dvtegx64ykbzw6p395dhfw (declared), im_01m8dvvspd1f2d68d9sxvv5kpv (none), im_01m8dvy62ykrb0j70vae8ds5bh (1024x700)."
+            "note": "TicketEditor shows DeliveryFields only for acceptance tickets; Apply sends exactly [{op:'update_sprint', sprint, patch:{delivery}}] with null when cleared (matches DM-831 sprintInput.delivery); DeliveryFields.test and TicketEditor.test (DM-299 vs DM-202); screenshots im_01m8dvtegx64ykbzw6p395dhfw / im_01m8dvx09n0v1bgsfrfwkazx0m / im_01m8dvy62ykrb0j70vae8ds5bh / im_01m8dvvspd1f2d68d9sxvv5kpv (real EpicWorkspace/TicketEditor over test fakes; final harness capture is DM-848)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "deliveryForm.test.ts: a..b -> {error}, blank -> error, release off forces verifyInstalled false (withRelease and formToDelivery). DeliveryFields.test.tsx: a..b shows the error and disables Apply (click sends nothing); release off unchecks+disables verify. Screenshot im_01m8dvx09n0v1bgsfrfwkazx0m (invalid branch, Apply disabled)."
+            "note": "formToDelivery trims and validates with epicBranchName (a..b and blank refused, Apply disabled, click refused); release off forces and disables verifyInstalled; deliveryForm.test and DeliveryFields.test."
           }
         ],
         "notes": "Tested revision: 7548ecba (tests/typecheck/deadcode on the same content). Visual: real EpicWorkspace draft graph view over FakeBackend in Electron 1280x800 and 1024x700, states declared (main+release+verify), none (all sub-fields disabled and dimmed), invalid (a..b error, Apply disabled); no page errors observed. The shared scripts/capture-agent-chat.mjs harness was not changed (no new state) since DM-848 captures the final delivery-editor.png set. Design choice: target/release/verify inputs are disabled while Deliver is unchecked (form kept, emits null). Apply is not disabled when the form equals the draft (re-applying the same delivery is harmless)."
@@ -15931,12 +15953,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:44:23.046Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ae924049bbbed53db220d0d14ba53a6df8672aac7f4f13bb042e5c198ea188a4",
       "ticketId": "tk_01m7x2qsm3qrvqr33byx2h8gnp",
-      "updatedAt": "2026-11-27T06:44:23.046Z",
+      "updatedAt": "2026-11-27T06:51:37.284Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -15949,8 +15971,40 @@
     },
     {
       "createdAt": "2026-11-27T06:27:11.872Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:51:11.848Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "V37 delivery_checks table exactly per ticket (FK to runs, number>=1, kind check|waiver, UNIQUE(run_id, number), delivery_checks_run index); SCHEMA_VERSION 37; migrations tests for upgrade and every constraint."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'dv' id prefix; DeliveryCheckView; loadDeliveryChecks ordered by number with derived passed (waiver passes; check needs >=1 entry all passed); execution tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Strict portable record (check|waiver verdict shapes), deliveryChecks exported only when present (older runs byte-identical, legacyRecords test), import round-trip and foreign-run refusal, epic deletion removes them (deletion.test)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 39 deletion test in src/core/commands/deletion.test.ts; Fix 41 views.ts change limited to DeliveryCheckView after rebase."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "2ec1c1281defda60aa0b1226ae5d70614519af72",
+          "verification": "On the integration branch at e48632d2 (DM-835, DM-840, DM-1020 merged): one serial run of the 14 touched test files -> 787 passed, 1 skipped; typecheck exit 0; lint exit 0 (incl. preview); capture-agent-chat 24 states, failures []."
+        },
+        "notes": "Tested 0f7da9b6; integrated as 2ec1c128. Inquisitor ACCEPT, no defects. Expected deadcode finding DeliveryCheckView until DM-837/838/841 consume it (not ignored). v31 upgrade test change judged not to weaken coverage.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -15993,22 +16047,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/db/migrations.ts V37 + SCHEMA_VERSION=37; migrations.test.ts describe schema v37 delivery checks (v36 upgrade keeps runs, empty table + index; kind other refused; number 0 refused; UNIQUE id and run_id+number; FK; index used) and EXPECTED_TABLES/index lists"
+            "note": "V37 delivery_checks table exactly per ticket (FK to runs, number>=1, kind check|waiver, UNIQUE(run_id, number), delivery_checks_run index); SCHEMA_VERSION 37; migrations tests for upgrade and every constraint."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "views.ts DeliveryCheckView; ids.ts deliveryCheck dv (ids.test.ts pinned list); execution.ts loadDeliveryChecks/deliveryCheckView; execution.test.ts loadDeliveryChecks tests show passed derived (failed entry, empty entries, all passed, waiver)"
+            "note": "'dv' id prefix; DeliveryCheckView; loadDeliveryChecks ordered by number with derived passed (waiver passes; check needs >=1 entry all passed); execution tests."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "portable.test.ts run history delivery checks (no key + byte-identical re-export when none; check+waiver export/parse round-trip; validation; duplicates); legacyRecords.test.ts legacy run imports none and exports byte for byte; importer.test.ts reconcileRepository delivery checks (round-trip rows identical, re-import no change, foreign-run refusal changes nothing); deletion.test.ts deleteEpic with delivery checks"
+            "note": "Strict portable record (check|waiver verdict shapes), deliveryChecks exported only when present (older runs byte-identical, legacyRecords test), import round-trip and foreign-run refusal, epic deletion removes them (deletion.test)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 39: deletion test lives in src/core/commands/deletion.test.ts (describe deleteEpic with delivery checks). Fix 41: only DeliveryCheckView added to views.ts and branch rebased onto origin/sprint/agent-gui-s2 036a364f before submit"
+            "note": "Fix 39 deletion test in src/core/commands/deletion.test.ts; Fix 41 views.ts change limited to DeliveryCheckView after rebase."
           }
         ],
         "notes": "Tested revision: work2/dm-835 before rebase (content of touched files identical at tip 0f7da9b6209be025c85d8162913f8acfa37cad6c). Test case verification: grep -rn rowChecks src/core/repo/*.test.ts -> portable.test.ts and legacyRecords.test.ts, both extended with delivery-check counterparts. Usage metrics not self-reported (orchestrator reads host session files). Deadcode finding DeliveryCheckView is expected and listed for the consuming s2 tickets."
@@ -16046,12 +16100,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:41:57.547Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0ea5bb1c2993d591afbf487214768b2efbd9976dae67039a272e26d44ff39e71",
       "ticketId": "tk_01m7x2qsm3w53vgc7h7hg9s4rb",
-      "updatedAt": "2026-11-27T06:41:57.547Z",
+      "updatedAt": "2026-11-27T06:51:11.848Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -16192,8 +16246,36 @@
     },
     {
       "createdAt": "2026-11-27T06:30:54.123Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:52:10.031Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "harness.json owner pid + staleRoots sweep as first step; ownerless roots stale only after 6 h; roots vanishing mid-sweep skipped; e2e-agent-chat.test covers killed run cleaned by next run, dead owner, 2-min and 7-h ownerless, live owner, vanishing root; attempt 1 showed a hard-killed run's folder removed by the next run."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "tsconfig.preview.json is the 5th typecheck project and lint covers preview; both exit 0 on the integration branch."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "--exe mode against the packaged build (release/win-unpacked copy, isolated HOME/APPDATA/user-data-dir) passed all steps incl. quit, header 0.87.0, at attempt 1 b5ddf34f (code unchanged since); screenshots re-attached im_01m8dvmvjhhxga4ymapxjqs4jv, im_01m8dvp41x7ztqhy4wm9eky244, im_01m8dvqc4h9awyn4r0dpewvav8, im_01m8dvskha33bb1hs3pjpgewxj, im_01m8dvtyp5q4gv6bazynz45jhy, im_01m8dvw9ydnjfwzn8cn0qrq05a, im_01m8dvxeg6s0mm8g91q1hnkra7, im_01m8dvz341kkykkjp8vcwwp6pq."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "e48632d2aac5ddfb45a27e79d9759503d9e39e2b",
+          "verification": "On the integration branch at e48632d2 (DM-835, DM-840, DM-1020 merged): one serial run of the 14 touched test files -> 787 passed, 1 skipped; typecheck exit 0; lint exit 0 (incl. preview); capture-agent-chat 24 states, failures []."
+        },
+        "notes": "Attempt 2 (work2/dm-1020-r2 b855ae0b: cherry-picks of attempt 1 + sweep fixes), integrated as e48632d2; orchestrator reviewed the sweep diff. Recorded failed check from attempt 1: one built-sources e2e run missed its 10 s ready deadline at 91% CPU. Caveat: the extracted Portable launcher itself was not run (no 7-Zip); win-unpacked is the app the Portable packs. Discoveries: e2e deadlines need an exclusive heavy-check slot; --exe relies on --inspect-brk being allowed by the packaged fuses.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -16328,17 +16410,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "scripts/e2e-agent-chat.mjs staleRoots/removeStaleRoots, tested in scripts/e2e-agent-chat.test.mjs: the next run removes a killed run root; dead-owner and >6 h ownerless roots are removed; a 2-minute-old ownerless root and a live-owner root are kept; a root that vanishes mid-sweep is skipped. All passed at b855ae0b"
+            "note": "harness.json owner pid + staleRoots sweep as first step; ownerless roots stale only after 6 h; roots vanishing mid-sweep skipped; e2e-agent-chat.test covers killed run cleaned by next run, dead owner, 2-min and 7-h ownerless, live owner, vanishing root; attempt 1 showed a hard-killed run's folder removed by the next run."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "package.json adds tsconfig.preview.json to npm run typecheck and preview to npm run lint; both exit 0 at b855ae0b"
+            "note": "tsconfig.preview.json is the 5th typecheck project and lint covers preview; both exit 0 on the integration branch."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "--exe mode comes from attempt 1 (085d9087 is b5ddf34f cherry-picked unchanged). The packaged Portable run verdict and screenshots are from attempt 1 at b5ddf34f, re-attached here (evidence.attachments). Not rerun in this retry."
+            "note": "--exe mode against the packaged build (release/win-unpacked copy, isolated HOME/APPDATA/user-data-dir) passed all steps incl. quit, header 0.87.0, at attempt 1 b5ddf34f (code unchanged since); screenshots re-attached im_01m8dvmvjhhxga4ymapxjqs4jv, im_01m8dvp41x7ztqhy4wm9eky244, im_01m8dvqc4h9awyn4r0dpewvav8, im_01m8dvskha33bb1hs3pjpgewxj, im_01m8dvtyp5q4gv6bazynz45jhy, im_01m8dvw9ydnjfwzn8cn0qrq05a, im_01m8dvxeg6s0mm8g91q1hnkra7, im_01m8dvz341kkykkjp8vcwwp6pq."
           }
         ],
         "notes": "Screenshots are re-attached from attempt 1 at b5ddf34f; the UI code is unchanged in this retry. Tradeoff for P2: an ownerless root left by a crashed run of an older harness now stays up to 6 h before a sweep removes it."
@@ -16401,12 +16483,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:45:26.159Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T06:45:26.159Z",
+      "updatedAt": "2026-11-27T06:52:10.031Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -16421,26 +16503,145 @@
       "createdAt": "2026-11-27T06:43:25.089Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 85 tests passed at 49f156de (deliveryVerify.test.ts: 21 tests)",
+            "name": "npx vitest run src/core/services/deliveryVerify.test.ts src/core/repo/git.test.ts src/core/repo/branchEpics.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 49f156de",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at 49f156de",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed in this attempt (listFiles return type only)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "deliveryVerify.ts verifyDelivery; tests 'passes every check ... fast-forwarded' (names/order = NAMES), 'fails every check when git answers nothing', 'fails when isAncestor, changedPaths or mergeBase cannot answer', and new 'fail-closed on paths git could not read' describe (failures at I+M, at T only, at B only all fail). Only read-only GitAdapter calls."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "deliveryVerify.test.ts real temp repos: squash after unrelated main commit passes 'squash-merged: 3 files match'; missing other.txt fails naming it; differing feature.txt fails naming it; merged-with-target-changes passes only when T and B are readable."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "deliveryVerify.test.ts 'release tag and version' and 'installed app version' describes (1.1.0/unpackaged/null/disagree/'1.3' fail, packaged 1.3.0 and 1.2.0 pass; release/verifyInstalled false omit checks 4-6 and installedVersion is null) and compareVersions tests (0.10.0 > 0.9.0, refuses 1.2)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 32 (merged with target changes), Fix 37 (doc), Fix 38 (null showFile is absence only when a successful listing omits the path) implemented with tests; attempt-1 review fail-open closed via listFiles null (git.test.ts asserts null on exit 128, [] on empty success)."
+          }
+        ],
+        "notes": "Tested revision 49f156debd9f8648c09f1d355b692b54170eb8cb on work2/dm-836-r2 (pushed). Sequential path comparison is verified by test 'compares the changed paths one at a time' (max one path in flight). Full suite/coverage/build left to the acceptance node."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8dvx5s1xefs69gfdr9km8qw",
       "kind": "work",
       "number": 2,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "deliveryVerify service",
+            "location": "src/core/services/deliveryVerify.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "deliveryVerify tests",
+            "location": "src/core/services/deliveryVerify.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-836-r2",
+        "changedFiles": [
+          "src/core/services/deliveryVerify.ts",
+          "src/core/services/deliveryVerify.test.ts",
+          "src/core/repo/types.ts",
+          "src/core/repo/git.ts",
+          "src/core/repo/git.test.ts",
+          "src/core/repo/branchEpics.ts"
+        ],
+        "commits": [
+          "8d4c56e7d815e9fe765196dd8bf0723ff3b928a9",
+          "49f156debd9f8648c09f1d355b692b54170eb8cb"
+        ],
+        "summary": "Attempt 2. Cherry-picked attempt 1 (718c73e4 -> 8d4c56e7) onto origin/sprint/agent-gui-s2 (036a364f) and fixed the review findings in 49f156de. P1 fail-open: GitAdapter.listFiles now returns string[] | null (null on non-zero git exit, [] only for a successful empty listing); branchEpics.ts uses `?? []`; existing fakes (repoEnv, workspaceHarness, branchEpics.test) stay type-compatible. deliveryVerify contentAt treats a null showFile as absence only when listFiles succeeded and is empty; a failed listing is UNKNOWN, so read failures at I, M, T or B fail 'Carries the increment' ('Git could not read these paths: ...'). squashCheck compares changed paths sequentially (at most the paired I/M then T/B reads of one path are in flight). P3: installedVersion is set only when the Installed app version check runs (doc comment added). Carry-check scope (changedPaths(I^1, I)), check names/order, Fix 32/37/38, release/installed checks and compareVersions unchanged from attempt 1."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:50:25.363Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:25983b26c36a292013a304923eeaeb1624754f6591e21e8610cd1d96bd2485e2",
+      "ticketId": "tk_01m7x2qsm3yd6erf7bwppserh8",
+      "updatedAt": "2026-11-27T06:50:25.363Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-836",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T06:52:49.796Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8dwed847pcang9em0t51e4h",
+      "kind": "work",
+      "number": 1,
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:25983b26c36a292013a304923eeaeb1624754f6591e21e8610cd1d96bd2485e2",
-      "ticketId": "tk_01m7x2qsm3yd6erf7bwppserh8",
-      "updatedAt": "2026-11-27T06:44:55.899Z",
+      "ticketContentHash": "sha256:429b3fd0d5ebad564401d602bbf7435d7321232c316b4256674fce56c307d90e",
+      "ticketId": "tk_01m7x2qsm3sd5w4fy944qdzaxk",
+      "updatedAt": "2026-11-27T06:53:59.273Z",
       "worker": {
         "catalogRevision": "20261127-run2",
-        "effort": "high",
+        "effort": "medium",
         "hostId": "omp-windows-agent-gui",
-        "label": "Acolyte:DM-836",
+        "label": "Acolyte:DM-838",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
