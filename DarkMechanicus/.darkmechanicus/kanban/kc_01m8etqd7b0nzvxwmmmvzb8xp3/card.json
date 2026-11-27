@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Root cause identified and fixed: a pinned transcript stays at the newest item after a new item/mail card arrives and after switching tabs back"
+    },
+    {
+      "id": "c2",
+      "text": "Regression test covers the path; a screenshot of the built app or capture shows the newest card fully visible"
+    }
+  ],
+  "body": "## Problem\nIn the DM-1052 built-app e2e screenshots (`e2e-coord-mail-sent.png`, `e2e-coord-wake.png`, run on epic ep_01m7wwrct94nzbeskqarzqevc9 Sprint 3), the newest Sent mail card is cut off below the visible transcript and the scrollbar is not at the end although the chat is idle. `Messages` keeps the view at the bottom only while `pinned` is true, updated on scroll within 32 px of the end; a tab switch or newly arrived item/mail card appears to lose the bottom position.\n\n## Change\nReproduce (tab switch back to a chat; mail card arriving while pinned), find which path drops the pin, and keep the view at the bottom when it was pinned before the change.\n\n## Verification\njsdom/unit test for the identified path plus a capture or e2e screenshot showing the newest card fully visible.",
+  "createdAt": "2026-11-27T15:42:02.072Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8etqd7b0nzvxwmmmvzb8xp3",
+  "key": "DM-1063",
+  "priority": "normal",
+  "references": [
+    {
+      "hash": "d9d68560c58f2e03a6981f9b82ad7d507c3d2915",
+      "kind": "file",
+      "label": "Transcript",
+      "location": "src/renderer/src/agents/ChatTranscript.tsx",
+      "remoteOnly": false
+    }
+  ],
+  "size": "small",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8etqd7b0nzvxwmmmvzb8xp3",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 6,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Keep the GUI chat transcript pinned to the newest item when mail cards or items arrive",
+  "updatedAt": "2026-11-27T15:42:02.072Z"
+}
