@@ -3354,7 +3354,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7e845115f9c9d077c3b5bdfa165ea37eae02588b22cca8d7aad600d831450c6e",
       "ticketId": "tk_01m7gp4cen5xbgbnvtjbns7vya",
-      "updatedAt": "2026-11-27T09:18:42.306Z",
+      "updatedAt": "2026-11-27T09:36:44.291Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -3367,23 +3367,133 @@
     },
     {
       "createdAt": "2026-11-27T09:18:08.561Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T09:38:39.187Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultSupervisor.test.ts 'publishes each live member's working flag and last tool in its snapshots, at most once per 2 s, until the run ends'; memberActivity.test.ts edit tool -> {name:'edit', target:'cults/CultPage.tsx'}, shell prefix, coalescing within 2 s, working from cult-status.json."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "memberActivity.test.ts 'cuts a 5 KB input with control characters to at most 80 characters…' and 'reduces every kind of tool input to at most 80 characters without controls'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "memberActivity.test.ts 'stops tracking when the run ends: no timer left and no file read after' and 'never reads a non-member's transcript' (path spy); teardowns assert no timer remains, also after a kill."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "de3b56db5842b77986defb8578fe043f949dc78f",
+          "verification": "Tested head a4a2dfa97a151d3e3313912d570fcd8c744e3580 (on sprint 4b131d70) merged --no-ff at de3b56db. Orchestrator ran vitest over src/core, src/mcp, src/preload, src/main/{cults,terminals,agents,desktop,naming}, src/shared/cults, src/renderer/src/{cults,mascot}: 10914 passed, 14 failed; all 14 are the pre-existing macOS-host failures identical on origin/main 55c5bef5 (sourceCheckoutIpc, skitariiDmClient, agentMail child-process, storageMigration). npm run typecheck, lint and deadcode exit 0."
+        },
+        "notes": "Accepted. Source follows the recorded DM-622 decision (cult-status.json, session JSONL fallback). Gap carried: no Skitarii extension code writes cult-status.json yet, so working/idle currently comes from the transcript and lags the live turn. Recorded as an epic comment; to be closed within this epic before DM-621 or reported in the retro.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "10 tests passed at a4a2dfa97a151d3e3313912d570fcd8c744e3580",
+            "name": "memberActivity.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "183/183 passed at a4a2dfa97a151d3e3313912d570fcd8c744e3580",
+            "name": "cult module tests (src/main/cults/, 11 files incl. cultSupervisor, cultHandlers)",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultSupervisor.test.ts 'publishes each live member's working flag and last tool in its snapshots, at most once per 2 s, until the run ends'; memberActivity.test.ts edit tool -> {name:'edit', target:'cults/CultPage.tsx'}, shell prefix, coalescing within 2 s, working from cult-status.json."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "memberActivity.test.ts 'cuts a 5 KB input with control characters to at most 80 characters…' and 'reduces every kind of tool input to at most 80 characters without controls'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "memberActivity.test.ts 'stops tracking when the run ends: no timer left and no file read after' and 'never reads a non-member's transcript' (path spy); teardowns assert no timer remains, also after a kill."
+          }
+        ],
+        "notes": "Source per cults.md s8: cult-status.json for working, then the session JSONL for the tool and the working fallback. The extension does not yet write cult-status.json (no producer exists in resources/skitarii/extension), so working currently comes from the JSONL fallback. The tool name and target come from the JSONL toolCall blocks, which are available, so the full shape is published. Shared-file edits in cultApi.ts: added the exported MemberActivity interface and the activity field on CultMemberDetail (shape confirmed to DM-630). The supervisor gained an optional activityClock dep so tests keep the activity poll apart from run timers. cultHandlers' supervisor Pick gained 'snapshot'.\nDiscoveries:\n- title: cult-status.json has no writer\n  reason: cults.md s8 decides that the extension writes cult-status.json on agent_start/agent_end/tool_execution_start, but no extension code writes it; main reads it if present.\n  ticket: DM-666"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8e4rfnhrjg1gzvtht1gjf7w",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "a4a2dfa97a151d3e3313912d570fcd8c744e3580",
+            "label": "work/DM-666 branch head",
+            "location": "/Users/davidgorden/src/dm-cults-wt/DM-666 (branch work/DM-666)",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-666",
+        "changedFiles": [
+          "src/main/cults/memberActivity.ts",
+          "src/main/cults/memberActivity.test.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/cultSupervisor.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/shared/cults/cultApi.ts"
+        ],
+        "commits": [
+          "a4a2dfa97a151d3e3313912d570fcd8c744e3580"
+        ],
+        "summary": "memberActivity.ts tracks each live member of a supervised run: {working, tool:{name,target}|null, at}. The working flag comes from cult-status.json (per cults.md s8) and falls back to the newest session JSONL turn (an assistant stopReason of stop/aborted/error means idle). The tool comes from the newest assistant toolCall block in the session JSONL tail (64KB, opened and closed synchronously). Targets are reduced: last two path segments for file tools, the first 40 chars of the command for shell tools, the pattern for search tools, and '' for anything else. Controls are stripped and targets capped at 80 chars. The poll runs every 2s on an injected clock and publishes at most one update per member per 2s. The supervisor tracks members on start, untracks them on exit, stops on run settle/dispose, and adds activity to CultRunSnapshot members; an activity change emits cult_changed, which goes out on cults:event. cultApi.ts: new exported MemberActivity type and CultMemberDetail.activity. cultHandlers runsOf uses supervisor.snapshot."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T09:34:11.462Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a335fb30c2d0f5d31fd4b5e9ee9e54b541fce09a523aaac0d8cc36751539b7a4",
       "ticketId": "tk_01m7h7b8nbspvkfs1varp82rr4",
-      "updatedAt": "2026-11-27T09:18:42.277Z",
+      "updatedAt": "2026-11-27T09:38:39.187Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
