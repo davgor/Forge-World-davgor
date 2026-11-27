@@ -16628,23 +16628,163 @@
     },
     {
       "createdAt": "2026-11-27T06:52:49.796Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T07:11:25.350Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "deliverySatisfied/deliveryBlockers add delivery_pending for each earlier sprint with an unsatisfied delivery (latest check wins, any waiver satisfies); readiness tests cover no check, failed latest, fail-after-pass, waiver, passing check, no-delivery plan unchanged, final sprint holds nothing, blocked stays blocked."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Claim refused unmet_prerequisite with a message naming record_delivery (attempts.test); get_run deliveries ordered by number (runs.test)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Typed renderer fixture and all six scorecardWorlds files carry deliveries: []; typecheck exit 0; scorecardWorldRecorder confirms fresh recording matches."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 31: assertNoDeliveryBypass in adoptRevision (also via approveWithRedraft) refuses dropping/changing an unsatisfied earlier sprint's delivery with conflict; waiver/passing check/active sprint allowed (tests); Fix 41: views.ts changes limited to Blocker and RunView."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "38f7dda9cb3c300ed09696675cfb16b323a9476e",
+          "verification": "On the integration branch: npx vitest run --no-file-parallelism readiness, adoption, approveRedraft, attempts, runs tests -> 259/259; npm run typecheck exit 0. (scorecardWorldRecorder.test.ts is outside the merge diff's test list; the Inquisitor ran it in the worker worktree: passed.)"
+        },
+        "notes": "Tested 9c0117e1; integrated as 38f7dda9. Inquisitor ACCEPT, no defects; the guard applying to the person's adoptions is within Fix 31 and a waiver lifts it. Expected deadcode finding DeliveryCheckView (from DM-835) until the RunBar/checkpoint UI (DM-841/842) consumes it. Gap allowed by the ticket: an orchestrator can drop the delivery of the still-active sprint before its checkpoint.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "6 files, 260 tests passed at 9c0117e1a7e02f3adda2ac45e917453fbdcf7765. An earlier readiness.test run had 2 failures caused by bugs in my new test fixtures (default parameter swallowing undefined; retry limit is 3), fixed in the tests; not flakes.",
+            "name": "npx vitest run (readiness, attempts, runs, adoption, approveRedraft, scorecardWorldRecorder tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "portable, attemptsIncrement, increments, learningSources, readiness.rows, integration/approveWithRedraft, autoRetry: 7 files/244 tests; gateView + recorder: 28 tests",
+            "name": "npx vitest run (related suites)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 9c0117e1a7e02f3adda2ac45e917453fbdcf7765 (node, web, integration-ui, preview, fireguard projects)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after moving the new attempts test into its own describe (max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Reports src/shared/domain/views.ts - DeliveryCheckView (tsconfig.web.json, used in module). Pre-existing from DM-835: on origin/sprint/agent-gui-s2 no renderer/shared file references it, so ts-prune flags it there too. Expected consumer: the sprint renderer ticket showing delivery checks in RunBar/checkpoint. Not added to .tsprune-ignore. My new exports (deliverySatisfied, seedDeliveryCheck) are not flagged.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "deliverySatisfied/deliveryBlockers add delivery_pending for each earlier sprint with an unsatisfied delivery (latest check wins, any waiver satisfies); readiness tests cover no check, failed latest, fail-after-pass, waiver, passing check, no-delivery plan unchanged, final sprint holds nothing, blocked stays blocked."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Claim refused unmet_prerequisite with a message naming record_delivery (attempts.test); get_run deliveries ordered by number (runs.test)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Typed renderer fixture and all six scorecardWorlds files carry deliveries: []; typecheck exit 0; scorecardWorldRecorder confirms fresh recording matches."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 31: assertNoDeliveryBypass in adoptRevision (also via approveWithRedraft) refuses dropping/changing an unsatisfied earlier sprint's delivery with conflict; waiver/passing check/active sprint allowed (tests); Fix 41: views.ts changes limited to Blocker and RunView."
+          }
+        ],
+        "notes": "Tested revision 9c0117e1a7e02f3adda2ac45e917453fbdcf7765 on work2/dm-838 (based on origin/sprint/agent-gui-s2 e48632d2). Fix 31 design choice: 'active sprint' is the run's current active sprint in its current pinned bundle; a delivery missing from the target (or the sprint removed) counts as removal. Desktop sessions are guarded too: the person lifts the hold by waiving, as the message says. src/integration/sprintDelivery.test.ts not created (this ticket does not ask for it). No visible UI change, so no screenshots. Usage metrics not recorded by me (left to the orchestrator's session-file read).\n\nDiscoveries:\n- title: Make DeliveryCheckView reachable from the renderer or baseline it\n  reason: npm run deadcode fails on origin/sprint/agent-gui-s2 and on this branch with src/shared/domain/views.ts - DeliveryCheckView (tsconfig.web.json scope; no renderer file imports it). The RunBar/checkpoint delivery UI ticket should import it; if none does, the acceptance node's deadcode gate stays red.\n  ticket: DM-838"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dwed847pcang9em0t51e4h",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Readiness delivery-hold tests",
+            "location": "src/core/plan/readiness.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Adoption delivery guard tests (Fix 31)",
+            "location": "src/core/services/adoption.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-838",
+        "changedFiles": [
+          "docs/architecture.md",
+          "src/core/plan/readiness.test.ts",
+          "src/core/plan/readiness.ts",
+          "src/core/services/adoption.test.ts",
+          "src/core/services/adoption.ts",
+          "src/core/services/approveRedraft.test.ts",
+          "src/core/services/attempts.test.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/execution.ts",
+          "src/core/services/runs.test.ts",
+          "src/core/services/runs.ts",
+          "src/renderer/src/__mocks__/scorecardWorlds/epicActive.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/epicCompleted.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportApproved.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportCheckout.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportEmpty.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportLive.json",
+          "src/renderer/src/epic/__mocks__/fixtures.ts",
+          "src/shared/domain/views.ts",
+          "src/test/execution.ts"
+        ],
+        "commits": [
+          "9c0117e1a7e02f3adda2ac45e917453fbdcf7765"
+        ],
+        "summary": "Delivery hold on next-sprint claims. views.ts: Blocker gains { kind: 'delivery_pending'; sprintId; ordinal }; RunView gains deliveries: DeliveryCheckView[] (only those two interfaces touched, Fix 41). readiness.ts: ReadinessInput.deliveries?, exported pure deliverySatisfied(sprintId, deliveries) (any waiver, else highest-numbered check passed), one delivery_pending blocker per sprint with ordinal < active that declares delivery and is unsatisfied, pushed in prerequisiteEvaluation before the state is decided (ready -> waiting, blocked stays blocked; other sprints and plans without delivery unchanged). execution.ts: RunContext.deliveries loaded by loadRunContext via loadDeliveryChecks and passed by executionOf (the only production computeExecution call; every loadRunContext caller gets it). attempts.ts rejectionMessage appends \"Sprint N's delivery is not verified yet: record a passing check with record_delivery, or the person waives it in the desktop app.\" per delivery_pending blocker (row-check sentence unchanged). runs.ts fills deliveries beside increments. Fix 31: adoption.ts assertNoDeliveryBypass beside assertNoClosedSprintRework refuses (conflict, \"Sprint N's delivery is not verified: only the person can waive it\") a target revision that removes or changes (contentHash) delivery of a sprint below the run's active sprint while deliverySatisfied is false; approveWithRedraft adopts through adoptRevision so the same guard applies (tested). Renderer typed fixture and all 6 scorecardWorlds/*.json with a run gain deliveries: [] (8 occurrences; scorecardWorldRecorder.test confirms they equal a fresh recording). Test helper seedDeliveryCheck in src/test/execution.ts (raw delivery_checks insert; independent of DM-836/837). docs/architecture.md documents the hold. No visible UI change (no renderer component renders the new blocker or deliveries yet), so no screenshots."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T07:07:08.396Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:429b3fd0d5ebad564401d602bbf7435d7321232c316b4256674fce56c307d90e",
       "ticketId": "tk_01m7x2qsm3sd5w4fy944qdzaxk",
-      "updatedAt": "2026-11-27T07:03:58.201Z",
+      "updatedAt": "2026-11-27T07:11:25.350Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -16820,12 +16960,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:144fef712bfd057244305768ea10561533bfe2ce0874b1a4ed98e30ca8540064",
       "ticketId": "tk_01m7x2qsm3gwwgyhjpa0td415b",
-      "updatedAt": "2026-11-27T07:05:37.216Z",
+      "updatedAt": "2026-11-27T07:09:52.537Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
