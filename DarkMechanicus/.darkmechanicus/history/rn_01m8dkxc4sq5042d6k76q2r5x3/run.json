@@ -18819,8 +18819,45 @@
     },
     {
       "createdAt": "2026-11-27T11:11:18.770Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T11:26:02.820Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PR #102 head = increment 945956f1; squash M = 8b487d7f on origin/main; DM-830 squash rule: all 246 paths identical, same tree 4412a6e7; recorded in docs/reports/agent-gui-chat-delivery.md S2 -> S3."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "First release after M: 20bcc083 'chore: release v0.88.0 [skip ci]'; git tag --contains lists v0.88.0; gh release view lists DarkMechanicus-Setup-0.88.0.exe and latest.yml; Deploy 45976225288 success."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Registry DisplayVersion, exe ProductVersion, asar package.json and header (im_01m8ebyfx34jp47ha794012ajb) all 0.88.0; process PID 11000 Programs\\dark-mechanicus\\DarkMechanicus.exe --updated started 11:09:31Z after publication; Magos continuity verified against the Sprint 2 report's pre-restart record (same chat id, sessionId, gui surface; transcript survives; restart message at line 152,652)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Revision 16 declares no structured delivery in any sprint and get_run deliveries is []; nothing changed."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 60 (restartResume switches non-GUI chats to GUI before resuming) with its tests 46/46; Fix 64 ordering: PR, Deploy and report before the checkpoint, Restart now 11:09:19Z, restart message 11:09:39Z, approval 11:10:05Z, claim 11:11:18Z."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "7c637ffc5c00713e4b72311393f38ef902fd4f28",
+          "verification": "Docs-only report section integrated into sprint/agent-gui-s3. Orchestrator spot-checked: transcript line 152,652 is the fixed '[App restarted after an update from v0.87.0 to v0.88.0 ...]' user message at 11:09:39Z in chat_5c20535d (sessionId 01a21b3e unchanged in index.jsonl); installed process started 11:09:31Z from Programs\\dark-mechanicus; 8b487d7f is an ancestor of v0.88.0 and has the tree of 945956f1 (verified before the checkpoint)."
+        },
+        "notes": "Tested and integrated 709c2d8e -> 7c637ffc. Orchestrator decision on the worker's open question: the installed app was not relaunched (read-only rule); the S2 journey ran on the published v0.88.0 Portable (same release as the installed Setup) before the checkpoint and the installed asar contains the S2 code - sufficient. The pre-restart record lacked lastItemId; the last pre-restart item was taken from the transcript.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -18865,27 +18902,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Report checks 2a-3b: PR #102 head = I 945956f1; M 8b487d7f is an ancestor of origin/main (exit 0). I is not an ancestor of M (exit 1, squash). The Fix 32 rule with T=B=55c5bef5 gives 246/246 identical over I^..I and B..I, and the trees are identical (4412a6e7). git cherry is recorded only, not used as proof."
+            "note": "PR #102 head = increment 945956f1; squash M = 8b487d7f on origin/main; DM-830 squash rule: all 246 paths identical, same tree 4412a6e7; recorded in docs/reports/agent-gui-chat-delivery.md S2 -> S3."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Report checks 4c-4f: the first ancestry-path release commit after M is 20bcc083 'chore: release v0.88.0 [skip ci]'. git tag --contains M gives v0.88.0. gh release view v0.88.0 lists DarkMechanicus-Setup-0.88.0.exe and latest.yml, isDraft false, published 2026-11-27T09:49:53Z."
+            "note": "First release after M: 20bcc083 'chore: release v0.88.0 [skip ci]'; git tag --contains lists v0.88.0; gh release view lists DarkMechanicus-Setup-0.88.0.exe and latest.yml; Deploy 45976225288 success."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Report checks 5b-5f and 6. The registry DisplayVersion, exe ProductVersion and asar are all 0.88.0 at the real path …\\Programs\\dark-mechanicus. PID 11000 started 11:09:31Z (after publication) with --updated. The header shows v0.88.0 (attachment im_01m8ebyfx34jp47ha794012ajb, dm849-header.png). Continuity: index.jsonl lines 10/11 and the transcript lines 152651/152652 keep the same chatId, sessionId and surface gui as the S2 report's pre-restart record."
+            "note": "Registry DisplayVersion, exe ProductVersion, asar package.json and header (im_01m8ebyfx34jp47ha794012ajb) all 0.88.0; process PID 11000 Programs\\dark-mechanicus\\DarkMechanicus.exe --updated started 11:09:31Z after publication; Magos continuity verified against the Sprint 2 report's pre-restart record (same chat id, sessionId, gui surface; transcript survives; restart message at line 152,652)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Report check 1b: get_plan saved revision 16 (contentHash e6f8bce6…) has no delivery key on any of its 5 sprints, and get_run deliveries is []. No hold was created and nothing was mutated. No structured verifier output exists, so none is used as corroboration."
+            "note": "Revision 16 declares no structured delivery in any sprint and get_run deliveries is []; nothing changed."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Fix 60: report check 8. restartResume.ts:159-160 switches a non-gui Magos with setSurface('gui'), already in v0.87.0; its stated test 'switches a legacy terminal Magos with a run to the GUI before resuming it once' passes (46/46). Fix 64: report check 7. PR, Deploy and the report came before the checkpoint; this claim came after Restart now, the restart message and the person's approval."
+            "note": "Fix 60 (restartResume switches non-GUI chats to GUI before resuming) with its tests 46/46; Fix 64 ordering: PR, Deploy and report before the checkpoint, Restart now 11:09:19Z, restart message 11:09:39Z, approval 11:10:05Z, claim 11:11:18Z."
           }
         ],
         "notes": "Commands and outputs are in docs/reports/agent-gui-chat-delivery.md, section 'S2 → S3 (2026-11-27)', on branch work2/dm-849 @ 709c2d8e. Delivery JSON block:\n{\"gate\":\"S2->S3\",\"increment\":\"945956f1fa478867a878fce93f4129909bc4c503\",\"mainCommit\":\"8b487d7f5fa16829b87ea03b00692ec5432f3a0f\",\"release\":\"v0.88.0\",\"installedVersion\":\"0.88.0\",\"processStart\":\"2026-11-27T11:09:31.377Z\",\"verdict\":\"GO\"}\nBase: the Magos corrected the base mid-attempt from sprint/agent-gui-s2 to sprint/agent-gui-s3 (105665c3). The worktree was reset onto origin/sprint/agent-gui-s3 before any commit was made.\nInstall path: the ticket's planned path %LOCALAPPDATA%\\Programs\\DarkMechanicus does not exist (Test-Path False). The real install folder is %LOCALAPPDATA%\\Programs\\dark-mechanicus, per the registry UninstallString and the running process path. Registry InstallLocation is null.\nPre-restart record: the S2 report summary names chatId, sessionId and surface but no lastItemId. The last pre-restart item was therefore taken from the transcript: line 152651, assistant_text omp:ecd25f23-…:635:0 at 10:17:17.518Z, the latest 'at' before the restart message.\nApproval came after the restart: Restart now/quitAndInstall at 11:09:19Z, the restart message at 11:09:39Z, approval at 11:10:05.943Z, then this claim at 11:11:18.771Z. All three Fix 64 conditions held before the claim. PR, Deploy and the report all came before the checkpoint.\nNot done (read-only rule): no isolated-profile journey in the person's installed package. The installed asar was checked statically (S2 field verifyInstalled is present, and absent from v0.87.0). The S2 packaged 17-step journey was run in the extracted Portable before the checkpoint, per the S2 report. The orchestrator should decide whether the 'Deployment alignment' journey clause needs more.\nHeader capture: PrintWindow of the person's live window, cropped to the sidebar header only (attachment im_01m8ebyfx34jp47ha794012ajb). No other personal content is attached.\nNothing was restarted, installed, rerun or dispatched."
@@ -18921,12 +18958,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T11:24:42.821Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7fbab2125af17e7b0f235383a52a89bc4b0a2a29688c54dc067d00f0d2919f06",
       "ticketId": "tk_01m7x2qsm33eckprx1gjn0y5zs",
-      "updatedAt": "2026-11-27T11:24:42.821Z",
+      "updatedAt": "2026-11-27T11:26:02.820Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
