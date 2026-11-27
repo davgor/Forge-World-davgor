@@ -14774,8 +14774,35 @@
     },
     {
       "createdAt": "2026-11-27T05:41:51.550Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:26:20.957Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "get_capabilities server.packaged: true only for app.asar script or packaged desktop (app.isPackaged), false when missing; isPackagedScript tests; capabilities.test true/false/missing/no serverInfo."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "MCP (startOptionsFor), CLI (cliServerInfo in runGranted and runTransfer) and desktop (5th utility-process argument packaged|unpackaged, other values refused) pass {name, version, packaged}; typecheck exit 0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 43: side-effect-free src/core/packageInfo.ts; Fix 41: views.ts CapabilitiesView.server only; Fix 37: installed_app {version, packaged, machineId, observedAt} in the project db per-machine meta table written only by the desktop owner (app_meta is unreachable from CLI/MCP sessions) - deviation reviewed and accepted; readInstalledApp for DM-837."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "36e9ff3303f281559a3ad108d3bfb85adfe0a003",
+          "verification": "On the integration branch after merging DM-832/833/834: one run of graph/diff/runWarnings, git/branchEpics, mcp main, cli main, capabilities, installedApp, workspaceOwnerRuntime, workspaceOwner, utilityWorkspace tests -> 12 files, 408/408 passed; npm run typecheck exit 0; npm run lint exit 0."
+        },
+        "notes": "Tested f88d697f; integrated as 36e9ff33. Inquisitor ACCEPT. Recorded P2 to fix before sprint acceptance: workspaceOwnerRuntime.ts:175-177/196-198 observeInstalledApp can throw after this.workspace is set and before this.binding (make best-effort, move after binding). Recorded failed check: bootstrap.test.ts 2/9 fail on base and branch (first-import cost billed to test 1's 15 s timeout; leftover bridge answers test 2) - fix tracked for the acceptance node.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -14823,17 +14850,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/mcp/main.test.ts 'isPackagedScript' (true for the Windows resources\\app.asar and macOS Contents/Resources/app.asar mcp.js paths, false for C:\\repo\\out\\main\\mcp.js, /repo/..., app.asar.unpacked, not-app.asar) and startMcpServer/runMcpMain packaged serverInfo tests; src/core/commands/capabilities.test.ts 'get_capabilities server' (packaged true reported, false reported, missing -> false, no serverInfo -> false); src/main/desktop/workspaceOwnerRuntime.test.ts getCapabilities through a packaged desktop owner returns server.packaged true."
+            "note": "get_capabilities server.packaged: true only for app.asar script or packaged desktop (app.isPackaged), false when missing; isPackagedScript tests; capabilities.test true/false/missing/no serverInfo."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "MCP: src/mcp/main.ts nodeHost/startOptionsFor/startMcpServer; CLI: src/cli/main.ts cliServerInfo used by runGranted and runTransfer (src/cli/main.test.ts 'dm serverInfo'); desktop: bootstrap.ts openDesktopPool -> openUtilityWorkspace(..., app.isPackaged) -> workspaceOwner.ts -> workspaceOwnerRuntime serverInfo (utilityWorkspace/workspaceOwner/workspaceOwnerRuntime tests). openDesktopWorkspace named in the ticket no longer exists on the sprint branch; this is its successor path. npm run typecheck exit 0."
+            "note": "MCP (startOptionsFor), CLI (cliServerInfo in runGranted and runTransfer) and desktop (5th utility-process argument packaged|unpackaged, other values refused) pass {name, version, packaged}; typecheck exit 0."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 37: first option implemented on the desktop side (src/core/installedApp.ts, workspaceOwnerRuntime observeInstalledApp; tests in installedApp.test.ts and workspaceOwnerRuntime.test.ts); stored in the project meta table, not app_meta (reason in summary); wiring it into record_delivery belongs to s2-record. Fix 41: views.ts edit limited to CapabilitiesView.server, branched from the current sprint tip 1789e79b. Fix 43: src/core/packageInfo.ts, re-exported from src/mcp/main.ts, imported by src/cli/main.ts. sourceCheckout.ts was left as is: it tests file existence of app.asar layouts, not a path segment, so there was no regex to share."
+            "note": "Fix 43: side-effect-free src/core/packageInfo.ts; Fix 41: views.ts CapabilitiesView.server only; Fix 37: installed_app {version, packaged, machineId, observedAt} in the project db per-machine meta table written only by the desktop owner (app_meta is unreachable from CLI/MCP sessions) - deviation reviewed and accepted; readInstalledApp for DM-837."
           }
         ],
         "notes": "Tested revision f88d697fb44095e46030e9f23f27162457b990b7 on work2/dm-834 (base origin/sprint/agent-gui-s2 1789e79b). No visible UI change, so no screenshots. Deviations for the orchestrator: (1) Fix 37 stores installed_app in the project DB's machine-local meta table rather than the app DB's app_meta, because only the project DB is reachable by the recording session; s2-record must call readInstalledApp(ctx) and name the source in the verdict detail. (2) The desktop path goes through the utility owner since openDesktopWorkspace no longer exists. Deadcode: readInstalledApp has no production consumer yet; it is for s2-record per Fix 37 (deadcode check did not flag it).\n\nDiscoveries:\n- title: Fix bootstrap.test.ts timeouts on the sprint branch\n  reason: On unmodified sprint/agent-gui-s2 1789e79b, src/main/desktop/bootstrap.test.ts fails 2 of 9 tests on this Windows host ('admits a desktop owner only for project work...' times out at 15000ms; 'makes an untracked attachment key unusable...' gives 404 instead of 200 in the file run and times out alone). This is nondeterministic, and the host is heavily loaded. The acceptance node's full test run will hit it.\n  ticket: DM-834"
@@ -14877,12 +14904,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:01:27.926Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f4e1a8800be75a7c98238c813797dca48afa024b6c03640be171551778553523",
       "ticketId": "tk_01m7x2qsm32432gn5tfhkwbv3c",
-      "updatedAt": "2026-11-27T06:01:27.926Z",
+      "updatedAt": "2026-11-27T06:26:20.957Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
