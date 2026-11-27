@@ -25063,21 +25063,156 @@
       "createdAt": "2026-11-27T15:38:37.933Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 112498,
+            "height": 800,
+            "id": "im_01m8ew8dxaan56np890jmb8zyv",
+            "label": "DM-1056 new-chat-model",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "437b339d2f9831ef802258e1fc06c36136122b35ce5c3ab4b3c9d19e82e059c7",
+            "width": 1280
+          },
+          {
+            "bytes": 138990,
+            "height": 800,
+            "id": "im_01m8ew9fh8mah2b4zg0tq6844a",
+            "label": "DM-1056 start-run-model",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "593eb1e429b3fd5663e1ae8390c875e4894b122ef1af6992316cfe759b3e200b",
+            "width": 1280
+          },
+          {
+            "bytes": 211970,
+            "height": 800,
+            "id": "im_01m8ewab6zewybdfs7w8awa596",
+            "label": "DM-1056 lexmechanic-model",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "21e10b7d0588587c437a937611ff8e0b2763ba349081a2efc57140a02240e323",
+            "width": 1280
+          },
+          {
+            "bytes": 115589,
+            "height": 768,
+            "id": "im_01m8ewbc6xrxaq8fx4fz7ckhh2",
+            "label": "DM-1056 start-run-model-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e8853bfc46d0c33a30a1b789c7af0593cb5ba0d6bd5d86f9c2f132bd97724ce7",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "29 files / 558 tests passed (chatHandlers.models, plannerStart, chatHandlers, orchestrator/transfer/kanban start, chatStore, AgentChoice, StartRunDialog, App.chats, EpicAgentPanel, EpicWorkspace.startRun/transfer, ModelPicker, ChatDialogs, kanban, capture-agent-chat.test)",
+            "name": "npx vitest run <touched test files>",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "49 states at 1280x800 and 1024x768, exit 0; screenshots inspected",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "New chat: App.chats.test.tsx (Sonnet 5.5 Low -> chats.create model anthropic/claude-sonnet-5-5, thinking low; Default -> model null, no thinking; Claude no picker). Start run: StartRunDialog.test.tsx + EpicWorkspace.startRun.test.tsx (GPT-6 Astra High -> startOrchestrator model openai-codex/gpt-6-astra, thinking high; Default -> model null). Lexmechanic: EpicAgentPanel.test.tsx (Opus 5.5 Max -> startPlanner model/thinking). Featured/More/effort: AgentChoice.test.tsx. Stored on chat + validation: plannerStart.test.ts, chatHandlers.models.test.ts (enum, catalog, effort, non-OMP refused). Screenshots im_01m8ew8dx…, im_01m8ew9fh…, im_01m8ewab6…, im_01m8ewbc6…"
+          }
+        ],
+        "notes": "Scope note: Play (StartCardDialog) and Transfer share ModelChoice/useAgentModelChoice, so they now also get the catalog picker and carry thinking (schemas + startKanbanCard/transferStart extended) rather than silently dropping a chosen effort. OMP models are now catalog-validated in main; a typed non-catalog OMP id is refused. Project-less summon chats still start on Default (not in ticket scope). Visual: picker menu opens upward and covers the Model label while open (by design, matches composer).\nDiscoveries:\n- title: Offer the catalog model choice for project-less Skitarii summon chats\n  reason: summonChat in App.tsx still sends model null and summonSchema has no thinking; New chat in a folder now offers the picker but the sidebar Summon flow does not.\n  ticket: DM-1056"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8eth5zdte0yb60aebnhvf6d",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1056",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agents/chatHandlers.models.test.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/agents/modelChoice.ts",
+          "src/main/agents/orchestratorStart.ts",
+          "src/main/agents/plannerStart.test.ts",
+          "src/main/agents/plannerStart.ts",
+          "src/main/agents/transferStart.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/kanban/startKanbanCard.ts",
+          "src/renderer/src/App.chats.test.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/agentChat/ModelPicker.tsx",
+          "src/renderer/src/agentChat/modelPicker.css",
+          "src/renderer/src/agents/AgentChoice.test.tsx",
+          "src/renderer/src/agents/ChatDialogs.tsx",
+          "src/renderer/src/agents/NewChatFields.tsx",
+          "src/renderer/src/agents/useAgentModelChoice.ts",
+          "src/renderer/src/epic/AgentPickerDialog.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/EpicWorkspace.startRun.test.tsx",
+          "src/renderer/src/epic/StartRunDialog.test.tsx",
+          "src/renderer/src/epic/StartRunDialog.tsx",
+          "src/renderer/src/epic/TransferDialog.tsx",
+          "src/renderer/src/epic/orchestration.ts",
+          "src/renderer/src/epic/useWorkspace.ts",
+          "src/renderer/src/kanban/StartCardDialog.tsx",
+          "src/shared/agents/chatApi.ts"
+        ],
+        "commits": [
+          "d1b2fca793afab03823742bfc7b1654c5570b13d",
+          "b5d9b15ac18036dcc426977c78c538912b7a3879",
+          "d21a201d991866537ba136b3ee26e8aa82e37114"
+        ],
+        "summary": "Skitarii model + effort chosen from the OMP catalog (DM-1055 ModelPicker reused with a new optional Default item, via CatalogModelChoice in NewChatFields) in folder New chat (FirstPromptDialog catalog prop, Skitarii agents only), Start run (ModelChoice for kind catalog replaces the typed field; also Play and Transfer, which share it), and the Lexmechanic card (EpicRolePicker shows a Lexmechanic model field when pickChatAgent would pick an OMP agent). Requests carry model provider/id and thinking (CreateChat/StartOrchestrator/StartTransfer/StartPlanner/StartKanbanCard); main validates thinking against the enum and, for OMP, model+effort against the agent catalog (new src/main/agents/modelChoice.ts checkModelChoice, wired with ompModels in bootstrap) before anything is created/queued/played; chatStore keeps thinking on the record (existing launch passes --model/--thinking). Default leaves both unset. 3 capture states added (new-chat-model, start-run-model, lexmechanic-model; 49 states, 750 s); the capture revealed the right-anchored menu running off-screen in forms, fixed by left-aligning .model-choice menus. Merged origin/sprint/agent-gui-s3 (incl. DM-876) keeping all states."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T16:11:16.204Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5bf0e52683af34a77627496cffb9df0b67757ef203dfbecd964abfb3a6553701",
       "ticketId": "tk_01m8dkt14acfccseywd5czd930",
-      "updatedAt": "2026-11-27T15:57:46.804Z",
+      "updatedAt": "2026-11-27T16:11:16.204Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
