@@ -19321,7 +19321,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3b8cfc04da84750236dcebe2644185dd605c6a64dc1b4e21af0205973321e768",
       "ticketId": "tk_01m8dcdtn33t3sbga5dn7rd3sf",
-      "updatedAt": "2026-11-27T11:53:22.992Z",
+      "updatedAt": "2026-11-27T12:02:07.144Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19336,21 +19336,148 @@
       "createdAt": "2026-11-27T11:27:28.171Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Tested revision 69938a335ccd57463b181a7106a3227d4472be3a (rebased on origin/sprint/agent-gui-s3 bbd9330d): agentChat.test, chat.test, chatImageUrl.test, preload/index.test, fakeAgentChat.test, folderStoreId.test, agentChatIpc.test, agentChatWiring.test, ompProtocol.test, claudeProtocol.test: 10 files, 321 tests passed.",
+            "name": "npx vitest run (touched tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "Ran on pre-rebase 09ebb05d (277 files): 10 failures. 1 was real: agentChatWiring \"invokes and listens on exactly the channels main registers\" (the preload now invokes channels main does not register yet). Fixed in 4f9624db, and it passes in the touched run above. 9 were 15 s timeouts in git/forge-recovery tests (forgeResolver x3, forgeService.setup x1, forgeService x5) while 277 files ran in parallel on the loaded host. As a diagnosis only, not a green rerun: forgeResolver.test + forgeService.setup.test pass alone (22/22, 43 s). They reach chat.ts only through imports, and the change adds only optional schema fields. Reported as failed per the flakes rule. The related sweep was not repeated on the final tip.",
+            "name": "npx vitest related --run <changed sources>",
+            "status": "failed"
+          },
+          {
+            "detail": "Tested revision 69938a335ccd57463b181a7106a3227d4472be3a (rebased on origin/sprint/agent-gui-s3 bbd9330d): exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Tested revision 69938a335ccd57463b181a7106a3227d4472be3a (rebased on origin/sprint/agent-gui-s3 bbd9330d): exit 0 (an earlier max-lines-per-function finding in agentChat.test.ts was fixed by splitting the describe)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Tested revision 69938a335ccd57463b181a7106a3227d4472be3a (rebased on origin/sprint/agent-gui-s3 bbd9330d): No new dead exports found (an earlier ChatImageRef type re-export finding was fixed by removing it)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChat.test.ts \"agent chat images\": the image-only and text+4-id sends parse. The send rejects 5 ids, [] with empty text, empty text without ids, non-ci_/upper-case/short/u-letter/path-prefixed ids, and the images/data/path/url keys. The S1 \"keeps requests bounded…\" assertion (images, path, bytes, dataUrl…) is kept. Passed at 69938a33."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChat.test.ts \"stages only plain base64 within the image limit\": it accepts exactly ceil(10MiB/3)*4 chars and rejects +4, a data: URL, empty data and extra keys. \"attaches evidence only from a folder chat\": it rejects folder:null, a non-ci id, an empty epicId and a path key. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chat.test.ts \"chatItemSchema: image refs\": user_message and tool_call parse with and without images (max 8, strict ref). WebP is allowed on tool_call only. A legacy stored JSON line parses. chatImageUrl.test.ts: a folder key URL, and the projectless host for null. Passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "preload/index.test.ts \"preload bridge agent chat images\" maps stageImage -> agentChat:stageImage and attachEvidence -> agentChat:attachEvidence with only the request. The generic channel test covers them too. fakeAgentChat.test.ts records both calls, returns settable results and fails on set failures. npm run typecheck exit 0."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 44 (the only Final red-team fix in the ticket): src/main/agentChat/folderStoreId.ts (sha256 of the canonical path, first 32 hex, lowercased on win32). folderStoreId.test.ts checks the hash definition, win32-only case-insensitivity, and stability across two createFolderRegistry instances while attachmentKey changes. The doc comment states that durable storage never uses attachmentKey. The references from s3-imgstore/s3-origin/s3-browsersession and the e2e seeding are those tickets' text. Passed."
+          }
+        ],
+        "notes": "Magos decision applied (relayed by the orchestrator from DM-850): tool_call image refs accept image/webp, while user_message refs and the stageImage result (chatImageRefSchema) stay PNG/JPEG. Tool refs keep the same 8000 px / 10 MiB bounds; if tool screenshots can exceed 10 MiB, the store ticket must decide. Risk: main's send handler (agentChatIpc.ts) still forwards only request.text. Until the image-send ticket lands, a send with imageIds and empty text would reach the agent as an empty message. No UI sends imageIds yet. stageImage/attachEvidence have no main handler yet, so the renderer gets 'Unregistered channel' until the image-store and evidence tickets land. agentChatIpc.test/agentChatWiring.test exclude them from the registered-channel comparison (commented); those tickets should remove the exclusion. No visible UI change, so no screenshots.\n\nDiscoveries:\n- title: Load-sensitive 15 s timeouts in git/forge-recovery tests under vitest related\n  reason: vitest related on DM-852 changes pulled in 277 files. forgeResolver.test.ts (3), forgeService.setup.test.ts (1) and forgeService.test.ts (5) hit their 15 s per-test timeouts in parallel on the loaded Windows host, while the first two pass alone in 43 s. These tests are nondeterministic under load, so acceptance runs on this host can fail without a code cause.\n  ticket: DM-852"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec59dbq52ydhsy6ry7knhv",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Image contract (send/stageImage/attachEvidence)",
+            "location": "src/shared/agents/agentChat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Image refs on transcript items",
+            "location": "src/shared/agents/chat.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "dm-chat-image URL builder",
+            "location": "src/shared/agents/chatImageUrl.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "chatImageUrl tests",
+            "location": "src/shared/agents/chatImageUrl.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Durable folder store id (Fix 44)",
+            "location": "src/main/agentChat/folderStoreId.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-852",
+        "changedFiles": [
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/folderStoreId.test.ts",
+          "src/main/agentChat/folderStoreId.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.test.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/agents/chatImageUrl.test.ts",
+          "src/shared/agents/chatImageUrl.ts"
+        ],
+        "commits": [
+          "50543b61237ee845ce0785eb30a29c27042bb282",
+          "4f9624db524775fe3ad0b7b0cf6502c3e4d28628",
+          "69938a335ccd57463b181a7106a3227d4472be3a"
+        ],
+        "summary": "Agent-chat image contract. chat.ts: CHAT_IMAGE_MAX_BYTES (10 MiB), chatImageIdSchema (ci_ + 26 lower-case ULID chars), chatImageRefSchema (strict; png/jpeg; 1-8000 px; 1..10 MiB bytes) and optional images (max 8) on user_message (PNG/JPEG only) and tool_call (PNG/JPEG/WebP, per the Magos decision from DM-850). agentChat.ts re-exports these and adds CHAT_IMAGES_PER_MESSAGE=4. send is now {folder, chatId, text max 20000, imageIds? max 4}: still a strictObject, refined so text may be empty only when imageIds is non-empty. New stageImage {folder, chatId, data} with the uploadAttachment base64 rule (max ceil(10MiB/3)*4) -> {image}. New attachEvidence {folder: string, chatId, imageId, epicId, ticketId?} -> {commentId, attachmentId}. Both are in AGENT_CHAT_CHANNELS and AgentChatApi. New chatImageUrl.ts: CHAT_IMAGE_SCHEME='dm-chat-image', chatImageUrl(folderKey|null, chatId, imageId) with the 'projectless' host for null. The preload maps stageImage/attachEvidence to their channels. FakeAgentChat records both calls and returns settable stageImageResult/attachEvidenceResult. Fix 44: src/main/agentChat/folderStoreId.ts folderStoreId(canonicalPath, platform) = first 32 hex of sha256 of the canonical (realpathSync.native) path, lowercased on win32. Main handlers are out of scope, so agentChatIpc.test and agentChatWiring.test exclude stageImage/attachEvidence from the 'main registers' comparison. The exclusion is commented and should be removed by the image-store/evidence handler tickets."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:00:51.367Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7b108fe6b29fac6e7b3b33d8b5de83729e9f60720c26d7747d086d60a0b6491f",
       "ticketId": "tk_01m7x2qsm36jdzebeysf4mgna8",
-      "updatedAt": "2026-11-27T11:53:14.916Z",
+      "updatedAt": "2026-11-27T12:00:51.367Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19475,8 +19602,31 @@
     },
     {
       "createdAt": "2026-11-27T11:28:13.833Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:02:18.433Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Behaviour already on the base from DM-1022 (agentChatSessions.ts:873-885 releaseFolder/endAgent; agentChatWiring.ts:215-224; bootstrap.ts:707-718, 1271-1272); new tests: untrack stops F's chat with grant revoked before forget while G's keeps running and starts are refused during release (agentChatSessions.test.ts:1081-1099), endAgent stops only agent A's chats (:1101-1114), bootstrap bridge test shows GUI release before forget and endAgent on removal (bootstrap.test.ts:423-456)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests never trigger the 60 s folder check yet the process is dead when forget runs; agentChatWiring.test.ts:430-453 covers both owners; the 60 s backstop test still passes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "53370d6cab37bbe29fd9e20b2565de8554902599",
+          "verification": "On sprint/agent-gui-s3 at 1d99afc1 (DM-1035 and DM-1026 merged): one serial run of agentChatSessions, bootstrap, agentChatWiring, styles, cssBalance, capture-agent-chat tests -> 265/265; capture-agent-chat 28 states failures []; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Test-only change (b5875dac); integrated as 53370d6c; orchestrator reviewed that no duplicate code was added.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -19514,12 +19664,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The combined vitest run passed. Untrack: agentChatSessions.test.ts:1081-1099 (claude and omp). The F process is dead and grant-1 is revoked before forget; a start during release is refused with \"The chat's folder is being untracked.\"; the folder-G chat and the project-less chat keep running and keep their grants. Agent removal: agentChatSessions.test.ts:1101-1114. Only agent A chat is stopped and revoked; the other agent chat stays live. Bridge wiring: bootstrap.test.ts:423-456 (GUI release before forget; endAgent on agents:remove). Implementation: agentChatSessions.ts:873-885, bootstrap.ts:707-718 and 1271-1272."
+            "note": "Behaviour already on the base from DM-1022 (agentChatSessions.ts:873-885 releaseFolder/endAgent; agentChatWiring.ts:215-224; bootstrap.ts:707-718, 1271-1272); new tests: untrack stops F's chat with grant revoked before forget while G's keeps running and starts are refused during release (agentChatSessions.test.ts:1081-1099), endAgent stops only agent A's chats (:1101-1114), bootstrap bridge test shows GUI release before forget and endAgent on removal (bootstrap.test.ts:423-456)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Untrack and removal stop GUI processes directly. The untrack and removal tests never tick the rig's 60 s folder watch (agentChatSessions.test.ts:1090 comment), yet the process is dead before forget. agentChatWiring.test.ts:430-453 covers both owners (terminal and GUI) through releasingChatOwners. The 60 s check stays as a backstop: agentChatSessions.test.ts:991-1006 still stops and revokes a chat on tick(60_000) when its folder is untracked."
+            "note": "Tests never trigger the 60 s folder check yet the process is dead when forget runs; agentChatWiring.test.ts:430-453 covers both owners; the 60 s backstop test still passes."
           }
         ],
         "notes": "Only tests were added. The DM-1022 implementation already met the Change section, so nothing was duplicated. The bootstrap test wraps the real createAgentChatSessions with vi.doMock (undone in cleanup) because bootstrap builds the manager internally."
@@ -19543,12 +19693,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T11:50:06.795Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a1a70d096d776c99bebefbab2a76cb92460da5dcb21ab875ad4d86d38e314512",
       "ticketId": "tk_01m8dcdtn3npezcm5hbw1cnbbx",
-      "updatedAt": "2026-11-27T11:50:06.795Z",
+      "updatedAt": "2026-11-27T12:02:18.433Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19727,7 +19877,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T11:53:04.442Z",
+      "updatedAt": "2026-11-27T12:00:11.053Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
