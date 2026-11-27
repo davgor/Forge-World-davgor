@@ -16949,8 +16949,40 @@
     },
     {
       "createdAt": "2026-11-27T07:05:37.216Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T07:29:02.105Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "deliveryContextOf refusals with the ticket's codes; recordDelivery stores server checks then caller entries (failed/skipped caller entries fail the record; passed derived on read), MAX+1 number, run.delivery_recorded event and run_history outbox; failed server verdict stored not thrown; deliveries.test (9 tests, real temp repo); Inquisitor verified caller entries cannot mask a failed server check."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "run.delivery capability orchestrator-only (authz.test, roles.test); command schema/table/capabilities/API/stub wiring; MCP record_delivery tool; get_ready_tickets description lists delivery_pending; server.test."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "typecheck exit 0; cli main.test shows record_delivery in --list/--describe with run.delivery; worker ran node out/main/cli.js --list on a build of a6641ac4."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 35: runbook row 'Row and delivery checks', server/roles test entries, orchestrator total 117 (table had grown past the ticket's 107; roles.runbook.test enforces the match); Fix 36: read-only refusals + verifyDelivery outside the tx via core.gitFor(null) + synchronous re-check inside withIdempotency refusing on moved increment/checkout."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "9231d4d4220024af03b70612ffcd61ae48901cce",
+          "verification": "On the integration branch: npx vitest run --no-file-parallelism deliveries, authz, deliveryVerify, src/mcp, cli main, capabilities, readiness -> 35 files, 995/995; npm run typecheck exit 0; npm run lint exit 0; npm run deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested a6641ac4 (+ b081c5df refreshing the MCP update_plan_draft fingerprint left stale by DM-831); integrated as 9231d4d4. Inquisitor ACCEPT. P2 to fix in the acceptance round: execution.ts:243 evaluates core.ctx() (assertCurrentStorage) before awaiting verification - move ctx() after the await as submitAttempt does. P3: deliveryContextOf takes the first accepted passing increment if several exist. Note: no screenshot of the record_delivery chat phrase. Discovery: docs/architecture.md lacks a delivery-checks entry.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -16993,22 +17025,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/services/deliveries.test.ts (9 tests, real temp repo): each refusal with its code (unauthorized for worker/reviewer/planner/reader/desktop, run_not_owned, run_not_active canceled and completed non-final, not_found, invalid_input no delivery / folder of repositories / no accepted passing increment, unauthorized_transition before checkpoint, conflict on changed increment/moved checkout); passing record number 1 kind check passed true with 5 server checks and run.delivery_recorded payload; caller failed/skipped -> passed false; failed server verdict stored not thrown; idempotency replay stores one row and mismatch refused; outbox run_history asserted; installed source fallback/preference."
+            "note": "deliveryContextOf refusals with the ticket's codes; recordDelivery stores server checks then caller entries (failed/skipped caller entries fail the record; passed derived on read), MAX+1 number, run.delivery_recorded event and run_history outbox; failed server verdict stored not thrown; deliveries.test (9 tests, real temp repo); Inquisitor verified caller entries cannot mask a failed server check."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "authz.ts/authz.test.ts (only orchestrator holds run.delivery; desktop never: AGENT_ONLY); command table (execution.ts), COMMAND_CAPABILITIES, api.ts, stubApi; MCP record_delivery in src/mcp/tools/execution.ts with server.test.ts TOOLS entry and roles.test.ts orchestrator list (worker/reviewer/planner listings exclude it); get_ready_tickets description names delivery_pending. All in the 974 passing tests."
+            "note": "run.delivery capability orchestrator-only (authz.test, roles.test); command schema/table/capabilities/API/stub wiring; MCP record_delivery tool; get_ready_tickets description lists delivery_pending; server.test."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "npm run typecheck clean at a6641ac4; node out/main/cli.js --list (local electron-vite build of a6641ac4) returned {command:record_delivery, alias:recordDelivery, capability:run.delivery, mutates:true}; also asserted in src/cli/main.test.ts."
+            "note": "typecheck exit 0; cli main.test shows record_delivery in --list/--describe with run.delivery; worker ran node out/main/cli.js --list on a build of a6641ac4."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 35: mcp-setup.md row renamed Row and delivery checks with record_delivery, orchestrator Total raised by one to 117 (117 with --allow-save; current table was 116, not the 106 the fix assumed), server.test.ts and roles.test.ts entries; npx vitest run src/mcp passes incl. roles.runbook.test. Fix 36: split into the command (requireCapability via deliveryContextOf, await verifyDelivery(core.gitFor(null)) outside a tx) and synchronous recordDelivery inside withIdempotency re-applying the refusals; tested in deliveries.test.ts."
+            "note": "Fix 35: runbook row 'Row and delivery checks', server/roles test entries, orchestrator total 117 (table had grown past the ticket's 107; roles.runbook.test enforces the match); Fix 36: read-only refusals + verifyDelivery outside the tx via core.gitFor(null) + synchronous re-check inside withIdempotency refusing on moved increment/checkout."
           }
         ],
         "notes": "Design notes: (1) Installed source naming is appended to the Installed app version check detail as (source: ...) through an optional DeliveryContext.installed.source in DM-836 deliveryVerify.ts; existing deliveryVerify tests unchanged and passing. (2) Replays with an idempotency key still re-run deliveryContextOf and git verification before withIdempotency returns the stored response (same pattern as submitAttempt), so a replay after the run left the recordable state is refused rather than replayed. (3) actionMarkers.ts gained a phrase string for record_delivery; no screenshot was captured (it only renders when an agent chat calls the tool; no fixture chat surface was exercised) - visual evidence gap reported honestly. (4) Usage metrics not self-reported: orchestrator reads host session files. (5) Did not touch DM-838 claim hold; the tool text assumes the newest check of the sprint decides, which DM-838 must match.\n\nDiscoveries:\n- title: Keep MCP schema fingerprints current when plan input schemas change\n  reason: src/mcp/validation.test.ts failed on origin/sprint/agent-gui-s2 (902247c1) because DM-831 added sprint delivery to update_plan_draft without refreshing the update_plan_draft fingerprint (c01df936794e1763 -> aa3e54e9dd5cd43d). Fixed here in b081c5df; the sprint integration lacked a src/mcp run after DM-831.\n  ticket: DM-837\n- title: Document record_delivery and delivery checks in docs/architecture.md\n  reason: docs/architecture.md describes row checks (recordRowCheck, run.row_check, row_checks) but has no delivery-check entry; this ticket only updated the mcp-setup.md tools table.\n  ticket: DM-837"
@@ -17063,17 +17095,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T07:21:39.842Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:144fef712bfd057244305768ea10561533bfe2ce0874b1a4ed98e30ca8540064",
       "ticketId": "tk_01m7x2qsm3gwwgyhjpa0td415b",
-      "updatedAt": "2026-11-27T07:21:39.842Z",
+      "updatedAt": "2026-11-27T07:29:02.105Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-837",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T07:29:39.387Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8dyhv1vae9xh5bwj2hx3h3t",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1e2ef2fbde53db5a60e8a17df1db15f4a3e8ac7616fe86f37f55c312c9e67945",
+      "ticketId": "tk_01m7x2qsm3c2vmwwhwhv3g5m2x",
+      "updatedAt": "2026-11-27T07:31:24.521Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-839",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -17916,6 +17977,37 @@
       "number": 3,
       "recordedBy": "dm CLI",
       "row": 3,
+      "sprintId": "sp_01m7x2qskjj6crhg7m18t5j850"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 9231d4d4",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint exit 0 at 9231d4d4",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: No new dead exports found at 9231d4d4",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "deliveries/authz/deliveryVerify/src/mcp/cli/capabilities/readiness 35 files 995/995 at 9231d4d4; DM-838 readiness/adoption/approveRedraft/attempts/runs 259/259 at 38f7dda9; DM-840 ticket tests in the 14-file 787-pass run at e48632d2",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "9231d4d4220024af03b70612ffcd61ae48901cce",
+      "createdAt": "2026-11-27T07:30:06.023Z",
+      "id": "rk_01m8dyjn274a1v936jz260vp9v",
+      "number": 4,
+      "recordedBy": "dm CLI",
+      "row": 4,
       "sprintId": "sp_01m7x2qskjj6crhg7m18t5j850"
     }
   ],
