@@ -27088,8 +27088,36 @@
     },
     {
       "createdAt": "2026-11-27T22:27:22.617Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T22:59:21.362Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "styles.test.ts: header (.glass, alpha 0.7), rail (.rr glass) and transcript (.glass-strong with --glass-bg-pane 0.5) are glass wherever they render, blurred, with --muted ≥ 4.5:1 (4.51 transcript, 4.76 header/rail) and --ink 11.1+ over the brightest backdrop point; opaque --panel-2 under no-backdrop-filter and reduced transparency."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Real capture run inspected and attached: agent-glass-1024 im_01m8fk2gbwwhwrm2z6k2fznbq3, agent-glass-1440 im_01m8fk3xb3sk76jt8xytm0ep7s, epic-agent-glass-1024 im_01m8fk6q1dx8yvswf6r08x1ab7, epic-agent-glass-1440 im_01m8fk836809db51z2gjygpazf, agent-glass-solid im_01m8fk58vsfj552eqfjjq6cczc; orchestrator inspected agent-glass-1440 (backdrop glow visible through the panes, text legible)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs covers the five new states, header/per-pane alpha/reduced-transparency observations and the 53-state list and limit."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "bb58bc459410807dcfe4c42801dd354a6f895665",
+          "verification": "On sprint/agent-gui-s4 at bb58bc45: styles, capture-agent-chat, AgentChat, AgentTabStrip, EpicAgentPanel (2) tests 210/210 (serial); capture-agent-chat 53 states failures []; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 36b2bf7f (+ merge 216a2ea6). Accepted: active epic agent tab also uses .glass so it still joins the header; agent-glass now means the folder chat and the epic state is epic-agent-glass. deadcode at the sprint tip lists DM-861 exports awaiting their consumers (tracked for the S4 gate). Integrated as bb58bc45.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -27199,17 +27227,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/renderer/src/styles.test.ts describes \"the frosted chat header, agent rail and transcript pane\" and \"the transcript pane’s tint, the rail rows and the active agent tab on the glass\": header/rail/transcript wear .glass/.glass-strong in every render site, tint alpha 0<a<=0.72 with backdrop blur, --ink/--muted >= 4.5:1 over the brightest backdrop point under each tint (measured: --glass-bg 0.7 ink 11.73 / muted 4.76; --glass-bg-pane 0.5 ink 11.12 / muted 4.51; 0.49 would give muted 4.48 so 0.5 is the lowest), opaque --panel-2 under both fallbacks and backdrop-filter none under reduced transparency. Passes on 216a2ea6."
+            "note": "styles.test.ts: header (.glass, alpha 0.7), rail (.rr glass) and transcript (.glass-strong with --glass-bg-pane 0.5) are glass wherever they render, blurred, with --muted ≥ 4.5:1 (4.51 transcript, 4.76 header/rail) and --ink 11.1+ over the brightest backdrop point; opaque --panel-2 under no-backdrop-filter and reduced transparency."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Real capture on the Windows host, inspected: agent-glass-1024 (im_01m8fk2gbwwhwrm2z6k2fznbq3), agent-glass-1440 (im_01m8fk3xb3sk76jt8xytm0ep7s), epic-agent-glass-1024 (im_01m8fk6q1dx8yvswf6r08x1ab7), epic-agent-glass-1440 (im_01m8fk836809db51z2gjygpazf): header 0.7 / rail 0.7 / transcript 0.5 alpha, each backdrop-filter blur(16px) saturate(1.2), reducedTransparency false; brass glow visible top-right through header/rail, crimson bottom-left through the transcript; text legible; Magos tab selected and joined to the glass header. agent-glass-solid (im_01m8fk58vsfj552eqfjjq6cczc, 1280x800): reducedTransparency true, header/rail/transcript rgb(40, 33, 29) alpha 1, backdrop-filter none. Glow is subtle by design (token alpha 0.28/0.3)."
+            "note": "Real capture run inspected and attached: agent-glass-1024 im_01m8fk2gbwwhwrm2z6k2fznbq3, agent-glass-1440 im_01m8fk3xb3sk76jt8xytm0ep7s, epic-agent-glass-1024 im_01m8fk6q1dx8yvswf6r08x1ab7, epic-agent-glass-1440 im_01m8fk836809db51z2gjygpazf, agent-glass-solid im_01m8fk58vsfj552eqfjjq6cczc; orchestrator inspected agent-glass-1440 (backdrop glow visible through the panes, text legible)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "scripts/capture-agent-chat.test.mjs: new describes \"folder chat glass states\" and \"epic and reduced-transparency glass states\" cover the 5 new states, mediaOf, header/rail/transcript backdrop-filter + alpha fields and reducedTransparency; 53-state list/limit tests updated. Passes on 216a2ea6."
+            "note": "capture-agent-chat.test.mjs covers the five new states, header/per-pane alpha/reduced-transparency observations and the 53-state list and limit."
           }
         ],
         "notes": "Visual: source 36b2bf7f (renderer/preview identical in 216a2ea6), surface = preview/epic-agent built page in Electron 42 offscreen windows, device scale 1. Contrast ratios above. Debugging note: the first full run hung on agent-glass-solid because Emulation.setEmulatedMedia was sent before the window had a page; fixed by loading about:blank first and bounding emulation by the per-state deadline; that run was killed (process tree and its temp dirs cleaned) and a fresh full run passed. Metrics not self-reported (orchestrator reads host session files).\nDiscoveries:\n- title: Allow-list or wire the DM-861 browser contract exports so npm run deadcode passes on the sprint tip\n  reason: On origin/sprint/agent-gui-s4 b5d281b9, npm run deadcode exits 1 listing BrowserApi (src/shared/browser/browserApi.ts:53) and BrowserRequest, BrowserErrorCode, BrowserReply (src/shared/browser/browserControl.ts:52/75/82), all from DM-861; the acceptance node will fail this gate unless a later ticket consumes them or .tsprune-ignore lists them.\n  ticket: DM-1068"
@@ -27268,12 +27296,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T22:55:28.085Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7c65724c59a04d353a2d97bca630d3c6ce6b400edce7d26aecde523363569469",
       "ticketId": "tk_01m8fgjanz55r2apt362r6hj3w",
-      "updatedAt": "2026-11-27T22:55:28.085Z",
+      "updatedAt": "2026-11-27T22:59:21.362Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27302,7 +27330,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8fd4208116340c400da893f8390ae45588c8f3fff50d17d5e646bfb5f9d4084d",
       "ticketId": "tk_01m8fgjarb5wmgha5wfr6cr85b",
-      "updatedAt": "2026-11-27T22:54:09.089Z",
+      "updatedAt": "2026-11-27T22:58:09.700Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -27463,21 +27491,127 @@
       "createdAt": "2026-11-27T22:40:15.695Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 223/223 tests passed on d26652c6 (after merging sprint tip 47793bd6)",
+            "name": "npx vitest run src/main/browser/originPolicy.test.ts src/main/browser/siteStore.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on d26652c6",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on d26652c6",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 1: expected findings NormalizedTarget (originPolicy.ts:26) and SiteStore (siteStore.ts:39), consumed by the s3-browsersession/browser panel tickets; BrowserApi/BrowserRequest/BrowserErrorCode/BrowserReply pre-existing from DM-861",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "originPolicy.test.ts 'normalizeTarget' describes: accepted table (http/https only), 'refuses the scheme of' (file, data, javascript, blob, chrome, devtools, dm-attachment, dm-chat-image, ftp, ws, view-source, mailto), userinfo table, 'refuses the link-local or metadata host' (v4, alternate v4 forms, v6, mapped/compatible/NAT64, fd00:ec2::254, 100.100.100.200, metadata.google.internal), secret table (dmg_, at_, ka_, percent-encoded) and app-page test; classifyHost table."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "originPolicy.test.ts 'decideNavigation': allow only on always list or once set; empty list and null (unreadable) list -> ask; localhost scoped by port/scheme/host (5173 vs 5174, https, 127.0.0.1, localhost.evil.example); refused targets deny even when listed; IDN punycode match."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "originPolicy.test.ts 'decideSubresource allows/denies' (loopback/private only from loopback/private page; remote page denied localhost/127.x/[::1]/RFC1918/fc00::/7). siteStore.test.ts: add/list/remove, restart, 'never stores the non-normalized or refused origin', 'keeps at most 200', corrupt-file table (loads empty, logs once, file untouched), writes via writePrivateFile with no staged files left."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 44: site files are named by folderStoreId(canonical path) (siteStore.ts fileOf; test checks file name and restart persistence); folderStoreId.ts already on the sprint branch. Fix 51 (s3-origin part): IPv4-mapped/compatible forms, fd00:ec2::254 and 100.100.100.200 refused; RFC1918 and fc00::/7 allowed as subresources only from private/loopback pages (classifyHost and decideSubresource tables). The DNS-resolution/details.ip half of Fix 51 is assigned to s3-browsersession; classifyHost is exported for it."
+          }
+        ],
+        "notes": "Tested revision d26652c6 (work2/dm-862 merged with origin/sprint/agent-gui-s4 47793bd6). Targeted: originPolicy.test.ts + siteStore.test.ts 223/223 passed.\nDesign notes: normalizeTarget(url, appUrl?) returns {origin, href} | {refused: invalid_url|scheme|userinfo|blocked_host|secret_refused|app_page}; about:blank -> {origin:null, href}. decideNavigation takes the normalizeTarget RESULT (not a bare origin string) plus {always: string[]|null, once: Set}, so an un-normalized or refused value cannot reach the allow path; null (unreadable) list -> ask. decideSubresource(url, pageOrigin|null) -> allow|deny. classifyHost(host) is exported for s3-browsersession's dns.lookup / details.ip checks (Fix 51 second half, not this ticket). Secret detection reuses maskAgentChatSecretsDeep on the raw input, the parsed href and its percent-decoded form. Subresource rule additionally denies userinfo and secret-bearing URLs (fail-closed, beyond the literal text). Blocked v4 range is 0.0.0.0/8 (not just 0.0.0.0); *.localhost names are treated as loopback (Chromium resolves them locally); NAT64 64:ff9b::/96 embedded v4 is classified like mapped/compatible forms.\nSiteStore: createSiteStore({root, log, platform?}); root is the <userData>/browser/sites directory (same convention as chatImages' root); list/add/remove take the folder's canonical path (null = projectless) and name the file by folderStoreId (Fix 44). add throws invalid_input for a non-normalized/refused origin and capacity_exceeded for the 201st; a file with any invalid/duplicate/over-cap entry, wrong version, extra key or non-JSON loads as empty and logs once per file per store; changes are serialized; unchanged lists are not rewritten.\ndeadcode (expected, per epic rule): NormalizedTarget (originPolicy.ts:26) and SiteStore (siteStore.ts:39) are type exports for the browser session / browser panel IPC tickets (s3-browsersession) that wire the policy and store; other listed findings (BrowserApi, BrowserRequest, BrowserErrorCode, BrowserReply) pre-exist from DM-861. No .tsprune-ignore change.\nNo UI change; no screenshots needed.\nFix 44 scope: folderStoreId already exists on the sprint branch (src/main/agentChat/folderStoreId.ts, integrated earlier); this ticket only consumes it for site file names. Fix 51 scope here: mapped/compatible v6 forms, fd00:ec2::254, 100.100.100.200 refused; RFC1918 and fc00::/7 subresources only from private/loopback pages. DNS-resolution and details.ip checks belong to s3-browsersession."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fjn6tfbtgmq5v2tk8d0gah",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "src/main/browser/originPolicy.ts",
+            "location": "src/main/browser/originPolicy.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/main/browser/siteStore.ts",
+            "location": "src/main/browser/siteStore.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/main/browser/originPolicy.test.ts",
+            "location": "src/main/browser/originPolicy.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "src/main/browser/siteStore.test.ts",
+            "location": "src/main/browser/siteStore.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-862",
+        "changedFiles": [
+          "src/main/browser/originPolicy.ts",
+          "src/main/browser/siteStore.ts",
+          "src/main/browser/originPolicy.test.ts",
+          "src/main/browser/siteStore.test.ts"
+        ],
+        "commits": [
+          "fce804bd12411b8c54c9d86889bedf59c9e54001",
+          "a396470b5f7d261406553cc7cd83f495fe9a6346",
+          "d26652c6d8814dcfa668e45b7f297ca447957b93"
+        ],
+        "summary": "Added the pure fail-closed origin policy (src/main/browser/originPolicy.ts: normalizeTarget, decideNavigation, decideSubresource, classifyHost; no Electron imports) and the per-folder Always-allow site store (src/main/browser/siteStore.ts: createSiteStore list/add/remove, <root>/<folderStoreId|projectless>.json {version:1, origins}, <=200 normalized origins, atomic writePrivateFile writes, corrupt/wrong-version loads empty and logs once). Table-driven tests cover every refused scheme, userinfo, link-local/metadata hosts in v4/v6 incl. mapped/compatible/NAT64 and alternate IPv4 forms, secret patterns, port-scoped localhost, localhost.evil.example, IDN, ask/allow/deny and the loopback/private subresource rule; store tests cover add/remove/list, restart, the 200 cap, corrupt files, non-normalized origins and concurrent changes."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T22:58:05.387Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6da49ca3c9f96f2504423c3cc97dfd40ecec6e6dcfd64553497377a66294ca2d",
       "ticketId": "tk_01m7x2qsm3d1czbqnvce4b91kx",
-      "updatedAt": "2026-11-27T22:54:05.694Z",
+      "updatedAt": "2026-11-27T22:58:05.387Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27535,7 +27669,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:95b3d7d741d541381b5c77dfc170974c33e325bfb9d17ff5f9679a0f0af25020",
       "ticketId": "tk_01m7x2qsm3qqffyqqtwpk4z2jf",
-      "updatedAt": "2026-11-27T22:55:41.767Z",
+      "updatedAt": "2026-11-27T22:59:03.044Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
