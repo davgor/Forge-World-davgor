@@ -17113,8 +17113,30 @@
     },
     {
       "createdAt": "2026-11-27T07:29:39.387Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T07:44:51.825Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "waiveDelivery (deliveries.ts) requires checkpoint.approve, trims/validates the reason (1-2000), stores a waiver row (next number) with run.delivery_waived and outbox, idempotent; deliveries.test: held next-sprint ticket becomes ready after the desktop waives a failed check, get_run lists check then waiver; all five agent roles unauthorized; precondition refusals store nothing."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "COMMAND_CAPABILITIES.waiveDelivery = checkpoint.approve (human-only list in capabilities.test); in DESKTOP_COMMANDS only; no MCP tool; roles.test (no role lists waive_delivery, call -> not_found) and server.test forbidden list; grants strip human-only capabilities."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "ef4778ce82028f2f33aec12e6cebd47fc95b7f05",
+          "verification": "On the integration branch: npx vitest run --no-file-parallelism deliveries, capabilities, mcp roles, mcp server, authz -> 251/251; npm run typecheck exit 0; npm run lint exit 0; npm run deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested e2ba90c6; integrated as ef4778ce. Inquisitor ACCEPT, no defects. Orchestrator decision: keep the run-ownership requirement (same rule as recordDelivery; avoids per-run number collisions across machines) - the ticket's approveCheckpoint reference was self-contradictory.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -17167,12 +17189,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/services/deliveries.test.ts 'waiveDelivery releases the hold': delivery_pending blocker on sprint 2 work via getReadyTickets (computeExecution) before; desktop waives with a reason (trimmed) after a failed check; waiver view kind waiver, passed true, reason; sprint 2 work now ready; getRun().deliveries lists check+waiver; run.delivery_waived event. 'waiveDelivery refuses': orchestrator/worker/reviewer/planner/reader get unauthorized (workspace and service), empty/blank/2001-char reasons invalid_input, before-checkpoint/no-delivery/unknown sprint/not-owned refused."
+            "note": "waiveDelivery (deliveries.ts) requires checkpoint.approve, trims/validates the reason (1-2000), stores a waiver row (next number) with run.delivery_waived and outbox, idempotent; deliveries.test: held next-sprint ticket becomes ready after the desktop waives a failed check, get_run lists check then waiver; all five agent roles unauthorized; precondition refusals store nothing."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "COMMAND_CAPABILITIES waiveDelivery: 'checkpoint.approve' (capabilities.test human-only list includes waiveDelivery); no MCP tool: src/mcp/roles.test.ts 'has no waive_delivery tool for any role' (not listed, call -> not_found, api untouched) and HUMAN_ONLY_TOOLS regex includes waive; src/mcp/server.test.ts HUMAN_ONLY includes waiveDelivery so the adapted-command test proves no tool adapts it, forbidden list includes waive_delivery."
+            "note": "COMMAND_CAPABILITIES.waiveDelivery = checkpoint.approve (human-only list in capabilities.test); in DESKTOP_COMMANDS only; no MCP tool; roles.test (no role lists waive_delivery, call -> not_found) and server.test forbidden list; grants strip human-only capabilities."
           }
         ],
         "notes": "Tested revision e2ba90c6f328c641eae3b228edf27237401b0cfb (branch work2/dm-839 from origin/sprint/agent-gui-s2 9231d4d4, which contains DM-837 and DM-838). Ownership: approveCheckpoint itself uses loadRun without an ownership check; I applied requireOwnedRun (run_not_owned) like recordDelivery and the advance path, because a waiver is a stored, exported delivery_checks row that must land in the owning machine's database to release its hold. Orchestrator may overrule. Waiver preconditions reuse deliveringSprint (active run or completed+final sprint, sprint in pinned plan, declares delivery, past checkpoint); it deliberately does not require an accepted passing increment or refuse a folder of repositories, since the ticket lists only run/sprint/delivery-declared/passed-checkpoint preconditions. The reason is trimmed and validated both in the zod schema (trim().min(1).max(2000)) and in the service (direct callers). Event run.delivery_waived payload {deliveryCheckId, sprintId, reason}; run_history outbox enqueued. waiveDelivery was added to DESKTOP_COMMANDS (src/shared/desktop/api.ts) so the desktop IPC can reach it for DM-841's RunBar Waive button; no renderer/UI change in this ticket, so no screenshots (no visible surface changed). WaiveDeliveryInput was added to .tsprune-ignore following DM-837's RecordDeliveryInput precedent: it is consumed by deliveries.ts (type-only import), which ts-prune reports as unused. recordDelivery's insert was refactored into a shared insertDeliveryRecord helper (behavior unchanged; all existing recordDelivery tests pass)."
@@ -17228,12 +17250,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T07:39:01.053Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1e2ef2fbde53db5a60e8a17df1db15f4a3e8ac7616fe86f37f55c312c9e67945",
       "ticketId": "tk_01m7x2qsm3c2vmwwhwhv3g5m2x",
-      "updatedAt": "2026-11-27T07:39:01.053Z",
+      "updatedAt": "2026-11-27T07:44:51.825Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
