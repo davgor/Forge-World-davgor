@@ -22475,21 +22475,135 @@
       "createdAt": "2026-11-27T13:03:40.915Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Pre-merge 81e83309: 50/50 passed.",
+            "name": "npx vitest run src/main/agentChat/agentChatIpc.test.ts src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "10/10 new image tests passed (claude and omp) at 81e83309.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts -t \"chat images\"",
+            "status": "passed"
+          },
+          {
+            "detail": "At e6087f4b (pre-merge, after lint fixes): 24 files, 851/851 passed.",
+            "name": "npx vitest run src/main/agentChat (row check) + bootstrap.test.ts + integration-ui/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "827/828. One failure: omp native GUI interrupt deadline > force-kills an unresponsive turn at five seconds and remains resumable timed out at 10000 ms (14382 ms) under full-suite load. Not rerun to green and timeout not raised. Run alone it took 4.8 s (omp) and 6.3 s (claude). It does not touch the image paths: no imageIds, no tool blobs. See Discoveries.",
+            "name": "npx vitest run src/main/agentChat + src/main/desktop/bootstrap.test.ts (post-merge d6acde0b)",
+            "status": "failed"
+          },
+          {
+            "detail": "Exit 0 at d6acde0b (post-merge).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Exit 0 at d6acde0b. The first run failed on max-params, complexity and max-lines; fixed in e6087f4b.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (d6acde0b).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts \"<kind> chat images > sends a staged image by id\" (claude and omp). Stages swatch.png and sends [tool] look with its id. The assistant_text contains the fake echo \"received image image/png <len> <sha12>\". The stored and pushed user_message hold images:[ref]. The transcript files under agents/chats and the pushes do not contain the base64. Passed at 81e83309 and e6087f4b."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts \"refuses an unknown id or one staged for another chat\": invalid_input before start with no child spawned. After start, r.writes (stdin) is unchanged, with no user/prompt frames, an empty transcript and no item pushes. Both CLIs passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.test.ts \"keeps an [image] tool result\": exactly one tool_call with one image ref. readdirSync of chat-images/<folderStoreId>/<chatId> equals [<id>.png], and chatImages.read returns the bytes. \"drops a tool image the store refuses\" checks the note. agentChatIpc.test.ts \"agent chat images over IPC\": guarded registration; untrusted sender -> unauthorized (refused list), unknown key and data: URL -> invalid_input, untracked folder -> unauthorized, not_found mapped. stageImage is also in the generic guard/unknown-key/malformed loops."
+          }
+        ],
+        "notes": "Preload unchanged. stageImage lives on AgentChatSessions (sessions own chatImages and the store), so the IPC handler needs no new deps. AgentChatSessionsDeps.chatImages is required. No visible UI change, so no screenshots. Usage metrics left to the orchestrator host-session read.\n\nDiscoveries:\n- title: Make the interrupt-deadline session test robust to suite load\n  reason: src/main/agentChat/agentChatSessions.test.ts:975 (omp variant) timed out at 10 s (14.4 s) in a full src/main/agentChat run on the loaded host. Run alone it takes about 5-6 s because it waits on a real fake-CLI child, so it has little headroom under parallel load.\n  ticket: DM-856"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ehnevkxd946d4xrg1n5mck",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Session manager image send/tool images",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "stageImage IPC handler",
+            "location": "src/main/agentChat/agentChatIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Session image tests",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "IPC image tests",
+            "location": "src/main/agentChat/agentChatIpc.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-856",
+        "changedFiles": [
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/desktop/bootstrap.ts"
+        ],
+        "commits": [
+          "81e833099e2c46bbf0f0ca49a907b9850488eee2",
+          "e6087f4bb35c7c150cf4b0802b5058ef9803fe63",
+          "d6acde0b051835d4a154c989aabffa32521efb25"
+        ],
+        "summary": "Main now stages, sends and records chat images. agentChat:stageImage is registered through registerAgentChatIpc behind guardIpc. It uses the strict agentChatStageImageSchema, so a data: URL or an unknown key is refused, and resolves the folder with chatFolder. It decodes the base64 and calls sessions.stageImage, which looks up the chat (not_found if missing) and calls chatImages.put. agentChat:send now forwards imageIds; agentChatIpc.ts used to drop them. sessions.send(ref,{text,imageIds}) reads each id with chatImages.read for this chat only, before the chat starts. An unknown, foreign or WebP id throws DomainError invalid_input with nothing written to the CLI and nothing stored. Each image is measured with inspectImageBytes, base64-encoded and passed to encodeClaudeCommand or encodeOmpCommand as images. The stored and pushed user_message carries ChatImageRef[] only. An image_too_large from the OMP encoder is thrown before any write. Queued sends keep their images. For tool-result blobs from both translators, sessions call chatImages.putToolImage (WebP accepted per decision 2), in arrival order on a per-entry chain tracked for dispose. They then upsert the latest tool_call copy with the images appended, and later copies keep them. A refused blob is dropped and resultSummary gets the note \"image not shown (invalid)\". deleteChat waits for in-flight image work. bootstrap passes the single chatImages instance from startDesktopBridge into the GUI sessions. createChatImages is not created again in agentChatWiring.ts, as the orchestrator directed, so agentChatWiring.ts itself is unchanged. stageImage is removed from NOT_YET_HANDLED in agentChatIpc.test.ts and agentChatWiring.test.ts (decision 4); attachEvidence stays for DM-859. The preload contract is unchanged and matches DM-857 (Main confirmed). The branch has the current sprint tip merged in (d6acde0b), with conflicts against DM-1053 models IPC and CommandResultEvent settling resolved by keeping both sides."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T13:53:06.848Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5491e8db93beaf5e939b1187333958d363933970cbef9c5915adb276a9a34bce",
       "ticketId": "tk_01m7x2qsm3t6qxh7wsrftbmm40",
-      "updatedAt": "2026-11-27T13:45:03.550Z",
+      "updatedAt": "2026-11-27T13:53:06.848Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22504,21 +22618,171 @@
       "createdAt": "2026-11-27T13:23:20.170Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 74868,
+            "height": 800,
+            "id": "im_01m8em23r945aafrkt96e7q7cj",
+            "label": "agent-worked-for.png 1280x800 (one folded turn, one opened turn)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "737abc825a8e5420a713bccacf24fb9e81d36cd659d4ad9c285612e8a9dfc211",
+            "width": 1280
+          },
+          {
+            "bytes": 66694,
+            "height": 768,
+            "id": "im_01m8em3fv50becbsx2b198wdvf",
+            "label": "agent-worked-for.png 1024x768",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c7eebe4c11a6f15dedc178c36e22acfab7b87fa9ce9ddc0556db0d123b69188b",
+            "width": 1024
+          },
+          {
+            "bytes": 104951,
+            "height": 800,
+            "id": "im_01m8em6p0s4a2w3kxc3q93ewsk",
+            "label": "agent-magos-decided after opening the folded turn",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f99047fec72111a4168688483ad3230c33002795ca3689c35f63cb989e20bacc",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Post-merge run together with scripts/capture-agent-chat.test.mjs and src/renderer/src/agentChat/AgentChat.test.tsx: 4 files, 112 tests passed (HEAD ae9186a4).",
+            "name": "npx vitest run src/renderer/src/agentChat/turnGroups.test.ts src/renderer/src/agents/ChatTranscript.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "Pre-merge: AgentChangesCard, AgentChat, PendingPromptCard, TodoCard, TurnActivityLine, useAgentChat, useChatImages, useNeedsYou, ChatTranscript, EpicAgentPanel tests: 10 files / 176 tests passed after updating the one AgentChat test.",
+            "name": "npx vitest run (related renderer tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "All five tsc projects, no errors (post-merge).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean (post-merge).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (post-merge).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Post-merge 1280x800: Captured 36 states, every state validated (incl. agent-worked-for and agent-magos-decided). Pre-merge 1024x768 run: 35 states passed.",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The c1 command passed (36 tests in these two files; 112 with the capture and AgentChat tests). turnGroups.test.ts covers: collapse bounds (finished turn with 3 tools + intermediate text -> one collapsed-work + final reply; earlier turns fold while busy; turn ends at next message; only idle ends the last turn; nothing-to-fold turn; thread items fold with the work; no reply -> everything folds), final-reply visibility, never-hidden error and unanswered prompt (plus nested waiting prompt keeps the turn open), busy turn left open, Stopped after 3m 02s, durations 51s / 28m 51s / 1h 05m (+0s, negative, NaN). ChatTranscript.test.tsx: collapsed row + final reply with tools hidden; click reveals hidden items in original order with aria-expanded=true and aria-controls, click again folds; busy turn open; error + stop notice visible under Stopped after; reveal request opens the holding turn."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agent-worked-for.png (attachments im_01m8em23r945aafrkt96e7q7cj at 1280x800 from HEAD ae9186a4, im_01m8em3fv50becbsx2b198wdvf at 1024x768 from ba9072ea): first turn folded as \"Worked for 28m 51s ›\" followed directly by its final reply; second turn opened as \"Worked for 4m 05s\" listing Read, the intermediate note, Edit, Bash in order, then its final reply. Inspected both: no clipping, chevron rotated on the open turn, tool cards indented under a rule. The capture harness validated the same observations (toggles, reply after the folded row, opened tool order, no tool cards outside). Also attached agent-magos-decided (im_01m8em6p0s4a2w3kxc3q93ewsk) showing an opened turn in the epic Agent tab."
+          }
+        ],
+        "notes": "Design choices to review: (1) 'Xm Ys' pads the second unit to two digits ('3m 02s', '1h 05m') to match the ticket's 'Stopped after 3m 02s' example; TurnActivityLine's formatElapsed stays unpadded and untouched. (2) Grouping is opt-in via ChatTranscript's status prop: only the live AgentChat (folder chats and the epic Agent tab's Magos chat) folds; EarlierConversation and epic thread views do not. (3) Hidden items that come after the final reply (e.g. the agent-magos-decided fixture's approval stored after the reply) render inside the disclosure above the reply when opened, so their relative order to the reply is not preserved in that rare case. (4) No 'relay message' item kind exists in ChatItem; turns start at chat-level (threadId-less) user_message items. Usage metrics were not recorded by me (record_attempt_metrics not called): the orchestrator reads host session files.\nDiscoveries:\n- title: Keep reply order when work follows the final agent reply in a folded turn\n  reason: turnGroups treats the last chat-level assistant_text as the final reply even when tool calls or approval records come after it (seen in the agent-magos-decided capture fixture: request+decision stored after the reply). Opened, those items show above the reply. Real CLI turns normally end with text, but a turn ending in tool calls after a text could read out of order; a rule (e.g. only treat the text as final when nothing foldable follows it) needs a product decision.\n  ticket: DM-1029"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ejsefagw9wyzqqmr8h8378",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Turn grouping model",
+            "location": "src/renderer/src/agentChat/turnGroups.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Turn grouping tests",
+            "location": "src/renderer/src/agentChat/turnGroups.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Worked-for disclosure rendering",
+            "location": "src/renderer/src/agents/TurnWork.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agent-worked-for.png 1280x800",
+            "location": "attachment:im_01m8em23r945aafrkt96e7q7cj",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "agent-worked-for.png 1024x768",
+            "location": "attachment:im_01m8em3fv50becbsx2b198wdvf",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1029",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/turnGroups.test.ts",
+          "src/renderer/src/agentChat/turnGroups.ts",
+          "src/renderer/src/agents/ChatTranscript.test.tsx",
+          "src/renderer/src/agents/ChatTranscript.tsx",
+          "src/renderer/src/agents/TurnWork.tsx",
+          "src/renderer/src/agents/turnWork.css"
+        ],
+        "commits": [
+          "ba9072ea361738e62eda5ea4c33931622cd2b662",
+          "ae9186a4b87cef8f31d410f5c22eba666489217b"
+        ],
+        "summary": "Pure model src/renderer/src/agentChat/turnGroups.ts groups ChatItems + live status into message / collapsed-work {id,startAt,endAt,stopped,items} / item entries. A turn starts at a chat-level user_message and ends at the next one, or at the transcript end only when status is 'idle' (busy/starting/exited/failed leave the last turn open). Work = everything after the message except the final reply (last chat-level assistant_text), error items, turn_stopped items and unanswered approval requests (never hidden); a turn whose nested thread holds an unanswered request stays open since folding would hide it. Label 'Worked for 28m 51s' / 'Stopped after 3m 02s'; durations Xs, Xm YYs, Xh YYm (second unit zero-padded, matching the ticket's '3m 02s'). Rendering: new agents/TurnWork.tsx (TurnRows + WorkDisclosure, button with aria-expanded/aria-controls, chevron rotates; per-turn open state in memory, every turn starts folded; a RevealThreadContext request opens the turn holding the thread). ChatTranscript gets an optional `status` prop; only the live AgentChat passes it, so stored transcripts (EarlierConversation) and epic thread views are unchanged. TurnActivityLine untouched (live turn only, no new timers). Capture: new state agent-worked-for (36 states after merging DM-1031's epic-agent-picker; OVERALL_LIMIT_MS 555 s = 36x15+15) with observations+checks; agent-magos-decided now opens its idle turn's 'Worked for' row before reading the decision record (it is folded under the new rule). AgentChat.test 'renders a running tool…' updated: after the commit ends the turn the tool card is folded and is opened via the disclosure. Merged origin/sprint/agent-gui-s3 (1c3a1d05/c554bb57) with capture-list conflicts resolved keeping both states."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T13:49:29.110Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8c947227ad02e1f6d94bef22926f6c18216c9730e8f2610aa951aed5420b7ceb",
       "ticketId": "tk_01m8dcdtn2qxhcs1xmfzp90jbb",
-      "updatedAt": "2026-11-27T13:45:53.895Z",
+      "updatedAt": "2026-11-27T13:49:29.110Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22547,7 +22811,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1f114b4ad5f121fb16406eb9b84a14d4df41aeaff48b90ae903aae5ebd13aa9d",
       "ticketId": "tk_01m8dcytbfh56d35k3n64vvrbe",
-      "updatedAt": "2026-11-27T13:43:34.088Z",
+      "updatedAt": "2026-11-27T13:53:03.944Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22576,7 +22840,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:811a6e0eb2ec50f360cea8e6362a2ef480b7c40e5f96aed24cfb69b9e2ce9b4c",
       "ticketId": "tk_01m7x2qsm3jp1ratj0jv43msdx",
-      "updatedAt": "2026-11-27T13:42:04.867Z",
+      "updatedAt": "2026-11-27T13:50:13.544Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -22600,12 +22864,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:8b03caf8f9b8847017fb0bc14f9a06100346d88820b5beca6b3f6bf36330486f",
       "ticketId": "tk_01m8dkt14a3capavp133rvvn2f",
-      "updatedAt": "2026-11-27T13:45:22.681Z",
+      "updatedAt": "2026-11-27T13:52:50.042Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -22629,12 +22893,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:86ea5f09c215f7b35594f80ce07f81cd0a07d5fd7eda85fc0968cd3985749bd1",
       "ticketId": "tk_01m8dkt14azr394m037xn1a7j4",
-      "updatedAt": "2026-11-27T13:46:10.987Z",
+      "updatedAt": "2026-11-27T13:51:20.264Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
