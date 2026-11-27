@@ -4706,8 +4706,35 @@
     },
     {
       "createdAt": "2026-11-27T14:15:32.338Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T16:15:15.569Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chamberFeed.test.ts (20 tests): every snapshot and pipeline mapping, one order_all per group keyed by seq/orderId, identical snapshot or page twice gives nothing, no replay of pre-mount entries, last-minute rule; cultPipeline.test.ts and cultControl.test.ts prove the order send and order_all event happen in one exclusive step so no ungrouped order is served. Screenshots im_01m8evmr349bam3fy2jgqna51x, im_01m8evmz7myj8k2cch9bx2pvma, im_01m8evn316ttzq3hnmp5w3ap5g."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "bubbleLines.test.ts (9 tests): Mechanicus templates by tool kind with 'Using {tool}' fallback, mail first line capped at 60, seeded quips, markup and control characters literal; CultPage test shows <b> as text. Screenshots im_01m8evmr349bam3fy2jgqna51x, im_01m8evmvp0fv6zyyf4vgdrm4z5."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "CultPage.chamber.test.tsx (8 tests): sprite click opens the roster inspector, robe/roster/bubble/pipeline colours match via memberColors, Shrine compact with Enlarge, 'No offering yet', dark room with no active run. Screenshots im_01m8evnew1bpjqt128cjthjpc7, im_01m8evnpds2704m7nevyqm88hp, im_01m8evnyb1fxk4rqsdrkz960rt, im_01m8evp5e2wwdetmsec41j8a01, im_01m8evp8zk1f7jcpq2qqn9m01x."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "2362d231704f217e1f3384c9a3b05d3451542f80",
+          "verification": "Tested head eda5582c93947ddf20ebc3fc0f5ee707b772ae10 (on 6c9fa8a4) merged --no-ff at 2362d231. Full parallel vitest over src/renderer, src/main/{cults,terminals,desktop}, src/shared/cults, src/preload, src/core/{commands,db}, src/mcp: 8189 passed, 9 failed. 8 are the pre-existing macOS-host failures identical on origin/main. The 9th, src/main/desktop/forgeProvisioningWork.test.ts ('The checkout Git metadata changed while verifying its origin'), is in main's forge code that DM-667 does not touch (DM-667 changes 5 lines of bootstrap.ts only in src/main/desktop); it passed 10/10 isolated both at 2362d231 and on origin/main 20bcc083, so it is a load-dependent defect in main's code, recorded and handed to the CI repair for diagnosis (not waived). npm run typecheck (incl. preview), lint, deadcode exit 0."
+        },
+        "notes": "Accepted. Fixed the DM-634 order race in main: CultPipeline.exclusive(runId) shares the pipeline's per-run queue; orderAll sends and records order_all inside one exclusive step; one pipeline instance shared by dispatcher and IPC. Shrine mount from DM-632 kept. Known layout limit carried to retro: at 900x700 the room is ~270 px wide and name plates crowd/clip (DM-664/665 layout).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -4760,17 +4787,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "chamberFeed.test.ts (20 tests) proves each mapping: memberJoined/memberLeft, working, activity->bubble once per tool call, magosBusy, petitionPending, runState incl. killed, lastMinute on under 60 s and off at shutdown and never for Unlimited, Magos->acolyte orderSent{to}+first-line bubble, order_all -> exactly one orderSent{to:'all'}, reportSent, peerMail, events/no-sender entries ignored, the same snapshot or page twice gives nothing, overlapping pages animate once, entries before mount are never replayed, the feed opens on the current state. CultPage.chamber.test.tsx shows the same through the page ('replays no history...', 'shows an order to all as one order...'). The DM-634 race is closed in main (cultPipeline/cultControl tests). Screenshots: live-* (im_01m8evmr349bam3fy2jgqna51x, im_01m8evmvp0fv6zyyf4vgdrm4z5), order-all-* (im_01m8evmz7myj8k2cch9bx2pvma, im_01m8evn316ttzq3hnmp5w3ap5g) show only post-mount mail animated, and one ring for the order."
+            "note": "chamberFeed.test.ts (20 tests): every snapshot and pipeline mapping, one order_all per group keyed by seq/orderId, identical snapshot or page twice gives nothing, no replay of pre-mount entries, last-minute rule; cultPipeline.test.ts and cultControl.test.ts prove the order send and order_all event happen in one exclusive step so no ungrouped order is served. Screenshots im_01m8evmr349bam3fy2jgqna51x, im_01m8evmz7myj8k2cch9bx2pvma, im_01m8evn316ttzq3hnmp5w3ap5g."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "bubbleLines.test.ts (9 tests): each tool-kind template (edit/write 'Sanctifying', read 'Consulting the archive:', bash 'Invoking the rite of', grep/web_search 'Scrying the noosphere for'), 'Using {tool}' fallback (unknown tool, empty target, prototype key), 60-character cap with ellipsis, mail first non-empty line, 14 quips including the three named, quip due after 20 s idle and at most once per 30 s, seeded determinism, markup and control characters kept literal. In the page, the bubble renders '<b>Schema</b> first.' as text with no <b> element (CultPage.chamber.test.tsx). Screenshots live-1280x800 (im_01m8evmr349bam3fy2jgqna51x) shows the literal '<b>Schema</b> first: zod at the IPC edge.' bubble; live-900x700 (im_01m8evmvp0fv6zyyf4vgdrm4z5) shows 'Scrying the noosphere for useChamberLog'."
+            "note": "bubbleLines.test.ts (9 tests): Mechanicus templates by tool kind with 'Using {tool}' fallback, mail first line capped at 60, seeded quips, markup and control characters literal; CultPage test shows <b> as text. Screenshots im_01m8evmr349bam3fy2jgqna51x, im_01m8evmvp0fv6zyyf4vgdrm4z5."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "CultPage.chamber.test.tsx (8 tests): a sprite click opens 'Inspector: Acolyte Vox-4' (the roster's MemberInspector) and marks the sprite and roster chip selected; each acolyte's robe --member-hue equals memberHue(index), its roster chip hue, its bubble colour memberColor(index) and its pipeline name colour; the Shrine renders compact in the viewscreen with Enlarge opening the sandboxed dialog; 'No offering yet' before any publish; no active run shows the dark empty room (cc-lights-off, not animated, no Magos/acolytes/bubbles) while past runs keep only the drawer's read-only pipeline. Screenshots: sprite-inspector (im_01m8evnew1bpjqt128cjthjpc7, im_01m8evnjd37bmcmtyrmnj235m6), shrine-html (im_01m8evnpds2704m7nevyqm88hp, im_01m8evntsah39a8mqpw13j6ej4), shrine-enlarged (im_01m8evnyb1fxk4rqsdrkz960rt, im_01m8evp1wg9pn94nm1h6p0mjs6), dark (im_01m8evp5e2wwdetmsec41j8a01, im_01m8evp8zk1f7jcpq2qqn9m01x), reduced-motion order outlines (im_01m8evn7nf01s398457bagxxkd, im_01m8evnb89p1y2sensnmppar4v)."
+            "note": "CultPage.chamber.test.tsx (8 tests): sprite click opens the roster inspector, robe/roster/bubble/pipeline colours match via memberColors, Shrine compact with Enlarge, 'No offering yet', dark room with no active run. Screenshots im_01m8evnew1bpjqt128cjthjpc7, im_01m8evnpds2704m7nevyqm88hp, im_01m8evnyb1fxk4rqsdrkz960rt, im_01m8evp5e2wwdetmsec41j8a01, im_01m8evp8zk1f7jcpq2qqn9m01x."
           }
         ],
         "notes": "Tested and committed revision: eda5582c93947ddf20ebc3fc0f5ee707b772ae10 on work/DM-667 (from sprint/cults-s1 6c9fa8a4). Not pushed or merged.\n\nDM-634 discovery, fixed in main (orchestrator asked to be told): CultPipeline gains exclusive(runId, work), which runs on the same per-run serialization chain as page()'s sync. cultCommands orderAll now calls sendOrder and recordOrder inside deps.pipeline.exclusive(run.id, ...), and bootstrap passes the one pipeline instance to both the dispatcher and serveCults. A pipeline read asked during the send waits until the order_all event exists, so an order's messages are never served ungrouped. Tests: cultPipeline.test 'holds a page asked while the order is sent until its event is recorded' and cultControl.test 'sends and records the order inside the run pipeline's exclusive step'. The renderer feed still keys an order_all effect by its own seq and orderId.\n\nOther design points: chamberState memberJoined gains an optional present flag, so members already in the room at mount stand on the floor with no beam or summon. useChamberLog(run, entries, seed) replaces the snapshot-only log; RoomScene is keyed by run id, so reopening the page or switching runs starts from the current state. Past runs show no chamber, only the drawer's read-only pipeline. Reduced motion is unchanged: the chamber applies events statically, and an order outlines its recipients' name plates instead of drawing a ring (order-all-reduced captures). The ShrinePanel mount from DM-632 decision A is kept unchanged (compact; Enlarge works, see shrine-enlarged captures).\n\nScreenshot record (revision eda5582c93947ddf20ebc3fc0f5ee707b772ae10, surface preview/cults-page over renderer fakes, Electron 42.11.18 offscreen, scale 1, each image opened and inspected):\n- live 1280x800 im_01m8evmr349bam3fy2jgqna51x / 900x700 im_01m8evmvp0fv6zyyf4vgdrm4z5: running run, 3 working at consoles plus 1 wandering idle; Magos bubble 'Sweep the nave of stale imports.' with an order packet; acolyte bubbles (literal '<b>Schema</b>...' / 'Scrying the noosphere for useChamberLog'); a mail packet.\n- order-all 1280x800 im_01m8evmz7myj8k2cch9bx2pvma / 900x700 im_01m8evn316ttzq3hnmp5w3ap5g: one ring from the helm; Magos bubble 'Conclude your reports within three minutes.'\n- order-all-reduced 1280x800 im_01m8evn7nf01s398457bagxxkd / 900x700 im_01m8evnb89p1y2sensnmppar4v: prefers-reduced-motion; no ring; all four name plates outlined.\n- sprite-inspector 1280x800 im_01m8evnew1bpjqt128cjthjpc7 / 900x700 im_01m8evnjd37bmcmtyrmnj235m6: a real click on Vox-4's sprite opens 'Inspector: Acolyte Vox-4' (magenta border = its hue) and highlights the roster row.\n- shrine-html 1280x800 im_01m8evnpds2704m7nevyqm88hp / 900x700 im_01m8evntsah39a8mqpw13j6ej4: Shrine HTML in the viewscreen (100x48 / 44x21 CSS px thumbnail) with Enlarge.\n- shrine-enlarged 1280x800 im_01m8evnyb1fxk4rqsdrkz960rt / 900x700 im_01m8evp1wg9pn94nm1h6p0mjs6: the Enlarge dialog with details and the sandboxed view (test content served by the capture host).\n- dark 1280x800 im_01m8evp5e2wwdetmsec41j8a01 / 900x700 im_01m8evp8zk1f7jcpq2qqn9m01x: no active run; room scenery under the lights-off shade, no Magos or acolytes, viewscreen empty.\nObservation: at 900x700 the room is narrow (about 270 px), so name plates crowd and some clip at the room's left edge; this is the existing DM-664/665 layout, not changed here.\n\nCapture note: the captures used a throwaway Electron script (deleted). Several windows in one Electron process failed on this host (renderer mach rendezvous 'Permission denied'), and CDP reduced-motion emulation hung, so each state ran in its own process, using --force-prefers-reduced-motion for the reduced states. The first 400 s capture loop hung on the CDP attach and was killed; nothing was retried for green.\n\nDiscoveries:\n- title: Electron capture of several windows per process fails on macOS host\n  reason: In an offscreen Electron 42 capture, the second BrowserWindow's load fails with ERR_FAILED after 'bootstrap_look_up ... MachPortRendezvousServer: Permission denied'; debugger.attach + Emulation.setEmulatedMedia hung. One process per state works. scripts/capture-agent-chat.electron.cjs opens several windows per process and may hit the same issue on this host.\n  ticket: DM-667"
@@ -4824,17 +4851,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T16:01:28.309Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4fdbc2d94412a539e6600ca37d59851ee6298cead574171e6f7c6788590671a6",
       "ticketId": "tk_01m7h7b8nb7azg12kxa84kh609",
-      "updatedAt": "2026-11-27T16:01:28.309Z",
+      "updatedAt": "2026-11-27T16:15:15.569Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
         "hostId": "omp-macbook-davgor",
         "label": "DM-667-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T16:15:25.860Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ewmj54sfqxw6pezmekb6jb",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9de85de1896767f3eb3bfeea16c6a90bd261f2cee4c5a33124980578860d1176",
+      "ticketId": "tk_01m7gp4cep30x481pqw2bdya5s",
+      "updatedAt": "2026-11-27T16:15:55.180Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "low",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-633-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
