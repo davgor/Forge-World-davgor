@@ -2646,21 +2646,124 @@
       "createdAt": "2026-11-27T04:29:45.552Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "7/7 at 41fd2238 over a real supervised run (cultRig): same-run Magos to acolyte arms with no credit, taken once; order_all wakes each acolyte; non-member sender/recipient, cross-run, paused and killed runs arm nothing; pause disarms an armed wake; quit disarms; the wake file holds no peer text.",
+            "name": "src/main/cults/cultWake.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "72/72 (incl. new: non-member chat gets no cult_* tools; Magos/acolyte tool sets; role read from the real descriptor; exact arg-to-command mapping for all 8 Magos tools incl. cult_order_all, refusals run nothing, inert results; idle cult member woken only with the fixed reminder and never with peer text; unarmed means no wake). The existing tool-count/handler-count expectation is unchanged for non-members.",
+            "name": "src/main/terminals/skitariiMessaging.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/main/cults/*, skitariiExtension, skitariiCultControl, terminalFiles, terminalSessions, worldMessaging, agentMailDesktop, controlPipe, core cults, bootstrap: 425 passed. The one failure is skitariiDmClient 'gets argv and stdin literally' (/private/var vs /var cwd), which is on the orchestrator's pre-existing list and is identical on main.",
+            "name": "targeted touched-module tests",
+            "status": "passed"
+          },
+          {
+            "detail": "clean at 41fd2238",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors on all 15 touched files",
+            "name": "npx oxlint (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Shown by cultWake.test.ts 'lets the Magos wake an idle acolyte of its running run without a human credit…' (main arms; the acolyte's real gate takes it once) and skitariiMessaging.test.ts 'an order_all to an idle acolyte … wakes it with the fixed reminder only' (dm-cult-wake aside, triggerTurn, CULT_WAKE_REMINDER)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultWake.test.ts covers a non-member sender or recipient, members of different runs, a paused run, and a killed (ended) run: nothing is armed and the gate takes nothing. Only an armed wake wakes an idle member (messaging test 'an idle member with no armed wake is not woken'). Note: since DM-820 there is no one-shot human credit any more (take_agent_mail_wake was removed). Outside the boundary a cult member is never woken by peer mail, and non-member chats keep their existing delivery unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultWake.test.ts 'pausing disarms an armed, not yet taken cult wake at once' (file becomes wake:null, gate.take false) and 'the quit disarms every armed wake'. No peer text: the wake file has only version/chatId/epoch/wake and is asserted free of the injected text. The reminder is a fixed constant, and the messaging test asserts the hostile body never reaches the reminder."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skitariiMessaging.test.ts 'Skitarii cult tools' describe: a non-member gets none, the Magos gets the 8 tools including cult_order_all, an acolyte gets status and conclude_service, the role comes from the descriptor main writes, and each tool calls client.run with its exact core command and args."
+          }
+        ],
+        "notes": "Design: the wake piggybacks on the DM-820 automatic delivery path. In main, the mail monitor sweep offers pending message ids and senders to cultWake. In the member, MailWatcher#dispatchIdle consults the gate instead of sending peer bodies as the idle-turn starter. Busy-turn delivery is untouched. The supervisor itself was not modified: disarm listens on CULT_CHANGED plus isWakeOpen. Real-native (live OMP) wake evidence was not captured on this host; the verification is the main tests plus the existing skitariiExtension/messaging harness.\n\nDiscoveries:\n- title: Human-credit wake no longer exists\n  reason: The ticket's c2 says 'requires the one-shot human credit', but DM-820 removed take_agent_mail_wake. Non-member chats get automatic delivery. Cult members outside an open run are simply not woken by peer mail. Reviewers should read c2 against that.\n  ticket: DM-629"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dm8e6ge9vrqzbb47ty6p14",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "41fd2238a299f56f7330b15acc287ecac77bdc61",
+            "label": "branch work/DM-629 head",
+            "location": "/Users/davidgorden/src/dm-cults-wt/DM-629",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-629",
+        "changedFiles": [
+          "resources/skitarii/extension/cultTools.ts",
+          "resources/skitarii/extension/cultWake.ts",
+          "resources/skitarii/extension/dmClient.ts",
+          "resources/skitarii/extension/index.ts",
+          "resources/skitarii/extension/messaging.ts",
+          "resources/skitarii/extension/worldMessaging.ts",
+          "src/main/agents/agentMailDesktop.ts",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultWake.test.ts",
+          "src/main/cults/cultWake.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/skitariiMessaging.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/cults/cultControl.ts"
+        ],
+        "commits": [
+          "c3909c024de9e9cb02ee72cd41c2c585cc039d89",
+          "41fd2238a299f56f7330b15acc287ecac77bdc61"
+        ],
+        "summary": "DM-629 on work/DM-629 (base sprint/cults-s1 aee50b91), head 41fd2238. Run-scoped standing cult wake built on the current automatic delivery path (DM-820). In main, src/main/cults/cultWake.ts has the trusted predicate cultWakeAllowed(folder, senderEndpoint, recipientEndpoint): endpoints are resolved to chats in the folder, then cultRunId, then supervisor.memberOf (it must agree with the chat record), then isWakeOpen(runId). The mail monitor (agentMailDesktop) offers each undelivered message's id and sender, never its body. An allowed message arms the recipient's private cult-wake.json (0600, beside cult-control.json) once per message with a fresh number and no text: no retry, no refund. On every CULT_CHANGED where isWakeOpen is false (pause, stop, expiry, kill) and on quit (dispose), armed wakes are disarmed at once (wake:null). The extension side is resources/skitarii/extension/cultWake.ts (CultWakeGate.take). In a cult member chat, idle peer mail no longer starts a turn by itself. The watcher takes an armed wake and starts the turn with the fixed CULT_WAKE_REMINDER through pi.sendMessage (customType dm-cult-wake, no peer text). The bodies then arrive through the existing turn hooks as inert task data. Non-member chats keep the old behaviour unchanged. Mail is never purged or hidden. Native cult tools are in resources/skitarii/extension/cultTools.ts, with exactly the CULT_TOOLS names. Each is a strict wrapper over dmClient.run with the same command name, refuses unknown or missing args before running, and returns its result as inert JSON under DM_CALL_DATA_NOTE. They are registered only when the launch descriptor carries cultRole. main writes the role from ChatRecord.cultRole (terminalFiles/terminalSessions), and dmClient validates it. A Magos gets 8 tools: status, summon, dismiss, list, petition, order_all, conclude_run, create_worker_type. An acolyte gets cult_status and cult_conclude_service. cult_create_worker_type is registered because its core command cultCreateWorkerType exists (DM-628). For the DM-626 discovery, cult_status now returns folderAccess[] {folder, tokenFile, usage:'dm --repo <folder> --token-file <file> <command>'} from the cult ledger's folder_access grants for that member. No new multi-folder dm_call was built."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:02:51.609Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:48bef806f31b414ff1cba25cd0de16f3120925b47a2e101f5bc4f23ab7f97f05",
       "ticketId": "tk_01m7gp4cenrt0fr9qk4tg5c161",
-      "updatedAt": "2026-11-27T04:30:57.681Z",
+      "updatedAt": "2026-11-27T05:02:51.609Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -2689,7 +2792,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:74430a0b55e5c605c3a4ae6f251c7d0e8d6ec167b09f043703a0063bbe413d63",
       "ticketId": "tk_01m7rxcswgw5xg6zyfn6767z2p",
-      "updatedAt": "2026-11-27T04:31:02.199Z",
+      "updatedAt": "2026-11-27T05:00:36.560Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
