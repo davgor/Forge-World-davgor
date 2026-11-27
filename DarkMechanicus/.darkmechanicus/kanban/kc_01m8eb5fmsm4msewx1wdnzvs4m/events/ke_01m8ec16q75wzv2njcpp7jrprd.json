@@ -1,0 +1,266 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8eb6wzqqzac5cn5sgzr7wvd",
+  "cardId": "kc_01m8eb5fmsm4msewx1wdnzvs4m",
+  "createdAt": "2026-11-27T11:25:14.342Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8ec16q75wzv2njcpp7jrprd",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "npx vitest run src/mcp/skills.test.ts scripts/capture-agent-chat.test.mjs: 2 files, 119 tests passed on 59a74828 content (Windows host).",
+          "name": "targeted tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npx vitest related --run src/core/version.ts skills/worker.md skills/knowledge/orchestrator/heartbeat.md scripts/capture-agent-chat.mjs: 262/263 files passed, 4733 tests passed; 1 failed: src/main/desktop/forgeService.test.ts \"publishes under the signed-in owner, reuses the checkout and resolves a tracked remote on open\" with EPERM on rename in replaceForgeFile (src/core/repo/forgeManifest.ts:62) on a loaded Windows host. It reaches version.ts only transitively; the diff changes only the SKILLS_VERSION string there. Not rerun; recorded failed (see Discoveries).",
+          "name": "vitest related",
+          "status": "failed"
+        },
+        {
+          "detail": "npx oxlint on the three changed code files: exit 0.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npx tsc --noEmit -p tsconfig.node.json: exit 0. Other tsconfig projects skipped (no renderer/preview/fireguard file changed).",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "git ls-files --eol on all 6 changed files: i/lf.",
+          "name": "line endings",
+          "status": "passed"
+        },
+        {
+          "detail": "Full suite left to the card reviewer / CI.",
+          "name": "test",
+          "status": "skipped"
+        },
+        {
+          "detail": "Not run; the --ast-only mode lives on the unmerged learnings/DM-1023/root branch.",
+          "name": "fireguard",
+          "status": "skipped"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "learning.dispositions classifies all 22 snapshot items once each with cited reasons; learning.drafts (6) cite only items disposed as learning, and every learning item is cited. Guardrails at learnings/DM-1060/root 59a74828 with targeted tests passing."
+        }
+      ],
+      "learning": {
+        "dispositions": [
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-1012 rejection: withLegacyNames numbered legacy threads over the ThreadView subset instead of the whole chat (threadModel.ts:68-77). One defect in one component's naming logic; its discoveries (keyed-label restamp, preview fixture stamping) are product defects for that feature, not a prevention rule.",
+            "sourceId": "at_01m8dnn932pkhhbbvq5jh1c7ay"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-1015 rejection's evidence.notes record the git stash incident (refs/stash shared across worktrees; DM-1015 and DM-1016 popped each other's stash) and its discovery asks guidance to forbid git stash; decision.notes also report the capture-state conflicts. Cited by 'Never use git stash...' and the capture-harness draft. The autoStart latch defect itself is ticket-specific.",
+            "sourceId": "at_01m8drcec7jm43hbhs1ntp6cja"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-1020 rejection: concurrent harness runs on one host deleted each other's live folders (60 s ownerless grace) and its discovery shows built-app e2e missing a 10 s deadline at 91% CPU. Evidence of shared-host contention, cited by 'Keep worktrees out of cloud-synced folders and cap heavy checks on a shared host'.",
+            "sourceId": "at_01m8drcf7neq9ms5jk7dg9gdxh"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-836 attempt 1 rejected P1 fail-open: a failed git read (listFiles [] on git failure, git.ts:454-455) counted as 'deleted' and matched. Cited by 'Make git-reading verification fail closed'.",
+            "sourceId": "at_01m8dv0ct3gxr21w252efp6a9a"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-836 attempt 2 rejected P1 fail-open again, now for a project root nested in a larger repository (diff paths top-level relative, show/ls-tree adapter-root relative). Second rejection of the same class on one ticket: cited by 'Make git-reading verification fail closed'.",
+            "sourceId": "at_01m8dvx5s1xefs69gfdr9km8qw"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1009 reconciled: 'Heartbeats never landed (CLI starvation and progress-shape confusion)'. Cited by the progress-shape draft and the shared-host contention draft.",
+            "sourceId": "at_01m8dn2v0kgqybpm37vg08p5m4"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1013 discoveries are product defects of that feature (no aria-pressed style on the Agents toggle; useChatRail persisting a record for rail='none' views); no prevention rule follows.",
+            "sourceId": "at_01m8dn43qbqg0dah23gh3gj894"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1004 discoveries are mostly Forge-specific defects (temp-file cleanup, single-rename writers), but 'Real-git Forge tests time out at 15 s under host load' (~97% CPU, 19 files in parallel) is host-contention evidence; cited by the shared-host contention draft.",
+            "sourceId": "at_01m8dn07f3dgx9kqcw37f5qeb5"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1011 discoveries are specific defects (arbiter path scan splitting on spaces; dir-symlink test skipped with EPERM on Windows without Developer Mode); no cross-ticket prevention rule.",
+            "sourceId": "at_01m8dn43bagedwng4bt9w67ng9"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-830 discoveries: a restart from a build without s1-resume can never pass the continuity check, and run 1's chat record/transcript were deleted, erasing continuity evidence. Cited by 'Confirm a criterion is verifiable with the builds and records that will exist'. The model-switch-on-resume discovery is a product defect.",
+            "sourceId": "at_01m8dn07tbxtxk1yarrwqcfgm5"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: OneDrive syncing worktree node_modules and Defender starved the dm CLI ~15 min; 8 leases expired and needed reconcile_attempt. Cited by the shared-host contention draft.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: worker guidance described heartbeat progress as a string while heartbeatProgress is z.strictObject({note, step?}) (src/core/schemas.ts:495); confirmed in skills/worker.md:46 at base. Cited by the progress-shape draft; guardrail in skills.test.ts.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: git stash is shared across worktrees; two workers' stashes crossed and were untangled by hand. Cited by 'Never use git stash...'.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: DM-830 c3 and DM-766 c18 were structurally unverifiable for S1->S2 and needed plan revisions 15 and 16. Cited by the criterion-verifiability draft.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/3"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: capture-harness state additions from five tickets conflicted repeatedly (STATES list and OVERALL_LIMIT_MS), costing merge rounds. Cited by the capture-harness draft; guardrail in scripts/capture-agent-chat(.test).mjs.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/4"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_went_poorly",
+            "reason": "Already covered by DM-1023 draft 'Run the tests related to every changed source file, not only the touched tests' (npx vitest related --run), which addresses exactly missed adjacent consumer tests (DM-834 meta.test, DM-845 server.test).",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.wentPoorly/5"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: create worktrees and node_modules outside OneDrive and cap concurrent workers on a shared host. Cited by the shared-host contention draft.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: background heartbeat loop (already DM-1023 'Heartbeat a claim from a background loop, from claim until submit') plus the new parts: progress as {note} and JSON built without jq in background shells. Cited by the progress-shape draft for the new parts.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: forbid git stash in parallel worktrees; use WIP commits or patch files. Cited by 'Never use git stash...'; guardrail is the skills/worker.md rule plus its skills.test.ts assertion.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/2"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_action",
+            "reason": "Already covered by DM-1023 draft 'Run the CI workflow on the sprint integration head before claiming acceptance' (mid-sprint draft PR/workflow_dispatch run, fix failures before the gate).",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/3"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_action",
+            "reason": "Already covered by DM-1023 draft 'Run the tests related to every changed source file, not only the touched tests' (same `npx vitest related --run` rule).",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/4"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: give the capture harness a state registry that derives the count and bound. Cited by the capture-harness draft; codified on learnings/DM-1060/root.",
+            "sourceId": "rp_01m8e74x0peaak4kecw4hjt3a8/retro.actions/5"
+          }
+        ],
+        "draftsHash": "sha256:464e35517bcdd952751340fa49ab0c0db4b0dd29ecac6b25708350c40db47e12",
+        "manifests": [
+          {
+            "base": "945956f1fa478867a878fce93f4129909bc4c503",
+            "branch": "learnings/DM-1060/root",
+            "checks": [
+              {
+                "detail": "Covers the increment 945956f of the repository.",
+                "name": "Manifest covers a recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Base 945956f is the recorded increment.",
+                "name": "Names the recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Names learnings/DM-1060/root.",
+                "name": "Names the isolated branch",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 59a7482 exists.",
+                "name": "Commit exists",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 59a7482 descends from 945956f.",
+                "name": "Descends from the base",
+                "status": "passed"
+              },
+              {
+                "detail": "learnings/DM-1060/root points at 59a7482.",
+                "name": "Matches the branch tip",
+                "status": "passed"
+              }
+            ],
+            "commit": "59a74828ebd64d8391950efba0a8aaaa50c4e129",
+            "passed": true,
+            "repo": null
+          }
+        ],
+        "snapshotHash": "sha256:733e0b9f8377008c5fd9d54817a9a5b745dbd2ab70a9ab0ebfe945bea107a967"
+      },
+      "notes": "Draft evidence cites the packet snapshot contentHash values; if the server stores different hashes the citations need patching. Item 17 (retro action) overlaps DM-1023's background-heartbeat draft; it is disposed learning only for its new parts (progress as {note}, JSON without jq). DM-1023 and DM-1059 drafts are not active yet, so duplicates point at staged drafts.\n\nDiscoveries:\n- title: Forge manifest rename still fails with EPERM under host load in forgeService tests\n  reason: vitest related on this branch failed src/main/desktop/forgeService.test.ts with EPERM renaming forge-world.json in replaceForgeFile (src/core/repo/forgeManifest.ts:62) despite its retry loop, on a saturated Windows host; matches the DM-1004 discovery about busy-target renames. The test or the retry bound needs a look before CI on Windows hits it.\n  ticket: DM-1060",
+      "standardsRevision": 6
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": "59a74828ebd64d8391950efba0a8aaaa50c4e129",
+          "label": "Learning guardrails branch",
+          "location": "https://github.com/davgor/DarkMechanicus/tree/learnings/DM-1060/root",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "learnings/DM-1060/root",
+      "changedFiles": [
+        "scripts/capture-agent-chat.mjs",
+        "scripts/capture-agent-chat.test.mjs",
+        "skills/knowledge/orchestrator/heartbeat.md",
+        "skills/worker.md",
+        "src/core/version.ts",
+        "src/mcp/skills.test.ts"
+      ],
+      "commits": [
+        "59a74828ebd64d8391950efba0a8aaaa50c4e129"
+      ],
+      "summary": "Sprint 2 learning card. All 22 snapshot items are dispositioned: 16 learning, 3 duplicate (of DM-1023 drafts 'Run the tests related to every changed source file, not only the touched tests' and 'Run the CI workflow on the sprint integration head before claiming acceptance'), 3 not_reusable. Six drafts cite every learning item: heartbeat progress as {note}; no git stash in shared worktrees; worktrees out of synced folders and capped heavy checks; criterion verifiability across transitions; fail-closed git-reading verification; capture-harness states one per line with derived bound. Guardrails on learnings/DM-1060/root (branched from 945956f1fa478867a878fce93f4129909bc4c503, epic-agent-gui-chat; pushed), commit 59a74828ebd64d8391950efba0a8aaaa50c4e129: (1) skills/worker.md and skills/knowledge/orchestrator/heartbeat.md now give `progress: { note: \"...\" }` (the heartbeatProgress strict object) instead of 'a progress note', and worker.md forbids git stash (refs/stash shared by all worktrees); src/mcp/skills.test.ts parses every progress example with heartbeatProgress and pins the stash rule; SKILLS_VERSION 1.18.0 -> 1.18.1. (2) scripts/capture-agent-chat.mjs lists STATES one per line and derives OVERALL_LIMIT_MS = STATES.length * STATE_DEADLINE_MS + START_ALLOWANCE_MS (still 420 000 ms for 27 states); scripts/capture-agent-chat.test.mjs checks STATES against the states declared in preview/epic-agent/agent.tsx instead of a pinned list, count and limit. Capture order and runtime behaviour are unchanged."
+    }
+  }
+}

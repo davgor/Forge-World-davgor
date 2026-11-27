@@ -18821,21 +18821,112 @@
       "createdAt": "2026-11-27T11:11:18.770Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 11707,
+            "height": 110,
+            "id": "im_01m8ebyfx34jp47ha794012ajb",
+            "label": "dm849-header.png: installed app header v0.88.0 (PID 11000)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b98736ea3af4af8e6f1ae099a4f23ba254293320dc8b50e594626ad7edf11695",
+            "width": 420
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 46 tests passed at 105665c3 (Fix 60 legacy-terminal switch tests). Only test files the ticket relies on; the ticket itself states Tests: none.",
+            "name": "npx vitest run src/main/agentChat/restartResume.test.ts src/main/agentChat/restartResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Docs-only change; no types changed.",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "Docs-only change; lint covers src/scripts/preview/resources only.",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "No exports changed.",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full test suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Report checks 2a-3b: PR #102 head = I 945956f1; M 8b487d7f is an ancestor of origin/main (exit 0). I is not an ancestor of M (exit 1, squash). The Fix 32 rule with T=B=55c5bef5 gives 246/246 identical over I^..I and B..I, and the trees are identical (4412a6e7). git cherry is recorded only, not used as proof."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report checks 4c-4f: the first ancestry-path release commit after M is 20bcc083 'chore: release v0.88.0 [skip ci]'. git tag --contains M gives v0.88.0. gh release view v0.88.0 lists DarkMechanicus-Setup-0.88.0.exe and latest.yml, isDraft false, published 2026-11-27T09:49:53Z."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Report checks 5b-5f and 6. The registry DisplayVersion, exe ProductVersion and asar are all 0.88.0 at the real path …\\Programs\\dark-mechanicus. PID 11000 started 11:09:31Z (after publication) with --updated. The header shows v0.88.0 (attachment im_01m8ebyfx34jp47ha794012ajb, dm849-header.png). Continuity: index.jsonl lines 10/11 and the transcript lines 152651/152652 keep the same chatId, sessionId and surface gui as the S2 report's pre-restart record."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Report check 1b: get_plan saved revision 16 (contentHash e6f8bce6…) has no delivery key on any of its 5 sprints, and get_run deliveries is []. No hold was created and nothing was mutated. No structured verifier output exists, so none is used as corroboration."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 60: report check 8. restartResume.ts:159-160 switches a non-gui Magos with setSurface('gui'), already in v0.87.0; its stated test 'switches a legacy terminal Magos with a run to the GUI before resuming it once' passes (46/46). Fix 64: report check 7. PR, Deploy and the report came before the checkpoint; this claim came after Restart now, the restart message and the person's approval."
+          }
+        ],
+        "notes": "Commands and outputs are in docs/reports/agent-gui-chat-delivery.md, section 'S2 → S3 (2026-11-27)', on branch work2/dm-849 @ 709c2d8e. Delivery JSON block:\n{\"gate\":\"S2->S3\",\"increment\":\"945956f1fa478867a878fce93f4129909bc4c503\",\"mainCommit\":\"8b487d7f5fa16829b87ea03b00692ec5432f3a0f\",\"release\":\"v0.88.0\",\"installedVersion\":\"0.88.0\",\"processStart\":\"2026-11-27T11:09:31.377Z\",\"verdict\":\"GO\"}\nBase: the Magos corrected the base mid-attempt from sprint/agent-gui-s2 to sprint/agent-gui-s3 (105665c3). The worktree was reset onto origin/sprint/agent-gui-s3 before any commit was made.\nInstall path: the ticket's planned path %LOCALAPPDATA%\\Programs\\DarkMechanicus does not exist (Test-Path False). The real install folder is %LOCALAPPDATA%\\Programs\\dark-mechanicus, per the registry UninstallString and the running process path. Registry InstallLocation is null.\nPre-restart record: the S2 report summary names chatId, sessionId and surface but no lastItemId. The last pre-restart item was therefore taken from the transcript: line 152651, assistant_text omp:ecd25f23-…:635:0 at 10:17:17.518Z, the latest 'at' before the restart message.\nApproval came after the restart: Restart now/quitAndInstall at 11:09:19Z, the restart message at 11:09:39Z, approval at 11:10:05.943Z, then this claim at 11:11:18.771Z. All three Fix 64 conditions held before the claim. PR, Deploy and the report all came before the checkpoint.\nNot done (read-only rule): no isolated-profile journey in the person's installed package. The installed asar was checked statically (S2 field verifyInstalled is present, and absent from v0.87.0). The S2 packaged 17-step journey was run in the extracted Portable before the checkpoint, per the S2 report. The orchestrator should decide whether the 'Deployment alignment' journey clause needs more.\nHeader capture: PrintWindow of the person's live window, cropped to the sidebar header only (attachment im_01m8ebyfx34jp47ha794012ajb). No other personal content is attached.\nNothing was restarted, installed, rerun or dispatched."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8eb7pqj257vapqvnq907cpf",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "S2 → S3 delivery record",
+            "location": "docs/reports/agent-gui-chat-delivery.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:b98736ea3af4af8e6f1ae099a4f23ba254293320dc8b50e594626ad7edf11695",
+            "label": "Installed header screenshot (dm849-header.png)",
+            "location": "attachment:im_01m8ebyfx34jp47ha794012ajb",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-849",
+        "changedFiles": [
+          "docs/reports/agent-gui-chat-delivery.md"
+        ],
+        "commits": [
+          "709c2d8e60b1c96369f5d4e50ea66391a0d48282"
+        ],
+        "summary": "Read-only S2→S3 delivery check, verdict GO. The new section is in docs/reports/agent-gui-chat-delivery.md. PR #102 squash M=8b487d7f is on origin/main, and its tree equals increment I=945956f1 (Fix 32: 246/246 paths identical). The first release after M is v0.88.0 (tag contains M; Setup exe and latest.yml published 09:49:53Z; Deploy 45976225288 success). Registry, exe ProductVersion, asar and header all read 0.88.0. PID 11000 runs from …\\Programs\\dark-mechanicus and started 11:09:31Z with --updated. The Magos chat chat_5c20535d and session 01a21b3e are unchanged across the v0.87.0→v0.88.0 restart, and the fixed restart message is at transcript line 152652. The saved revision 16 declares no sprint delivery."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T11:24:42.821Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7fbab2125af17e7b0f235383a52a89bc4b0a2a29688c54dc067d00f0d2919f06",
       "ticketId": "tk_01m7x2qsm33eckprx1gjn0y5zs",
-      "updatedAt": "2026-11-27T11:12:52.972Z",
+      "updatedAt": "2026-11-27T11:24:42.821Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
