@@ -28541,23 +28541,143 @@
     },
     {
       "createdAt": "2026-11-27T23:30:38.704Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T23:47:07.976Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserHost.test.ts: every navigation (agent, person, sign-in) checked by normalizeTarget + current site list + decideNavigation before loadURL; one pending prompt per chat; once/always/deny with always saved to the real site store; newer prompt replaces older; stale answers get stale_prompt (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "setView scales CSS bounds by zoom (1.25 → {13,25,375,251}), shows only the selected chat's view, null hides all."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Sign-in tab in its own in-memory partition, never returned by agentTab/ensureAgentTab; every session hardened once and every view's contents hardened before attach/load (dns lookup all:true); disposeChat/closeSignIn/dispose close and detach views; planted dmg_ token absent from pushed state."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 50: page asks labelled page never replace agent/person prompts, ≤1 per tab per 10 s, iframes to unlisted origins denied silently (isMainFrame change in browserSession.ts, tested); Fix 52 disposeChat wiring handed to DM-869."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "c1638202f81a0704aae336d8870320d90be8b6fd",
+          "verification": "On sprint/agent-gui-s4 at c1638202: src/main/browser tests 6 files 411/411; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 8f9c310f (+ merge 9473cc61); integrated as c1638202. Inquisitor security review ACCEPT. Carried into DM-869: whenReady must always run with a deadline signal; wire disposeChat. Carried to the toolbar ticket: back/forward/reload must re-check the target entry's origin (history navigation fires no will-navigate).",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 116 tests passed on 9473cc61 (after merging sprint tip)",
+            "name": "npx vitest run src/main/browser/browserHost.test.ts src/main/browser/browserSession.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on 9473cc61",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 9473cc61",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "expected findings: browserHost.ts BrowserChatRef, AgentTab, BrowserHost (consumed by DM-869 dispatcher/wiring); pre-existing browserDriver BrowserDriver, originPolicy NormalizedTarget, browserApi BrowserApi from other tickets. Not added to .tsprune-ignore.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserHost.test.ts: every navigation (agent, person, sign-in) checked by normalizeTarget + current site list + decideNavigation before loadURL; one pending prompt per chat; once/always/deny with always saved to the real site store; newer prompt replaces older; stale answers get stale_prompt (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "setView scales CSS bounds by zoom (1.25 → {13,25,375,251}), shows only the selected chat's view, null hides all."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Sign-in tab in its own in-memory partition, never returned by agentTab/ensureAgentTab; every session hardened once and every view's contents hardened before attach/load (dns lookup all:true); disposeChat/closeSignIn/dispose close and detach views; planted dmg_ token absent from pushed state."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 50: page asks labelled page never replace agent/person prompts, ≤1 per tab per 10 s, iframes to unlisted origins denied silently (isMainFrame change in browserSession.ts, tested); Fix 52 disposeChat wiring handed to DM-869."
+          }
+        ],
+        "notes": "No visible UI change (main-process module only, not wired into bootstrap yet; DM-869 wires it), so no screenshots. whenReady relies on requestAnimationFrame firing in the view; a hidden/occluded view may throttle rAF, so callers must apply their own op deadline (DM-869/DM-878 should verify in the built app). decideOrigin always: if sites.add throws (capacity_exceeded) the prompt is already cleared and the error propagates to the caller.\nDiscoveries:\n- title: Verify agent ops on a hidden browser view after the first-paint gate\n  reason: browserHost whenReady waits for a requestAnimationFrame probe after each load; Chromium throttles rAF for hidden views (setVisible(false)), so an agent op while the Browser tab is not shown may wait until its deadline. Only provable in the built app (DM-878).\n  ticket: DM-865"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fnhezgsdf7sew3t4218tqt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browserHost.ts",
+            "location": "src/main/browser/browserHost.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserHost.test.ts",
+            "location": "src/main/browser/browserHost.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-865",
+        "changedFiles": [
+          "src/main/browser/browserHost.ts",
+          "src/main/browser/browserHost.test.ts",
+          "src/main/browser/browserSession.ts",
+          "src/main/browser/browserSession.test.ts"
+        ],
+        "commits": [
+          "8f9c310ff55eb811cd628be00ee7cf4ce92ee36c",
+          "9473cc61f0fc5bd716560e941a68193b68956320"
+        ],
+        "summary": "Added src/main/browser/browserHost.ts: createBrowserHost(deps) (Electron-free; deps createView/attach/detach/zoomFactor/windowContentSize/appUrl/sites/harden/ownership/ownerLabel/enabled/push/log/now). Per chat: one lazily created agent tab in persist:dm-browser-<folderStoreId> (projectless partition for null folder) and at most one Sign-in tab in a fresh in-memory signInPartition(); agentTab(ref)/ensureAgentTab(ref) never return the sign-in tab. navigate(ref,url,agent|person) runs normalizeTarget+decideNavigation (fresh sites.list) BEFORE loadURL; ask -> one pending prompt {id,origin,url,requestedBy,tab}, push, {ok:false,code:origin_blocked}; refused -> invalid_url/secret_refused. decideOrigin once (tab once set + load) / always (sites.add then load) / deny (clear); stale id -> stale_prompt. Agent/person ask supersedes (logged as denied). Fix 50: page asks (hardenBrowserContents onAsk) are requestedBy page, never replace an agent/person prompt (dropped+logged), max one per tab per 10 s; subframe (isMainFrame:false) navigations to unlisted origins are denied silently via a small edit in browserSession.ts hardenBrowserContents (+1 test there). setView(ref, cssBounds|null) multiplies by zoomFactor (rounded DIP), setVisible(true) for the selected chat shown tab (sign-in over agent while open), setVisible(false) for every other view, null hides; views attached once, detached+webContents.close() on closeSignIn/disposeChat/dispose (disposeChat also ownership.forget). State from did-start-loading/did-stop-loading/did-navigate(-in-page)/page-title-updated/render-process-gone pushes BrowserState incl. owner+ownerLabel+enabled; URLs/titles masked (maskAgentChatSecretsDeep) and clipped. Binding orchestrator items: createBrowserHardener({appUrl,log,lookup?}) applies hardenBrowserSession once per session (lookup = dns.promises.lookup(host,{all:true})) and hardenBrowserContents to EVERY agent and sign-in view; first-paint gate: AgentTab.whenReady(signal?) resolves only after a double requestAnimationFrame probe in isolated world 4865 following each load (reset on did-start-loading/render-process-gone), rejects on abort; isShown(ref) = agent tab is the selected shown view and its DIP rect overlaps the visible window content (null size when hidden/minimized) for DM-869 view_hidden. Per Magos decision: control server + browser.drive authorize test, DM_BROWSER_PIPE in chatGrants, screenshot temp copy+sweep+view_hidden refusal, chatStore disposeChat wiring and quit disposal belong to DM-869. Branch merged with origin/sprint/agent-gui-s4 at 6189c2fa (merge 9473cc61)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T23:44:19.929Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:87a347726a6ef4650017ffa8877b0b88ac3f61234477d06ae74664a877de0adb",
       "ticketId": "tk_01m7x2qsm3s3n78spn9705x7zp",
-      "updatedAt": "2026-11-27T23:37:05.236Z",
+      "updatedAt": "2026-11-27T23:47:07.976Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -28586,7 +28706,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:57df4b854b229ba118a8de2fa5c307b345fdd520e79a4aa06ed8b5518e76e9f8",
       "ticketId": "tk_01m8fgjarb5ewxzhptgtdve8e5",
-      "updatedAt": "2026-11-27T23:37:00.085Z",
+      "updatedAt": "2026-11-27T23:47:01.811Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
