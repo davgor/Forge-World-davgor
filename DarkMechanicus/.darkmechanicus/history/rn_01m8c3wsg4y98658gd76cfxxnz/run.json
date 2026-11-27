@@ -4224,21 +4224,158 @@
       "createdAt": "2026-11-27T11:39:24.932Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "vitest at 1acface2657ed39729ce1ae5c2a48a55f4fe2230: cultPipeline.test.ts (real temp app DB + real temp mailbox DB), PipelinePanel.test.tsx, useCultPipeline.test.tsx, cultHandlers.test.ts, appDatabase.test.ts, cultStore.test.ts, agentMailDesktop.test.ts, src/renderer/src/cults/*, App.test.tsx, mcp/server.test.ts, skitariiMessaging.test.ts: 19 files, 356 tests passed, one run.",
+            "name": "Named ticket tests (merged head)",
+            "status": "passed"
+          },
+          {
+            "detail": "node, web, integration-ui, fireguard projects clean on the merged head; tsconfig.preview.json rerun clean after the last preview edit at 1acface2657ed39729ce1ae5c2a48a55f4fe2230.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint (src, scripts, extension, preview) clean at 1acface2657ed39729ce1ae5c2a48a55f4fe2230.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports; no baseline entries added.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed once in a combined run on my branch before the first sprint merge (base 8204350b + bda67939); passed in 10 further combined runs (4 under CPU load) so I could not capture the cause. It is an existing DM-627 delete test, not touched by this ticket; sprint 292dd16c (delete-race fix: delete ends every run through endRun and waits for cleanup) has since been merged and the test passed on the merged head. Reported as failed per policy.",
+            "name": "cultHandlers.test.ts \"ends an active run gracefully before deleting its cult\" (pre-merge observation)",
+            "status": "failed"
+          },
+          {
+            "detail": "preview/cults-page over the fake backend in headless WebKit at 1280x800 and 900x700, states pipeline (following newest, order_all expanded), pipeline-top (scrolled up, Jump to newest; clicking it returns to the bottom), pipeline-past (read-only past run). Inspected all six; fixed two issues found: the list did not scroll inside its pane (percentage height in flex item) and Jump to newest had no backdrop.",
+            "name": "Visual capture and inspection",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Full suite, coverage, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultPipeline.test.ts \"returns messages between members in both directions merged with the run events, by time, with sender and recipient names\", \"pages without gaps or duplicates\", \"appends what arrives later ... keeps a departed member’s name\"; cultHandlers.test.ts served page over IPC; screenshots pipeline-*."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultPipeline.test.ts \"never shows mail to or from a chat outside the run\" (outsider inbox never read) and \"changes no agent acknowledgement and no human-seen cursor of any member\" (state + acked_at/expires_at compared before/after paging and full reads)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "PipelinePanel.test.tsx \"renders a body holding HTML and Markdown as its literal text\", \"filters by member\", \"appends new entries live\"; useCultPipeline.test.tsx live hints/poll; screenshots pipeline (follows newest) and pipeline-top (Jump to newest), HTML shown as typed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "PipelinePanel.test.tsx \"reads a past run once, read-only: no poll, no listener\"; useCultPipeline.test.tsx past run; mounted in PastRunsDrawer; screenshots pipeline-past at both sizes."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultPipeline.test.ts order_all to three acolytes -> one entry with orderId, three recipients, one body; PipelinePanel.test.tsx \"Magos → all (N)\" expanding to recipients; useCultPipeline.test.tsx exposes seq, kind, sender, recipients, orderId and folds an order message shown alone."
+          }
+        ],
+        "notes": "Tested revision: 1acface2657ed39729ce1ae5c2a48a55f4fe2230 (merge of sprint/cults-s1 f3ab543a5dae8e6adb533cd14cce7f5cb240a870). App DB migration is v8 (DM-738 holds v7); no core migration added. Live updates use no new push type: cults:event run changes and the existing chatMail:event metadata push for member chats are hints; recovery poll 5 s. Shared-file edits: cultApi.ts (MAX_PIPELINE_PAGE, PipelineMember, CultPipelineEntry, CultPipelinePage, pipeline() return type), cultHandlers.ts (pipelineSchema, deps.pipeline, handler), bootstrap.ts (cultPipeline() helper, serveCults pipeline), workspaceOperations.ts (cultMailRead), CultComms.tsx/PastRunsDrawer.tsx mounts, fakeCults.ts (pipelines store). Preload unchanged (channel existed). Screenshot attachments: dm634-pipeline-1280x800.png=im_01m8ency0xjvc3r7hnrfqc06p0, dm634-pipeline-900x700.png=im_01m8end1m1g50xymn7rpad4a2n, dm634-pipeline-top-1280x800.png=im_01m8end5q2wn4ge01507j7tcwv, dm634-pipeline-top-900x700.png=im_01m8enda57sfpxa34jpxh09b57, dm634-pipeline-past-1280x800.png=im_01m8enddpn27tqt48erqsacnt4, dm634-pipeline-past-900x700.png=im_01m8endh7k91aky7dd2hfefhzy.\nDiscoveries:\n- title: order_all mail can be read before its event\n  reason: sendCultOrder accepts the messages before recordOrder writes the event, so a sync between the two serves an order message alone; the renderer hook replaces it by the grouped entry when the order arrives. A stable fix would record the order event in the same step as sending.\n  ticket: DM-629\n- title: Existing delete-cult test failed once under combined load\n  reason: cultHandlers 'ends an active run gracefully before deleting its cult' failed once pre-merge and never again in 10 runs; the delete-race fix now in the sprint likely covers it, but no cause was captured.\n  ticket: DM-627"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ecv5c4ae9j9r6jk615wdd8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:c89c5d108a48c442aba6612d0fbdea6c364478e3a07d66e54f79273195b729fa",
+            "label": "DM-634 pipeline tab, live, following newest, order_all expanded (1280x800) [attachment im_01m8ency0xjvc3r7hnrfqc06p0]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-1280x800.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:2b63615f440235262050b05f1801bea39e66bca1d2ea15d8bad346e15aa6c6c0",
+            "label": "DM-634 pipeline tab, live, following newest, order_all expanded (900x700) [attachment im_01m8end1m1g50xymn7rpad4a2n]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-900x700.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:efb51f116d1e24bd64ece6b0160ff53ede2909fef44d24a56ffc986cd62c6e85",
+            "label": "DM-634 pipeline scrolled up: Jump to newest, departed member named, HTML as text (1280x800) [attachment im_01m8end5q2wn4ge01507j7tcwv]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-top-1280x800.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:94fcd8775a24a41c14d445a9b5419dd3e2f978dd119985d2edcbc877c6460911",
+            "label": "DM-634 pipeline scrolled up: Jump to newest, departed member named, HTML as text (900x700) [attachment im_01m8enda57sfpxa34jpxh09b57]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-top-900x700.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:6f2923006520bebac0cc3a56f5773305772f82f0af484943cbfe280194353221",
+            "label": "DM-634 Past runs drawer: read-only pipeline of an ended run (1280x800) [attachment im_01m8enddpn27tqt48erqsacnt4]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-past-1280x800.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:c61e477a9a2908bfe4290d8b70e6a10e682420073a853aac133aed85afadf87f",
+            "label": "DM-634 Past runs drawer: read-only pipeline of an ended run (900x700) [attachment im_01m8endh7k91aky7dd2hfefhzy]",
+            "location": "/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm634-evidence/dm634-pipeline-past-900x700.png",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-634",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultPipeline.test.ts",
+          "src/main/cults/cultPipeline.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/cults/CultComms.tsx",
+          "src/renderer/src/cults/PastRunsDrawer.tsx",
+          "src/renderer/src/cults/PipelinePanel.test.tsx",
+          "src/renderer/src/cults/PipelinePanel.tsx",
+          "src/renderer/src/cults/pipeline.css",
+          "src/renderer/src/cults/useCultPipeline.test.tsx",
+          "src/renderer/src/cults/useCultPipeline.ts",
+          "src/shared/cults/cultApi.ts"
+        ],
+        "commits": [
+          "bda679396c679e1f32ee18d68e3bf9e19652931e",
+          "1563fa88a3fb85654ff62319d3b5ac0f90e10171",
+          "60bf1bf8c3862ecc129711f0c82b719e5db14065",
+          "1338d3040f7a6ad23cca3ed93e4a96b2bcdcd294",
+          "ef1b185b6ae2f0a908b709ecf8570c9efa49ccab",
+          "3290789ad9ad9b6a8d4834829e6d6b8ec9c4ca44",
+          "1acface2657ed39729ce1ae5c2a48a55f4fe2230"
+        ],
+        "summary": "DM-634 on work/DM-634, head 1acface2657ed39729ce1ae5c2a48a55f4fe2230 (sprint/cults-s1 f3ab543a merged in, both sides kept). Main: src/main/cults/cultPipeline.ts serves cults:pipeline(runId,{afterSeq?,limit<=200,full?}) (zod strict, unknown run not_found; operation_unavailable stub removed). Members and their mailbox endpoints come only from main's records (cult store + chat records with cultRunId===run); each member inbox is read through readHumanAgentInbox (new workspace op cultMailRead), never acknowledging or marking seen; only mail whose sender is a run member counts. New events + new mail are merged by (time,id) and appended to app DB v8 table cult_pipeline (append-only, bodies copied so it outlives retention and departure) with per-member cursors, so paging by seq has no gaps/duplicates. order_all events come back as one entry (orderId, recipients, one body; its messages folded in). Bodies are previews (600 chars) unless full. Renderer: useCultPipeline(runId) pages in order, appends live on cults:event or the existing chatMail:event push for a member chat (hints), 5 s recovery poll (slower than the 2 s mail monitor); exposes seq/kind/sender/recipients/orderId. PipelinePanel in the Cult page Pipeline tab (live) and read-only in Past runs: names, roles, memberColor colours, sender -> recipients, time, kind, filter by member, follows newest unless scrolled up (Jump to newest), bodies as plain text, departed members keep their name (marked 'left'). Preview: preview/cults-page states pipeline, pipeline-top, pipeline-past."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T14:10:25.907Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c08baa306deb06858c7d8a404cea5d41c81d6237b8fe615470d58ca705e2c034",
       "ticketId": "tk_01m7gq08z10k1eaf4hxx4d0r3x",
-      "updatedAt": "2026-11-27T13:52:41.072Z",
+      "updatedAt": "2026-11-27T14:10:25.907Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
