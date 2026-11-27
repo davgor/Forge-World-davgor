@@ -26440,23 +26440,204 @@
     },
     {
       "createdAt": "2026-11-27T21:59:43.014Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T22:23:54.826Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-browser.md records observation, timing and verdict for items 1-8 with the final run's output pasted: GO 1, 2, 4, 5, 6; item 3 GO for a visible on-window view only; items 7 (on-screen alignment, 100% DPI) and 8 (overlay) partly UNTESTED because the RDP desktop wasn't drawn — geometry/compositing and CDP focus measured, overlay inference sound and covered by Fix 57 in DM-871 (Inquisitor)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Navigation events for link, iframe, redirect and loadURL tabled (loadURL fires no will-* events; loadURL(file:) commits, so main checks first; 302 to file: blocked before will-redirect); AX tree hides password text but leaks its length; hidden/off-window capturePage returns stale or no frames."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Interface confirmed with amendments: DM_BROWSER_PIPE second control pipe, browser.drive, 64 KiB replies for read/status, screenshot as attachment reference, trimmed browser_read without passwords, own deadlines; rejected widening the naming pipe with four reasons."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "scripts/spike/browser-probe.mjs and .electron.cjs committed, oxlint clean, env filter identical to first-prompt-smoke.mjs:30, referenced only inside scripts/spike."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 56: capture size vs DIP bounds x scaleFactor recorded, 150% recorded, 100% marked UNTESTED, display settings untouched."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "55e05a0c20844a9090e44507ecdd480d5f3e0afd",
+          "verification": "Integrated on sprint/agent-gui-s4 at 55e05a0c (report + two spike scripts, no product code); oxlint on both scripts clean; worker's final probe run exited 0 with all 8 items reported (Electron 42.11.18, Windows 10.0.26200, 150%)."
+        },
+        "notes": "Tested and integrated as 55e05a0c. Inquisitor ACCEPT. Orchestrator decisions: browser_screenshot refuses on a hidden/off-window view; browser_read strips password values; items 7/8 on-screen rerun of the probe with a visible desktop required before DM-871 is accepted (needs the person's RDP window drawn). Discoveries: stale controlPipe/chatNaming line references in browser tickets.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 18760,
+            "height": 602,
+            "id": "im_01m8fhf4z1f9049h1w442fz75y",
+            "label": "DM-851 item 3: capturePage of the visible view (962x602 at 150%, fresh)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4ec4100afc84074a82239035f234f6019850c4ffa62c5df050898a2a4e51fd9f",
+            "width": 962
+          },
+          {
+            "bytes": 18363,
+            "height": 602,
+            "id": "im_01m8fhg4xzny3mx5g540ptj4e8",
+            "label": "DM-851 item 3: off-window capture returns the stale previous frame (blue)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f2e472b2430a1394a8e8318d2c49c467df4faa10ae07849192435eff0edd28e6",
+            "width": 962
+          },
+          {
+            "bytes": 24152,
+            "height": 1047,
+            "id": "im_01m8fhh21225bh1y3na2fr2eac",
+            "label": "DM-851 item 7: simulated composite at zoom 1.25 (view over placeholder, 0 magenta px)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "89da5754e0554ae9ff21fd1f258e548de27202d58d1adb198ca51f8df4ca1910",
+            "width": 1629
+          },
+          {
+            "bytes": 6752,
+            "height": 1048,
+            "id": "im_01m8fhj008tjax0w1qd2swygc7",
+            "label": "DM-851 item 7: on-screen GDI capture is blank (RDP desktop not drawn)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2f6b88941634c097b2b27f25a1aa5aa80822dcbd6285c19d42e0ad4a4ef038e1",
+            "width": 1630
+          }
+        ],
+        "checks": [
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension: exit 0, no findings, on the tree of 884ef5df",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects exit 0 on the tree of 884ef5df (sprint tip d6831c07 unchanged, no merge needed)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "run 4 (committed code): Electron exit 0, all 8 items reported; verdicts 1-6 GO, 7 GO on geometry/on-screen UNTESTED, 8 UNTESTED on screen; output pasted in the report",
+            "name": "node scripts/spike/browser-probe.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "no test files touched; ticket Tests: none (investigation only)",
+            "name": "npx vitest run <touched test files>",
+            "status": "skipped"
+          },
+          {
+            "detail": "no exports added or removed (scripts export nothing)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-browser.md records observation, timing and verdict for items 1-8 with the final run's output pasted: GO 1, 2, 4, 5, 6; item 3 GO for a visible on-window view only; items 7 (on-screen alignment, 100% DPI) and 8 (overlay) partly UNTESTED because the RDP desktop wasn't drawn — geometry/compositing and CDP focus measured, overlay inference sound and covered by Fix 57 in DM-871 (Inquisitor)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Navigation events for link, iframe, redirect and loadURL tabled (loadURL fires no will-* events; loadURL(file:) commits, so main checks first; 302 to file: blocked before will-redirect); AX tree hides password text but leaks its length; hidden/off-window capturePage returns stale or no frames."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Interface confirmed with amendments: DM_BROWSER_PIPE second control pipe, browser.drive, 64 KiB replies for read/status, screenshot as attachment reference, trimmed browser_read without passwords, own deadlines; rejected widening the naming pipe with four reasons."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "scripts/spike/browser-probe.mjs and .electron.cjs committed, oxlint clean, env filter identical to first-prompt-smoke.mjs:30, referenced only inside scripts/spike."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 56: capture size vs DIP bounds x scaleFactor recorded, 150% recorded, 100% marked UNTESTED, display settings untouched."
+          }
+        ],
+        "notes": "Attachments: im_01m8fhf4z1f9049h1w442fz75y capture-visible.png (item 3 fresh visible capture); im_01m8fhg4xzny3mx5g540ptj4e8 capture-off-window-bounds.png (item 3 stale frame); im_01m8fhh21225bh1y3na2fr2eac bounds-zoom-1.25-simulated.png (item 7 simulated composite); im_01m8fhj008tjax0w1qd2swygc7 bounds-zoom-1.png (item 7 blank on-screen capture). For the Magos before dependent tickets: (a) browser_screenshot policy on hidden/off-window views; (b) items 7/8 on-screen checks and real-click focus are UNTESTED on this RDP host; rerunning the probe with the RDP window restored and visible closes them; (c) interface amendments listed in the report. The probe sets use-fake-device-for-media-stream (host has no microphone; without it getUserMedia fails NotFoundError before the permission handler). Probe ran 4 times while being developed (runs 1-3 exposed probe bugs); item 3 hidden-view capture was stale in run 3 and fresh in run 4: a real nondeterminism, reported. Timings are single runs on a heavily loaded host. Usage metrics not self-reported (orchestrator reads host session files).\nDiscoveries:\n- title: Correct stale line references in the agent-browser tickets (createControlPipe, NAMING_CONTROL comment)\n  reason: DM-851 cites controlPipe.ts:268 for createControlPipe (now :293) and a \"Naming metadata only\" comment in chatNaming.ts:4-7 that does not exist; the naming pipe already carries recover_tooling (controlPipe.ts:236-245). Later browser tickets built on these premises should use the corrected facts.\n  ticket: DM-851\n- title: browser_read must strip password field values from the AX projection\n  reason: Accessibility.getFullAXTree returns the password node value as one bullet per character (41 bullets for a 41-character value), leaking the length; recorded in docs/reports/agent-browser.md item 1.\n  ticket: DM-851"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fgaz56bfr91k44gmydq7p8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Agent browser probe report",
+            "location": "docs/reports/agent-browser.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe launcher",
+            "location": "scripts/spike/browser-probe.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe Electron main",
+            "location": "scripts/spike/browser-probe.electron.cjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-851",
+        "changedFiles": [
+          "docs/reports/agent-browser.md",
+          "scripts/spike/browser-probe.mjs",
+          "scripts/spike/browser-probe.electron.cjs"
+        ],
+        "commits": [
+          "884ef5dfa4362ce5a5d051066e1e347c487d843f"
+        ],
+        "summary": "Probe written, run on the Windows host (Electron 42.11.18 / Chrome 148, 150% scaling, RDP session) and reported in docs/reports/agent-browser.md with per-item observation, timing and verdict plus the full run-4 output. Items 1,2,4,5,6 GO; 3 GO only for a visible on-window view (hidden capture nondeterministic/stale, off-window stale, hidden window no answer in 5 s); 7 GO on geometry via a simulated composite, on-screen alignment UNTESTED (RDP desktop not drawn: GDI CopyFromScreen \"handle is invalid\"/blank, desktopCapturer 0x0) and 100% UNTESTED (host at 150%, Fix 56); 8 UNTESTED on screen, renderer-side evidence + inference. Key facts: AX tree hides password text but leaks its length as bullets; devTools:false still allows debugger.attach; DevTools opening does not detach the debugger; main-frame loadURL fires no will-* event and loadURL(file:) commits in the partition view, so main must gate before loadURL; 302->file: blocked by Chromium (ERR_UNSAFE_REDIRECT) before will-redirect. Interface: second pipe / DM_BROWSER_PIPE / browser.drive confirmed; 64 KiB confirmed for read/status but amended: screenshots return an attachment reference, browser_read is a trimmed projection without password values, browser server gets its own deadlines; widening the naming pipe rejected (shared DESKTOP_CONTROL_LIMITS, address exposure to every chat.name holder, lane coupling). Ticket premises corrected: createControlPipe is at controlPipe.ts:293 (not :268); NAMING_CONTROL comment never said \"Naming metadata only\" and the naming pipe already carries recover_tooling."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T22:21:30.913Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3bb6b286e31b4f5243a9ba5ba2284b3124fd28cd8bb44abe7ede9fc699444837",
       "ticketId": "tk_01m7x2qsm35m8pf6n2y6hy16jb",
-      "updatedAt": "2026-11-27T22:01:06.656Z",
+      "updatedAt": "2026-11-27T22:23:54.826Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -28075,7 +28256,7 @@
       "submittedBy": "dm CLI"
     }
   ],
-  "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+  "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
   "rowChecks": [
     {
       "checks": [
@@ -28609,5 +28790,5 @@
   "skillVersion": "1.17.0",
   "startedAt": "2026-11-27T04:24:24.680Z",
   "state": "running",
-  "updatedAt": "2026-11-27T21:34:06.271Z"
+  "updatedAt": "2026-11-27T22:24:26.066Z"
 }
