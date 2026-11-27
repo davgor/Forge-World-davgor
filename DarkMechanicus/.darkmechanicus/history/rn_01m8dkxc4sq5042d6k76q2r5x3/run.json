@@ -18978,21 +18978,136 @@
       "createdAt": "2026-11-27T11:26:48.407Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 122823,
+            "height": 900,
+            "id": "im_01m8ecymb9kqebwgk3vdtmepfd",
+            "label": "agent-glass.png (1440x900): glass rail, docked approval card, near-solid transcript over brass/crimson backdrop",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6805142ac008d8145427f23a66dcd46ab38b2ea53c47fd2be7704c9b62eea231",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Run together with theme.contrast, workspace.palette, theme.roles and scripts/capture-agent-chat.test.mjs: 6 files, 137 tests passed at the tip content",
+            "name": "npx vitest run src/renderer/src/styles.test.ts src/renderer/src/cssBalance.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "51 files, 566 tests passed (run before the final lint-only test restructuring of styles.test.ts/capture-agent-chat.test.mjs, which were rerun afterwards: 137 passed)",
+            "name": "npx vitest related --run (AgentChat.tsx, EpicAgentPanel.tsx, PendingPromptCard.tsx, RightRail.tsx, scripts/capture-agent-chat.mjs)",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 28 states, no failures; agent-glass.png inspected and attached",
+            "name": "node scripts/capture-agent-chat.mjs --viewport 1440x900",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at the tip content",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/renderer/src/styles.test.ts describes \"glass tokens and utilities\" and \"the Agent backdrop, glass contrast and placement\": token values/ranges, .glass/.glass-strong backdrop-filter, @supports-not and prefers-reduced-transparency blocks set var(--panel-2) (opaque), and --ink (and --muted) on --glass-bg-strong and --glass-bg over the stacked brass+crimson glows >= 4.5:1 (ink on strong 14.3, ink on glass 11.7, muted on glass 4.76). vitest run of styles.test.ts + cssBalance.test.ts passed (part of the 137-test run)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agent-glass.png (1440x900, attachment im_01m8ecymb9kqebwgk3vdtmepfd) from scripts/capture-agent-chat.mjs --viewport 1440x900 at tip content: rail and docked approval card computed rgba(33,27,24,0.7) with blur(16px) saturate(1.2); stage backgroundImage holds both radial glows; transcript rgba(21,18,17,0.9). Opened and inspected: brass tint shows through the rail and the stage gaps, crimson glow at lower left around the composer; transcript and card text read clearly. The glow is deliberately subtle (ticket: subtle backdrop)."
+          }
+        ],
+        "notes": "Design choice: --glass-bg-strong is a --bg tint (ticket fixes only alpha >= 0.9), so --panel cards inside the transcript stay distinguishable; the approval card uses .glass (translucent) per the test case, and .glass-strong carries the transcript. backdrop-filter makes an element a containing block for position:fixed descendants; I checked that the rail, prompt card, composer and transcript render no Dialog/lightbox (AttachmentGallery lives in ConversationPanel only). Text placed directly on the bare backdrop (e.g. the turn-activity line) is not covered by the glass contrast test; where both glows overlap at full strength --muted would fall to about 3:1, though at the chosen positions the glows only meet attenuated. record_attempt_metrics not sent: assumed the orchestrator reads host session files.\n\nDiscoveries:\n- title: Contrast guard for text that sits directly on the Agent backdrop\n  reason: styles.test.ts checks text on the glass tokens only. Lines rendered straight on .eap/.agent-chat (turn-activity line, agent-prompt-notice, agent-chat-detail) sit on --agent-backdrop; with both glows stacked at full strength --muted would measure about 3:1. A geometry-aware check or a rule that such lines sit on a glass surface would close it.\n  ticket: DM-1026"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec42jqypz1j9sps0xjr6na",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:6805142ac008d8145427f23a66dcd46ab38b2ea53c47fd2be7704c9b62eea231",
+            "label": "agent-glass.png 1440x900 capture (attachment im_01m8ecymb9kqebwgk3vdtmepfd)",
+            "location": "attachment:im_01m8ecymb9kqebwgk3vdtmepfd",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Glass tokens and utilities",
+            "location": "src/renderer/src/styles.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Glass tests",
+            "location": "src/renderer/src/styles.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1026",
+        "changedFiles": [
+          "docs/design/palette.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/agentChat.css",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/components/RightRail.tsx",
+          "src/renderer/src/components/rightRail.css",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/epic/epicAgentPanel.css",
+          "src/renderer/src/styles.css",
+          "src/renderer/src/styles.test.ts"
+        ],
+        "commits": [
+          "9f8b3074984e8a32695f6d0172b875b61b1581c9"
+        ],
+        "summary": "Glass skin for the Agent surface on work2/dm-1026 (from sprint/agent-gui-s3 7c637ffc). styles.css :root gains --glass-bg rgba(33,27,24,0.7) (--panel tint), --glass-bg-strong rgba(21,18,17,0.9) (near-solid --bg tint, chosen over a --panel tint so transcript cards that fill with --panel stay distinct), --glass-edge, --glass-blur 16px, --glass-shadow, --glow-brass/--glow-crimson (accent/primary at 28%/30%) and --agent-backdrop (two radial glows over var(--bg), no image). Utilities .glass/.glass-strong (background, backdrop-filter blur(var(--glass-blur)) saturate(1.2), 1px edge, radius, shadow) with @supports not (backdrop-filter: blur(1px)) and @media (prefers-reduced-transparency: reduce) blocks switching to solid --panel-2 (the latter also drops the blur). Applied: .agent-chat and .eap paint --agent-backdrop (.eap .agent-chat goes transparent so the epic stage has one continuous backdrop); RightRail aside = rr glass (docked: left edge only, no radius); PendingPromptCard (approval and question) = agent-prompt glass; both composers (.agent-chat-composer in AgentChat and the epic relay composer) = glass, inset 16px; both transcripts (.agent-chat-scroll) = glass-strong, inset. Component sheets drop their own background/border so the glass shows. Because the theme test requires every :root color token to match docs/design/palette.md section 3, the doc gains a Glass (DM-1026) table. Capture: new state agent-glass (one line in STATES; 28 states; OVERALL_LIMIT_MS 435000 = 28x15s+15s) with computed-style checks (two radial glows, frosted rail and card with blur and alpha <=0.72, transcript alpha >=0.9); preview observe() reports glass. The composer markup itself is untouched (s3-composer scope); s3-composer may conflict textually in agentChat.css .agent-chat-composer."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T11:50:41.994Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:127305273a844f91ff02ebb7420c574291a56459e41980672b0e0e1780fba12f",
       "ticketId": "tk_01m8dcdtn2d681aybznyvtsywh",
-      "updatedAt": "2026-11-27T11:41:18.404Z",
+      "updatedAt": "2026-11-27T11:50:41.994Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19005,8 +19120,35 @@
     },
     {
       "createdAt": "2026-11-27T11:26:48.853Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T11:50:23.083Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-chat-images.md answers questions 1-5 with each field marked observed/inferred, SDK versions and hashes, and the Image contract table."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "swatch.png (64x64 PNG, sha256 6f7ffeeb...) and image_in/image_result fixture pairs for claude and omp with T1 ids; inspectImageBytes returns png 64x64; fixture-catalog tests updated and pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Report records that ompWriteFrame splits host frames while OMP 18.20.2 refuses rpc_chunk from the host (live probe), plus the outcome of both optional probes (OMP image turn answered 'Red'; Claude probe not run: claude not installed)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "a99862a0cfb9427bb45d3863184b7457bd152857",
+          "verification": "On sprint/agent-gui-s3 after merging DM-850 and DM-1036 (bbd9330d): npx vitest run claudeProtocol, ompProtocol, fakeAgentCli, windowPolicy, index tests -> 338/338; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested and integrated 0db2927d as a99862a0. Orchestrator reviewed the report scope (research/fixtures; no product code). Decisions recorded for DM-854/852/853/858: OMP image prompts as one unsplit line; tool-result images may be WebP on the receive side. Discoveries: remove host->CLI splitting from ompWriteFrame; fix agent-chat-protocols.md claims about splitting and follow_up images.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -19064,17 +19206,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/agent-chat-images.md sections 1-5 answer Q1-5; each field row marked O (with file:line or inline type excerpt, e.g. sdk.d.ts:7035-7041, messages.d.ts:3671-3676/308-312/4589-4596, rpc-types.ts:53-55, LIVE probes) or I. Sources table records @anthropic-ai/claude-agent-sdk 0.3.331 and @anthropic-ai/sdk 1.14.0 with sha512 integrity, shasum and tarball sha256. Report ends with the \"Image contract\" table (encoder shape, decoder path, size rule, which DM limit wins, per CLI)."
+            "note": "docs/reports/agent-chat-images.md answers questions 1-5 with each field marked observed/inferred, SDK versions and hashes, and the Image contract table."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "image_in/image_result .in/.out pairs for claude and omp under src/main/agentChat/__fixtures__/; every id contains T1; both image_in.out replies are exactly \"received image image/png 132 6f7ffeeb8892\"; node -e parse output in checks; inspectImageBytes(swatch.png) => {\"mime\":\"image/png\",\"width\":64,\"height\":64}."
+            "note": "swatch.png (64x64 PNG, sha256 6f7ffeeb...) and image_in/image_result fixture pairs for claude and omp with T1 ids; inspectImageBytes returns png 64x64; fixture-catalog tests updated and pass."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Report §3 \"Whether S1's encoder chunks outbound frames\": git grep rpc_chunk in ompProtocol.ts is empty, but encodeOmpCommand -> ompWriteFrame (ompFraming.ts:95-107) chunks frames > maxFrameBytes on v2, and OMP 18.20.2 refuses them. §6 records both optional probes: OMP image turn ran (answer \"Red\"), plus inbound-chunk and 2/60 MiB line probes and a read-tool image result probe; Claude probe not run with exact error \"Error: spawnSync claude ENOENT\" / where.exe \"INFO: Could not find files for the given pattern(s).\"."
+            "note": "Report records that ompWriteFrame splits host frames while OMP 18.20.2 refuses rpc_chunk from the host (live probe), plus the outcome of both optional probes (OMP image turn answered 'Red'; Claude probe not run: claude not installed)."
           }
         ],
         "notes": "Limits/risks: Claude fields are O from types or I; no live Claude turn (not installed). The orchestrator-extracted help-only claude.exe in temp was deliberately not used. OMP probes used the person's existing OMP sign-in from fresh temp folders with --no-session (two small model turns, ~0.02 USD each per reported usage); no credentials entered, no personal images.\nTicket adjustment (report to orchestrator): ticket said \"Tests: none\", but the exact fixture-catalog assertions in claudeProtocol.test.ts:98 and ompProtocol.test.ts:120 fail on any new pair, so I listed image_in/image_result there (beside worker_approval/worker_claim).\nDecision/objection for DM-854: the ticket offered \"chunk or refuse image_too_large above maxFrameBytes\"; both are wrong for OMP 18.20.2 (chunks refused live; refusing >1 MiB blocks ordinary screenshots). Contract: send unchunked; image_too_large only above maxReassembledFrameBytes. DM-854's OMP size test must be phrased accordingly (report \"Consequences for later tickets\").\n\nDiscoveries:\n- title: Decide whether agent tool-result image blobs may be WebP\n  reason: Live OMP 18.20.2 read of a PNG returns {type:'image', mimeType:'image/webp'} (re-encoded, 200x200), and Claude Read may re-encode. DM-854 lifts only PNG/JPEG, so real OMP image results will show \"1 image (image/webp, not shown)\", putting sprint criterion x3 (inline thumbnails for agent image results) at risk.\n  ticket: DM-850\n- title: Remove host-to-CLI rpc_chunk from ompWriteFrame and the chunked golden's host half\n  reason: OMP 18.20.2 answers inbound rpc_chunk with \"Unknown command: rpc_chunk\" (live probe; rpc-input.ts has no reassembly), yet ompFraming.ts:95-107 chunks any host frame > maxFrameBytes on v2 and omp/chunked.in.jsonl pins that. Unreachable for 20,000-char text, reachable for image prompts.\n  ticket: DM-850\n- title: Correct agent-chat-protocols.md \"rpc_chunk in both directions\" and follow_up images\n  reason: The DM-769 report says chunking applies both directions and lists follow_up without images; OMP v18.20.2 source (rpc-types.ts:55, docs/rpc.md:104-109) and the live probe show follow_up takes images and chunking is CLI->host only.\n  ticket: DM-850"
@@ -19145,12 +19287,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T11:42:37.085Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e2baad61e3399716ab36f93bf794f1c26b399e5008f377fa72edc1c7ace58fb7",
       "ticketId": "tk_01m7x2qsm3r58w9zs394qfxshx",
-      "updatedAt": "2026-11-27T11:42:37.085Z",
+      "updatedAt": "2026-11-27T11:50:23.083Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19179,7 +19321,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:3b8cfc04da84750236dcebe2644185dd605c6a64dc1b4e21af0205973321e768",
       "ticketId": "tk_01m8dcdtn33t3sbga5dn7rd3sf",
-      "updatedAt": "2026-11-27T11:42:38.913Z",
+      "updatedAt": "2026-11-27T11:50:02.159Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19208,7 +19350,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7b108fe6b29fac6e7b3b33d8b5de83729e9f60720c26d7747d086d60a0b6491f",
       "ticketId": "tk_01m7x2qsm36jdzebeysf4mgna8",
-      "updatedAt": "2026-11-27T11:40:14.785Z",
+      "updatedAt": "2026-11-27T11:49:15.034Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19317,21 +19459,78 @@
       "createdAt": "2026-11-27T11:28:13.833Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 172/172 tests passed in a single run at b5875dac (514 s on the loaded host)",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts src/main/desktop/bootstrap.test.ts src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects, no errors",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no source files changed, only tests",
+            "name": "npx vitest related --run <changed source files>",
+            "status": "skipped"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The combined vitest run passed. Untrack: agentChatSessions.test.ts:1081-1099 (claude and omp). The F process is dead and grant-1 is revoked before forget; a start during release is refused with \"The chat's folder is being untracked.\"; the folder-G chat and the project-less chat keep running and keep their grants. Agent removal: agentChatSessions.test.ts:1101-1114. Only agent A chat is stopped and revoked; the other agent chat stays live. Bridge wiring: bootstrap.test.ts:423-456 (GUI release before forget; endAgent on agents:remove). Implementation: agentChatSessions.ts:873-885, bootstrap.ts:707-718 and 1271-1272."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Untrack and removal stop GUI processes directly. The untrack and removal tests never tick the rig's 60 s folder watch (agentChatSessions.test.ts:1090 comment), yet the process is dead before forget. agentChatWiring.test.ts:430-453 covers both owners (terminal and GUI) through releasingChatOwners. The 60 s check stays as a backstop: agentChatSessions.test.ts:991-1006 still stops and revokes a chat on tick(60_000) when its folder is untracked."
+          }
+        ],
+        "notes": "Only tests were added. The DM-1022 implementation already met the Change section, so nothing was duplicated. The bootstrap test wraps the real createAgentChatSessions with vi.doMock (undone in cleanup) because bootstrap builds the manager internally."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ec6p095xf28wzsj8t00k53",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1035",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/desktop/bootstrap.test.ts"
+        ],
+        "commits": [
+          "b5875dac29ddd8692eec6ead1aa3c5e8973957f8"
+        ],
+        "summary": "The production change was already on the base from DM-1022, so this attempt adds no source changes. AgentChatSessions.releaseFolder and endAgent are at agentChatSessions.ts:873-885. They are wired through releasingChatOwners at agentChatWiring.ts:215-224, through ownerRelease (bootstrap.ts:707-718, with the GUI release wrapping mailbox suspension and forget), and through endAgentSessions (bootstrap.ts:1271-1272). This attempt adds only the tests the ticket names that were missing. agentChatSessions.test.ts: the untrack test now has a live chat in a second folder G (and a project-less chat) that keeps its process and grant, with no folder-check tick. A new agent-removal test has chats on two agents, and only agent A chat stops and has its grant revoked. bootstrap.test.ts: a new real-bridge test spies the real GUI manager (vi.doMock). dm:untrackFolder calls the GUI releaseFolder before forget, and agents:remove calls agentChats.endAgent."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T11:50:06.795Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a1a70d096d776c99bebefbab2a76cb92460da5dcb21ab875ad4d86d38e314512",
       "ticketId": "tk_01m8dcdtn3npezcm5hbw1cnbbx",
-      "updatedAt": "2026-11-27T11:39:44.085Z",
+      "updatedAt": "2026-11-27T11:50:06.795Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -19360,7 +19559,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:41eedc580bf3f2889211bf9628c87e416bd7c281327b59eaab7b15d4f1bac002",
       "ticketId": "tk_01m8dcyt9hxev281c1ampk1fcj",
-      "updatedAt": "2026-11-27T11:39:54.672Z",
+      "updatedAt": "2026-11-27T11:49:14.988Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19389,7 +19588,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T11:39:18.207Z",
+      "updatedAt": "2026-11-27T11:50:03.314Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
