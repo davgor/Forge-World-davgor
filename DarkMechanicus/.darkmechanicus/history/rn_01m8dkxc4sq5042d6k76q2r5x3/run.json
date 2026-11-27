@@ -27314,8 +27314,36 @@
     },
     {
       "createdAt": "2026-11-27T22:27:56.674Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T23:28:18.504Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-chat-protocols.md 'Multi-question asks (revision 17)' has before/after path:line traces for OMP and Claude; root cause of the person's report: OMP 18.20.2's ask tool sends one select per field/toggle with checkedIndices that the translator ignored (Inquisitor verified against OMP's bundle)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Real OMP 18.20.2 goldens ask_multi_q and ask_multi_q_changed (in/out) + provenance (redacted, LF) replayed byte-exact in tests, including divergence fallback and a lone checkbox select."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Deviation recorded as approved: one person Submit per ask; OMP's ask tool needs one stdin response per select/input request on 18.20.2 — main answers each from the stored form, matched by question text and option labels, checkbox toggles against checkedIndices bounded by options+1, mismatch stops visibly with cards; a single answers[] frame for method:'ask' (recommended preselected) and one Claude AskUserQuestion response for multi-question asks."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "c8355cf66d20f2b196b34f0851422aa8a684b6e5",
+          "verification": "On sprint/agent-gui-s4 at c8355cf6: agentChatSessions, claudeProtocol, fakeAgentCli, ompPrompts, ompProtocol, shared agentChat, agentChatIpc, PendingPromptCard tests 8 files 601/601 (serial); typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested f27d9a6e (+ merge 5a8d75d0). Inquisitor ACCEPT on condition that DM-1070 (form renderer) lands in the same sprint: until then GUI form prompts (options: []) render with nothing to answer — the integration branch carries that gap only until DM-1070, which depends on this ticket. HTML parsed by a pure size-limited tokenizer; old answer shapes still parse. Integrated as c8355cf6.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -27348,17 +27376,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/agent-chat-protocols.md section 'Multi-question asks (revision 17)': path:line trace before (base 55e05a0c) and after for OMP ask/form and Claude AskUserQuestion; causes named for all three symptoms (pre-checked: mechanism proven from bundle+golden, the person's exact clicks UNPROVEN since their chat was not replayed)."
+            "note": "docs/reports/agent-chat-protocols.md 'Multi-question asks (revision 17)' has before/after path:line traces for OMP and Claude; root cause of the person's report: OMP 18.20.2's ask tool sends one select per field/toggle with checkedIndices that the translator ignored (Inquisitor verified against OMP's bundle)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/agentChat/__fixtures__/omp/ask_multi_q.{in,out}.jsonl and ask_multi_q_changed.{in,out}.jsonl recorded on the Windows host from omp/18.20.2 (--no-session, temp cwd), redacted/normalized; version + normalization in ask_multi_q.provenance.json. No form request exists in 18.20.2 RPC (documented)."
+            "note": "Real OMP 18.20.2 goldens ask_multi_q and ask_multi_q_changed (in/out) + provenance (redacted, LF) replayed byte-exact in tests, including divergence fallback and a lone checkbox select."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Named vitest command passes (580 tests incl. extra files). Proven: method:'ask' multi-question -> one answers[] frame with untouched recommended default (ompPrompts.test 'answers every question in one frame'); OMP ask tool goldens -> one prompt, defaults kept (✔ Done with SQLite+Postgres still checked) and exact recorded responses after one Submit; Claude 3-question one response. Deviation (approved): OMP's ask tool on 18.20.2 requires one stdin response per select/input request, so 'one native frame per ask' holds for method:'ask' and Claude; for the ask tool it is one person Submit producing exactly the recorded response sequence."
+            "note": "Deviation recorded as approved: one person Submit per ask; OMP's ask tool needs one stdin response per select/input request on 18.20.2 — main answers each from the stored form, matched by question text and option labels, checkbox toggles against checkedIndices bounded by options+1, mismatch stops visibly with cards; a single answers[] frame for method:'ask' (recommended preselected) and one Claude AskUserQuestion response for multi-question asks."
           }
         ],
         "notes": "Contract for DM-1070 (s4-multiq-form): PendingPrompt question may carry form {fields:[{id,title,multi,options:[{id,label,description?,preselected?}],text:'none'|'other'|'only',defaultText?}]} (1-20 fields, <=50 options); then options:[] and only {promptId, fields:[{fieldId,optionIds,text?}]} answers it, every field once; render preselected checked and send them unless changed; omitted text keeps defaultText; single-choice fields need exactly one option or Other text. defaultText added vs ticket shape. Field ids opaque (field_<n> or the OMP control name). Fake CLI keyword [ask-multi-q]. Recordings made with a test prompt on the person's OMP account (two small model turns, no session saved). Recorder/normalizer scripts kept outside the repo (C:/Users/davgo/dmwork/rec).\nDiscoveries:\n- title: Update built-app e2e polish-multiselect and capture-agent-chat for form prompts\n  reason: scripts/e2e-agent-chat.mjs:1854-1866 and scripts/capture-agent-chat.mjs:381 expect the old 'Question 1 of 2' stepping; multi-question prompts are now one form with options:[] until the renderer lands.\n  ticket: DM-1069\n- title: Fix new dead exports from the browser contracts on the sprint tip\n  reason: npm run deadcode on origin/sprint/agent-gui-s4 (merged at 5a8d75d0) reports BrowserApi, BrowserRequest, BrowserErrorCode, BrowserReply in src/shared/browser/*.\n  ticket: DM-1069"
@@ -27428,12 +27456,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T23:15:21.878Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8fd4208116340c400da893f8390ae45588c8f3fff50d17d5e646bfb5f9d4084d",
       "ticketId": "tk_01m8fgjarb5wmgha5wfr6cr85b",
-      "updatedAt": "2026-11-27T23:15:21.878Z",
+      "updatedAt": "2026-11-27T23:28:18.504Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -28091,8 +28119,40 @@
     },
     {
       "createdAt": "2026-11-27T23:04:27.311Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T23:29:53.187Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Every permission request/check/device denied; downloads cancelled and logged once (Fix 54); login and client-certificate cancelled; onBeforeRequest: frames via normalizeTarget, subresources via decideSubresource, exceptions cancel; DNS lookup fail-closed and details.ip rebinding check (Fix 51); device choosers (bluetooth/hid/usb/serial) answer no device; WebRTC policy disable_non_proxied_udp (Inquisitor verified + orchestrator-requested hardening)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Popups denied and reported; will-frame-navigate/will-navigate/will-redirect allow/ask/deny with the person asked once; redirect to file: denied; DevTools closed; about:srcdoc denied as a documented fail-closed trade-off."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentPartition accepts only a 32-hex folderStoreId or projectless (Fix 44), sign-in partition in memory and unique; frozen BROWSER_WEB_PREFERENCES with sandbox/contextIsolation/webSecurity on, no Node, no preload; app schemes never handled in the browser session."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fixes 44, 51 (session half), 54 implemented with tests; Fix 55 sign-in approach documented; panel label and runbook belong to other tickets."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "07d52b9fc7855165da0c8589719882462e4658bf",
+          "verification": "On sprint/agent-gui-s4 at 07d52b9f: src/main/browser tests 5 files 389/389; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 2941a375 + hardening 9329b6b2 (merge de27245d); integrated as 07d52b9f. Inquisitor security review ACCEPT. The ticket creating the views must apply hardenBrowserSession/hardenBrowserContents to every agent and sign-in view with dns.promises.lookup(host, {all: true}). Residual P3: preconnect/DNS prefetch outside webRequest; proxies on private addresses fail closed.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -28135,22 +28195,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "browserSession.test.ts 'hardenBrowserSession permissions and downloads' (20 permission names denied, check + device false, downloads preventDefault+cancel+log), 'requests by literal host'/'by page and frame'/'by resolved address'/'connected address' (refused subresources cancelled, allowed pass); 'cancels login / select-client-certificate without credentials'."
+            "note": "Every permission request/check/device denied; downloads cancelled and logged once (Fix 54); login and client-certificate cancelled; onBeforeRequest: frames via normalizeTarget, subresources via decideSubresource, exceptions cancel; DNS lookup fail-closed and details.ip rebinding check (Fix 51); device choosers (bluetooth/hid/usb/serial) answer no device; WebRTC policy disable_non_proxied_udp (Inquisitor verified + orchestrator-requested hardening)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "browserSession.test.ts 'hardenBrowserContents' describes: popups denied and reported; each of will-navigate, will-redirect, will-frame-navigate tested for allow (always/once/about:blank), ask (preventDefault + onAsk origin/href, incl. unreadable list) and deny (file:, javascript:, data:, dm-attachment:, metadata, userinfo, app page); 'denies a redirect to file: even from an allowed origin'."
+            "note": "Popups denied and reported; will-frame-navigate/will-navigate/will-redirect allow/ask/deny with the person asked once; redirect to file: denied; DevTools closed; about:srcdoc denied as a documented fail-closed trade-off."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "browserSession.test.ts 'partitions and web preferences': agentPartition persist:dm-browser-<folderStoreId>/projectless, rejects ''/default/non-id; signInPartition unique non-persist dm-browser-signin-<uuid>; none equal '' or default; BROWSER_WEB_PREFERENCES exact, frozen, no preload; 'never registers a protocol handler' (fake protocol.handle throws, never called; app-scheme requests cancelled) and 'refuses to harden a session that handles dm-attachment/dm-chat-image'."
+            "note": "agentPartition accepts only a 32-hex folderStoreId or projectless (Fix 44), sign-in partition in memory and unique; frozen BROWSER_WEB_PREFERENCES with sandbox/contextIsolation/webSecurity on, no Node, no preload; app schemes never handled in the browser session."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 44: partitions keyed by folderStoreId (test uses folderStoreId, case-insensitive win32 id gives same partition). Fix 51: DNS lookup of names with refusal on any refused address / failed lookup, and details.ip check in onHeadersReceived ('requests by resolved address', 'connected address (DNS rebinding)' tests). Fix 54: 'browser download cancelled <origin>' logged once per item (test). Fix 55: sign-in story stated in browserSession.ts doc and signInPartition doc; the toolbar label and runbook text belong to the panel/docs tickets."
+            "note": "Fixes 44, 51 (session half), 54 implemented with tests; Fix 55 sign-in approach documented; panel label and runbook belong to other tickets."
           }
         ],
         "notes": "Tested revision f37cce757172c6680eb70143b432852dc8396f3d (work commit 2941a375 merged with origin/sprint/agent-gui-s4 0ed1d035). Electron behaviour probed on the installed Electron 42.11.18 with throwaway scripts outside the repo (details.ip present in onHeadersReceived at runtime; will-frame-navigate precedes and, when prevented, suppresses will-navigate). The select-client-certificate callback() with no certificate relies on Electron's documented app-event contract (certificate optional); not exercised against a real client-certificate server. A DNS lookup failure cancels the request (fail closed), which also refuses names only a proxy can resolve. No UI change, so no screenshots. Usage metrics not recorded by the worker (left to the orchestrator's session read).\n\nDiscoveries:\n- title: Wire hardenBrowserSession/hardenBrowserContents into the browser view host\n  reason: browserSession.ts exports (agentPartition, signInPartition, BROWSER_WEB_PREFERENCES, hardenBrowserSession with lookup=dns.promises.lookup(host,{all:true}), hardenBrowserContents) have no production consumer yet; the view-creating ticket must apply both to every agent and sign-in view and add the Fix 55 'Private tab' toolbar label.\n  ticket: DM-864\n- title: originPolicy refuses about:srcdoc, so srcdoc iframes are denied by will-frame-navigate\n  reason: normalizeTarget('about:srcdoc') returns {refused:'scheme'} (originPolicy.test.ts asserts it); hardenBrowserContents applies it to will-frame-navigate, so pages using srcdoc iframes lose them. Fail-closed, but worth a decision.\n  ticket: DM-864"
@@ -28188,12 +28248,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T23:20:47.669Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5f27eafd4d8a8250e194f5d96c45a0511bde96569d0719b10c71de7bbbdd8eb4",
       "ticketId": "tk_01m7x2qsm3vr3qpknbc4z8dmz4",
-      "updatedAt": "2026-11-27T23:20:47.669Z",
+      "updatedAt": "2026-11-27T23:29:53.187Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -28222,7 +28282,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a37334d388938d7448ed8e16028870f56afd33b7fe57e91ce589abdae513a511",
       "ticketId": "tk_01m7x2qsm3xpda0y2r7cj2x6z7",
-      "updatedAt": "2026-11-27T23:24:59.326Z",
+      "updatedAt": "2026-11-27T23:29:03.414Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -28251,7 +28311,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:15599298727cb916b0caa382958016ae3e2c89fd27a4e4e36c9a8902985f3a25",
       "ticketId": "tk_01m7x2qsm3tav7pyq88kvemvfx",
-      "updatedAt": "2026-11-27T23:24:56.817Z",
+      "updatedAt": "2026-11-27T23:28:17.746Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
