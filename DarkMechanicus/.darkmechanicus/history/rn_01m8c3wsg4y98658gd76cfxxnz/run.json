@@ -3978,8 +3978,15 @@
     },
     {
       "createdAt": "2026-11-27T11:39:20.802Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T13:32:12.288Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Everything else is approved as design (command, refusals, dm-shrine protocol and CSP, ShrinePanel, decision A mount). Likely cause: the publish creates the fs.watch and the test edits the file immediately; on macOS FSEvents a change made before the stream is live (or coalesced under load across many parallel watchers) is dropped, so a real edit right after publish can be missed in production too. Fix the cause (e.g. after the watcher is ready, compare the file's mtime/size/hash against what publish recorded and bump if it changed; or make the watch resilient to a missed event), and make the test deterministic without raising the 2 s wait. The integration merge was reverted; sprint/cults-s1 stays at 8204350b.",
+        "outcome": "rejected",
+        "reasons": [
+          "Flaky test at integration: src/main/cults/cultShrine.test.ts 'the real file watch > bumps the revision when the published file is edited on disk, and closes its watcher on dispose' failed in the orchestrator's full vitest run of the merge (5d00183f, macOS) with 'Still waiting for the real watch to bump the revision' after 2 s; it passed 20/20 isolated under CPU load. Under Delivery Standards a pass on rerun is not evidence: the cause must be diagnosed and fixed."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -4197,12 +4204,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-27T13:26:25.922Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:88120c85183d60968b3cda445c101bba8913b3438a49a5b7faff1449397ac917",
       "ticketId": "tk_01m7gp4cepn2ye10s0efpaccy6",
-      "updatedAt": "2026-11-27T13:26:25.922Z",
+      "updatedAt": "2026-11-27T13:32:12.288Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
@@ -4231,7 +4238,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c08baa306deb06858c7d8a404cea5d41c81d6237b8fe615470d58ca705e2c034",
       "ticketId": "tk_01m7gq08z10k1eaf4hxx4d0r3x",
-      "updatedAt": "2026-11-27T13:25:38.056Z",
+      "updatedAt": "2026-11-27T13:31:38.718Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -4239,6 +4246,35 @@
         "label": "DM-634-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T13:32:16.096Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8ek9sv0gq9tqtwqywn9hyxm",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:88120c85183d60968b3cda445c101bba8913b3438a49a5b7faff1449397ac917",
+      "ticketId": "tk_01m7gp4cepn2ye10s0efpaccy6",
+      "updatedAt": "2026-11-27T13:32:27.783Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-632-worker-a2",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Attempt 1 rejected for one flaky real-watch test, not a capability gap; already at the highest effort of the only eligible model, and the same worker keeps its context.",
         "sessionId": null
       }
     }
