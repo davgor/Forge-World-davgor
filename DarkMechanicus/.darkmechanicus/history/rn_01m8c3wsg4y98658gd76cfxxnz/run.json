@@ -3001,8 +3001,40 @@
     },
     {
       "createdAt": "2026-11-27T07:39:14.680Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T08:06:04.444Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "dynamicWorkerTypes.test.ts 'create, list and inject (c1)': generated dyn_1, stored contract in the acolyte's first prompt, list with holders, created/assigned/retired events with member and reason."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "dynamicWorkerTypes.test.ts: built-in names (ids, case/spacing variants, ui/ux, Custom), normalized duplicates, field limits and a 25th type refused; a created-type acolyte has the same grant, Save right, folder, model default, tier rule and cap as a plain one; a new run does not see the type; paused/ending runs refuse changes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "dynamicWorkerTypes.test.ts: required type -> worker_type_required; assigned optional -> worker_type_assigned (also after dismissal); in a Plan Forge run with DM-738's council, conclusion returns reports_missing with missingCreated ['dyn_1'] until the assigned acolyte reports, then synthesis_missing."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "dynamicWorkerTypes.test.ts: an acolyte (incl. the type's holder), a non-member grant and a foreign token get unauthorized; another run's Magos gets worker_type_unknown; cap refusal and Magos-only petitions unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "0cace7dfe3e834405b40e379cb331219d38a7c0a",
+          "verification": "Tested head f1599514f2319b1e6c1b23c3a8ae80f20bb369f5 (on sprint a3290551) merged --no-ff at 0cace7df. Orchestrator ran vitest over src/core, src/mcp, src/main/{cults,terminals,agents,agentChat,desktop,naming}, src/shared/cults, src/renderer/src/{cults,mascot}: 11448 passed, 87 failed. 86 are the pre-existing macOS-host failures identical on origin/main 55c5bef5; the 87th is src/mcp/server.test.ts command inventory, which failed identically before this merge and is the open PR #99 CI defect under repair on fix/cults-ci (it must also classify cultListWorkerTypes and cultRetireWorkerType). The cultSupervisor pause race did not reproduce in this run; it remains under repair. npm run typecheck exit 0; oxlint src scripts resources/skitarii/extension exit 0."
+        },
+        "notes": "Accepted. Built on the existing cult_run_worker_types store and dyn_<n> ids; adds Magos-only cult_list_worker_types and cult_retire_worker_type (core, CULT_TOOLS, native tools). The 24-type ceiling counts retired types (24 creations per run). Windows CI verification of the combined branch is pending the fix/cults-ci repair and DM-621.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -3055,22 +3087,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/main/cults/dynamicWorkerTypes.test.ts \"create, list and inject (c1)\": generated id dyn_1; contract, rationale, creator and holder are persisted and listed; the stored mission is in the acolyte prompt; worker_type_created/assigned/retired events carry the member and the reason."
+            "note": "dynamicWorkerTypes.test.ts 'create, list and inject (c1)': generated dyn_1, stored contract in the acolyte's first prompt, list with holders, created/assigned/retired events with member and reason."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/cults/dynamicWorkerTypes.test.ts \"boundaries (c2)\" covers built-in shadowing (ids, case/space, punctuation, custom), normalized duplicates, field limits and the 24-type ceiling. \"no authority, model or lifetime (c2)\" shows identical grant, Save right, folder, model default, tier and cap behavior for a created-type acolyte. \"run scope and run state (c2)\" shows a new run does not see the type, the cult slots are unchanged, and paused or ending runs are refused."
+            "note": "dynamicWorkerTypes.test.ts: built-in names (ids, case/spacing variants, ui/ux, Custom), normalized duplicates, field limits and a 25th type refused; a created-type acolyte has the same grant, Save right, folder, model default, tier rule and cap as a plain one; a new run does not see the type; paused/ending runs refuse changes."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/cults/dynamicWorkerTypes.test.ts \"retirement and conclusion (c3)\": a required type gets worker_type_required, and an assigned optional type gets worker_type_assigned even after its acolyte is dismissed. Under the DM-738 council, Plan Forge conclusion returns reports_missing (missingCreated dyn_1) until the assigned acolyte reports through cult_conclude_service; the next gate is then synthesis_missing. Retiring an unassigned optional type succeeds (c1 test)."
+            "note": "dynamicWorkerTypes.test.ts: required type -> worker_type_required; assigned optional -> worker_type_assigned (also after dismissal); in a Plan Forge run with DM-738's council, conclusion returns reports_missing with missingCreated ['dyn_1'] until the assigned acolyte reports, then synthesis_missing."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "src/main/cults/dynamicWorkerTypes.test.ts \"authority (c4)\": acolytes, including one holding the type, a nonmember grant, a foreign token, and another run Magos (which gets worker_type_unknown) are refused. Cap refusal and Magos-only petitions are unchanged. cultControl.test ARGS and skitariiMessaging tool lists cover the new ops."
+            "note": "dynamicWorkerTypes.test.ts: an acolyte (incl. the type's holder), a non-member grant and a foreign token get unauthorized; another run's Magos gets worker_type_unknown; cap refusal and Magos-only petitions unchanged."
           }
         ],
         "notes": "Tested revision f1599514f2319b1e6c1b23c3a8ae80f20bb369f5 (branch work/DM-739, base sprint/cults-s1 a32905512060062516fd82bcfecd4df3dc626766).\nDesign: built on DM-628/629/738 seams; no new table, ids stay dyn_<n>. The shared createRunWorkerType/retireRunWorkerType now return typed refusal codes, which the store raises (worker_type_name_taken, worker_type_limit, worker_type_required, worker_type_assigned, worker_type_unknown). Codes are added to DOMAIN_ERROR_CODES and CULT_ERROR_CODES with fixed messages. dynamicWorkerTypes.ts holds the Magos handlers (create/list/retire) and the summon-time resolution (an unknown, retired or other-run id gets worker_type_unknown before any model or process work). Create and retire need a running run (run_paused/run_ending). Retire records who retired the type and why in the worker_type_retired event. The ceiling counts retired types, so 24 creations per run. The existing cultStore.test expectations were updated to the typed codes.\nserver.test.ts: NOT touched. It fails on the base too (1 test, 'adapts every command...'), because the cult commands are unclassified there; this is the known failure being fixed on fix/cults-ci. CultsCiRepair confirmed it will add a CULT_MEMBER_ONLY list after DESKTOP_ONLY, one name per line, sorted. Integrator: add 'cultListWorkerTypes' and 'cultRetireWorkerType' as their own sorted lines in that list. I edited nothing in cultRig.ts, the CSS or the deadcode script.\ndeadcode: the output lists renderer chamber exports (layout.ts, plates.ts, SpeechBubble.tsx). The base produces the same list, and the CI repair is changing the deadcode script. None of my files appear in it.\nDiscoveries:\n- title: server.test inventory needs the two new cult commands\n  reason: after fix/cults-ci lands, CULT_MEMBER_ONLY must also list cultListWorkerTypes and cultRetireWorkerType, or the inventory test fails again\n  ticket: DM-739"
@@ -3125,17 +3157,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T08:01:17.542Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d31f9b370632337251b475569dd12d10664e2099235d8da5f6ae9713ec160ef0",
       "ticketId": "tk_01m7rxt5rc9kqr7txq73w7d5h2",
-      "updatedAt": "2026-11-27T08:01:17.542Z",
+      "updatedAt": "2026-11-27T08:06:04.444Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
         "hostId": "omp-macbook-davgor",
         "label": "DM-739-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T08:06:08.610Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8e0mmz2cj3b93sb2m5y23tp",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0ea687b896f5bfbfa70f7598e5458e1db673b20bebb192e3b7ca66182fb47996",
+      "ticketId": "tk_01m7gp4cenzna8sn9hmnv1j7jf",
+      "updatedAt": "2026-11-27T08:06:41.037Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "low",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-627-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
