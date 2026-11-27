@@ -14030,8 +14030,36 @@
     },
     {
       "createdAt": "2026-11-27T05:38:44.820Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:06:36.291Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "needsYou.ts countShown counts only shown (queue-head, agentChatSessions.ts:238) prompts; needsYou.test 'counts only the shown head' and EpicAgentPanel queued-behind test (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "useNeedsYou.ts:45-51 then(onFulfilled,onRejected) logs and settles empty; tests for refused and rejected reads with an unhandledRejection listener expecting []."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "rowsByThread falls back to the chat row for unlisted subagent threads; needsYou.test and EpicAgentPanel Lexmechanic needs-you test; screenshots im_01m8ds7q3xx41evc0erfg5n80b / im_01m8dsb3zzp0w6d6edv5rqs3wt show the Lexmechanic dot and no Magos badge for the queued prompt."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "7b45ca1170b0076b601be0a8d9d1233254ec2a9c",
+          "verification": "On the integration branch: npx vitest run needsYou.test.ts, EpicAgentPanel.test.tsx, useNeedsYou.test.tsx, capture-agent-chat.test.mjs -> 57/57; node scripts/capture-agent-chat.mjs -> 19 states, failures []."
+        },
+        "notes": "Tested a4b141d3; integrated as 7b45ca11. Inquisitor ACCEPT; diff verified free of DM-1015 changes after the stash crossing. P3s: preview seeds two shown prompts in one chat (impossible state); refused-read warning can log after unmount.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -14101,17 +14129,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "needsYou.test.ts 'counts only the shown head...' (queued off/escalated prompts with shown:false count 0); EpicAgentPanel.test.tsx 'badges an unwatched chat's row... never counts prompts queued behind a shown head'; screenshot im_01m8ds7q3xx41evc0erfg5n80b shows Magos with no own badge despite a queued main-thread prompt."
+            "note": "needsYou.ts countShown counts only shown (queue-head, agentChatSessions.ts:238) prompts; needsYou.test 'counts only the shown head' and EpicAgentPanel queued-behind test (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "useNeedsYou.test.tsx 'shows no badge and logs a rejected read without an unhandled rejection, then still follows pushes' (process unhandledRejection listener stays empty, console.warn called) and refused-read test now asserts the log."
+            "note": "useNeedsYou.ts:45-51 then(onFulfilled,onRejected) logs and settles empty; tests for refused and rejected reads with an unhandledRejection listener expecting []."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "needsYou.test.ts 'badges the chat row for a subagent prompt in a chat whose threads are not listed'; EpicAgentPanel.test.tsx shows 'Lexmechanic needs you' dot for the unwatched planner; screenshots im_01m8ds7q3xx41evc0erfg5n80b (1280x800) and im_01m8dsb3zzp0w6d6edv5rqs3wt (1024x768) show the Lexmechanic row's pink needs-you dot."
+            "note": "rowsByThread falls back to the chat row for unlisted subagent threads; needsYou.test and EpicAgentPanel Lexmechanic needs-you test; screenshots im_01m8ds7q3xx41evc0erfg5n80b / im_01m8dsb3zzp0w6d6edv5rqs3wt show the Lexmechanic dot and no Magos badge for the queued prompt."
           }
         ],
         "notes": "Visual: preview/epic-agent ?state=agent-needs-you, build from worktree at a4b141d3, rendered in repo Electron by scripts/capture-agent-chat.mjs, 1280x800 and 1024x768. Lexmechanic (unwatched planner) row shows the needs-you dot; Magos row has none for its queued prompt; header 3 needs you. Pre-existing: narrow rail wraps row metadata (unchanged by this ticket). Incident: git stash is shared by all worktrees; a concurrent stash by AcolyteDM1015 crossed with mine; both sides restored (their stash re-stored and applied by them, my edits re-applied from 7b7a332f), verified by status and rerun checks.\nDiscoveries:\n- title: Avoid git stash in parallel worker worktrees\n  reason: refs/stash is shared across all worktrees of the repo; at ~23:48 DM-1015's and DM-1016's stash/pop crossed and each worker popped the other's changes. Worker guidance could forbid git stash or the orchestrator could note it in the packet.\n  ticket: DM-1016"
@@ -14155,12 +14183,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:59:52.404Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5da3ee3a7551b97f9781c6443370982dd70c367f7aba6128c2e860379e651632",
       "ticketId": "tk_01m8d4j2gc9rqvn4yre7jdnhyj",
-      "updatedAt": "2026-11-27T05:59:52.404Z",
+      "updatedAt": "2026-11-27T06:06:36.291Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14189,7 +14217,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T05:59:31.739Z",
+      "updatedAt": "2026-11-27T06:13:10.735Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14202,8 +14230,36 @@
     },
     {
       "createdAt": "2026-11-27T05:41:50.670Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:10:11.034Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "checkResolved measures each component in UTF-8 bytes (>255 -> path_too_long) and maps ENAMETOOLONG; win32 and linux tests incl. 256-byte, quoted, UTF-8 and file_path cases; Inquisitor probe on win32: 256 bytes -> path_too_long, 255 -> null."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Real outside paths still win: cat <long> D:\\secret and /etc/shadow -> outside_folder, .claude -> control_file, clipped prompt escalates outside_folder (tests + Inquisitor probe)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "path_too_long escalates immediately with its own message; tests assert runner.start never called in long-word, clipped, outside and worktree cases."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "6883549d3319936a265eb49e1319a1874d7e0470",
+          "verification": "On the integration branch: npx vitest run arbitrationRules.test.ts promptArbitration.test.ts -> 335/335 passed."
+        },
+        "notes": "Tested 68c29bfc; integrated as 6883549d. Inquisitor ACCEPT. P3 discovery: an absolute file_path with a >255-byte component reports path_too_long instead of outside_folder/control_file (arbitrationRules.ts:361-364) - wording only, still escalates. Behaviour note: on win32 any >255-byte word in any tool input now escalates (matches Linux's prior behaviour).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -14246,17 +14302,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "arbitrationRules.test.ts 'too-long names (DM-1008)' describe.each(['win32','linux']): fake disk ENAMETOOLONG word ('cat long'), 256-byte word, quoted 256-byte word, 128x'é' (256 bytes), 256-byte path segment all -> path_too_long; 255-byte word stays inside; precedence test step 'cat <256 a>' -> path_too_long on both platforms. promptArbitration.test.ts escalated list 'path_too_long' (real fs, host win32) shows exclusionText('path_too_long')."
+            "note": "checkResolved measures each component in UTF-8 bytes (>255 -> path_too_long) and maps ENAMETOOLONG; win32 and linux tests incl. 256-byte, quoted, UTF-8 and file_path cases; Inquisitor probe on win32: 256 bytes -> path_too_long, 255 -> null."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "arbitrationRules.test.ts 'still reports a real outside path, and a control file, over a too-long word' (both platforms) and precedence steps; promptArbitration.test.ts 'a real outside path outranks a word over 255 bytes, clipped or not' (clipped and unclipped -> outside_folder) plus existing clipped outside_folder tests and agentChatSessions clipped test still pass."
+            "note": "Real outside paths still win: cat <long> D:\\secret and /etc/shadow -> outside_folder, .claude -> control_file, clipped prompt escalates outside_folder (tests + Inquisitor probe)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "promptArbitration.test.ts: path_too_long escalated case, clipped too-long case, outside-over-long case and worktree-recheck too-long case all assert runner.start (startArbiter) not called; arbitrationRules 'never asks the disk about an over-long name'."
+            "note": "path_too_long escalates immediately with its own message; tests assert runner.start never called in long-word, clipped, outside and worktree cases."
           }
         ],
         "notes": "Linux evidence is via the platform-parameterised fake disk in arbitrationRules.test.ts (vitest ran on win32 host); promptArbitration.test.ts uses the real fs and so covers only the host platform (win32). Component limit uses UTF-8 bytes for both platforms (stricter than Windows' 255 UTF-16 units; fail-closed). No UI change, so no screenshots."
@@ -14290,12 +14346,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:58:13.738Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:50b04655420ae50dead79968ac38c73ade088213390f195d26da2975671ee27f",
       "ticketId": "tk_01m8d4j2gb4m2x4sa8bax1xm61",
-      "updatedAt": "2026-11-27T05:58:13.738Z",
+      "updatedAt": "2026-11-27T06:10:11.034Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14308,8 +14364,16 @@
     },
     {
       "createdAt": "2026-11-27T05:41:51.111Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:08:53.230Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Inquisitor review of 20e6fa95. The next attempt should build on work2/dm-1015 and will conflict with DM-1016/DM-1012 capture-state additions now on sprint/agent-gui-s2.",
+        "outcome": "rejected",
+        "reasons": [
+          "P2 regression in src/renderer/src/agentChat/useAgentChat.ts:54-63: ChatSubscription.autoStart latches true on the first start-capable view and is never reset while the subscription lives. In the epic panel every GUI row keeps a read-only AgentRowTodos view mounted, so the subscription outlives selection: select chat A (starts), let it exit, select B, reselect A - TranscriptFeed/AgentChat rejoin and nothing restarts it (before the patch each autoStart mount read the chat and started an exited/missing GUI chat; AgentChat has no Start button).",
+          "Fix: count autoStart views instead of latching a boolean; decrement on leave and run startWhenStopped() whenever an autoStart view joins while that count is 0. Add a hook test: read-only view, then an autoStart view, chat emits exited, the autoStart view unmounts, a new autoStart view mounts -> start is called again. c1-c3 were otherwise verified (94 + 92 tests passed; capture limit 320 s for 20 states judged a legitimate scaled bound)."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -14437,12 +14501,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-27T06:00:59.087Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
       "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
-      "updatedAt": "2026-11-27T06:00:59.087Z",
+      "updatedAt": "2026-11-27T06:08:53.230Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14457,21 +14521,104 @@
       "createdAt": "2026-11-27T05:41:51.505Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "58/58 passed at 7a1a9c08 (also 58/58 at b2352139). New tests: 'GitAdapter.mergeBase and changedPaths (CLI answers)' x3 (NUL-separated spaced and non-ASCII paths parse; exact argv ['diff','--name-only','--no-renames','-z',from,to,'--']; exits 1/128/129 return null; mergeBase argv and null for exits 1/128 and non-SHA output), hostile-ref test extended with option-like/NUL names for mergeBase and changedPaths (unsafe_path, git never run), 'GitAdapter.mergeBase with the real git binary' x2, 'GitAdapter real repositories of its own' x3 (commit changing 'docs/with space.md' and 'src/two.txt' lists both; rename lists both sides; unknown commit -> null; unrelated histories -> mergeBase null), read-only test extended to changedPaths/mergeBase.",
+            "name": "npx vitest run src/core/repo/git.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Passed (same vitest run as forgeService.test.ts: 1 file passed).",
+            "name": "npx vitest run src/core/repo/branchEpics.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "At b2352139 (only change: two pass-through wrapper entries, never invoked by these tests): 3 failed / 32 passed across that run (15 s timeout in 'requires a live foreign source process to exit before restoring...', EPERM rename of TicketStore/forge-world.json in 'keeps old member preparation errors out of a retracked root generation' and 'uses previously validated cached data after a real rejected import (true)'). Same file on the unmodified base 1789e79b in a detached worktree: 1 failed / 28 passed with the identical EPERM rename failure. Pre-existing, load/host-dependent, not caused by this ticket; not rerun for green.",
+            "name": "npx vitest run src/main/desktop/forgeService.test.ts",
+            "status": "failed"
+          },
+          {
+            "detail": "Exit 0 at 7a1a9c08 (all four tsconfigs).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean at 7a1a9c08. First run at b2352139 flagged max-lines-per-function on createGitAdapter (51>50); fixed by extracting commitQueries().",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "'No new dead exports found.' (no exports added; interface members only).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/core/repo/git.ts commitQueries().changedPaths; types.ts doc. git.test.ts 'GitAdapter.mergeBase and changedPaths (CLI answers)' (argv, NUL parse, null on non-zero exits), hostile-ref test (unsafe_path), and 'GitAdapter real repositories of its own' > changedPaths lists both files ... path with a space (createGitRepo temp repo). 58/58 passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "createStubGit (src/test/repoEnv.ts), createFakeGit (src/test/workspaceHarness.ts), fakeGit (src/core/repo/branchEpics.test.ts) return null for changedPaths and mergeBase; forgeService.test.ts timed adapter passes both through. npm run typecheck exit 0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 32's part for this ticket (s2-gitpaths): GitAdapter.mergeBase(a,b): Promise<string|null> added (git merge-base, read-only, null on failure) with tests in git.test.ts (CLI answers, real repo: squash/merge bases, unknown name null, unrelated histories null, hostile names refused, read-only snapshot). The deliveryVerify check-3 rule and its deliveryVerify.test.ts case belong to s2-deliverycheck, not this ticket."
+          }
+        ],
+        "notes": "Did not use git stash. Usage metrics not recorded by me (host session files assumed read by the orchestrator).\n\nDiscoveries:\n- title: Fix forgeService.test.ts EPERM rename and timeout failures on the loaded Windows host\n  reason: src/main/desktop/forgeService.test.ts fails on unmodified sprint/agent-gui-s2 1789e79b: EPERM renaming TicketStore/forge-world.json.<uuid> -> forge-world.json in 'uses previously validated cached data after a real rejected import (true)'; on the branch run also 'keeps old member preparation errors out of a retracked root generation' (same EPERM) and a 15 s timeout in 'requires a live foreign source process to exit before restoring'. Likely an atomic-rename racing another handle (scanner/indexer or the test's own reader) on Windows.\n  ticket: DM-833"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcerhcm544ypsjbgzg8wa",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-833",
+        "changedFiles": [
+          "src/core/repo/types.ts",
+          "src/core/repo/git.ts",
+          "src/core/repo/git.test.ts",
+          "src/test/repoEnv.ts",
+          "src/test/workspaceHarness.ts",
+          "src/core/repo/branchEpics.test.ts",
+          "src/main/desktop/forgeService.test.ts"
+        ],
+        "commits": [
+          "b235213970665e5a487cbc210db23008a66075b4",
+          "7a1a9c08b1ecbbbfe8ab8ead62435210ab15ef7f"
+        ],
+        "summary": "Added two read-only GitAdapter queries. changedPaths(from,to): runs `git diff --name-only --no-renames -z <from> <to> --` with safeArg on both names, splits on NUL and drops empty entries; exit 0 returns the list, any other exit returns null. mergeBase(a,b) (red-team Fix 32): `git merge-base a b` with safeArg, returns the full commit id or null (no common history, unknown name, git unavailable, or output that is not one SHA). Both are documented in types.ts as read-only. To keep createGitAdapter under oxlint's max-lines-per-function (50), isAncestor/commitParents/mergeBase/changedPaths were moved unchanged into a private commitQueries() helper that createGitAdapter spreads in (same pattern as recordPathQueries). Every GitAdapter fake returns null for both: createStubGit (repoEnv.ts), createFakeGit (workspaceHarness.ts), branchEpics.test.ts fakeGit; the timed wrapper in forgeService.test.ts passes both through. typecheck found no other implementers (learningCardWorld spreads createStubGit). Tested revision 7a1a9c08b1ecbbbfe8ab8ead62435210ab15ef7f, based on sprint/agent-gui-s2 1789e79b."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:06:22.695Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:43441fa172d93d3197436dfa449c43089221d56190f396a4afea035a46a6d07b",
       "ticketId": "tk_01m7x2qsm3bad005mw977dta4f",
-      "updatedAt": "2026-11-27T06:02:39.132Z",
+      "updatedAt": "2026-11-27T06:06:22.695Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14621,7 +14768,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ab08f34a9c5eebe95c6922426cc330ed165e626bda58eda9c717321ab514b3af",
       "ticketId": "tk_01m8d4j2gc4z3cf0q9e7aq0r11",
-      "updatedAt": "2026-11-27T06:01:01.557Z",
+      "updatedAt": "2026-11-27T06:13:14.011Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14808,6 +14955,131 @@
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1012",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T06:05:04.795Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 188 tests passed at 9ff38d32",
+            "name": "npx vitest run src/core/plan/graph.test.ts src/core/plan/diff.test.ts src/core/plan/runWarnings.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsc projects exit 0 at 4456739c; tsconfig.node.json re-run exit 0 at 9ff38d32 (only a test file changed)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at 9ff38d32 (first run flagged max-lines-per-function in new graph.test block; fixed by splitting, commit 9ff38d32)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (settingsOf exported, used by runWarnings.test)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "graph.test.ts describes 'validatePlan delivery warnings that do not fire' / 'that fire': no delivery warnings without delivery (also full warnings unchanged), none for non-final sprint with acceptance node and repositories null/[]/absent; each warning fires alone with exact message and sprintIds; combined case lists all five in order; none are errors."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "diff.test.ts 'computeChanges for sprint delivery': add/change/remove each yield one edited sprint change ('delivery none → main', 'delivery main → release/1 · release · verify installed', 'delivery main → none'), unchanged yields none. runWarnings.test.ts 'sprint delivery in a passed sprint': settingsOf(sprint without delivery) === contentHash of the five old fields literal; added/changed/removed delivery on passed Sprint 1 reports edits_passed_sprint 'sprint settings changed'; unchanged delivery no warning."
+          }
+        ],
+        "notes": "No UI change, so no screenshots. Usage metrics not recorded by the worker (left to orchestrator host-session read). Signature deviation: deliveryWarnings omits the unused index parameter named in the ticket."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8dspzct3qtq0vj5ssbgbtt7",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-832",
+        "changedFiles": [
+          "src/core/plan/graph.ts",
+          "src/core/plan/diff.ts",
+          "src/core/plan/runWarnings.ts",
+          "src/core/plan/graph.test.ts",
+          "src/core/plan/diff.test.ts",
+          "src/core/plan/runWarnings.test.ts"
+        ],
+        "commits": [
+          "4456739c3cb54d1130ac52930deb664e121387b1",
+          "9ff38d32f5d15874a184bfcac82a04faaa06080e"
+        ],
+        "summary": "graph.ts: new deliveryWarnings(bundle, repositories) wired into validatePlan warnings (after acceptanceWarnings, before repo warnings): delivery_without_acceptance (acceptanceNodeOf undefined), delivery_final_sprint (sprint ordinal = max ordinal), delivery_multi_repo (options given and repositories non-empty); exact ticket messages; each carries sprintIds [sprint.id]; never errors. Deviation: the ticket named the signature deliveryWarnings(bundle, index, repositories); index is unused by these rules so it is omitted (oxlint/unused-param hygiene). diff.ts: deliveryText(undefined)='none', else '<target>' + ' · release' + ' · verify installed'; sprintPhrases adds arrow('delivery', ...) after checkpoint mode. runWarnings.ts: settingsOf hashes delivery too (undefined dropped by canonicalJson so legacy hash unchanged); settingsOf now exported for the literal-hash test (deadcode clean). Tested revision 9ff38d32 on base origin/sprint/agent-gui-s2 7b45ca11."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:13:58.653Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4bb4f1800dd0d9c2d9150868dab68bbce2c3e97703294c80411f4d13752a89ab",
+      "ticketId": "tk_01m7x2qsm3f37hagg73r0x6f84",
+      "updatedAt": "2026-11-27T06:13:58.653Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-832",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T06:11:03.490Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8dt1xp2f5jdwqhsjvsd0yyh",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
+      "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
+      "updatedAt": "2026-11-27T06:12:17.979Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1015",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
