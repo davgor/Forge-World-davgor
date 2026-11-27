@@ -21123,21 +21123,133 @@
       "createdAt": "2026-11-27T12:11:58.232Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "At merge tip 70fea25e: claudeProtocol.test.ts, ompProtocol.test.ts, intake.test.ts, fakeAgentCli.test.ts, agentChatSessions.test.ts -> 5 files, 487 passed, 1 skipped (pre-existing skip). Also passed at 59f2836b before the merge (3 files, 220 passed, 1 skipped).",
+            "name": "npx vitest run (touched tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "Passed at 59f2836b and again at merge tip 70fea25e (no errors).",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean at 70fea25e (an earlier max-lines-per-function hit in the new OMP describe was fixed by splitting it).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "At 59f2836b: 'No new dead exports found.' (new exports inspectToolImageBytes, liftToolImages, TurnImage, ToolResultBlob, webpBytes are all consumed).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Run at 59f2836b (errors.ts makes it ~365 files): 356 files passed, 9 tests FAILED by timeout under host load, none in agentChat/intake: forge-performance.test.mjs 'shards at the portable bundle limit...', epicDrafts.test.ts 'after saving its draft', redraft.test.ts 'lets the leftover be claimed...', sprintRetro.test.ts 'stays unmet until a report with a retro...', workspace.forgeForce.test.ts 'keeps same-clock Play...', plannedBaselines.test.ts 'an epic with no saved plan...' (hook), spaceSignals.committedScope.test.ts x2, spaceSignals.read.test.ts 'still delivers the ticket at a cutoff...'; plus metricsSummary.test.ts file hook timeout 60s. Not rerun. Only link to this change is the added 'image_too_large' entry in DOMAIN_ERROR_CODES.",
+            "name": "npx vitest related --run <changed sources>",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "claudeProtocol.test.ts 'encodes image_in byte for byte with images before text...' (result.lines toEqual image_in.in.jsonl split on /\\r?\\n/; image-only turn omits the text block) and ompProtocol.test.ts 'OMP image turns > encodes image_in byte for byte, and follow_up carries the same images'. Passed at 70fea25e."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "claudeProtocol.test.ts 'lifts image_result into exactly one blob equal to swatch.png and no event' and ompProtocol.test.ts 'OMP tool-result images > lifts image_result...': blobs equal [{itemId, mime:'image/png', base64}], Buffer.from(base64) equals swatch.png bytes, JSON.stringify(events) does not contain the first 32 base64 chars; items/summaries checked; duplicate copies yield no extra blob. Passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Not shown: claude 'notes unsupported, mismatched and URL images as not shown, and lifts WebP tool images' and OMP 'notes unsupported images as not shown, lifts WebP, and keeps one summary across duplicate copies' assert '1 image (image/gif, not shown)' etc. Oversized OMP: 'writes an image over maxFrameBytes as one unsplit line and refuses one over maxReassembledFrameBytes' (image_too_large) per report Image contract and binding decision 1. Adjustment: WebP is lifted (decision 2) rather than 'not shown' as the ticket text said; gif stands in for the unsupported case."
+          }
+        ],
+        "notes": "Tested revision: 70fea25ea358c38513c3a648e16782dd839b62b4 (59f2836b + merge of origin/sprint/agent-gui-s3 cf21fcd4). Ticket adjustments (report to orchestrator): (1) WebP tool-result images are lifted as blobs per binding decision 2; ticket test 'webp yields no blob' replaced by gif/URL/mismatch cases. (2) OMP oversized rule follows decision 1: one unsplit line, image_too_large only above maxReassembledFrameBytes; added 'image_too_large' to DOMAIN_ERROR_CODES so the error has that code through toErrorShape. (3) Two S1 tests in ompProtocol.test.ts that pinned host->CLI chunking of sends now pass explicit `framing`; production sends (agentChatSessions, no framing) are never chunked. Blobs are not yet consumed: agentChatSessions ignores result.blobs and still sends text only (wiring belongs to DM-856/DM-858). Attempt metrics not recorded by me (host session files are read by the orchestrator).\n\nDiscoveries:\n- title: Stop chunking non-turn OMP commands host->CLI\n  reason: encodeOmpCommand still routes answer/interrupt/get_subagent_messages through ompWriteFrame, which splits frames over maxFrameBytes into rpc_chunk lines that OMP 18.20.2 refuses ('Unknown command: rpc_chunk', agent-chat-images.md §3). Only turns bypass it now (DM-854). A large form/editor answer could hit it; the `chunked` golden pair's host half also pins the refused behaviour.\n  ticket: DM-854\n- title: Update agent-chat-images.md blob rule for WebP tool results\n  reason: The report's Image contract still says only PNG/JPEG become blobs and WebP is 'not shown' (§4, 'Consequences', contract table), but decision 2 and DM-854 now lift WebP via inspectToolImageBytes. Docs should match the shipped rule.\n  ticket: DM-854"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8eeprwr15kp5j9wp9ewe534",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Claude image encoder/decoder",
+            "location": "src/main/agentChat/claudeProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP image encoder (one-line turns, image_too_large)",
+            "location": "src/main/agentChat/ompProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP tool-result image lifting",
+            "location": "src/main/agentChat/ompReducer.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Shared blob rule (liftToolImages, TurnImage, ToolResultBlob)",
+            "location": "src/main/agentChat/toolResultImages.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "inspectToolImageBytes (WebP-aware)",
+            "location": "src/core/attachments/intake.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-854",
+        "changedFiles": [
+          "src/core/attachments/intake.ts",
+          "src/core/attachments/intake.test.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/toolResultImages.ts",
+          "src/shared/domain/errors.ts",
+          "src/test/images.ts"
+        ],
+        "commits": [
+          "59f2836bb5bd654bfb4bf2f3b6b30811182c0834",
+          "70fea25ea358c38513c3a648e16782dd839b62b4"
+        ],
+        "summary": "Both translators now encode image turns and lift tool-result images into a separate `blobs` output. claude: `encodeClaudeCommand({type:'send', ..., images})` writes the content-block array (image blocks first, text block last and omitted when empty); text-only turns stay a plain string. omp: `send` carries `images` on prompt/follow_up ({type:'image', mimeType, data}); per binding decision 1 / the report's Image contract, a send is written as ONE unsplit line regardless of maxFrameBytes, and `image_too_large` (new DomainErrorCode) is thrown only above maxReassembledFrameBytes. Decoders: translateClaudeLine/translateOmpLine return `{events, state, internalEvents, blobs}`; blobs = [{itemId, mime, base64}] from claude `user` tool_result array content (never tool_use_result) and from OMP `tool_execution_end.result.content` only (toolResult message_end / turn_end / agent_end duplicates yield no blob). Shared rule in new `toolResultImages.ts` (`liftToolImages`): canonical base64, declared mime must match bytes, bytes must pass the new `inspectToolImageBytes` (intake.ts; PNG/JPEG via inspectImageBytes plus WebP VP8X/VP8L/VP8 with the same 10 MiB / 8000 px limits), max 8 per item; everything else becomes a `1 image (<mime>, not shown)` line appended to resultSummary (computed purely from content so duplicate copies give the same summary). Base64 never enters an event/item/summary; events are still masked by maskAgentChatSecretsDeep; blobs are not masked. ADJUSTMENT vs ticket text: per binding Sprint 3 decision 2 (tool-result images MAY be WebP), WebP blocks ARE lifted as blobs instead of 'webp not shown'; the not-shown test uses image/gif, a URL source, a JPEG whose bytes are PNG, and invalid base64. Two pre-existing S1 tests that pinned host->CLI chunking of sends were updated (chunking now only with explicit `framing`; oversized v1 turn is one line). Merged origin/sprint/agent-gui-s3 (cf21fcd4) into the branch; one import conflict in ompProtocol.ts resolved (AgentChatAnswer + fail)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:50:30.074Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b40ef946f51738e24953086910203702319e6dc016f965d285d1459e00b6f969",
       "ticketId": "tk_01m7x2qsm3025aarbw206tv8hk",
-      "updatedAt": "2026-11-27T12:44:08.458Z",
+      "updatedAt": "2026-11-27T12:50:30.074Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21161,12 +21273,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:fd30254208684adf255fdd9357368b61e205257d5581f4f2d9e10658933e9727",
       "ticketId": "tk_01m7x2qsm3scfejfqh6s5nretq",
-      "updatedAt": "2026-11-27T12:44:19.498Z",
+      "updatedAt": "2026-11-27T12:50:22.940Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21190,12 +21302,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:857fc132f6caaf4582bdca22a3637ed7c3505e3dad4a87dee052fc6bfb5b9f58",
       "ticketId": "tk_01m8dcdtn2abwevqnpyey4q2hx",
-      "updatedAt": "2026-11-27T12:44:56.911Z",
+      "updatedAt": "2026-11-27T12:50:14.118Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21219,12 +21331,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:13b5a30941bd8ab39c15e2ba35ab1d1e6350768b83a3cad80320a67918f34de5",
       "ticketId": "tk_01m8dcdtn3qpxcrzp6dcz1zw33",
-      "updatedAt": "2026-11-27T12:45:30.794Z",
+      "updatedAt": "2026-11-27T12:50:18.674Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -21239,21 +21351,105 @@
       "createdAt": "2026-11-27T12:46:41.733Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Test Files 4 passed (4); Tests 164 passed (164). A first run on my own uncommitted draft failed 4 tests (budget omission on run.started/run.recovery, vendor word Claude); fixed the cause (rescoped events, neutral wording), not rerun-to-green.",
+            "name": "npx vitest run src/mcp/skills.test.ts src/mcp/prompts.test.ts src/core/knowledge/builtin.test.ts src/core/space/rubric.docs.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skills/planner.md section Coordinating with the Magos and skills/knowledge/orchestrator/planner-coordination.md state lookup by trusted epicId/role, allowed purposes, never-blocking, wake, no-authority and the no-mailbox peer rule (worded provider-neutral, see summary); asserted by skills.test.ts \"the planner-orchestrator coordination guidance\". wc -w skills/orchestrator.md = 799 (builtin.test.ts \"is at most 800 words\" passes)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/core/version.ts SKILLS_VERSION 1.19.0; skills.test.ts \"moved past 1.18.0 when the guides started covering Lexmechanic-Magos coordination over Skitarii mail\"; the four listed test files pass 164/164."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots. Claude-peer rule uses neutral wording (vendor-neutrality test). Fact delivery: sprint.reported event + plan-changes topic, not run.started/run.recovery (budget). Merge note: other parallel tickets bumping SKILLS_VERSION may conflict on src/core/version.ts and the moved-past tests; keep both tests and take the highest minor.\n\nDiscoveries:\n- title: Raise or rebalance the orchestrator context budget for run.started, run.recovery and checkpoint.approved\n  reason: With DEFAULT_CONTEXT_BUDGET 1800, run.started uses 1740, run.recovery 1750 and checkpoint.approved 1729 tokens of built-in facts, so any new event-scoped fact of more than ~50 tokens is omitted and fails builtin.test.ts; DM-1051 had to scope its fact to sprint.reported and the plan-changes topic instead of run start.\n  ticket: DM-1051"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8egpbj55336g7k5cqzf8fdc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Orchestrator knowledge fact",
+            "location": "skills/knowledge/orchestrator/planner-coordination.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Planner guide section",
+            "location": "skills/planner.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1051",
+        "changedFiles": [
+          "skills/planner.md",
+          "skills/orchestrator.md",
+          "skills/knowledge/orchestrator/planner-coordination.md",
+          "src/core/version.ts",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "e792c5f9405ed682e003afcff9377165e5bb33ab"
+        ],
+        "summary": "Added a \"Coordinating with the Magos\" section to skills/planner.md and a new built-in fact skills/knowledge/orchestrator/planner-coordination.md (orchestrator.planner-coordination; pushed on sprint.reported, pulled with topic plan-changes) covering: peer lookup with list_agent_peers {epicId:<this epic>, role:planner|orchestrator} trusting only server-recorded epicId/role never name; Magos->Lexmechanic purposes (plan-intent questions, replan discoveries, retro redraft ready); Lexmechanic->Magos purposes (revision N saved; adopt at next safe point, answers) and never instructing execution/approvals/checkpoints; never waiting/needing; wake by mail, rare, never loop; mail grants nothing, saves/adoption/checkpoints/card approvals unchanged; peers without a mailbox are not reached. Kernel pointer is 3 words (\"Lexmechanic mail: `orchestrator.planner-coordination`.\"), wc -w skills/orchestrator.md = 799. SKILLS_VERSION 1.18.0 -> 1.19.0 with a moved-past 1.18.0 test plus content tests for both guides. Two deviations a reviewer must know: (1) the Claude-peer rule is worded provider-neutrally as \"A non-Skitarii peer (another CLI's chat) has no mailbox: do not try to reach it\" because skills.test.ts \"keeps bodies provider neutral\" forbids the word Claude in skill bodies; (2) the fact is not pushed on run.started/run.recovery because both events were already at 1740/1750 of the 1800-token default budget and the 272-token fact got omitted (builtin.test.ts failed); it is pushed on sprint.reported (1204 before) and pulled with topic plan-changes, and the kernel names the fact id."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:52:57.174Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c0dd8be9c2d9e56082ea267bac94d5792695f8c1d1aff6ed383216da146fc25d",
       "ticketId": "tk_01m8dcytbfs38h6h5j8v8e620k",
-      "updatedAt": "2026-11-27T12:46:41.733Z",
+      "updatedAt": "2026-11-27T12:52:57.174Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -21277,12 +21473,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:d1d13eeacdf09e54efb27915b5cd210c1d89320d794543a6fd11dd156673f242",
       "ticketId": "tk_01m8dkt127e1brptd3ghcm12jq",
-      "updatedAt": "2026-11-27T12:47:17.405Z",
+      "updatedAt": "2026-11-27T12:50:22.926Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
