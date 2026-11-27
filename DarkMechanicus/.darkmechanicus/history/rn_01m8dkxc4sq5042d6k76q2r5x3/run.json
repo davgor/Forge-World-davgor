@@ -26797,7 +26797,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:203bc42c99b8bb1c54d38c1ea9c071dadd8c4a8da03ca67c6e549297d2edeacf",
       "ticketId": "tk_01m7x2qsm3ahdpp1ncgbapnaga",
-      "updatedAt": "2026-11-27T22:34:25.346Z",
+      "updatedAt": "2026-11-27T22:37:46.224Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -26810,8 +26810,35 @@
     },
     {
       "createdAt": "2026-11-27T22:26:52.245Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T22:38:51.759Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserControl.ts: ticket limits, seven browser_* ops with strict args and optional 'as' label (1-40 chars, no control/format/bidi), envelope {version, requestId, token} like the naming pipe, naming + 11 ticket error codes + view_hidden each with one fixed message (browserControl.test.ts; orchestrator read the schemas)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browserApi.ts: 16 BROWSER_CHANNELS + browser:event push, strict request schemas, BrowserState, BrowserApi; tests for unknown keys, out-of-range values, BrowserState round-trip."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "requestedBy accepts 'agent' | 'person' | 'page' with a test; Fix 50's behaviour tests belong to the browser host ticket."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "926835a0c0e494c43abd01bf6cc6729317e1877f",
+          "verification": "On sprint/agent-gui-s4 at 926835a0: src/shared/browser tests 32/32; typecheck exit 0; lint exit 0. deadcode reports BrowserApi, BrowserRequest, BrowserErrorCode as new unused exports — expected per the ticket rule (consumed by s3-browseripc/ctlpipe/browserhost later this sprint; not added to .tsprune-ignore); re-checked at the S4 acceptance gate."
+        },
+        "notes": "Tested 21c229ba (+ merge 765bb03f); integrated as 926835a0. Accepted decisions per DM-851: screenshot reply {image: ChatImageRef, url} (no path), view_hidden error; read never returns password values or length. Additive only (no chatNaming.ts edits, envelope authority shape copied to stay clear of DM-860).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -26854,17 +26881,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/shared/browser/browserControl.ts; browserControl.test.ts: 'declares the browser server its own bounds', 'accepts a valid $op and rejects an unknown key' (7 ops), caller-label test, ref/key/maxChars/url/text bound tests, 'browser replies', 'browser error codes' (fixed messages, unique, identical across requestIds, BrowserControlError)."
+            "note": "browserControl.ts: ticket limits, seven browser_* ops with strict args and optional 'as' label (1-40 chars, no control/format/bidi), envelope {version, requestId, token} like the naming pipe, naming + 11 ticket error codes + view_hidden each with one fixed message (browserControl.test.ts; orchestrator read the schemas)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/shared/browser/browserApi.ts; browserApi.test.ts: channel names test, each request schema accepts valid/rejects unknown key, out-of-range rejections, BrowserState JSON round-trip and strict nested keys."
+            "note": "browserApi.ts: 16 BROWSER_CHANNELS + browser:event push, strict request schemas, BrowserState, BrowserApi; tests for unknown keys, out-of-range values, BrowserState round-trip."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 50 contract part: requestedBy enum extended with 'page' in browserApi.ts (Fix 50 doc comment); test 'accepts a page-raised origin ask (Fix 50) and rejects unknown requesters'. The behavioural tests Fix 50 names (page ask does not replace an agent prompt, 10 s page-ask limit, iframe denied silently) are assigned by the fix to s3-browserhost, not this contract ticket."
+            "note": "requestedBy accepts 'agent' | 'person' | 'page' with a test; Fix 50's behaviour tests belong to the browser host ticket."
           }
         ],
         "notes": "Tested revision 765bb03fe78726c94661913555d29cb12a7e47de. No UI change, no screenshots needed. DM-860 overlap: this ticket only adds new files; the browser request envelope duplicates chatNaming's private `authority` shape rather than editing chatNaming.ts, to stay additive alongside DM-860."
@@ -26916,12 +26943,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T22:36:21.539Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aa273a6f0a853c54d09ec6b5d721c37c8fab01091fccd1d93f767879c1f27508",
       "ticketId": "tk_01m7x2qsm36ryaaa2e1angz5gp",
-      "updatedAt": "2026-11-27T22:36:21.539Z",
+      "updatedAt": "2026-11-27T22:38:51.759Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -26950,7 +26977,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7c65724c59a04d353a2d97bca630d3c6ce6b400edce7d26aecde523363569469",
       "ticketId": "tk_01m8fgjanz55r2apt362r6hj3w",
-      "updatedAt": "2026-11-27T22:34:45.745Z",
+      "updatedAt": "2026-11-27T22:37:47.263Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -26979,12 +27006,70 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8fd4208116340c400da893f8390ae45588c8f3fff50d17d5e646bfb5f9d4084d",
       "ticketId": "tk_01m8fgjarb5wmgha5wfr6cr85b",
-      "updatedAt": "2026-11-27T22:34:27.501Z",
+      "updatedAt": "2026-11-27T22:37:48.357Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1069",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T22:39:42.092Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fjm60cdjfphery4crm2077",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b7f9125e085faec00b6f95d1a02f9fc92076ddfe408f8fa69dd8272a6a3bdc91",
+      "ticketId": "tk_01m7x2qsm35qf4c40w8hpmbhpq",
+      "updatedAt": "2026-11-27T22:42:05.240Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-863",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T22:40:15.695Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fjn6tfbtgmq5v2tk8d0gah",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6da49ca3c9f96f2504423c3cc97dfd40ecec6e6dcfd64553497377a66294ca2d",
+      "ticketId": "tk_01m7x2qsm3d1czbqnvce4b91kx",
+      "updatedAt": "2026-11-27T22:40:15.695Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-862",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
