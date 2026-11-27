@@ -23531,8 +23531,35 @@
     },
     {
       "createdAt": "2026-11-27T14:15:25.061Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T14:49:35.272Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatIpc.test.ts on a real temp workspace: one evidence PNG ends up on one desktop comment on the bound ticket; repeat and concurrent attaches return the same comment (upload once, in-main queue); epic-only target via legacy transfer binding (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Main-side refusals with no upload/comment: chat bound to another epic or unbound -> unauthorized, project-less chat -> unauthorized, another chat's image -> not_found, WebP -> invalid_input; ticket must belong to the epic (assertTicketOfEpic); attachEvidence registered via registerAgentChatIpc and NOT_YET_HANDLED removed (decision 4)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ChatImages.test.tsx: button only inside an epic and only on PNG/JPEG; verified thread ticket targeted (toast names the key), unverified thread/person image -> epic, refusal inline; screenshots im_01m8eq2x1da1p73mev35ptgdpv (1280), im_01m8eq408pde5dq46bp72y57xy (1024), im_01m8eq56q5skd2kx6evs9gp9kk (no button outside an epic) inspected by worker and Inquisitor."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "530e64fefc15b62d852048e9d53f93f44fda2eb8",
+          "verification": "On sprint/agent-gui-s3 at 530e64fe: agentChatIpc, agentChatWiring, ChatImages, capture-agent-chat, ompModels tests 6 files 145/145 (serial); capture-agent-chat 40 states failures []; typecheck exit 0; lint exit 0; deadcode No new dead exports found."
+        },
+        "notes": "Tested f3c3c7b4/6c99fec2 + orchestrator-requested WebP guard 9d89428f (tip 742a38f7). Inquisitor security review ACCEPT. Design note: the thread's ticket is chosen in the renderer; main enforces chat-epic binding and ticket-in-epic, which doesn't widen authority. P3: upload happens before the ticket-in-epic check, leaving a staged attachment (pruned after 7 days) on a refused request. Discovery: WebP tool images can't be attached (convert in main later). Integrated as 530e64fe.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -23612,17 +23639,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/main/agentChat/agentChatIpc.test.ts 'agentChat:attachEvidence on a real folder workspace' (createHarness temp repo, desktop transport workspace, real chat store + chat image store): attach to the bound ticket creates one comment by the desktop session holding one evidence PNG attachment 'Chat image <id>' owned by that comment; a sequential repeat and two concurrent repeats return the same {commentId, attachmentId}, uploadAttachment called exactly once, epic has exactly one comment; a second test attaches to the epic itself (ticketId null) via a legacy transferEpicId binding."
+            "note": "agentChatIpc.test.ts on a real temp workspace: one evidence PNG ends up on one desktop comment on the bound ticket; repeat and concurrent attaches return the same comment (upload once, in-main queue); epic-only target via legacy transfer binding (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChatIpc.test.ts 'agentChat:attachEvidence refusals': chat bound to another epic -> unauthorized, unbound chat -> unauthorized, project-less chat named with the folder -> unauthorized (folder null -> invalid_input), another chat's image -> not_found; uploadAttachment never called and the epic has no comments. Guard/unknown-key/malformed/untracked-folder refusals cover attachEvidence via the INVOKED loop."
+            "note": "Main-side refusals with no upload/comment: chat bound to another epic or unbound -> unauthorized, project-less chat -> unauthorized, another chat's image -> not_found, WebP -> invalid_input; ticket must belong to the epic (assertTicketOfEpic); attachEvidence registered via registerAgentChatIpc and NOT_YET_HANDLED removed (decision 4)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/renderer/src/agentChat/ChatImages.test.tsx 'ChatImages Attach as evidence' (jsdom): absent without epic; capture in a verified Acolyte:DM-7 thread sends attachEvidence {folder, chatId, imageId, epicId:'ep_1', ticketId:'tk_7'} and toasts 'Attached the image to DM-7 as evidence.'; person's image and an unverified DM-8 thread's image go to the epic (no ticketId); refusal shown inline. Visual: attachments im_01m8eq2x1da1p73mev35ptgdpv (1280x800), im_01m8eq408pde5dq46bp72y57xy (1024x768), im_01m8eq56q5skd2kx6evs9gp9kk (outside epic, no button)."
+            "note": "ChatImages.test.tsx: button only inside an epic and only on PNG/JPEG; verified thread ticket targeted (toast names the key), unverified thread/person image -> epic, refusal inline; screenshots im_01m8eq2x1da1p73mev35ptgdpv (1280), im_01m8eq408pde5dq46bp72y57xy (1024), im_01m8eq56q5skd2kx6evs9gp9kk (no button outside an epic) inspected by worker and Inquisitor."
           }
         ],
         "notes": "Tested revision: 27a0b31d (work2/dm-859 after merging origin/sprint/agent-gui-s3 5b1b505d). Screenshots: preview/epic-agent state agent-image-evidence via scripts/capture-agent-chat.mjs in the repo's Electron (offscreen), epic Agent tab with orchestrator chat, busy turn, Acolyte:DM-1 thread opened, capture's Attach as evidence clicked: toast 'Attached the image to DM-1 as evidence.', request ticketId tk_1; person's image offers 'to the epic'. agent-image-result (standalone chat, no epic) shows no button. Observed at 1280x800 and 1024x768; no page errors. Limits: attach uses uploadAttachment, which accepts PNG/JPEG only (decision 0006), so a WebP tool-result image is refused with invalid_input shown inline. ThreadView (subagent thread pane) shows no images at all, so it has no evidence action. Usage metrics not recorded by me (host session files are read by the orchestrator).\nDiscoveries:\n- title: Convert WebP tool-result images when attaching them as evidence\n  reason: Sprint decision 2 lets tool-result images be image/webp (OMP read tool), but createStagedAttachment/uploadAttachment accept only PNG/JPEG (inspectImageBytes), so Attach as evidence on such an image fails with invalid_input (src/core/services/attachments.ts createStagedAttachment). Either convert in main or hide the action for WebP.\n  ticket: DM-859"
@@ -23672,12 +23699,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T14:41:41.971Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5c071ffe230bb30807a60ca4b62bbfddd1ad06ac8c9599822c6125d5b24e7d17",
       "ticketId": "tk_01m7x2qsm3c923s7s7sgx5tknw",
-      "updatedAt": "2026-11-27T14:41:41.971Z",
+      "updatedAt": "2026-11-27T14:49:35.272Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -24104,6 +24131,35 @@
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1050",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T14:50:16.183Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8eqrm7q7qap70y7nb8bzjfa",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0d87cd12c807b5af17dcd59eb7ceb07f8643bb3135d36009b5ff064773495f80",
+      "ticketId": "tk_01m7x2qsm378g3enn56c1vgr14",
+      "updatedAt": "2026-11-27T14:52:25.730Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-877",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
