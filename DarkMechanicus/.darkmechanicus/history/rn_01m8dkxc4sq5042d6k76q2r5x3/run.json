@@ -27316,21 +27316,124 @@
       "createdAt": "2026-11-27T22:27:56.674Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Run with ompProtocol.test, agentChatSessions.test, agentChatIpc.test on merged tip 5a8d75d0: 7 files, 580 tests passed",
+            "name": "npx vitest run src/main/agentChat/ompPrompts.test.ts src/main/agentChat/claudeProtocol.test.ts src/shared/agents/agentChat.test.ts src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "merged tip 5a8d75d0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "merged tip 5a8d75d0, 0 errors",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Passed on f27d9a6e (my change). On merged tip 5a8d75d0 it reports src/shared/browser/browserApi.ts BrowserApi, browserControl.ts BrowserRequest/BrowserErrorCode/BrowserReply, which came from the sprint tip (DM-861/862 merge), not this ticket.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/agent-chat-protocols.md section 'Multi-question asks (revision 17)': path:line trace before (base 55e05a0c) and after for OMP ask/form and Claude AskUserQuestion; causes named for all three symptoms (pre-checked: mechanism proven from bundle+golden, the person's exact clicks UNPROVEN since their chat was not replayed)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agentChat/__fixtures__/omp/ask_multi_q.{in,out}.jsonl and ask_multi_q_changed.{in,out}.jsonl recorded on the Windows host from omp/18.20.2 (--no-session, temp cwd), redacted/normalized; version + normalization in ask_multi_q.provenance.json. No form request exists in 18.20.2 RPC (documented)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Named vitest command passes (580 tests incl. extra files). Proven: method:'ask' multi-question -> one answers[] frame with untouched recommended default (ompPrompts.test 'answers every question in one frame'); OMP ask tool goldens -> one prompt, defaults kept (✔ Done with SQLite+Postgres still checked) and exact recorded responses after one Submit; Claude 3-question one response. Deviation (approved): OMP's ask tool on 18.20.2 requires one stdin response per select/input request, so 'one native frame per ask' holds for method:'ask' and Claude; for the ask tool it is one person Submit producing exactly the recorded response sequence."
+          }
+        ],
+        "notes": "Contract for DM-1070 (s4-multiq-form): PendingPrompt question may carry form {fields:[{id,title,multi,options:[{id,label,description?,preselected?}],text:'none'|'other'|'only',defaultText?}]} (1-20 fields, <=50 options); then options:[] and only {promptId, fields:[{fieldId,optionIds,text?}]} answers it, every field once; render preselected checked and send them unless changed; omitted text keeps defaultText; single-choice fields need exactly one option or Other text. defaultText added vs ticket shape. Field ids opaque (field_<n> or the OMP control name). Fake CLI keyword [ask-multi-q]. Recordings made with a test prompt on the person's OMP account (two small model turns, no session saved). Recorder/normalizer scripts kept outside the repo (C:/Users/davgo/dmwork/rec).\nDiscoveries:\n- title: Update built-app e2e polish-multiselect and capture-agent-chat for form prompts\n  reason: scripts/e2e-agent-chat.mjs:1854-1866 and scripts/capture-agent-chat.mjs:381 expect the old 'Question 1 of 2' stepping; multi-question prompts are now one form with options:[] until the renderer lands.\n  ticket: DM-1069\n- title: Fix new dead exports from the browser contracts on the sprint tip\n  reason: npm run deadcode on origin/sprint/agent-gui-s4 (merged at 5a8d75d0) reports BrowserApi, BrowserRequest, BrowserErrorCode, BrowserReply in src/shared/browser/*.\n  ticket: DM-1069"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fhyn428dhdkd3d203ck0q7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Trace + contract notes",
+            "location": "docs/reports/agent-chat-protocols.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP 18.20.2 golden (defaults)",
+            "location": "src/main/agentChat/__fixtures__/omp/ask_multi_q.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP 18.20.2 golden (changed answers)",
+            "location": "src/main/agentChat/__fixtures__/omp/ask_multi_q_changed.out.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Golden provenance (omp version)",
+            "location": "src/main/agentChat/__fixtures__/omp/ask_multi_q.provenance.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1069",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__fixtures__/omp/ask_multi_q.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/ask_multi_q.out.jsonl",
+          "src/main/agentChat/__fixtures__/omp/ask_multi_q.provenance.json",
+          "src/main/agentChat/__fixtures__/omp/ask_multi_q_changed.in.jsonl",
+          "src/main/agentChat/__fixtures__/omp/ask_multi_q_changed.out.jsonl",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/claudeProtocol.test.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/main/agentChat/ompAskForm.ts",
+          "src/main/agentChat/ompPrompts.test.ts",
+          "src/main/agentChat/ompPrompts.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "f27d9a6ebe9d1ca5bb0e0fa215c1cec406f85532",
+          "5a8d75d0aa04078f847b0ce3179d199804eeb464"
+        ],
+        "summary": "Traced the reported OMP multi-question ask failure and fixed main/contract side. Finding (bundle+CHANGELOG of installed omp 18.20.2, plus host recordings): since OMP 18.18.3 the ask TOOL takes an HTML <form>; RPC hosts have no formDialog and no 'form' method, so OMP asks field by field: each checkbox group is a loop of select requests (selectionMarker checkbox, checkedIndices, markableCount, trailing '✔ Done selecting'), each answer toggling one option; radio = select; text = input/editor. Base translator turned every select into single-choice buttons and dropped checkedIndices (ompPrompts.ts:77, :53-56 at 55e05a0c), causing all three symptoms (each click a toggle; one card per toggle/field; clicking a pre-checked option un-checks it). Fix (approved by Magos): contract adds question prompt `form` {fields:{id,title,multi,options{id,label,description?,preselected?},text:'none'|'other'|'only',defaultText?}} and answer {promptId, fields:{fieldId,optionIds,text?}[]}; OMP: main parses the ask tool html inertly (ompAskForm.ts), holds ONE form prompt with defaults preselected when OMP's first request matches, and after one Submit answers each OMP request from the held answers (toggles vs OMP's own checkedIndices, then Done; bounded rounds; correlation by question+labels; any mismatch stops with a visible notice and shows that request as a card); lone checkbox selects become one-field forms; method:'ask' (askDialog) with several questions = one form, ONE answers[] frame, recommended preselected; form method = one data record. Claude: multi-question AskUserQuestion = one form prompt, one control_response with all answers (multiSelect joined as Claude TFn). Fake CLI: [ask-multi-q] replays the golden and echoes all responses. Deviation recorded: one person Submit per ask; OMP's ask tool requires one stdin response per select/input request on 18.20.2; a single answers[] frame only for method:'ask'. Renderer (DM-1070/s4-multiq-form) must render `form` prompts; until then such prompts have options:[] and the built-app e2e polish-multiselect step (old stepping) needs updating there."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T23:15:21.878Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8fd4208116340c400da893f8390ae45588c8f3fff50d17d5e646bfb5f9d4084d",
       "ticketId": "tk_01m8fgjarb5wmgha5wfr6cr85b",
-      "updatedAt": "2026-11-27T23:09:27.598Z",
+      "updatedAt": "2026-11-27T23:15:21.878Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -27658,21 +27761,119 @@
       "createdAt": "2026-11-27T22:53:13.923Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "25/25 passed at merged tip dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25 (1.30 s), single run, no reruns",
+            "name": "npx vitest run src/main/browser/browserDriver.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsc projects, exit 0, at dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25. The first run had 3 findings (complexity of listed, 2 describe blocks over 50 lines); fixed by splitting, not by suppressing.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Exports added: createBrowserDriver, OP_DEADLINE_MS, DriverContents, BrowserDriver. Only BrowserDriver is reported; the later browser-service ticket that wires the driver into the browser pipe server consumes it, and it is not added to .tsprune-ignore. The other entries (originPolicy, siteStore, browserApi, browserControl) predate this ticket (DM-861/DM-862).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "esbuild bundle of browserDriver.ts driven against a real Electron 42.11.18 BrowserWindow on a local 127.0.0.1 fixture page. Results: read tree `[e1] heading \"before\" … [e4] textbox (password) …`; click changed the heading to \"clicked\"; type set \"hello driver\"; submit Enter and press Tab reached keydown (\"Enter;Tab;\"); typing into the password field -> password_field; a dmg_ text -> secret_refused; screenshot gave a 14458-byte PNG (89504e47); after a link navigation the old ref -> stale_ref; after a manual debugger.detach() the next read re-attached; an aborted lease -> stopped; no password value or bullet in any output. On an unpainted window, click and Enter were dropped and capturePage threw UnknownVizError (see notes).",
+            "name": "real Electron smoke (throwaway, not committed)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserDriver.test.ts \"browser driver read\" and \"read redaction and clipping\": the golden TREE_GOLDEN/TEXT_GOLDEN from __fixtures__/axTree.json; ref->backendDOMNodeId map e1..e10 -> 7,8,9,11,13,24,18,19,33,35 checked through the getBoxModel params; untrusted:true; maxChars clipping at a line boundary with truncated; no bullets, password value, length or \"Password\" name in either mode; a field whose describeNode fails shows as a password field. Also checked on real Electron (smoke check)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Tests \"browser driver click\" (exact scrollIntoViewIfNeeded, getBoxModel, mousePressed/mouseReleased at the quad centre), \"type and press\" (describeNode, focus, insertText, Enter keyDown/keyUp; dmg_ and claim tokens -> secret_refused with zero commands; password fields, including one switched after the read -> password_field; the Enter/Tab table), and \"stale refs\" (did-navigate -> stale_ref with zero commands; removed-node CDP errors -> stale_ref). Real Electron smoke confirmed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Tests \"browser driver abort and deadline\": the session abort during getBoxModel stops before the mouse events; a per-op abort rejects a pending DOM.focus at once with paused_by_person; an aborted session refuses ops and attach; the 20 s deadline -> timeout with no further commands. \"attach and detach\": a detach event -> re-attach on the next op; no re-attach once aborted; detach is idempotent. \"screenshot\": PNG bytes from capturePage; empty or rejected capture -> navigation_failed."
+          }
+        ],
+        "notes": "Tested revision: dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25 (work commit fa6f990eeecc8a54b900912ddd3d6bf509d19c26 plus a merge of origin/sprint/agent-gui-s4 at 4f904a75).\nInterface choice: the packet signature createBrowserDriver(contents, {signal}) is kept, with signal optional and meant as the agent-session signal. Because browserOwnership.beginAgentOp hands out one signal per op, every op also accepts an optional {signal}; the browser service can pass the lease signal there. An abort with reason paused_by_person rejects with paused_by_person (a valid browserErrorCode), and every other reason with stopped.\nDriver read returns {untrusted, content, truncated} only; the service adds url and title from the WebContents for the browserReadResult reply. Navigation detection uses the WebContents did-navigate event (main frame, cross-document).\nMagos DM-867 screenshot decision ({image, path, url}; 0600 temp PNG in a 0700 mkdtemp dir plus the sweep; view_hidden refusal for hidden/off-window views): this ticket only produces the PNG Buffer from capturePage. Writing the temp copy, sweeping it and the visibility (view_hidden) check belong to the browser server/service ticket that owns the view, not to this driver.\nNo visible UI change, so no screenshots were attached.\nDiscoveries:\n- title: Gate agent input and screenshots on a painted, visible view\n  reason: The real-Electron smoke of browserDriver on a just-loaded, not yet painted window dropped CDP Input.dispatchMouseEvent and Enter keyDown with no error, and capturePage rejected with UnknownVizError. After one animation frame, everything worked. The browser service should wait for the first paint (or ready-to-show) before admitting agent ops, as the probe effectively did. Otherwise click/press report success while doing nothing.\n  ticket: DM-866\n- title: Record DOM.describeNode and DOM.scrollIntoViewIfNeeded in the agent-browser probe report\n  reason: docs/reports/agent-browser.md item 1 assumes a password node is identifiable, but on Electron 42.11.18 the AX tree has no protected/password marker: role textbox, bullet value, and an editable StaticText child repeating the bullets. Safe redaction needs DOM.describeNode (type attribute), which worked from backendNodeId with no DOM.getDocument. The report's GO list should name both commands this driver uses.\n  ticket: DM-866"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fkcyt2rc1n47p2nngjcmz3",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browserDriver.ts",
+            "location": "src/main/browser/browserDriver.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserDriver.test.ts",
+            "location": "src/main/browser/browserDriver.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "axTree.json golden fixture",
+            "location": "src/main/browser/__fixtures__/axTree.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-866",
+        "changedFiles": [
+          "src/main/browser/browserDriver.ts",
+          "src/main/browser/browserDriver.test.ts",
+          "src/main/browser/__fixtures__/axTree.json"
+        ],
+        "commits": [
+          "fa6f990eeecc8a54b900912ddd3d6bf509d19c26",
+          "dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25"
+        ],
+        "summary": "Added src/main/browser/browserDriver.ts: createBrowserDriver(contents, {signal}) returning a BrowserDriver with attach() (once, '1.3'), idempotent detach(), read({mode, maxChars}), click(ref), type({ref, text, submit}), press(key) and screenshot(). Each op also takes an optional per-op {signal} (the beginAgentOp lease signal), combined with the session signal.\n\nread: Accessibility.getFullAXTree -> one line per meaningful node, `[eN] role \"name\"`; text mode lists names and static text only, with no refs. Refs map to backendDOMNodeId, stay stable within a document, reset on the contents did-navigate event; unknown or old refs fail with stale_ref, and CDP \"No node found…\", \"Node is detached from document\" and \"Could not compute box model.\" also map to stale_ref (messages observed on Electron 42). Lines are clipped at line boundaries to maxChars (default 48000) with truncated, and the result is {untrusted: true, content, truncated}.\n\nPassword detection: Electron 42 AX trees carry NO password marker (no protected property). A password input is a plain textbox whose AX value is one bullet per character, and the inner editable StaticText repeats the bullets. So the driver (a) never outputs any value, (b) drops StaticText inside editable fields, and (c) asks DOM.describeNode for the type attribute of editable-role nodes, showing `[eN] textbox (password)` without a name. It fails closed: an unreadable node counts as a password field. type() asks describeNode again before typing, because the page can switch the type after the read. DOM.describeNode and DOM.scrollIntoViewIfNeeded (which the ticket requires) are not on DM-851's GO list; I verified both against a real Electron 42.11.18 page.\n\nclick: DOM.scrollIntoViewIfNeeded, DOM.getBoxModel, the centre of the content quad (mean of 4 points), then Input.dispatchMouseEvent mousePressed and mouseReleased (left, clickCount 1). type: secret_refused when maskAgentChatSecretsDeep changes the text (grant dmg_ / claim tokens), password_field for password inputs, otherwise DOM.focus + Input.insertText, plus Enter when submit is set. press: a fixed table for all 12 BROWSER_KEYS, sending keyDown (Enter carries text \"\\r\") and keyUp with key, code, windowsVirtualKeyCode and nativeVirtualKeyCode. screenshot: capturePage() -> PNG Buffer; an empty image OR a rejected capture (UnknownVizError observed before first paint) -> navigation_failed.\n\nAbort/deadline: an OpScope checks the combined signals before and after every command and rejects a pending command at once on abort (paused_by_person keeps its code; any other reason -> stopped). There is a 20 s per-op deadline -> timeout, and no retries. A detach event marks the driver detached so the next op re-attaches, unless the session signal is aborted.\n\nFixture src/main/browser/__fixtures__/axTree.json is the raw getFullAXTree of the DM-851 probe fixture page, plus a second (empty) password field, a list and a checkbox, recorded on Electron 42.11.18. Its port is normalised to 4173, and the password value never appears in it (only bullets).\n\nMerged origin/sprint/agent-gui-s4 at 4f904a75 (DM-862) into the branch; the targeted tests, typecheck, lint and deadcode were rerun on the merged tip dc3ce5f279e8c41d2c6e30304ebf28b8fead0d25."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T23:16:24.539Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0cad1fa520daf20934e978c5392029c6955e8b6c0666fb1111dcd0b274468841",
       "ticketId": "tk_01m7x2qsm3f10mdt57mm939tq1",
-      "updatedAt": "2026-11-27T23:08:15.622Z",
+      "updatedAt": "2026-11-27T23:16:24.539Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27687,21 +27888,143 @@
       "createdAt": "2026-11-27T22:54:02.516Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On merged tip c648eacf: src/core/commands/browser.test.ts src/core/authz.test.ts src/shared/browser/browserControl.test.ts src/main/terminals/terminalEnv.test.ts src/cli/main.test.ts src/core/commands/capabilities.test.ts src/mcp/server.test.ts src/core/workspace.grants.test.ts scripts/capture-agent-chat.test.mjs scripts/e2e-agent-chat.test.mjs src/main/agents/chatGrants.test.ts src/core/desktop/controlClient.test.ts src/core/desktop/desktopClient.test.ts -> 13 files, 645 passed, 2 skipped (pre-existing platform skips, not in touched tests)",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "Full typecheck (5 projects) clean on c648eacf",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean on c648eacf",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Only findings are other tickets' exports: BrowserApi (DM-861 browserApi.ts, consumed by a later browser panel ticket), NormalizedTarget and SiteStore (DM-862). None from DM-867.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/core/commands/browser.test.ts: each of 6 commands sends its op+args and returns reply data; worker and orchestrator allowed; planner/reviewer/reader/desktop refused 'unauthorized' naming browser.drive with nothing sent (incl. screenshot); desktop transport refused with nothing sent; all browser error codes map to DomainError with fixed messages. src/core/authz.test.ts 'driving the in-app browser' and exact role sets; capabilities.test.ts matrix + 'browser capabilities'; workspace.grants.test.ts worker grant set."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browser.test.ts 'browser_screenshot: staging' stages a fake-written temp PNG in mkdtemp(tmpdir,'dm-browser-shot-') as purpose evidence (default label 'Browser screenshot', caller label honoured), result has no path, folder deleted, attachment readable via getAttachment; folder removed on staging failure; refusals tested: file link/junction, missing, over-limit (folder removed); outside temp, wrong folder name, nested, junction folder, relative (never removed)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "terminalEnv.test.ts 'passes the browser address only from the issued CLI env and never inherits one in any letter case' (chat kinds, headless, login, arbiter); hermeticEnv deletes it; capture/e2e script env tests include DM_BROWSER_PIPE; browser.test.ts client tests prove DM_BROWSER_PIPE (not DM_DESKTOP_PIPE) is the address; src/cli/main.test.ts 'dm and the browser commands' prints --describe browser_navigate (capability browser.drive, fields as,url, no repo opened) and dm call browser_navigate reaches the command."
+          }
+        ],
+        "notes": "Contract change (approved by the Magos): browserScreenshotResultSchema now {image, url, path}; the DM-861 schema had no path so core could not stage the PNG required by c2. The main-side screenshot server ticket MUST write the copy into a fresh mkdtemp('dm-browser-shot-') folder (0700) directly under os.tmpdir() as a 0600 file and sweep uncollected copies after a timeout. MCP inventory test carries AWAITING_DM_868 (exactly these 7, asserted) for DM-868 to delete. Server-side enforcement of browser.drive (authorize/verifyOperation on the browser control server) is not in this ticket: this ticket proves the client/command side (grant without browser.drive -> unauthorized, nothing dispatched). Tested revision c648eacf (DM-867 commit 13b2cc08 merged with origin/sprint/agent-gui-s4 4f904a75).\n\nDiscoveries:\n- title: Pass DM_BROWSER_PIPE to native-route browser_* dm children in the Skitarii extension\n  reason: resources/skitarii/extension/dmClient.ts dmChildEnv passes DM_DESKTOP_PIPE only to name_chat and scrubs every other DM_* address, so browser_* calls made through the extension's native route will answer desktop_unavailable even when the chat env holds DM_BROWSER_PIPE. The MCP/extension ticket (DM-868) should add a browser_* route.\n  ticket: DM-867\n- title: Browser control server must enforce browser.drive in its authorize/verify hooks\n  reason: Core checks browser.drive per command, but a chat could speak to DM_BROWSER_PIPE directly; per the DM-860 review the server-side protocol must check the live grant's browser.drive in authorize and/or verifyOperation, with a test that a grant without it is unauthorized and nothing dispatched. chatGrants.withGrant must also set DM_BROWSER_PIPE only when the grant holds browser.drive (currently it only strips it).\n  ticket: DM-867"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fkee8mn9am9h1npvtgdtwt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browser commands",
+            "location": "src/core/commands/browser.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browser command tests",
+            "location": "src/core/commands/browser.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browser pipe client",
+            "location": "src/core/desktop/browserClient.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-867",
+        "changedFiles": [
+          "src/core/commands/browser.ts",
+          "src/core/commands/browser.test.ts",
+          "src/core/desktop/browserClient.ts",
+          "src/core/desktop/controlProtocol.ts",
+          "src/core/authz.ts",
+          "src/core/authz.test.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/index.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/types.ts",
+          "src/core/workspace.ts",
+          "src/core/workspace.grants.test.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/errors.ts",
+          "src/shared/browser/browserControl.ts",
+          "src/shared/browser/browserControl.test.ts",
+          "src/cli/main.test.ts",
+          "src/main/terminals/terminalEnv.ts",
+          "src/main/terminals/terminalEnv.test.ts",
+          "src/main/agents/chatGrants.ts",
+          "src/mcp/server.test.ts",
+          "src/test/hermeticEnv.ts",
+          "src/test/stubApi.ts",
+          "src/test/workspaceHarness.ts",
+          "scripts/first-prompt-smoke.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "scripts/smoke-skitarii-messaging.mjs",
+          "scripts/sync-lane-probe.mjs",
+          "scripts/native/deliveryStandardsEvidence.mjs",
+          "scripts/native/main/firstPromptAgent.mjs",
+          "scripts/spike/browser-probe.mjs",
+          "docs/architecture.md",
+          ".tsprune-ignore"
+        ],
+        "commits": [
+          "13b2cc08cdef8de3a0241d4a79ad1419ec9c08ac",
+          "c648eacfda82f3511b7f609723db27f63dbe9607"
+        ],
+        "summary": "Added browser.drive (orchestrator+worker, AGENT_ONLY so never desktop; planner/reviewer/reader lack it) and seven commands browserStatus/Navigate/Click/Type/Press/Read/Screenshot (src/core/commands/browser.ts) registered in commandSchemas (BROWSER_ARGS from the DM-861 contract), commands/index, COMMAND_CAPABILITIES, CommandApi and stubApi. Each requires browser.drive, refuses transport 'desktop', calls core.browserClient.request({op,args}) and maps failures to DomainError(code, BrowserControlError(code).message) - the pipe's message is never used; the 11 browser codes were added to DOMAIN_ERROR_CODES. New createBrowserClient = createControlClient({protocol: BROWSER_PROTOCOL, envVar:'DM_BROWSER_PIPE'}); BROWSER_PROTOCOL added to controlProtocol.ts; WorkspaceCore.browserClient built lazily in workspace.ts with the CLI grant token as desktopClient is (OpenWorkspaceOptions.browserClient injectable). CONTRACT CHANGE (Magos-approved): browserScreenshotResultSchema gains path (absolute drive-letter/POSIX path, no UNC/device, no control chars, <=1024). browserScreenshot requires browser.drive then attachment.write before capturing; refuses (invalid_request) unless the path's folder is named dm-browser-shot-*, sits directly under realpath(os.tmpdir()), and is a real directory (lstat, not junction/symlink); refused paths are never removed. The file must be a regular non-link file <= MAX_IMAGE_BYTES; then stageAttachmentFile(ctx,{path, roots: resolveAllowedRootsForMachine(...), label: input.label ?? 'Browser screenshot', purpose:'evidence'}); the folder is removed in finally (also on file refusal/staging failure); the reply is the AttachmentView only. Env: DM_BROWSER_PIPE in terminalEnv NEVER_PASSED and passed only from cli.env (issued CLI env); chatGrants.withGrant deletes any launch-env DM_BROWSER_PIPE; hermeticEnv deletes it; the env filters of first-prompt-smoke, capture-agent-chat, e2e-agent-chat, smoke-skitarii-messaging, sync-lane-probe, native scripts and browser-probe strip it. MCP: server.test.ts gets an explicit AWAITING_DM_868 exclusion of exactly the 7 commands (Magos decision (b)); DM-868 must delete it. Docs: architecture.md Sessions and roles. .tsprune-ignore: BROWSER_ARGS, BrowserErrorCode, BrowserReply, BrowserRequest (consumed by node code, web-project false positives, like the chatNaming entries)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T23:14:05.066Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:95b3d7d741d541381b5c77dfc170974c33e325bfb9d17ff5f9679a0f0af25020",
       "ticketId": "tk_01m7x2qsm3qqffyqqtwpk4z2jf",
-      "updatedAt": "2026-11-27T23:09:51.477Z",
+      "updatedAt": "2026-11-27T23:14:05.066Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -27730,7 +28053,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5f27eafd4d8a8250e194f5d96c45a0511bde96569d0719b10c71de7bbbdd8eb4",
       "ticketId": "tk_01m7x2qsm3vr3qpknbc4z8dmz4",
-      "updatedAt": "2026-11-27T23:09:45.319Z",
+      "updatedAt": "2026-11-27T23:13:06.234Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
