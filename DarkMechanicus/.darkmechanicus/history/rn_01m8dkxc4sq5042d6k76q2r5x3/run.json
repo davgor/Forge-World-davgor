@@ -28692,21 +28692,194 @@
       "createdAt": "2026-11-27T23:31:16.910Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 110314,
+            "height": 768,
+            "id": "im_01m8fpvc6p2pswmx3h2qn3f9yt",
+            "label": "DM-1070 question-form-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6e756fbb4ecd6169f256dcb8efd822d93580d620a30409f3fba59dbc4cf1ab44",
+            "width": 1024
+          },
+          {
+            "bytes": 142525,
+            "height": 900,
+            "id": "im_01m8fpw7p7avg02vhxbxfv6wzj",
+            "label": "DM-1070 question-form-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "66b80428e86d78bb214b455a118b2dbeb2bdc86e30403f94f5cc0b110cc30671",
+            "width": 1440
+          },
+          {
+            "bytes": 198136,
+            "height": 1152,
+            "id": "im_01m8fpx6tkb0g4t9xg3nv5paej",
+            "label": "DM-1070 e2e-polish-multiquestion-defaults",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f67b74497f600efc0fc493945b641257897c1e053e62e21dd1e33366ba658aa2",
+            "width": 1536
+          },
+          {
+            "bytes": 198854,
+            "height": 1152,
+            "id": "im_01m8fpy2x50r81wytjjtyekdde",
+            "label": "DM-1070 e2e-polish-multiquestion",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "05ce925d528cd6fec61d74fc3a421b7b60ab922a693d09ba46474c9db86a1e7b",
+            "width": 1536
+          },
+          {
+            "bytes": 200212,
+            "height": 1152,
+            "id": "im_01m8fpyy2mgv5nx2j6yyjhabym",
+            "label": "DM-1070 e2e-polish-multiselect",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "32b8605902b59181c1e6692cc2add349958d5c6bce2e9c707b9316184aa2abf8",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "4 files, 222 passed, 1 skipped (pre-existing platform skip in e2e-agent-chat.test.mjs), on merged tip 24f229e5",
+            "name": "npx vitest run src/renderer/src/agentChat/PendingPromptCard.test.tsx src/renderer/src/agentChat/useAgentChat.test.tsx scripts/capture-agent-chat.test.mjs scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on merged tip 24f229e5",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0, no findings, on merged tip 24f229e5",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Captured 55 states, exit 0, on built preview of 24f229e5; question-form-1024/1440 observations pass",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "built app (npm run build) of 24f229e5; every step ok, each run once, zero retries",
+            "name": "node scripts/e2e-agent-chat.mjs --steps polish-multiquestion",
+            "status": "passed"
+          },
+          {
+            "detail": "built app of 24f229e5; every step ok, zero retries",
+            "name": "node scripts/e2e-agent-chat.mjs --steps polish-picker,polish-multiselect",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "full DoD build left to the acceptance node (a local build was made only to run the e2e steps; it succeeded)",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PendingPromptCard.test.tsx (31 tests) + useAgentChat.test.tsx pass: all-visible fieldsets with legends, defaults checked (A,C / EU), toggling by checkbox and by label, radios, Other text (radio Other and multi Other), one Submit sending every field incl. defaults and untouched defaultText, Submit disabled until answered, busy disables all, error keeps every selection/text and resends the same fields, drafts reset only on a new prompt id, one-question form heading, non-form prompts unchanged. Space toggling is not simulable in jsdom (no user-event); it is verified on the real surface in the e2e step (Space unchecked Postgres)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Attached question-form-1024.png (im_01m8fpvc6p2pswmx3h2qn3f9yt) and question-form-1440.png (im_01m8fpw7p7avg02vhxbxfv6wzj), inspected: one glass-strong card \"Answer 3 questions\", legends Which databases?/Which region?/Anything else?, SQLite+Postgres checked, US selected, one enabled Submit \"3 of 3 answered\", transcript >= 96 px. At 1440 every question is in view without scrolling; at 1024x768 the docked card has ~190 px, so the fields scroll inside the card (first question and its defaults in view, Submit in view) as the ticket rule for tall forms requires; the observation check states this explicitly."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "verdict polish-multiquestion ok, run once, zero retries; screenshots e2e-polish-multiquestion-defaults.png (im_01m8fpx6tkb0g4t9xg3nv5paej) and e2e-polish-multiquestion.png (im_01m8fpy2x50r81wytjjtyekdde). Verdict detail: one echoed reply \"answers: [...]\" carrying every response the fake received [✔ Done selecting, EU, note] and the stored answer summary \"Which databases?: SQLite, Postgres\\nWhich region?: EU\\nAnything else?: note\" including the untouched databases default. Note: OMP takes one extension_ui_response per request it asks (DM-1069 protocol), so the fake echoes those three in one reply frame; the person clicked Submit once. polish-multiselect (Claude form, e2e-polish-multiselect.png im_01m8fpyy2mgv5nx2j6yyjhabym) also passes."
+          }
+        ],
+        "notes": "Adjustment to report: the e2e \"toggles one checkbox\" in polish-multiquestion is Space to uncheck Postgres, then a click on its label to re-check it, so the databases group reaches the CLI at its default. Reason: the fake replays the recorded ask_multi_q requests one by one (select, select, input) and cannot answer a changed checkbox group with extra toggle rounds, so the group must end at its default; the radio change (EU) and the typed text are real changes. Also polish-multiquestion is a skitarii (omp-fake) step that starts its own folder chat, because [ask-multi-q] exists only for the omp fake and the polish-* chat runs the claude fake. Capture overall bound OVERALL_LIMIT_MS rose 810 s -> 840 s only by the existing formula (states*15 s + 15 s) for the two new states; no test timeout was raised. Metrics: not reported by the worker (host session files are read by the orchestrator)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fnjm9ex9ssn7ntnfyq4617",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Form renderer",
+            "location": "src/renderer/src/agentChat/PendingPromptCard.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "E2E polish-multiquestion / polish-multiselect steps",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture states question-form-1024/1440",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Runbook image",
+            "location": "docs/runbooks/images/agents-question-form.png",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1070",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/images/agents-question-form.png",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx"
+        ],
+        "commits": [
+          "15b210b58425b6ea3b1729ef26bf7cdd145d17ea",
+          "b618f7cd6b83ea9195a9b17222dd644200fcc9e8",
+          "c0b6b7b1a92ee1e01ad47e5b2543fd8acd5095f0",
+          "a4a988f38e77c9d626fb2f32e3c8b6772ece2d05",
+          "24f229e51f6d23f19cd32ab88070d0543205f1fe"
+        ],
+        "summary": "PendingPromptCard renders a form prompt (prompt.form) as one glass-strong card (FormCard/FormChoice/FormFieldset): every field a <fieldset> with its question as <legend>; checkboxes for multi fields, radios for single fields (with an Other radio + \"Other answer\" box when text:other), an Other box beside multi checkboxes, a text box for text:only. preselected options start checked, text starts at defaultText. One Submit (enabled once each choice field has an answer; a default counts; single choice = exactly one option or Other with nonblank text; text-only fields never block) sends one answer({promptId, fields}) with every field once: options in option order, Other text, and a text field's text only when it differs from its default (untouched keeps the default, per the DM-1069 contract). Drafts live in the card keyed by prompt id: error keeps everything (inline alert via existing useAnswer), only a new prompt id resets; everything disabled while submitting. Non-form prompts unchanged (ChoiceCard = old single-click and DM-1034 multi card). Form options flow into columns (minmax 180px) so all three questions fit at 1440x900; at 1024x768 the fields scroll inside the card while Submit and the 96 px transcript minimum stay (ticket rule: tall form scrolls inside the card). Capture: new question-form-1024/-1440 states (55 states, overall bound 840 s = 55*15+15 by the existing formula); question-multi now one non-form question without \"Question 1 of 2\". E2E: polish-multiselect now answers the Claude [multiselect] two-question form (A,C + SQLite) with one Submit; new polish-multiquestion step (omp fake, implied --agent omp) on the recorded OMP 18.20.2 ask_multi_q. Docs: architecture.md form-prompt paragraph, runbook section + image."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T23:56:34.976Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:57df4b854b229ba118a8de2fa5c307b345fdd520e79a4aa06ed8b5518e76e9f8",
       "ticketId": "tk_01m8fgjarb5ewxzhptgtdve8e5",
-      "updatedAt": "2026-11-27T23:47:01.811Z",
+      "updatedAt": "2026-11-27T23:56:34.976Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
