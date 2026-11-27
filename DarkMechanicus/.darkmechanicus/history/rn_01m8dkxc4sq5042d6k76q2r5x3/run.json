@@ -23247,8 +23247,31 @@
     },
     {
       "createdAt": "2026-11-27T13:45:22.681Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T15:03:33.152Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions/agentChatIpc/agentChatLaunch/terminalLaunchSpec tests: setModel validated in main against the chat's catalog (unsupported_agent for non-Skitarii before any fetch/write; invalid model/effort -> invalid_input, nothing written); running chat set_model -> set_thinking_level -> get_state with correlated awaited requests, record {model, thinking} + model_change item; stopped chat record-only; --thinking after --model on GUI and terminal launches; snapshot from live get_state else record (Inquisitor ran 683 tests + full typecheck)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/reports/omp-cli.md §13: real omp 18.20.2 session switched model mid-stream on this Windows host; in-flight request finished on the old model, next request used the new one; busy switch never interrupts (test asserts no abort/turn_stopped)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "454b4171a7edeaad755bb9d46c9bc56cee9f29a6",
+          "verification": "On sprint/agent-gui-s3 at 454b4171: agentChatIpc, agentChatWiring, agentChatLaunch, ompProtocol, fakeAgentCli, ompSession, shared agentChat, terminalLaunchSpec tests 8 files 492/492; agentChatSessions -t model|thinking|restart|chat images 25/25 (serial); typecheck exit 0; lint exit 0; deadcode No new dead exports found."
+        },
+        "notes": "Tested e4589846/3a5da807 + merges (tip 86efbadc). Inquisitor ACCEPT. Accepted behaviour change: Skitarii start returns after its first get_state (one RPC round trip; snapshot carries real model/thinking/todos); two restart tests updated from a timing-dependent empty-todos assertion to an exact deterministic one. P3: other windows learn a live model switch only on their next snapshot. Worker merged DM-859 (05e6b965, setModel body moved to switchModel for lint); integrated as 454b4171.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -23291,12 +23314,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "ompProtocol.test.ts 'model switching'; agentChatSessions.test.ts 'Skitarii model switching' (idle switch, relaunch argv + get_state, busy, uncatalogued refusal, session refusal, Claude unsupported_agent, stopped chat); agentChatLaunch.test.ts relaunch --model anthropic/claude-sonnet-5-5 --thinking medium; terminalLaunchSpec.test.ts; agentChatIpc.test.ts setModel."
+            "note": "agentChatSessions/agentChatIpc/agentChatLaunch/terminalLaunchSpec tests: setModel validated in main against the chat's catalog (unsupported_agent for non-Skitarii before any fetch/write; invalid model/effort -> invalid_input, nothing written); running chat set_model -> set_thinking_level -> get_state with correlated awaited requests, record {model, thinking} + model_change item; stopped chat record-only; --thinking after --model on GUI and terminal launches; snapshot from live get_state else record (Inquisitor ran 683 tests + full typecheck)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "docs/reports/omp-cli.md section 13: real omp 18.20.2 session on this Windows host; set_model mid-stream accepted, in-flight request finished on the old model, next model request in the same turn used the new one. Implementation sends a busy switch immediately without interrupting (busy test in agentChatSessions.test.ts)."
+            "note": "docs/reports/omp-cli.md §13: real omp 18.20.2 session switched model mid-stream on this Windows host; in-flight request finished on the old model, next request used the new one; busy switch never interrupts (test asserts no abort/turn_stopped)."
           }
         ],
         "notes": "No UI change, so no screenshots. model_change is appended only when the model changes. setModel on a starting/stopping chat is refused busy; terminal-live busy_elsewhere. Heartbeat loop may have stopped succeeding mid-attempt (args path issue).\nDiscoveries:\n- title: Push live model/thinking changes to the renderer\n  reason: No agentChat event carries the live session's model/thinking; a picker must re-read the snapshot (setModel returns it), so other windows go stale.\n  ticket: DM-1054"
@@ -23350,12 +23373,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T14:34:27.058Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8b03caf8f9b8847017fb0bc14f9a06100346d88820b5beca6b3f6bf36330486f",
       "ticketId": "tk_01m8dkt14a3capavp133rvvn2f",
-      "updatedAt": "2026-11-27T14:34:27.058Z",
+      "updatedAt": "2026-11-27T15:03:33.152Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -24154,7 +24177,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0d87cd12c807b5af17dcd59eb7ceb07f8643bb3135d36009b5ff064773495f80",
       "ticketId": "tk_01m7x2qsm378g3enn56c1vgr14",
-      "updatedAt": "2026-11-27T14:52:25.730Z",
+      "updatedAt": "2026-11-27T15:02:27.602Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
