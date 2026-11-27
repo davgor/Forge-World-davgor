@@ -19482,8 +19482,45 @@
     },
     {
       "createdAt": "2026-11-27T11:27:28.171Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:09:46.354Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "send strict with optional imageIds (<=4), empty text only with ids; agentChat.test accepts/rejects as specified incl. images/data/path/url keys and bad ids (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "stageImage uses uploadAttachment's base64 rule and 10 MiB cap (limit passes, limit+4 and data: refused); attachEvidence folder: string refuses null."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "user_message images PNG/JPEG only, tool_call images PNG/JPEG/WebP (decision 2), both optional <=8; legacy stored line parses; chatImageUrl projectless host."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Preload forwards only requests for stageImage/attachEvidence; FakeAgentChat records both; typecheck green."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Fix 44 folderStoreId: sha256 first 32 hex, lowercased only on win32; stable across two registry instances while attachmentKey differs."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "98e42c96db4a4f6ba8aa553932b3a2ccaf6e3e80",
+          "verification": "On sprint/agent-gui-s3 at 98e42c96: one serial run of the 8 touched test files -> 123/123; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 69938a33; integrated as 98e42c96. Inquisitor ACCEPT. Decision 4 (s3-decisions.md): DM-856 and DM-859 must register stageImage/attachEvidence via registerAgentChatIpc and delete NOT_YET_HANDLED; DM-856 must forward send imageIds (agentChatIpc.ts:69-70 drops them). Recorded failed check: worker's vitest related run had 9 forge tests time out at 15 s under load (forgeResolver, forgeService.setup, forgeService); 22/22 alone.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -19531,27 +19568,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChat.test.ts \"agent chat images\": the image-only and text+4-id sends parse. The send rejects 5 ids, [] with empty text, empty text without ids, non-ci_/upper-case/short/u-letter/path-prefixed ids, and the images/data/path/url keys. The S1 \"keeps requests bounded…\" assertion (images, path, bytes, dataUrl…) is kept. Passed at 69938a33."
+            "note": "send strict with optional imageIds (<=4), empty text only with ids; agentChat.test accepts/rejects as specified incl. images/data/path/url keys and bad ids (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChat.test.ts \"stages only plain base64 within the image limit\": it accepts exactly ceil(10MiB/3)*4 chars and rejects +4, a data: URL, empty data and extra keys. \"attaches evidence only from a folder chat\": it rejects folder:null, a non-ci id, an empty epicId and a path key. Passed."
+            "note": "stageImage uses uploadAttachment's base64 rule and 10 MiB cap (limit passes, limit+4 and data: refused); attachEvidence folder: string refuses null."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "chat.test.ts \"chatItemSchema: image refs\": user_message and tool_call parse with and without images (max 8, strict ref). WebP is allowed on tool_call only. A legacy stored JSON line parses. chatImageUrl.test.ts: a folder key URL, and the projectless host for null. Passed."
+            "note": "user_message images PNG/JPEG only, tool_call images PNG/JPEG/WebP (decision 2), both optional <=8; legacy stored line parses; chatImageUrl projectless host."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "preload/index.test.ts \"preload bridge agent chat images\" maps stageImage -> agentChat:stageImage and attachEvidence -> agentChat:attachEvidence with only the request. The generic channel test covers them too. fakeAgentChat.test.ts records both calls, returns settable results and fails on set failures. npm run typecheck exit 0."
+            "note": "Preload forwards only requests for stageImage/attachEvidence; FakeAgentChat records both; typecheck green."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Fix 44 (the only Final red-team fix in the ticket): src/main/agentChat/folderStoreId.ts (sha256 of the canonical path, first 32 hex, lowercased on win32). folderStoreId.test.ts checks the hash definition, win32-only case-insensitivity, and stability across two createFolderRegistry instances while attachmentKey changes. The doc comment states that durable storage never uses attachmentKey. The references from s3-imgstore/s3-origin/s3-browsersession and the e2e seeding are those tickets' text. Passed."
+            "note": "Fix 44 folderStoreId: sha256 first 32 hex, lowercased only on win32; stable across two registry instances while attachmentKey differs."
           }
         ],
         "notes": "Magos decision applied (relayed by the orchestrator from DM-850): tool_call image refs accept image/webp, while user_message refs and the stageImage result (chatImageRefSchema) stay PNG/JPEG. Tool refs keep the same 8000 px / 10 MiB bounds; if tool screenshots can exceed 10 MiB, the store ticket must decide. Risk: main's send handler (agentChatIpc.ts) still forwards only request.text. Until the image-send ticket lands, a send with imageIds and empty text would reach the agent as an empty message. No UI sends imageIds yet. stageImage/attachEvidence have no main handler yet, so the renderer gets 'Unregistered channel' until the image-store and evidence tickets land. agentChatIpc.test/agentChatWiring.test exclude them from the registered-channel comparison (commented); those tickets should remove the exclusion. No visible UI change, so no screenshots.\n\nDiscoveries:\n- title: Load-sensitive 15 s timeouts in git/forge-recovery tests under vitest related\n  reason: vitest related on DM-852 changes pulled in 277 files. forgeResolver.test.ts (3), forgeService.setup.test.ts (1) and forgeService.test.ts (5) hit their 15 s per-test timeouts in parallel on the loaded Windows host, while the first two pass alone in 43 s. These tests are nondeterministic under load, so acceptance runs on this host can fail without a code cause.\n  ticket: DM-852"
@@ -19620,12 +19657,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T12:00:51.367Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7b108fe6b29fac6e7b3b33d8b5de83729e9f60720c26d7747d086d60a0b6491f",
       "ticketId": "tk_01m7x2qsm36jdzebeysf4mgna8",
-      "updatedAt": "2026-11-27T12:00:51.367Z",
+      "updatedAt": "2026-11-27T12:09:46.354Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -19859,8 +19896,31 @@
     },
     {
       "createdAt": "2026-11-27T11:30:28.024Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T12:14:18.637Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Exact c1 command passed (Inquisitor: 52 files, 929 tests): omp npm shim and fake-omp shim resolve to node.exe + script; hand-written/unreadable .cmd returns as given (launch still refused in windowsProgram); on-disk fake-omp.cmd launch streams the golden init+text turns; omp persona answers --version and usage --json; harness writes both shims."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Built-app e2e --agent omp --steps ready,new-chat,quit passed (verdict.json: omp signed in, new chat agent omp/surface gui answered 'Hello world', launch persona omp pid 1072 exited at quit); screenshot im_01m8edqp7p5epchrgq0ajtq3z3."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "90ffe056e2a2c03f41445dcea07d519c8704d68a",
+          "verification": "On sprint/agent-gui-s3 at 90ffe056: one serial run of the touched test files -> 215 passed, 1 skipped (OS-only); typecheck exit 0; lint exit 0; deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested 81f55b37 + doc fix 21cd2ead; integrated as 90ffe056. Inquisitor ACCEPT: no launch path lost its .cmd refusal; the failing related integration-ui agentChatSessions test reproduced at the merge-base (different test timed out there) = pre-existing load sensitivity. Orchestrator accepts the documented deviation that the omp agent is connected only with --agent omp (an always-connected signed-in OMP would move Claude-driven steps); later Skitarii e2e tickets add omp steps.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -19930,12 +19990,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The exact c1 command passed at 81f55b37 (929 passed). Shown by: agentExecutable.test.ts (OMP npm shim + fake-omp shim resolve; hand-written/unreadable claude/omp .cmd/.bat used as given), agentChatLaunch.test.ts \"runs the e2e fake-omp npm-style shim on disk through node, and its first turn streams\" (win32: node.exe + fake-omp.js, init + text goldens byte-equal, log persona omp, pid = child pid), fakeAgentCli.test.ts (omp --version, usage --json signed in/out, persona streams one turn recording --config/-e/--session-dir), e2e-agent-chat.test.mjs writeShim: fake-omp (both shims seeded, each answers version/sign-in through cmd.exe), seededAgents, newChatLaunch, parseArgs --agent."
+            "note": "Exact c1 command passed (Inquisitor: 52 files, 929 tests): omp npm shim and fake-omp shim resolve to node.exe + script; hand-written/unreadable .cmd returns as given (launch still refused in windowsProgram); on-disk fake-omp.cmd launch streams the golden init+text turns; omp persona answers --version and usage --json; harness writes both shims."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "One Windows run of the existing new-chat step with --agent omp: verdict.json ok (steps setup, app ready, new-chat, quit all ok); new-chat detail.launch = {mode: omp, persona: omp, pid: 1072}; fake-agent.jsonl line \"omp omp 1072 --mode rpc-ui\"; quit checkedPids [1072]. Screenshot attachment im_01m8edqp7p5epchrgq0ajtq3z3 (Skitarii chat, hello first / Hello world). verdict copy kept at C:/Users/davgo/dmwork/hb1046/dm1046-omp-verdict.json."
+            "note": "Built-app e2e --agent omp --steps ready,new-chat,quit passed (verdict.json: omp signed in, new chat agent omp/surface gui answered 'Hello world', launch persona omp pid 1072 exited at quit); screenshot im_01m8edqp7p5epchrgq0ajtq3z3."
           }
         ],
         "notes": "Visual: e2e capture of the built app (0.88.0, 81f55b37) at 1024x768 window, DPR 1.5 (1536x1152 PNG); Skitarii header idle, user bubble \"hello first\", assistant \"Hello world\", sidebar shows Claude Code v2.1.329 and Skitarii v18.16.0 both Signed in. No product UI changed; the image is test evidence only. Behaviour change for review: resolveAgentExecutable no longer throws for an unfollowable .cmd (ticket test case 2: path used as given); the refusal moved to windowsProgram for claude/omp, so user-visible behaviour is unchanged (existing terminalLaunchSpec/agentChatLaunch/arbiterLaunch refusal tests pass). Usage metrics not recorded by me (orchestrator reads host session files).\n\nDiscoveries:\n- title: Fix the late-close liveness race in agentChatSessions \"single-owner restart and deletion\" test\n  reason: npx vitest related at 81f55b37 failed src/integration-ui/agentChatSessions.test.ts:215 — after deleteChat, process.kill(child.pid, 0) did not throw for a claude-kind fake child started via startAgentProcess (Windows job wrapper). The whole file took 251 s on the loaded host, so a stopped child (or its wrapper) can still be reported alive right after close; the assertion depends on timing. Not touched by this diff.\n  ticket: DM-1046\n- title: Let --agent omp run the Skitarii-only e2e steps (mail, tabs) with an omp-preferring planner\n  reason: pickChatAgent prefers a signed-in OMP, so connecting the omp fake in every run would move the Claude-driven epic-agent planner onto OMP; this ticket connects omp only for --agent omp and limits it to ready,new-chat,quit. Later Skitarii e2e steps need their own omp-mode steps.\n  ticket: DM-1046"
@@ -19991,12 +20051,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T11:56:21.092Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:41eedc580bf3f2889211bf9628c87e416bd7c281327b59eaab7b15d4f1bac002",
       "ticketId": "tk_01m8dcyt9hxev281c1ampk1fcj",
-      "updatedAt": "2026-11-27T11:56:21.092Z",
+      "updatedAt": "2026-11-27T12:14:18.637Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -20025,7 +20085,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T12:07:46.653Z",
+      "updatedAt": "2026-11-27T12:11:54.965Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -20054,7 +20114,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:66ed166cea172cb94697f6fec3b50476b01150512489ea3c3a71136fe57606f1",
       "ticketId": "tk_01m7x2qsm37e6r53h18hdckbd4",
-      "updatedAt": "2026-11-27T12:07:17.567Z",
+      "updatedAt": "2026-11-27T12:11:09.777Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -20083,7 +20143,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2107347c4052db56d3a378b03fdbc0c00de51d712f1f9840f2799f6d1d4613cf",
       "ticketId": "tk_01m8dcdtn2xkd7f5xbmptwqes9",
-      "updatedAt": "2026-11-27T12:07:26.377Z",
+      "updatedAt": "2026-11-27T12:11:36.274Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20112,7 +20172,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ced66177bf8f5e9596c3514e33f2a90ddad44c1390f5e34bf9f208b376a56a45",
       "ticketId": "tk_01m8dcdtn2drvnxy638e2kqcr1",
-      "updatedAt": "2026-11-27T12:07:25.235Z",
+      "updatedAt": "2026-11-27T12:11:53.727Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20136,17 +20196,75 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:c8a4d8e3ea9b83aa376d9014b8725f3f1255eb3eda4652a323065af26cd8ffe7",
       "ticketId": "tk_01m8dcytbfrfv5501z6n67f1ee",
-      "updatedAt": "2026-11-27T12:04:31.018Z",
+      "updatedAt": "2026-11-27T12:10:32.812Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1048",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T12:11:57.026Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8eepqq2b8k8vqjyc1jtsq3p",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9c7789a633e02082107bbb5c63dafc0f958f96613756acf346bab679188dbbb1",
+      "ticketId": "tk_01m7x2qsm3hz2evbwgft2w3620",
+      "updatedAt": "2026-11-27T12:14:17.920Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-853",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T12:11:58.232Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8eeprwr15kp5j9wp9ewe534",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b40ef946f51738e24953086910203702319e6dc016f965d285d1459e00b6f969",
+      "ticketId": "tk_01m7x2qsm3025aarbw206tv8hk",
+      "updatedAt": "2026-11-27T12:11:58.232Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-854",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
