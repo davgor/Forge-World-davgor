@@ -13890,8 +13890,35 @@
     },
     {
       "createdAt": "2026-11-27T05:38:44.108Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:02:43.943Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "SprintDelivery/SprintDef.delivery in bundle.ts, SprintInput.delivery in api.ts, strict sprintDelivery schema refusing verifyInstalled without release (schemas.test exact message); Inquisitor verified."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "buildSprint adds delivery only when set; patchSprint omit keeps / null removes / object replaces; normalize.test checks 8 keys and contentHash stability for {}, same goal, delivery:null and set-then-clear."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The code repo no longer has .darkmechanicus/epics (moved to the Forge World, commit 3ec92221), so deliveryCompat.test reads the committed legacy snapshot fixtures plus that folder when present (comment cm_01m8ds3h4w6a7s68w1pzw7xwqk). Evidence for the real claim: Inquisitor parsed all 103 Forge World snapshots with the branch snapshotRecord - 103/103 kept their stored contentHash, none gained a delivery key; worker also ran 76 base + 102 Forge World snapshots through the test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "ec5604903ce4fd915fdc2b5a22fa513daaec9e2d",
+          "verification": "On the integration branch: npx vitest run normalize.test.ts, schemas.test.ts, deliveryCompat.test.ts; tsc -p tsconfig.node.json."
+        },
+        "notes": "Tested b2448736; integrated. Inquisitor ACCEPT, no defects. Discovery: deliveryCompat cannot see Forge World plans in CI (only 2 distinct committed fixtures); later plans are checked only if copied in.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -13939,17 +13966,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "bundle.ts SprintDelivery + SprintDef.delivery?; api.ts SprintInput.delivery?: SprintDelivery | null; schemas.ts sprintDelivery, sprintInput.delivery, sprintDef.delivery; schemas.test 'sprintInput delivery' rejects verifyInstalled without release with message 'verifyInstalled needs release'."
+            "note": "SprintDelivery/SprintDef.delivery in bundle.ts, SprintInput.delivery in api.ts, strict sprintDelivery schema refusing verifyInstalled without release (schemas.test exact message); Inquisitor verified."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "normalize.test 'sprint delivery' describe: buildSprint key set without delivery; patchSprint {}/{goal: same}/{delivery:null} keep Object.keys and contentHash; set round-trips; null removes key and restores hash."
+            "note": "buildSprint adds delivery only when set; patchSprint omit keeps / null removes / object replaces; normalize.test checks 8 keys and contentHash stability for {}, same goal, delivery:null and set-then-clear."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "deliveryCompat.test parses every .darkmechanicus/epics/*/snapshots/*.json under the repo root (0 in this checkout, records moved to the Forge World in 3ec92221) plus 3 committed real legacy snapshot fixtures with stored contentHash and no delivery key; the 76 base and 102 Forge World snapshots pass the same test when copied in. npm run typecheck exit 0."
+            "note": "The code repo no longer has .darkmechanicus/epics (moved to the Forge World, commit 3ec92221), so deliveryCompat.test reads the committed legacy snapshot fixtures plus that folder when present (comment cm_01m8ds3h4w6a7s68w1pzw7xwqk). Evidence for the real claim: Inquisitor parsed all 103 Forge World snapshots with the branch snapshotRecord - 103/103 kept their stored contentHash, none gained a delivery key; worker also ran 76 base + 102 Forge World snapshots through the test."
           }
         ],
         "notes": "No visible UI change, so no screenshots. Adjustment: the ticket's snapshot glob finds no files in the code repo since plan records moved to the Forge World; the test also covers committed fixtures and the full corpora were verified manually as above (comment cm_01m8ds3h4w6a7s68w1pzw7xwqk). Tested revision b2448736.\n\nDiscoveries:\n- title: Give the legacy-plan compatibility test a corpus that tracks the Forge World records\n  reason: .darkmechanicus/epics moved from the code repository to Forge-World-davgor/DarkMechanicus in 3ec92221, so tests that the plan expects to scan the repository's saved snapshots (deliveryCompat.test, 76 files at planning time) only see the 3 committed fixtures in CI; newer saved plans are not guarded unless someone copies them in.\n  ticket: DM-831"
@@ -13985,12 +14012,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:57:17.199Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1851408b112748a1ebd40b9802cbf39d742a67ee11f808eb553d179cc41e3a55",
       "ticketId": "tk_01m7x2qsm3wh9bks1zf3yk6jqg",
-      "updatedAt": "2026-11-27T05:57:17.199Z",
+      "updatedAt": "2026-11-27T06:02:43.943Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14005,21 +14032,135 @@
       "createdAt": "2026-11-27T05:38:44.820Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 79460,
+            "height": 800,
+            "id": "im_01m8ds7q3xx41evc0erfg5n80b",
+            "label": "DM-1016 needs-you 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a6ea44cf6235c98ccdbab7ee7b02668a769b1bd817e4884c6ea7f4e4c868423e",
+            "width": 1280
+          },
+          {
+            "bytes": 76052,
+            "height": 768,
+            "id": "im_01m8dsb3zzp0w6d6edv5rqs3wt",
+            "label": "DM-1016 needs-you 1024x768",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "10e5da7e9436b6599dd30566483f137e35402922065bebc744f79441427d95c5",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "needsYou.test.ts, useNeedsYou.test.tsx, EpicAgentPanel.test.tsx: 34/34 passed; scripts/capture-agent-chat.test.mjs 23/23 passed. Negative check: with the two source files reverted, the 5 new tests fail.",
+            "name": "npx vitest run (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "19 states captured at 1280x800 and 1024x768, all validations passed; agent-needs-you header '3 needs you · 2 working · 1 done', 3 badged rows, no page errors",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "needsYou.test.ts 'counts only the shown head...' (queued off/escalated prompts with shown:false count 0); EpicAgentPanel.test.tsx 'badges an unwatched chat's row... never counts prompts queued behind a shown head'; screenshot im_01m8ds7q3xx41evc0erfg5n80b shows Magos with no own badge despite a queued main-thread prompt."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "useNeedsYou.test.tsx 'shows no badge and logs a rejected read without an unhandled rejection, then still follows pushes' (process unhandledRejection listener stays empty, console.warn called) and refused-read test now asserts the log."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "needsYou.test.ts 'badges the chat row for a subagent prompt in a chat whose threads are not listed'; EpicAgentPanel.test.tsx shows 'Lexmechanic needs you' dot for the unwatched planner; screenshots im_01m8ds7q3xx41evc0erfg5n80b (1280x800) and im_01m8dsb3zzp0w6d6edv5rqs3wt (1024x768) show the Lexmechanic row's pink needs-you dot."
+          }
+        ],
+        "notes": "Visual: preview/epic-agent ?state=agent-needs-you, build from worktree at a4b141d3, rendered in repo Electron by scripts/capture-agent-chat.mjs, 1280x800 and 1024x768. Lexmechanic (unwatched planner) row shows the needs-you dot; Magos row has none for its queued prompt; header 3 needs you. Pre-existing: narrow rail wraps row metadata (unchanged by this ticket). Incident: git stash is shared by all worktrees; a concurrent stash by AcolyteDM1015 crossed with mine; both sides restored (their stash re-stored and applied by them, my edits re-applied from 7b7a332f), verified by status and rerun checks.\nDiscoveries:\n- title: Avoid git stash in parallel worker worktrees\n  reason: refs/stash is shared across all worktrees of the repo; at ~23:48 DM-1015's and DM-1016's stash/pop crossed and each worker popped the other's changes. Worker guidance could forbid git stash or the orchestrator could note it in the packet.\n  ticket: DM-1016"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dr6remh2dz039yr4apvzpe",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agent-needs-you 1280x800 screenshot",
+            "location": "im_01m8ds7q3xx41evc0erfg5n80b",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "agent-needs-you 1024x768 screenshot",
+            "location": "im_01m8dsb3zzp0w6d6edv5rqs3wt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1016",
+        "changedFiles": [
+          "src/renderer/src/epic/needsYou.ts",
+          "src/renderer/src/epic/needsYou.test.ts",
+          "src/renderer/src/agentChat/useNeedsYou.ts",
+          "src/renderer/src/agentChat/useNeedsYou.test.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "c2f3fd7f800256f144ecfdaeee530081ef68defa",
+          "a4b141d39e74f243970808ffff63af1bffd82caa"
+        ],
+        "summary": "needsYouRows (src/renderer/src/epic/needsYou.ts) now counts only a chat's shown prompt (the queue head); prompts queued behind it keep the translator's 'off' but count, bubble and show as deciding nowhere. A prompt whose thread has no row in its chat (a subagent of an unwatched chat, whose transcript is not loaded so its threads are not listed) now badges that chat's own row instead of being dropped. useNeedsYou handles a rejected attention read: logs it with console.warn (also logs a refused CommandResult), shows no badge, keeps any pushes that landed during the read and keeps following pushes; no unhandled rejection. Preview agent-needs-you state extended with an unwatched planner chat's subagent prompt and a queued main-thread prompt; capture harness expectations updated to 3 needs you / 3 badged rows."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:59:52.404Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5da3ee3a7551b97f9781c6443370982dd70c367f7aba6128c2e860379e651632",
       "ticketId": "tk_01m8d4j2gc9rqvn4yre7jdnhyj",
-      "updatedAt": "2026-11-27T05:53:11.973Z",
+      "updatedAt": "2026-11-27T05:59:52.404Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14048,7 +14189,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T05:56:10.618Z",
+      "updatedAt": "2026-11-27T05:59:31.739Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14169,21 +14310,139 @@
       "createdAt": "2026-11-27T05:41:51.111Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 69088,
+            "height": 800,
+            "id": "im_01m8dsb0yky3vqxv2c366tab5p",
+            "label": "DM-1015 agent-planners shots1015",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "84fcf8d5f5650d65a5d31d8da24fb03cead063784617ca07727b3fdd7570007a",
+            "width": 1280
+          },
+          {
+            "bytes": 65300,
+            "height": 768,
+            "id": "im_01m8dscwy92vrwrzsfc7ctb2v9",
+            "label": "DM-1015 agent-planners shots1015-narrow",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "08a6a0ffe6551201ca76ed33b04f26c58b05b6fc3010f01a9088862ac96a31ae",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "12 files / 213 tests: preload agentChatEvents+index, useAgentChat, epicAgentsView, EpicAgentPanel, agentTree, callsign, AgentChangesCard, AgentChat, TodoCard; plus scripts/capture-agent-chat.test.mjs 23 tests. The 4 new tests fail on the pre-fix source.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after fixing complexity/no-useless-spread in my changes",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "20 states captured at 1280x800 and 1024x768, validator passed incl. agent-planners",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useAgentChat.test.tsx 'shares one push subscription between every view of a chat...' (3 views of one chat => 1 onEvent; ends with last view); EpicAgentPanel.test.tsx 'holds one subscription per chat for 10 GUI chats with a lead and a selected one' asserts subscribers == 10 chats + the folder's 1 attention listener and one snapshot per chat."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/preload/agentChatEvents.test.ts: ipcRenderer is a real Node EventEmitter (default limit 10); 15 onEvent subscriptions hold 1 IPC listener, process.emitWarning never called, listener removed when the last unsubscribes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "epicAgentsView.test.ts 'numbers later planners by creation' (Lexmechanic, Lexmechanic-2, -3, stable as newer arrive); EpicAgentPanel test finds Lexmechanic..Lexmechanic-9; screenshots im_01m8dsb0yky3vqxv2c366tab5p (1280x800) and im_01m8dscwy92vrwrzsfc7ctb2v9 (1024x768) of preview state agent-planners."
+          }
+        ],
+        "notes": "Tested revision 20e6fa95 (work2/dm-1015, based on sprint/agent-gui-s2 1789e79b). Visual: preview agent-planners, Agent tab, Magos + 9 GUI planners, Lexmechanic-2 selected; tree rows Magos, Lexmechanic-9..Lexmechanic-2, Lexmechanic all distinct, centre header 'Lexmechanic-2'; no clipping at 1024x768. Design choice: the oldest planner keeps the bare 'Lexmechanic' and later ones get -N so names stay stable; the rule applies to any duplicated root callsign (two Magos orchestrators of different runs would also number). Shared subscription uses the first view's scheduler/clock (same in production). Incident: git stash is shared across worktrees; a concurrent stash/pop with DM-1016 swapped stashes, recovered fully with AcolyteDM1016 (no stash used afterwards).\nDiscoveries:\n- title: Share push listeners on dm.chats.onEvent like agent-chat events\n  reason: src/preload/index.ts chats.onEvent (CHAT_EVENT_CHANNEL) still adds one ipcRenderer listener per caller (useChats x2, useAgentMail, ConversationPanel ...); with more views it can approach the same MaxListeners limit. Not measured here.\n  ticket: DM-1015\n- title: Warn agents that git stash is shared across worktrees\n  reason: refs/stash is common to all worktrees; DM-1015 and DM-1016 stashed concurrently and popped each other's work (recovered). Worker guidance should forbid git stash in shared repos.\n  ticket: DM-1015"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcec7jm43hbhs1ntp6cja",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agent-planners preview state",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Preload fan-out test",
+            "location": "src/preload/agentChatEvents.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1015",
+        "changedFiles": [
+          "src/preload/index.ts",
+          "src/preload/agentChatEvents.test.ts",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/epic/epicAgentsView.ts",
+          "src/renderer/src/epic/epicAgentsView.test.ts",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/shared/agents/callsign.ts",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "d96ff6cc8254981bd9003c454e94792832046209",
+          "20e6fa951b5ef5a3805dcd766e4cf2bf4ebef367"
+        ],
+        "summary": "Root cause: every view of a GUI chat (lead TranscriptFeed, selected TranscriptFeed, centre AgentChat, Changes card, each row's AgentRowTodos) built its own ChatSubscription, each calling agentChat.onEvent -> its own ipcRenderer listener; 10 GUI chats gave ~15 listeners (+1 attention) on one channel, past the emitter's default 10. Fix: (1) useAgentChat now joins a shared per-(api, folder, chatId) ChatSubscription: one onEvent, one snapshot read, state fanned out to all views; the first view that may start the chat re-reads and starts a stopped one (read-only views never start); it ends with its last view. (2) preload agentChat.onEvent fans out from ONE ipcRenderer listener (parsed once), so the IPC listener count stays 1 however many chats/views. (3) Epic agent tree numbers later chats sharing a root callsign by createdAt (Lexmechanic, Lexmechanic-2, ...); formatCallsign renders a root ordinal. Added preview state agent-planners (10 GUI chats) to the capture harness; OVERALL_LIMIT_MS raised 300s->320s only because the declared bound must cover 20x15s states (not a flake fix). New tests were confirmed to fail against the pre-fix source."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:00:59.087Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
       "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
-      "updatedAt": "2026-11-27T05:58:11.870Z",
+      "updatedAt": "2026-11-27T06:00:59.087Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14212,7 +14471,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:43441fa172d93d3197436dfa449c43089221d56190f396a4afea035a46a6d07b",
       "ticketId": "tk_01m7x2qsm3bad005mw977dta4f",
-      "updatedAt": "2026-11-27T05:57:44.074Z",
+      "updatedAt": "2026-11-27T06:02:39.132Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14227,21 +14486,113 @@
       "createdAt": "2026-11-27T05:41:51.550Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "At f88d697f content: src/mcp/main.test.ts, src/cli/main.test.ts, src/core/commands/capabilities.test.ts, src/core/installedApp.test.ts, src/main/desktop/workspaceOwnerRuntime.test.ts, src/main/desktop/workspaceOwner.test.ts, src/main/desktop/utilityWorkspace.test.ts: 7 files, 156 tests passed.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "2 of 9 fail ('admits a desktop owner only for project work...' timed out at 15000ms; 'makes an untracked attachment key unusable...' 404 vs 200 in the full run, 15000ms timeout when run alone). The same 2 tests fail identically on the unmodified base 1789e79b (checked with git stash in this worktree), so not caused by this change; my edit there only passes the new packaged fork argument. See Discoveries.",
+            "name": "npx vitest run src/main/desktop/bootstrap.test.ts",
+            "status": "failed"
+          },
+          {
+            "detail": "exit 0 (node, web, integration-ui, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 (after splitting the new CLI test into its own describe for max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (InstalledAppObservation made module-private)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/mcp/main.test.ts 'isPackagedScript' (true for the Windows resources\\app.asar and macOS Contents/Resources/app.asar mcp.js paths, false for C:\\repo\\out\\main\\mcp.js, /repo/..., app.asar.unpacked, not-app.asar) and startMcpServer/runMcpMain packaged serverInfo tests; src/core/commands/capabilities.test.ts 'get_capabilities server' (packaged true reported, false reported, missing -> false, no serverInfo -> false); src/main/desktop/workspaceOwnerRuntime.test.ts getCapabilities through a packaged desktop owner returns server.packaged true."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "MCP: src/mcp/main.ts nodeHost/startOptionsFor/startMcpServer; CLI: src/cli/main.ts cliServerInfo used by runGranted and runTransfer (src/cli/main.test.ts 'dm serverInfo'); desktop: bootstrap.ts openDesktopPool -> openUtilityWorkspace(..., app.isPackaged) -> workspaceOwner.ts -> workspaceOwnerRuntime serverInfo (utilityWorkspace/workspaceOwner/workspaceOwnerRuntime tests). openDesktopWorkspace named in the ticket no longer exists on the sprint branch; this is its successor path. npm run typecheck exit 0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 37: first option implemented on the desktop side (src/core/installedApp.ts, workspaceOwnerRuntime observeInstalledApp; tests in installedApp.test.ts and workspaceOwnerRuntime.test.ts); stored in the project meta table, not app_meta (reason in summary); wiring it into record_delivery belongs to s2-record. Fix 41: views.ts edit limited to CapabilitiesView.server, branched from the current sprint tip 1789e79b. Fix 43: src/core/packageInfo.ts, re-exported from src/mcp/main.ts, imported by src/cli/main.ts. sourceCheckout.ts was left as is: it tests file existence of app.asar layouts, not a path segment, so there was no regex to share."
+          }
+        ],
+        "notes": "Tested revision f88d697fb44095e46030e9f23f27162457b990b7 on work2/dm-834 (base origin/sprint/agent-gui-s2 1789e79b). No visible UI change, so no screenshots. Deviations for the orchestrator: (1) Fix 37 stores installed_app in the project DB's machine-local meta table rather than the app DB's app_meta, because only the project DB is reachable by the recording session; s2-record must call readInstalledApp(ctx) and name the source in the verdict detail. (2) The desktop path goes through the utility owner since openDesktopWorkspace no longer exists. Deadcode: readInstalledApp has no production consumer yet; it is for s2-record per Fix 37 (deadcode check did not flag it).\n\nDiscoveries:\n- title: Fix bootstrap.test.ts timeouts on the sprint branch\n  reason: On unmodified sprint/agent-gui-s2 1789e79b, src/main/desktop/bootstrap.test.ts fails 2 of 9 tests on this Windows host ('admits a desktop owner only for project work...' times out at 15000ms; 'makes an untracked attachment key unusable...' gives 404 instead of 200 in the file run and times out alone). This is nondeterministic, and the host is heavily loaded. The acceptance node's full test run will hit it.\n  ticket: DM-834"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcesys91vt6c7kx0frt09",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-834",
+        "changedFiles": [
+          "docs/architecture.md",
+          "src/cli/main.test.ts",
+          "src/cli/main.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/repository.ts",
+          "src/core/commands/types.ts",
+          "src/core/installedApp.test.ts",
+          "src/core/installedApp.ts",
+          "src/core/meta.ts",
+          "src/core/packageInfo.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/utilityWorkspace.test.ts",
+          "src/main/desktop/utilityWorkspace.ts",
+          "src/main/desktop/workspaceOwner.test.ts",
+          "src/main/desktop/workspaceOwner.ts",
+          "src/main/desktop/workspaceOwnerRuntime.test.ts",
+          "src/main/desktop/workspaceOwnerRuntime.ts",
+          "src/mcp/main.test.ts",
+          "src/mcp/main.ts",
+          "src/shared/domain/views.ts"
+        ],
+        "commits": [
+          "f88d697fb44095e46030e9f23f27162457b990b7"
+        ],
+        "summary": "serverInfo gains packaged across MCP, CLI and desktop; get_capabilities reports server {name, version, packaged} with a missing packaged read as false (capabilitiesView via serverView in src/core/commands/repository.ts). Fix 43: readPackageVersion and the new isPackagedScript (/[\\\\/]app\\.asar[\\\\/]/) live in the side-effect-free src/core/packageInfo.ts, re-exported from src/mcp/main.ts; src/cli/main.ts imports packageInfo directly (no MCP module graph). MCP: McpHost/StartMcpServerOptions gain packaged; nodeHost sets it from the script; startMcpServer puts it into serverInfo (MCP protocol Implementation info stays {name, version}). CLI: runGranted and runTransfer pass serverInfo {name: 'darkmechanicus-cli', version: readPackageVersion(cliPath), packaged: isPackagedScript(cliPath)}. Desktop: openDesktopWorkspace no longer exists on the sprint branch; the desktop's workspace is opened by the project utility (workspaceOwnerRuntime), so bootstrap passes app.isPackaged through openUtilityWorkspace as a 5th fork argument 'packaged'/'unpackaged' (the utility has no app module), parsed strictly in workspaceOwner.ts, and the owner opens with serverInfo {name: 'darkmechanicus-desktop', version, packaged}. Fix 37 (first option): the desktop owner records its own observation in the machine-local project meta key installed_app = {version, packaged, machineId, observedAt} whenever it opens an initialized project or runs initializeRepository/switchStorageMode; no command writes it. src/core/installedApp.ts exports recordInstalledApp and readInstalledApp(ctx) (null for absent/malformed/other machine) for s2-record to prefer over serverInfo. Adaptation: the fix names app_meta, which is the app-wide userData DB and has no machineId and is not readable by a CLI/MCP recording session, so the observation is stored in the project DB's machine-local meta table instead. docs/architecture.md gains a Server identity paragraph stating the path test is the process's own claim, not a security boundary."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:01:27.926Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f4e1a8800be75a7c98238c813797dca48afa024b6c03640be171551778553523",
       "ticketId": "tk_01m7x2qsm32432gn5tfhkwbv3c",
-      "updatedAt": "2026-11-27T05:58:11.856Z",
+      "updatedAt": "2026-11-27T06:01:27.926Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14270,7 +14621,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ab08f34a9c5eebe95c6922426cc330ed165e626bda58eda9c717321ab514b3af",
       "ticketId": "tk_01m8d4j2gc4z3cf0q9e7aq0r11",
-      "updatedAt": "2026-11-27T05:54:45.856Z",
+      "updatedAt": "2026-11-27T06:01:01.557Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14299,7 +14650,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T05:52:26.915Z",
+      "updatedAt": "2026-11-27T06:01:26.271Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14314,21 +14665,144 @@
       "createdAt": "2026-11-27T05:41:52.090Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 65656,
+            "height": 800,
+            "id": "im_01m8dscnt1gq6an8gw8jymrmr6",
+            "label": "DM-1012 agent-legacy-thread (1280x800, work2/dm-1012-r2 c8d09a17)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9fc9b0020f862363b593f35e011565467f73d96348c9b7d2c612d471b5058714",
+            "width": 1280
+          },
+          {
+            "bytes": 47652,
+            "height": 800,
+            "id": "im_01m8dse80pyk5epkgx45q085fh",
+            "label": "DM-1012 chat-rail-legacy (1280x800, work2/dm-1012-r2 c8d09a17)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9bdc44cb5fecaf8cb8775e1d1488b9b637d10cf179ba73ed497dbd7b1083ab2b",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "First run of all 10 touched files: 297 passed, 3 failed, all 3 in the new EpicAgentPanel legacy thread-view test. The test bug: it read text inside a collapsed ThreadBlock. I fixed the test (it now expands the block), then reran the two files edited after that run, EpicAgentPanel.test.tsx and capture-agent-chat.test.mjs: 47/47 passed. The other 8 files passed on the first run and were not changed afterwards.",
+            "name": "npx vitest run (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after all edits",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts resources/skitarii/extension: no findings",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Captured 21 states, 1280x800, at c8d09a17, with no validation failures",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Unique Servitor-N across legacy and stamped threads. Evidence: callsign.test.ts, chatAgentNodes.test.ts, AgentTree.test.tsx and threadModel.test.ts, plus the new EpicAgentPanel.test.tsx describe \"legacy thread names in a thread view\". In that test the nested legacy child reads Servitor-2 in an all-legacy chat and Servitor-3 when a stamped Servitor-1 exists, matching the tree each time. Screenshot im_01m8dscnt1gq6an8gw8jymrmr6: tree Servitor-2 > Servitor-3 plus Servitor-1, and the thread view shows Servitor-3. Screenshot im_01m8dse80pyk5epkgx45q085fh shows the same names in the chat transcript."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "A live legacy thread keeps one name. Main seeds its ordinal from storedCallsigns (agentChatSessions.test.ts), and the renderer names the thread from the full chat. EpicAgentPanel.test.tsx case \"a chat whose live child main has since stamped\": the child reads Servitor-2 before and after main stamps it with ordinal 2."
+          }
+        ],
+        "notes": "Capture harness: adding the agent-legacy-thread state made 21 states x 15 s = 315 s, so OVERALL_LIMIT_MS rose from 300 s to 330 s. The real run took about 32 s. The bound is still above states x 15 s, as capture-agent-chat.test.mjs asserts. Worktree: C:/Users/davgo/dmwork/dm2-1012-r2. The branch is pushed to origin."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8drcfatzewvmsvb2sa5b56c",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agent-legacy-thread screenshot (epic thread view, nested legacy Servitor-3)",
+            "location": "im_01m8dscnt1gq6an8gw8jymrmr6",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "chat-rail-legacy screenshot (GUI chat transcript + Agents rail)",
+            "location": "im_01m8dse80pyk5epkgx45q085fh",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1012-r2",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/architecture.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/__mocks__/agentChatScenario.ts",
+          "src/renderer/src/agentTree/AgentTree.test.tsx",
+          "src/renderer/src/agentTree/chatAgentNodes.test.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/agents/ChatTranscript.test.tsx",
+          "src/renderer/src/agents/ThreadBlock.test.tsx",
+          "src/renderer/src/agents/ThreadBlock.tsx",
+          "src/renderer/src/agents/threadModel.test.ts",
+          "src/renderer/src/agents/threadModel.ts",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/shared/agents/callsign.test.ts",
+          "src/shared/agents/callsign.ts"
+        ],
+        "commits": [
+          "363d8109abb8e92f456449c652d87595c0e609ce",
+          "d368518da673f25f1f7a21fa6d717a4d34c9d304",
+          "c8d09a177e9608aeb6358bb675c1ad52156c34a7"
+        ],
+        "summary": "Retry of DM-1012 on work2/dm-1012-r2 from sprint/agent-gui-s2 @1789e79b. Cherry-picked attempt 1 (6538447b, fe7c7cd6 -> 363d8109, d368518d): shared servitorOrdinals/nextServitorOrdinal in src/shared/agents/callsign.ts, main seeding, agent tree and transcript naming legacy threads alike. Conflicts with integrated DM-1013/others in preview/epic-agent/agent.tsx and scripts/capture-agent-chat(.test).mjs resolved by keeping both the new chat-rail-collapsed/header-long states and chat-rail-legacy. Fix for the rejection (c8d09a17): withLegacyNames (threadModel.ts) is exported and the epic ThreadView (EpicAgentPanel.tsx) applies it to the full chat item list before threadTranscript takes the subset, so a nested legacy thread in its parent thread view carries the same Servitor-N as the agent tree, with or without a stamped Servitor-1, and keeps it after main stamps it. New jsdom tests cover all three cases. The legacy preview scenario gained a nested legacy helper and a new agent-legacy-thread capture state (21 states; overall capture bound raised from 300 s to 330 s so it still exceeds states x 15 s). docs/architecture.md updated."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:01:37.472Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:57:01.513Z",
+      "updatedAt": "2026-11-27T06:01:37.472Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
