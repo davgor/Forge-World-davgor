@@ -4869,23 +4869,144 @@
     },
     {
       "createdAt": "2026-11-27T16:15:25.860Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T16:26:15.385Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/cults.md: 'Verification status: verified on Windows only' (macOS unit tests; Windows CI test-shards; packaged Windows app, ConPTY exit, taskkill and CIM lookup at DM-621), 'Architecture', 'State machine', 'Shutdown and its constants' (3 min grace, 2 min window, 30 s-60 min, backstop grace+window+1 min matching runState.ts, Ctrl+D 2 s, kill 5 s), 'Security boundaries'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/runbooks/cults.md: 'Found a cult' (30m, 90hr, 2d, 1d 6h, minimum 1 minute, Unlimited), start/watch/control (Pause/Resume, Stop, Kill now, Raise), 'Petitions', 'Read the chamber', 'Read the pipeline', 'The Shrine' with an example."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/design/README.md line 3 and README.md 'Try it' step 5 link both documents; orchestrator checked every relative link in the four files resolves."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/runbooks/cults.md 'Archetypes and worker types' and 'Plan Forge, end to end' (six reports, synthesis, validated draft, Allow save-gated Save, recovery from target_stale, reports_missing, synthesis_missing, plan_invalid)."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "docs/runbooks/cults.md 'A Magos-created specialist, end to end' (required Localization type; run-only, required types never retire, adds to the six, no permission/model/tier, 24-creation cap counting retired)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "05b758aa9cf655195de7279367ff3639c34ce04e",
+          "verification": "Tested head e0cb434d4d6aa172bbd1fc61c2589e7f0ed7b4ea (on 2362d231) merged --no-ff at 05b758aa; docs-only (4 files). Orchestrator spot-checked shutdown constants against src/shared/cults/runState.ts and ran a relative-link check over the four files: no broken links. No code changed, so the full suite is left to DM-621."
+        },
+        "notes": "Accepted. Discovery acted on: cultRules.ts magosAuthority tells the Magos to use `send_agent_message` (the core command) for a single-acolyte order, but the native tool is `dm_message_send`; orchestrator is correcting the rules text on a repair branch before DM-621.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Every relative Markdown link target exists (shell check of each ](path) target).",
+            "name": "relative link check (docs/design/cults.md, docs/runbooks/cults.md, docs/design/README.md, README.md)",
+            "status": "passed"
+          },
+          {
+            "detail": "No test in src/scripts reads docs/design, docs/runbooks or README.md; none to run.",
+            "name": "docs/link tests in repo",
+            "status": "skipped"
+          },
+          {
+            "detail": "cultRules.ts not modified (documentation only).",
+            "name": "cultRules.test.ts / skitariiMessaging.test.ts",
+            "status": "skipped"
+          },
+          {
+            "detail": "No code changed.",
+            "name": "npm run lint / npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full suite, coverage, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/cults.md: 'Verification status: verified on Windows only' (macOS unit tests; Windows CI test-shards; packaged Windows app, ConPTY exit, taskkill and CIM lookup at DM-621), 'Architecture', 'State machine', 'Shutdown and its constants' (3 min grace, 2 min window, 30 s-60 min, backstop grace+window+1 min matching runState.ts, Ctrl+D 2 s, kill 5 s), 'Security boundaries'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/runbooks/cults.md: 'Found a cult' (30m, 90hr, 2d, 1d 6h, minimum 1 minute, Unlimited), start/watch/control (Pause/Resume, Stop, Kill now, Raise), 'Petitions', 'Read the chamber', 'Read the pipeline', 'The Shrine' with an example."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/design/README.md line 3 and README.md 'Try it' step 5 link both documents; orchestrator checked every relative link in the four files resolves."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/runbooks/cults.md 'Archetypes and worker types' and 'Plan Forge, end to end' (six reports, synthesis, validated draft, Allow save-gated Save, recovery from target_stale, reports_missing, synthesis_missing, plan_invalid)."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "docs/runbooks/cults.md 'A Magos-created specialist, end to end' (required Localization type; run-only, required types never retire, adds to the six, no permission/model/tier, 24-creation cap counting retired)."
+          }
+        ],
+        "notes": "Documentation only. cultRules.ts read and compared with the documented protocol; not edited. CULT_TOOLS matches the documented tool table and core commands (cult_shrine -> cult_publish_shrine).\n\nDiscoveries:\n- title: Cult rules name send_agent_message for one-acolyte orders\n  reason: magosAuthority() in src/main/cults/cultRules.ts tells the Magos to use `send_agent_message`, which is the core command name (dmClient.ts); the native extension mail tool is `dm_message_send` (MAIL_TOOL_NAMES). The Magos may look for a tool that does not exist under that name. Reported, not edited, per ticket.\n  ticket: DM-633"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ewmj54sfqxw6pezmekb6jb",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Cults design record",
+            "location": "docs/design/cults.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Cults runbook",
+            "location": "docs/runbooks/cults.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-633",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "docs/runbooks/cults.md",
+          "docs/design/README.md",
+          "README.md"
+        ],
+        "commits": [
+          "7d01d4b833dd36a86c93e8cc5e834067af5e0916",
+          "d40c9298a9c121551b16267416bf57fc0aedd202",
+          "e0cb434d4d6aa172bbd1fc61c2589e7f0ed7b4ea"
+        ],
+        "summary": "Documented cults as built on sprint/cults-s1: docs/design/cults.md is now the as-built design record (verification status: Windows only; architecture; archetypes/worker types; state machine; shutdown constants; control/wake/status files; commands; petitions and upgrades; Plan Forge council; pipeline; chamber; Shrine; security boundaries; comparison with Claude Code agent teams) with the DM-622 investigation kept as an appendix and corrected where the build differs. New docs/runbooks/cults.md covers founding, controls, petitions, chamber, pipeline, Shrine with a Gerry charter, archetypes/worker types, Plan Forge end to end, a Magos-created specialist end to end, quit and troubleshooting. Both are linked from docs/design/README.md and README.md. No code changed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T16:25:25.041Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9de85de1896767f3eb3bfeea16c6a90bd261f2cee4c5a33124980578860d1176",
       "ticketId": "tk_01m7gp4cep30x481pqw2bdya5s",
-      "updatedAt": "2026-11-27T16:15:55.180Z",
+      "updatedAt": "2026-11-27T16:26:15.385Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "low",
