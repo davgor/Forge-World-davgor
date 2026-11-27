@@ -14217,7 +14217,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T06:13:10.735Z",
+      "updatedAt": "2026-11-27T06:17:26.995Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14768,7 +14768,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ab08f34a9c5eebe95c6922426cc330ed165e626bda58eda9c717321ab514b3af",
       "ticketId": "tk_01m8d4j2gc4z3cf0q9e7aq0r11",
-      "updatedAt": "2026-11-27T06:13:14.011Z",
+      "updatedAt": "2026-11-27T06:17:10.187Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14797,7 +14797,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T06:01:26.271Z",
+      "updatedAt": "2026-11-27T06:19:30.077Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -15060,21 +15060,134 @@
       "createdAt": "2026-11-27T06:11:03.490Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 69088,
+            "height": 800,
+            "id": "im_01m8dtee33pqfd919qza24y4wx",
+            "label": "DM-1015 r2 agent-planners 1280x800 preview capture (ad7e2bc7)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "84fcf8d5f5650d65a5d31d8da24fb03cead063784617ca07727b3fdd7570007a",
+            "width": 1280
+          },
+          {
+            "bytes": 79460,
+            "height": 800,
+            "id": "im_01m8dtfr6g41ygyjsv3nmxybx5",
+            "label": "DM-1015 r2 agent-needs-you 1280x800 preview capture (ad7e2bc7)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a6ea44cf6235c98ccdbab7ee7b02668a769b1bd817e4884c6ea7f4e4c868423e",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "5 files, 96 tests: capture-agent-chat.test.mjs, agentChatEvents.test.ts, useAgentChat.test.tsx, EpicAgentPanel.test.tsx, epicAgentsView.test.ts",
+            "name": "npx vitest run (touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsc projects, no errors",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "20 states captured and validated at 1280x800 (exit 0)",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useAgentChat.ts sharedSubscription/ChatSubscription: one onEvent per chat for all views; useAgentChat.test.tsx \"shares one push subscription between every view...\" asserts api.subscribers() equals chat count; restart regression covered by new test \"restarts an exited chat when a start-capable view rejoins...\"."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx 10-GUI-chat panel test (lead + selected) counts listeners == chat count with no MaxListeners warning; preload single listener in src/preload/index.ts covered by agentChatEvents.test.ts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "callsign.ts/chatAgentNodes.ts/epicAgentsView.ts number duplicate root callsigns Lexmechanic, Lexmechanic-2..; epicAgentsView.test.ts; screenshot im_01m8dtee33pqfd919qza24y4wx (agent-planners, Lexmechanic-2 selected, distinct names)."
+          }
+        ],
+        "notes": "Capture run on commit ad7e2bc7, 1280x800, preview harness; agent-planners shows Magos + Lexmechanic..Lexmechanic-9 distinct with Lexmechanic-2 selected; agent-needs-you (im_01m8dtfr6g41ygyjsv3nmxybx5) confirms DM-1016 state intact after conflict resolution. DM-1012 legacy capture state was not present on the sprint tip at branch time. Hook behaviour verified with jsdom tests only, not in the live app."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8dt1xp2f5jdwqhsjvsd0yyh",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Preview capture agent-planners 1280x800",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1015-r2",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/preload/agentChatEvents.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/epicAgentsView.test.ts",
+          "src/renderer/src/epic/epicAgentsView.ts",
+          "src/shared/agents/callsign.ts"
+        ],
+        "commits": [
+          "d832a46a8f8f8d7cc441be35ec047cfe3b93681b",
+          "2e4ebd0d16f677b79531de55c867059a9be9cbbf",
+          "ad7e2bc795e917a544f4bea80c53efa0effc8a40"
+        ],
+        "summary": "Attempt 2. Cherry-picked attempt 1 (d96ff6cc,20e6fa95 -> d832a46a,2e4ebd0d) onto origin/sprint/agent-gui-s2 @6883549d; resolved the capture test conflict keeping DM-1016 agent-needs-you (3 needs you, 3 badged rows) plus agent-planners (20 states, OVERALL_LIMIT_MS 320 s > 20x15 s). Fixed the reviewer P2 in ad7e2bc7: ChatSubscription now counts joined start-capable views (autoStartViews) instead of latching a boolean; each leave of an autoStart view decrements; startWhenStopped() runs whenever an autoStart view joins while the count is 0, so reselecting an exited chat while its read-only AgentRowTodos view keeps the subscription alive restarts it. New hook test covers read-only view, autoStart view, exited push, autoStart unmount, new autoStart mount -> start called twice; it fails on the attempt-1 hook (start called once) and passes now."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:19:44.281Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
       "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
-      "updatedAt": "2026-11-27T06:12:17.979Z",
+      "updatedAt": "2026-11-27T06:19:44.281Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
