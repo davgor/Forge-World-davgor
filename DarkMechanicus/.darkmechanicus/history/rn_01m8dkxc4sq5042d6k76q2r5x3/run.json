@@ -23249,21 +23249,113 @@
       "createdAt": "2026-11-27T13:45:22.681Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Before the DM-1057 merge: 12 touched/affected files 667/667 passed. After the DM-1057 merge (only a docs conflict): model-switching and IPC subsets 13/13 passed; full files not re-run after that merge.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "Full typecheck passed after the DM-856/1049 merge; tsconfig.node re-run after the DM-1057 merge clean.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after the final merge",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (AgentChatModelChoice, ThinkingLevel baselined as main-only shared types)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ompProtocol.test.ts 'model switching'; agentChatSessions.test.ts 'Skitarii model switching' (idle switch, relaunch argv + get_state, busy, uncatalogued refusal, session refusal, Claude unsupported_agent, stopped chat); agentChatLaunch.test.ts relaunch --model anthropic/claude-sonnet-5-5 --thinking medium; terminalLaunchSpec.test.ts; agentChatIpc.test.ts setModel."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/reports/omp-cli.md section 13: real omp 18.20.2 session on this Windows host; set_model mid-stream accepted, in-flight request finished on the old model, next model request in the same turn used the new one. Implementation sends a busy switch immediately without interrupting (busy test in agentChatSessions.test.ts)."
+          }
+        ],
+        "notes": "No UI change, so no screenshots. model_change is appended only when the model changes. setModel on a starting/stopping chat is refused busy; terminal-live busy_elsewhere. Heartbeat loop may have stopped succeeding mid-attempt (args path issue).\nDiscoveries:\n- title: Push live model/thinking changes to the renderer\n  reason: No agentChat event carries the live session's model/thinking; a picker must re-read the snapshot (setModel returns it), so other windows go stale.\n  ticket: DM-1054"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8em1szsbvbcptva3efbt4v2",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Live omp mid-turn set_model evidence",
+            "location": "docs/reports/omp-cli.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1054",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/reports/omp-cli.md",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/translatorEvents.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "e45898460c91757c47acc300d55284ddea436d48",
+          "3a5da8076410b731e509c9bef3721986da066da3",
+          "2a985cca25ac3c51393d4139d796ab5f13fbe1e8",
+          "86efbadce60466f12a4c561cf17096dc49595e4a"
+        ],
+        "summary": "agentChat:setModel {folder,chatId,provider,modelId,effort?} switches a Skitarii (OMP) GUI chat. Non-OMP chats are refused with a new unsupported_agent code before the catalog is asked or anything sent; a model not in the chat's current catalog (OmpModels.chatModels) or an effort not in that model's efforts is refused invalid_input with nothing sent. Live session: set_model, then set_thinking_level, each awaited via main's own request path (OmpRequest replies go only to main), then get_state; the record keeps model provider/id and a new optional nullable thinking field; a changed model appends model_change {from,to}. Stopped chat: record only + model_change. Busy chat: sent immediately, never interrupted, per a live omp 18.20.2 run (docs/reports/omp-cli.md section 13). GUI and terminal launches add --thinking <level> after --model. Snapshot carries optional model/thinking (live get_state else record). Behaviour change: an OMP start is now admitted once its init get_state has answered, so the start's snapshot carries the model (and a resumed session's to-dos); two restart tests updated accordingly. Fake omp reflects --model provider/id, --thinking, set_model and set_thinking_level in get_state. No visible UI change, so no screenshots. Merged origin/sprint/agent-gui-s3 through DM-1057."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T14:34:27.058Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8b03caf8f9b8847017fb0bc14f9a06100346d88820b5beca6b3f6bf36330486f",
       "ticketId": "tk_01m8dkt14a3capavp133rvvn2f",
-      "updatedAt": "2026-11-27T14:26:57.021Z",
+      "updatedAt": "2026-11-27T14:34:27.058Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -23455,7 +23547,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5c071ffe230bb30807a60ca4b62bbfddd1ad06ac8c9599822c6125d5b24e7d17",
       "ticketId": "tk_01m7x2qsm3c923s7s7sgx5tknw",
-      "updatedAt": "2026-11-27T14:28:01.320Z",
+      "updatedAt": "2026-11-27T14:34:02.883Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -23470,21 +23562,224 @@
       "createdAt": "2026-11-27T14:16:11.503Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 128205,
+            "height": 1152,
+            "id": "im_01m8eppz1ew6pb1t55xhmxf3vr",
+            "label": "DM-1037 e2e-polish-picker.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "60b3a1085585da64a5ec707ab4aec8322291c20ab37b56231e600c49a5773996",
+            "width": 1536
+          },
+          {
+            "bytes": 142419,
+            "height": 1152,
+            "id": "im_01m8epraqx06wqrnaaqheyerbb",
+            "label": "DM-1037 e2e-polish-composer.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "669724925a84f1cb9cc185e5acf99e5f214e91e3dcb8c5570c525f79cf517bd1",
+            "width": 1536
+          },
+          {
+            "bytes": 153872,
+            "height": 1152,
+            "id": "im_01m8epsf81v1gjbgj7sg11g4r7",
+            "label": "DM-1037 e2e-polish-copy.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "edfd05615a226bc8bfed865e2845018975513d652faedc8a80ea087a5dd81271",
+            "width": 1536
+          },
+          {
+            "bytes": 174165,
+            "height": 1152,
+            "id": "im_01m8eptn4yqt16c841p1x2pwgx",
+            "label": "DM-1037 e2e-polish-multiselect.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "adcd111bee078602c301db186f832e25ae07379b9ea5acc0a833abe272e54ef3",
+            "width": 1536
+          },
+          {
+            "bytes": 153383,
+            "height": 1152,
+            "id": "im_01m8epvqzymfcdqdh4w497wkvr",
+            "label": "DM-1037 e2e-polish-worked-for.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "27c2ca1053daa6f4e4e28e2cc6dd83b8366d01a66668d30be9e7a37330020a9f",
+            "width": 1536
+          },
+          {
+            "bytes": 122618,
+            "height": 1152,
+            "id": "im_01m8epwxah1g2vr6p76yvdr70c",
+            "label": "DM-1037 e2e-polish-untrack.png (built app ec52c1bb, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "68eca254fdb765d29111c1190c6b40b0590f8a234eb0bbca7f1e6ebce58fb5bb",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "1 file, 51 passed, 1 skipped (pre-existing POSIX-only shim test), on ec52c1bb, Windows.",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "135 passed (adds [echo]/[markdown] tests for claude and omp), on ec52c1bb.",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on ec52c1bb.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on ec52c1bb (complexity/max-params findings in new code fixed before).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (stepPhases export is used by the test), on a4cfbae1 content.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "electron-vite build of ec52c1bb, used for the e2e run.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "One run, no retries, verdict ok on the ec52c1bb build. stale isolated roots removed ok 7 ms; setup ok 2089 ms; app ready ok 1346 ms; polish-picker ok 1474 ms; polish-composer ok 430 ms; polish-copy ok 513 ms; polish-multiselect ok 688 ms; polish-worked-for ok 297 ms; polish-untrack ok 3976 ms; quit (cleanup) ok 2530 ms; fake processes exited (cleanup) ok 1 ms; isolated state removed ok 43 ms. (Two earlier development runs on a4cfbae1-pre content: the first failed polish-copy because the Windows clipboard returns CRLF; fixed the comparison, second dev run passed; the reported run is the single run on the final merged build.)",
+            "name": "node scripts/e2e-agent-chat.mjs --steps polish-picker,polish-composer,polish-copy,polish-multiselect,polish-worked-for,polish-untrack",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Not rerun: the classic steps are unchanged except grantOf now searching every seeded project DB (toggle) and stepPhases driving runSteps; left to the acceptance node.",
+            "name": "full e2e default step list",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "verdict.json of the single run on build ec52c1bb: all six polish steps ok, zero retries (stale isolated roots removed ok 7 ms; setup ok 2089 ms; app ready ok 1346 ms; polish-picker ok 1474 ms; polish-composer ok 430 ms; polish-copy ok 513 ms; polish-multiselect ok 688 ms; polish-worked-for ok 297 ms; polish-untrack ok 3976 ms; quit (cleanup) ok 2530 ms; fake processes exited (cleanup) ok 1 ms; isolated state removed ok 43 ms). Step PNGs attached and inspected: picker im_01m8eppz1ew6pb1t55xhmxf3vr, composer im_01m8epraqx06wqrnaaqheyerbb, copy im_01m8epsf81v1gjbgj7sg11g4r7, multiselect im_01m8eptn4yqt16c841p1x2pwgx, worked-for im_01m8epvqzymfcdqdh4w497wkvr, untrack im_01m8epwxah1g2vr6p76yvdr70c. verdict.json is JSON, not attachable (PNG/JPEG only); its per-step detail is summarised in outputs.summary and notes, and saved at C:/Users/davgo/AppData/Local/Temp/dm1037-evidence/verdict.json."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "npx vitest run scripts/e2e-agent-chat.test.mjs passes (51 passed, 1 skipped pre-existing) with new tests \"runs the polish steps only when named, in the order given, after ready; claude only\" and \"polish verdict\" (step names and {name, ok, ms, detail} shape)."
+          }
+        ],
+        "notes": "Verdict detail (run on ec52c1bb): picker -> chat {\"role\":\"planner\",\"surface\":\"gui\",\"picked\":\"Lexmechanic\"}; composer -> {\"typed\":\"[echo] first line\\nsecond line\",\"echo\":\"first line\\nsecond line\",\"stop\":{\"ok\":true,\"title\":\"Stop (Escape)\",\"sendShown\":false},\"stoppedTurn\":[\"turn_stopped\"]}; copy -> message clipboard \"Here is the **fix**:\\r\\n\\r\\n```js\\r\\nconst answer = 42\\r\\nconsole.log(answer)\\r\\n```\", code clipboard \"const answer = 42\\r\\nconsole.log(answer)\"; multiselect -> {\"first\":\"Question 1 of 2\",\"count\":\"2 selected\",\"second\":\"Question 2 of 2\",\"echo\":\"answers: {\\\"Which letters?\\\":\\\"A, C\\\",\\\"Which database?\\\":\\\"SQLite\\\"}\"}; worked-for -> {\"folded\":\"Worked for 0s expanded=false\",\"opened\":\"accepted\"}; untrack -> {\"fakePid\":6052,\"exitedWithinMs\":226,\"grant\":{\"id\":\"gr_01m8epkpe00f7e43q5h7kbmbvq\",\"revokedAt\":\"2026-11-27T14:30:06.845Z\"},\"listGrants\":{\"id\":\"gr_01m8epkpe00f7e43q5h7kbmbvq\",\"role\":\"orchestrator\",\"allowSave\":true,\"label\":\"Claude Code · Naming chat…\",\"createdAt\":\"2026-11-27T14:30:06.016Z\",\"expiresAt\":\"2026-11-28T02:30:06.016Z\",\"revokedAt\":\"2026-11-27T14:30:06.845Z\",\"lastUsedAt\":null,\"active\":false},\"foldersAfter\":[\"e2e-repo\"]}.\n\nTicket wording vs the fake: for polish-multiselect the ticket lists \"fake echoes answers\" before \"Question 2 of 2\"; Claude's AskUserQuestion carries both questions in one tool call, so the CLI receives (and the fake echoes) the answers only after the second question is answered. The step checks Question 2 of 2 first, answers SQLite, then checks the echo holds both checked labels \"A, C\".\n\npolish-copy on Windows: navigator.clipboard.readText() returns CRLF line ends for text written with LF (platform clipboard conversion); the step compares exactly against the CRLF form on win32 and the stored reply is checked to be the LF Markdown.\n\nThe multiselect answers also appear as user bubbles (\"A, C\", \"SQLite\") in the transcript (visible in the worked-for PNG); existing product behaviour, not changed here.\n\nUsage metrics not recorded by this worker (host session files are read by the orchestrator).\n\nDiscoveries:\n- title: Composer textarea shows a second focus ring inside the focused composer card\n  reason: In every polish PNG with the composer focused (e2e-polish-composer/copy/multiselect/worked-for) the textarea draws its own red outline inside the card's red focus-within border. src/renderer/src/agentChat/chatComposer.css .chat-composer-input sets outline: none, but the global :focus-visible rule in src/renderer/src/styles.css (same specificity, loaded later) wins, so a real focused composer shows a double ring.\n  ticket: DM-1037\n- title: Markdown soft line breaks collapse a multi-line agent reply onto one line\n  reason: The fake echo \"first line\\nsecond line\" is stored with its newline but renders as \"first line second line\" (e2e-polish-composer.png); standard CommonMark soft-break behaviour, worth a product decision whether GUI chat replies should honour single newlines as the person's two-line bubble does.\n  ticket: DM-1037"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ent7ffznqq0yh7d69mgtte",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Built-app e2e harness with polish steps",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Harness unit tests (polish step names, verdict shape)",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake CLI [echo]/[markdown] scenarios",
+            "location": "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-picker.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8eppz1ew6pb1t55xhmxf3vr",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-composer.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8epraqx06wqrnaaqheyerbb",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-copy.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8epsf81v1gjbgj7sg11g4r7",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-multiselect.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8eptn4yqt16c841p1x2pwgx",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-worked-for.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8epvqzymfcdqdh4w497wkvr",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e-polish-untrack.png 1024x768 window (1536x1152 @1.5x), built app ec52c1bb",
+            "location": "attachment:im_01m8epwxah1g2vr6p76yvdr70c",
+            "remoteOnly": true
+          },
+          {
+            "hash": "ec52c1bb660ff1f777621e2720796d688f01dadb",
+            "label": "Branch work2/dm-1037",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work2/dm-1037",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1037",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts"
+        ],
+        "commits": [
+          "a4cfbae12c847842da311d71da5b0ab2913d198d",
+          "ec52c1bb660ff1f777621e2720796d688f01dadb"
+        ],
+        "summary": "Six polish e2e steps added to scripts/e2e-agent-chat.mjs and run once each, zero retries, against `npm run build` of ec52c1bb (DM-1037 a4cfbae1 merged with origin/sprint/agent-gui-s3 5b1b505d) on the Windows host with the fake CLI (no network, no sign-in): `node scripts/e2e-agent-chat.mjs --out <dir> --steps polish-picker,polish-composer,polish-copy,polish-multiselect,polish-worked-for,polish-untrack` -> verdict ok. polish-picker: folder New chat, Lexmechanic card checked, prompt \"hello\", Start; chat record read over CDP via window.dm.chats.list has role planner, surface gui; GUI shows hello -> Hello world. polish-composer: real CDP key events (insertText + Shift+Enter + insertText + Enter) send \"[echo] first line\\nsecond line\"; the fake echoes \"first line\\nsecond line\"; then [slow] shows Stop (aria-label Stop, no Send beside it), clicking Stop stores turn_stopped. polish-copy: [markdown] reply; message Copy -> navigator.clipboard.readText() equals the raw Markdown, code-block Copy equals the code only (Windows clipboard stores CRLF line ends; the check compares exactly against the LF->CRLF form on win32). Focus is emulated over CDP (Emulation.setFocusEmulationEnabled) in the e2e page only so clipboard reads work unattended; no app permission handler changed. polish-multiselect: [multiselect] docks the multi card (Question 1 of 2), A and C checked (2 selected), Submit -> single card \"Question 2 of 2\", SQLite -> fake echoes answers {\"Which letters?\":\"A, C\",\"Which database?\":\"SQLite\"}. polish-worked-for: [tool] turn folds to a collapsed \"Worked for 0s\" row with the Read card hidden; opening it shows Read in state accepted. polish-untrack: a second fixture folder e2e-repo-2 (seeded only when polish-untrack is requested) gets a live GUI chat; \"Actions for e2e-repo-2\" -> Stop tracking folder -> Stop tracking; the fake pid exited, the grant row is revoked, and `dm --repo <folder> call list_grants` (this build's Electron as Node, isolated DARKMECHANICUS_HOME) shows the grant revokedAt set, active false. Fake CLI gains [echo] (replies the turn's own text minus the keyword) and [markdown] scenarios on the text golden; slow and multiselect already existed. Harness changes: polish-* steps run only when named (default step list unchanged); a step list that does not start the app gets `ready` prepended; grantOf searches every seeded project DB (one or two); exported stepPhases(keys) now drives runSteps. Per-step durations from verdict.json: stale isolated roots removed ok 7 ms; setup ok 2089 ms; app ready ok 1346 ms; polish-picker ok 1474 ms; polish-composer ok 430 ms; polish-copy ok 513 ms; polish-multiselect ok 688 ms; polish-worked-for ok 297 ms; polish-untrack ok 3976 ms; quit (cleanup) ok 2530 ms; fake processes exited (cleanup) ok 1 ms; isolated state removed ok 43 ms."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T14:36:32.213Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:41ffe1cf7a4082a8ec96472d47e49e1271b27f9ca2da0f555b8084b2b52edd03",
       "ticketId": "tk_01m8dcdtn3yrqbe2saszq15d9j",
-      "updatedAt": "2026-11-27T14:28:00.033Z",
+      "updatedAt": "2026-11-27T14:36:32.213Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -23513,7 +23808,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:387254b3f383caa0fbf8c9d099c9c4a757f6764d53173beceb8b6d0630509172",
       "ticketId": "tk_01m8dcytbfr7312ak2g3287x8g",
-      "updatedAt": "2026-11-27T14:26:29.755Z",
+      "updatedAt": "2026-11-27T14:33:14.446Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",

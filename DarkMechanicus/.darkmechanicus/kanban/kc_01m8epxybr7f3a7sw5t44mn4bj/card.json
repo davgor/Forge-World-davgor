@@ -1,0 +1,65 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Agent launches on Windows no longer invoke csc/Add-Type -TypeDefinition per launch; the supervisor loads a prebuilt assembly from a non-writable source"
+    },
+    {
+      "id": "c2",
+      "text": "windowsAgentJob.test.ts and processTreeReal.test.ts pass; per-launch supervisor time measured before and after is recorded"
+    },
+    {
+      "id": "c3",
+      "text": "In the packaged app, closing the app or stopping a chat still terminates the whole agent process tree (job object kill-on-close verified)"
+    }
+  ],
+  "body": "## Problem\nEvery agent launch on Windows (GUI chats, terminal chats, tests) starts `powershell.exe -NoProfile -EncodedCommand …` whose script runs `Add-Type -TypeDefinition` on ~170 lines of C# (`src/main/agentChat/windowsAgentJob.ts:5-221`, wrapped by `startAgentProcess` at `agentProcess.ts:215-221`). Windows PowerShell 5.1 compiles that with csc.exe into a fresh temp DLL in every process, so each launch pays roughly 2-4 s before the CLI starts (more under CPU load).\n\n## Evidence\nFound while preparing the Sprint 3 gate of epic ep_01m7wwrct94nzbeskqarzqevc9: `src/integration-ui/agentChatSessions.test.ts` 'retains OMP responses across process restarts and a reopened store' takes ~13.6 s of its 15 s budget serially (3 launches); `restartResume.wiring.test.ts` omp resume ~8-9 s (2 launches); `agentChatSessions.test.ts:975` interrupt deadline 4.8 s alone, 14.4 s under load. The same cost is paid by the person on every chat start/restart.\n\n## Change\nLoad a prebuilt job assembly instead of compiling per launch, keeping the property that the supervisor never loads code from a writable location (comment at `windowsAgentJob.ts:3-4`). Options: (A1) build the assembly/exe at build time and ship it read-only in app resources; (A2) pass the prebuilt DLL bytes as a framed message on stdin and `[Reflection.Assembly]::Load($bytes)` (check AMSI/AV behaviour). Never cache a DLL in userData (DLL planting).\n\n## Verification\n`windowsAgentJob.test.ts` and `processTreeReal.test.ts` pass; measure per-launch time before/after with `vitest run src/main/agentChat/windowsAgentJob.test.ts --reporter=verbose`; the three tests above drop well inside their budgets; packaged app starts a GUI chat with the job object still owning the process tree (kill-on-close).",
+  "createdAt": "2026-11-27T14:35:41.903Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8epxybr7f3a7sw5t44mn4bj",
+  "key": "DM-1061",
+  "priority": "normal",
+  "references": [
+    {
+      "hash": "e0a9f67b641199ad77d02fdf21d84693106ae183",
+      "kind": "file",
+      "label": "Windows job supervisor",
+      "location": "src/main/agentChat/windowsAgentJob.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "60c3e40b78be0c2d0ba499fa5fbf446b70f4415c",
+      "kind": "file",
+      "label": "Agent process wrapper",
+      "location": "src/main/agentChat/agentProcess.ts",
+      "remoteOnly": false
+    }
+  ],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8epxybr7f3a7sw5t44mn4bj",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 6,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Stop compiling the Windows agent job supervisor's C# on every agent launch",
+  "updatedAt": "2026-11-27T14:35:41.903Z"
+}
