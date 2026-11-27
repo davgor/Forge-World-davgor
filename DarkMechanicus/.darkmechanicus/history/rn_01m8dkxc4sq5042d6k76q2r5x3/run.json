@@ -21289,8 +21289,35 @@
     },
     {
       "createdAt": "2026-11-27T12:44:19.498Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T13:30:09.536Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useChatImages/AgentChat tests: paste stages plain base64, drop and PNG/JPEG picker, GIF, 10 MiB+1 and a fifth image (later or same batch, in-flight counted) refused inline with no stageImage call; failed stage shown inline with no chip (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Thumbnails via chatImageUrl(folderKey, chatId, id) with remove; image-only Send calls send({text:'', imageIds:[4 ids]}) and clears only sent ids on success; failed send keeps chips and text with inline error; screenshots agent-images 1280 (im_01m8ej1x4pdjgbb5mt6a5xajj2) and 1024 (im_01m8ej3a2we8np8wzp2ddk130c) inspected by worker and Inquisitor."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ChatImagesContext addStaged tested; agentChatScenarios.images used by AgentChat tests and the agent-images capture."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "c2f72da7161e0c0a443c62cb5168e1ae446cd728",
+          "verification": "On sprint/agent-gui-s3 at c2f72da7: useChatImages, AgentChat, ChatComposer, useAgentChat, useImageAttach, App*, EpicAgentPanel*, capture-agent-chat tests 26 files 360/360 (serial); capture-agent-chat 34 states failures []; typecheck exit 0; lint exit 0; deadcode No new dead exports found."
+        },
+        "notes": "Tested c3b6727e (+ capture-state merge). Inquisitor ACCEPT. End-to-end image send depends on DM-856 main IPC (decision 4), whose contract matches. Minor: overlapping image batches can overwrite the newer batch's inline error. Process: worker edited one test file via a script; Inquisitor checked its diff. Merged sprint tip (e44f6612, 34 states/525 s); integrated as c2f72da7.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -21370,17 +21397,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "useChatImages.test.tsx: 'stages a pasted PNG with plain base64' (stageImage called with {folder,chatId,data:'iVBORw0KGgo='}), 'stages a dropped image and one picked with the PNG/JPEG picker' (accept=image/png,image/jpeg), 'refuses a GIF and a file of 10 MiB + 1 byte inline without staging them', 'refuses a fifth image, whether pasted later or in the same batch', 'counts images still staging against the limit'; AgentChat.test 'refuses a fifth image inline without staging it'. Real channel is DM-856's main wiring."
+            "note": "useChatImages/AgentChat tests: paste stages plain base64, drop and PNG/JPEG picker, GIF, 10 MiB+1 and a fifth image (later or same batch, in-flight counted) refused inline with no stageImage call; failed stage shown inline with no chip (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "useChatImages.test.tsx thumbnails = chatImageUrl(folderKey, chatId, id) and 'removes a chip'; AgentChat.test 'composer images: sending': image-only Send -> api.send {folder,chatId,text:'',imageIds:[4 ids]} then chips cleared; failed send keeps 4 chips, text and shows error; Send held while staging. Screenshots agent-images 1280x800/1024x768 attached. Composer regression shot agent-composer 1280x800 (im_01m8ej4jp1sjg2yw1asb5a6aaj)."
+            "note": "Thumbnails via chatImageUrl(folderKey, chatId, id) with remove; image-only Send calls send({text:'', imageIds:[4 ids]}) and clears only sent ids on success; failed send keeps chips and text with inline error; screenshots agent-images 1280 (im_01m8ej1x4pdjgbb5mt6a5xajj2) and 1024 (im_01m8ej3a2we8np8wzp2ddk130c) inspected by worker and Inquisitor."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "useChatImages.test.tsx 'exposes addStaged through ChatImagesContext' (a context consumer adds a chip; duplicate ignored; refused when full); agentChatScenarios.images (staged refs) consumed by AgentChat.test mountWithImages and preview state agent-images."
+            "note": "ChatImagesContext addStaged tested; agentChatScenarios.images used by AgentChat tests and the agent-images capture."
           }
         ],
         "notes": "Main-side dependency (decision 4, DM-856): send imageIds are dropped by agentChatIpc.ts today and stageImage is not yet registered in main, so end-to-end image sends need DM-856. Renderer calls used: window.dm.agentChat.stageImage({folder,chatId,data}) and window.dm.agentChat.send({folder,chatId,text,imageIds?}). The capture Electron now registers dm-chat-image as privileged (standard, secure) and serves fixture PNGs; DM-858 transcript thumbnails can reuse it. Visual review: chips render inside the glass card above the text, '+' leads the row, inline refusal shows above chips; no clipping at 1024x768."
@@ -21440,12 +21467,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T13:12:10.712Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fd30254208684adf255fdd9357368b61e205257d5581f4f2d9e10658933e9727",
       "ticketId": "tk_01m7x2qsm3scfejfqh6s5nretq",
-      "updatedAt": "2026-11-27T13:12:10.712Z",
+      "updatedAt": "2026-11-27T13:30:09.536Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21947,7 +21974,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d1d13eeacdf09e54efb27915b5cd210c1d89320d794543a6fd11dd156673f242",
       "ticketId": "tk_01m8dkt127e1brptd3ghcm12jq",
-      "updatedAt": "2026-11-27T13:24:43.364Z",
+      "updatedAt": "2026-11-27T13:27:44.353Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22300,7 +22327,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5491e8db93beaf5e939b1187333958d363933970cbef9c5915adb276a9a34bce",
       "ticketId": "tk_01m7x2qsm3t6qxh7wsrftbmm40",
-      "updatedAt": "2026-11-27T13:21:18.983Z",
+      "updatedAt": "2026-11-27T13:29:59.637Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22329,7 +22356,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8c947227ad02e1f6d94bef22926f6c18216c9730e8f2610aa951aed5420b7ceb",
       "ticketId": "tk_01m8dcdtn2qxhcs1xmfzp90jbb",
-      "updatedAt": "2026-11-27T13:26:31.348Z",
+      "updatedAt": "2026-11-27T13:29:50.247Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -22358,7 +22385,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1f114b4ad5f121fb16406eb9b84a14d4df41aeaff48b90ae903aae5ebd13aa9d",
       "ticketId": "tk_01m8dcytbfh56d35k3n64vvrbe",
-      "updatedAt": "2026-11-27T13:26:04.845Z",
+      "updatedAt": "2026-11-27T13:29:26.222Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
