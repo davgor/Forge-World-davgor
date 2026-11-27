@@ -20514,21 +20514,183 @@
       "createdAt": "2026-11-27T12:03:48.031Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 153813,
+            "height": 768,
+            "id": "im_01m8efvzzd7e2mx1bfr3ah7s4m",
+            "label": "agent-role-picker-1024.png (1024x768, capture-agent-chat.mjs, d7a56bee)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5a38af07e7c0d42b961f99666ce7b7d0855986632801b6affd13451ed5b4773d",
+            "width": 1024
+          },
+          {
+            "bytes": 215199,
+            "height": 900,
+            "id": "im_01m8efx9a1k8rxkqc130w70ggv",
+            "label": "agent-role-picker-1440.png (1440x900, capture-agent-chat.mjs, d7a56bee)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a42e7837ce6bfa7eb2a8d3f14228224ec942edf021e6fe010fe9629b70a178c1",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "1 file, 14 tests passed on d7a56bee (run together with scripts/capture-agent-chat.test.mjs: 2 files, 48 tests).",
+            "name": "npx vitest run src/renderer/src/agentRoles",
+            "status": "passed"
+          },
+          {
+            "detail": "Passed on d7a56bee as part of the 48-test run above. Covers 29 states, 450 s bound and new agent-role-picker validator cases.",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "Run on all agentRoles sources, agentRoles.css, scripts/capture-agent-chat.mjs and preview/epic-agent/agent.tsx: 2 files, 48 tests passed on d7a56bee.",
+            "name": "npx vitest related --run <changed source files>",
+            "status": "passed"
+          },
+          {
+            "detail": "All 5 tsconfig projects (node, web, integration-ui, preview, fireguard) exit 0 on d7a56bee.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension exit 0 on d7a56bee.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "'No new dead exports found.' on d7a56bee.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 29 states, exit 0, no failures, on d7a56bee. agent-role-picker: 2 cards, art 160x160, rgba(33,27,24,0.7) + blur(16px) saturate(1.2), clipped false.",
+            "name": "node scripts/capture-agent-chat.mjs --viewport 1024x768",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 29 states, exit 0, no failures, on d7a56bee; same agent-role-picker observations.",
+            "name": "node scripts/capture-agent-chat.mjs --viewport 1440x900",
+            "status": "passed"
+          },
+          {
+            "detail": "git ls-files --eol: every changed file is i/lf.",
+            "name": "line endings",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "npx vitest run src/renderer/src/agentRoles: 14/14 passed on d7a56bee. AgentRolePicker.test.tsx covers each required behaviour. (1) Radiogroup, radio names and art img names for both cards, checked with getByRole name. (2) Arrow, Home and End keys move aria-checked, focus and tabIndex. (3) ArrowRight then Enter calls onChoose('planner'); Space and click choose orchestrator and planner. (4) Disabled Magos 'Save the plan first': reason visible and in aria-describedby; aria-disabled; click and keys never call onChoose('orchestrator'). (5) Reduced motion removes arc-motion. (6) Art is inline SVG with no style attributes, assets or href, painted only by theme-variable classes, with unique ids per instance."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Attached agent-role-picker-1024.png (im_01m8efvzzd7e2mx1bfr3ah7s4m, sha256 5a38af07...) and agent-role-picker-1440.png (im_01m8efx9a1k8rxkqc130w70ggv, sha256 a42e7837...). Both come from node scripts/capture-agent-chat.mjs on d7a56bee, with 29 states passing. They show two glass cards, Magos (cog halo, glowing optic, mechadendrites; checked crimson ring) and Lexmechanic (data-slate, scrolls, quill-servo arm), with names, role lines and all facts legible and unclipped. I opened and inspected both. An independent reviewer subagent (Inquisitor:DM-1030, read-only) inspected both PNGs and 4x crops and passed c2. After its first pass it raised one P3 note (the quill-servo arm read weakly). I fixed that in d7a56bee and recaptured; it re-inspected the final PNGs: PASS, no new defects."
+          }
+        ],
+        "notes": "Visual evidence: surface is preview/epic-agent ?state=agent-role-picker in the repo's Electron via scripts/capture-agent-chat.mjs; revision d7a56bee; viewports 1024x768 and 1440x900; state is both roles enabled with Magos checked; no personal data. Not covered by the screenshots: hover lift and focus ring. Those behaviours are covered by unit tests and CSS, not by an image. The disabled-reason look is also not in the PNGs (the state has both roles enabled); its behaviour is unit-tested. The orchestrator's integration of b54bfaf2 had no file overlap with this branch; I rebased onto it cleanly before the final checks."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ee7t5zcpy8xww533x1vkx7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Role picker, cards, art and role table",
+            "location": "src/renderer/src/agentRoles/AgentRolePicker.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Magos illustration",
+            "location": "src/renderer/src/agentRoles/MagosArt.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Lexmechanic illustration",
+            "location": "src/renderer/src/agentRoles/LexmechanicArt.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Picker tests",
+            "location": "src/renderer/src/agentRoles/AgentRolePicker.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:5a38af07e7c0d42b961f99666ce7b7d0855986632801b6affd13451ed5b4773d",
+            "label": "agent-role-picker-1024.png (attachment im_01m8efvzzd7e2mx1bfr3ah7s4m)",
+            "location": "attachment:im_01m8efvzzd7e2mx1bfr3ah7s4m",
+            "remoteOnly": true
+          },
+          {
+            "hash": "sha256:a42e7837ce6bfa7eb2a8d3f14228224ec942edf021e6fe010fe9629b70a178c1",
+            "label": "agent-role-picker-1440.png (attachment im_01m8efx9a1k8rxkqc130w70ggv)",
+            "location": "attachment:im_01m8efx9a1k8rxkqc130w70ggv",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1030",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/preview.css",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/agentRoles/AgentRoleCard.tsx",
+          "src/renderer/src/agentRoles/AgentRolePicker.test.tsx",
+          "src/renderer/src/agentRoles/AgentRolePicker.tsx",
+          "src/renderer/src/agentRoles/LexmechanicArt.tsx",
+          "src/renderer/src/agentRoles/MagosArt.tsx",
+          "src/renderer/src/agentRoles/agentRoles.css",
+          "src/renderer/src/agentRoles/agentRoles.ts",
+          "src/renderer/src/agentRoles/artParts.tsx"
+        ],
+        "commits": [
+          "87255ad72ece3071ce467e2e5b48e7d88b1b6930",
+          "d7a56beed591a56496bc5c63d84e1dbadc0d4202"
+        ],
+        "summary": "Built the reusable agent role picker in src/renderer/src/agentRoles/ on work2/dm-1030, rebased onto origin/sprint/agent-gui-s3 b54bfaf2 (tip d7a56bee). AgentRolePicker is a role=radiogroup (default name 'Agent role') of two glass AgentRoleCards, Magos first, then Lexmechanic. Each card shows its art, then a role=radio named by the role name (aria-labelledby), then its role line and 2-3 facts (aria-describedby), plus an optional visible disabled reason. The art sits outside the radio so its img label stays in the accessibility tree. Behaviour: roving tabindex. ArrowRight/Down and ArrowLeft/Up step through enabled cards (wrapping); Home and End jump. Enter, Space or a click chooses. onChoose(role) fires only for an enabled card. Selected ring is var(--ring); focus-visible outline is brass. The 2px hover lift (.arc-motion) is dropped when useReducedMotion() is true, and also by a prefers-reduced-motion CSS block. Props: onChoose, disabled?: Partial<Record<AgentRole, reason>>, initial?, label?. agentRoles.ts holds the role table, with AgentRole = Extract<ChatRole,'orchestrator'|'planner'>; a test checks the names against rootCallsignOf/formatCallsign. MagosArt and LexmechanicArt are original inline SVGs (viewBox 0 0 160 160, role=img, aria-label, size prop). Magos: hooded tech-priest, toothed cog halo, glowing red optic, respirator, three segmented mechadendrites. Lexmechanic: peak-hooded scribe-priest with brass twin lenses, glowing data-slate, hanging scroll, rolled scrolls with seal, and a shoulder-mounted quill-servo arm. Every fill, stroke and stop is a .ra-* class mapped to a theme token in agentRoles.css. There are no style attributes, rasters, external assets or mascot sprites. artParts.tsx holds the per-instance gradient and filter ids (useId) and the shared defs. The picker is not wired into any screen (out of scope: s3-picker-epic and s3-picker-folder). Added capture state agent-role-picker: preview mount 'roles' over --agent-backdrop. The preview records each card's radio name and checked state, art label and size, glass surface and overflowing texts. capture-agent-chat.mjs now has 29 states, OVERALL_LIMIT_MS 450_000 (29 x 15 s + 15 s); the new state sits in the non-epic set and is checked for Magos-checked order, distinct labelled art at 96 px or more, frosted cards and no clipping. Art is 160 px; 128 px at 900 px width or less; 96 px at 640 px or less (single column). Not part of a criterion: I captured a 600x900 view, inspected it and found the art legible at 96 px."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:33:58.226Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ced66177bf8f5e9596c3514e33f2a90ddad44c1390f5e34bf9f208b376a56a45",
       "ticketId": "tk_01m8dcdtn2drvnxy638e2kqcr1",
-      "updatedAt": "2026-11-27T12:26:11.542Z",
+      "updatedAt": "2026-11-27T12:33:58.226Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20681,21 +20843,144 @@
       "createdAt": "2026-11-27T12:11:57.026Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "chatImages, chatImageProtocol, cspChatImage, attachmentProtocol, chatStoreDelete: 5 files, 68 tests passed; re-run of chatImages+chatImageProtocol after lint fixes: 36 passed (rev 07d50429 content)",
+            "name": "npx vitest run (touched tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "96 files passed, 1756 passed / 16 skipped, no failures or timeouts",
+            "name": "npx vitest related --run <changed sources>",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (all five tsconfigs)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0, 0 warnings",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatImages.test.ts: swatch PNG + test JPEG round-trip with measured refs; SVG, truncated PNG, >10 MiB refused invalid_input with no files under root; bad chat ids refused; read refuses other chat, projectless vs folder, upper-case/suffixed/traversing ids; deleteChat removes dir and keeps sibling; projectless dir. chatStoreDelete.test.ts: chatStore.deleteChat removes the chat images."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatImageProtocol.test.ts: 200 with image/png and image/jpeg + nosniff/immutable; 404 for unknown id/chat/key, malformed, .., %2e%2e, %2f, %5c and wrong scheme (no lookup call); 404 on lookup throw; 405 with Allow: GET for POST/PUT/DELETE/HEAD."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "attachmentProtocol.test.ts asserts one registerSchemesAsPrivileged call listing dm-attachment and dm-chat-image (standard, secure); index.ts:89 is the only caller, before whenReady. bootstrap.ts startChatImageProtocol registers on the electron protocol module (default session) beside startAttachmentProtocol; reviewer to read bootstrap.ts ~l.1034-1043 and ~l.1366."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 44: store dirs keyed by folderStoreId, URLs keep per-run key mapped via pathForKey; restart test in chatImageProtocol.test.ts. Fix 45: dm-chat-image: added to img-src in PROD_CSP and DEV_CSP only, both exported; cspChatImage.test.ts asserts exact img-src. The e2e naturalWidth assertion belongs to s3-e2eimg, not this ticket."
+          }
+        ],
+        "notes": "Tested revision 07d504295e70b71e8f3804ae8e303c231b9d9a97 on work2/dm-853 (base origin/sprint/agent-gui-s3 90ffe056). Deviation from ticket text, per binding Fix 44: put/read/deleteChat take {folder: canonical path|null, chatId}, not folderKey. Per s3-decisions #2, added putToolImage (PNG/JPEG/WebP, minimal WebP header parser for VP8/VP8L/VP8X); put stays PNG/JPEG. writePrivateFile now accepts string|Uint8Array. No visible UI change (no renderer surface consumes the scheme yet), so no screenshots. Consumers: stageImage/send wiring (DM-856) should use the chatImages instance created in startDesktopBridge (currently passed only to createChatProcesses and startChatImageProtocol)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8eepqq2b8k8vqjyc1jtsq3p",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Chat image store",
+            "location": "src/main/agentChat/chatImages.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "dm-chat-image protocol",
+            "location": "src/main/agentChat/chatImageProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Store tests",
+            "location": "src/main/agentChat/chatImages.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Protocol tests (incl. Fix 44 restart)",
+            "location": "src/main/agentChat/chatImageProtocol.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CSP test (Fix 45)",
+            "location": "src/main/agentChat/cspChatImage.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-853",
+        "changedFiles": [
+          "electron.vite.config.ts",
+          "src/main/agentChat/chatImages.ts",
+          "src/main/agentChat/chatImages.test.ts",
+          "src/main/agentChat/chatImageProtocol.ts",
+          "src/main/agentChat/chatImageProtocol.test.ts",
+          "src/main/agentChat/cspChatImage.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/agents/chatStoreDelete.test.ts",
+          "src/main/desktop/attachmentProtocol.ts",
+          "src/main/desktop/attachmentProtocol.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/privateFile.ts"
+        ],
+        "commits": [
+          "07d504295e70b71e8f3804ae8e303c231b9d9a97"
+        ],
+        "summary": "Chat image store and read-only dm-chat-image: scheme. createChatImages({root=userData/agents/chat-images}): put(ref,bytes) validates with inspectImageBytes (PNG/JPEG) and writes <root>/<folderStoreId(canonical folder) | projectless>/<chatId>/<ci_id>.<png|jpg> via writePrivateFile (temp+atomic rename; now accepts bytes); putToolImage also accepts WebP (s3-decisions #2) under the same 10 MiB/8000 px limits; read(ref,id) looks only in that chat dir with schema-validated ids; deleteChat(ref) removes the dir and is wired into chatStore.deleteChat (transcript, then images, then index). Ref is {folder: canonical path|null, chatId} rather than the per-run folderKey (Fix 44): durable dirs use folderStoreId; dm-chat-image://<attachmentKey|projectless>/<chatId>/<imageId> URLs map key -> registry.pathForKey -> folderStoreId in createChatImageLookup (re-checks the key still names the folder). chatImageProtocol.ts: pure parseChatImageUrl, handleChatImageRequest (GET only/405 with Allow, 404 unknown/malformed/traversal/lookup error, nosniff, immutable cache), registerChatImageProtocol. registerAttachmentScheme now privileges dm-attachment and dm-chat-image in its single registerSchemesAsPrivileged call (index.ts unchanged, still the only caller). bootstrap: chatImages created once in startDesktopBridge, passed to createChatProcesses -> createChatStore({images}), and startChatImageProtocol registers on the electron protocol module (default session) next to startAttachmentProtocol; never on a browser partition. Fix 45: PROD_CSP/DEV_CSP exported from electron.vite.config.ts with img-src 'self' data: dm-attachment: dm-chat-image:, guarded by cspChatImage.test.ts. Fix 44 restart test in chatImageProtocol.test.ts (put, new registry with new attachment key + new store, lookup still 200; old key 404)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:35:29.934Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9c7789a633e02082107bbb5c63dafc0f958f96613756acf346bab679188dbbb1",
       "ticketId": "tk_01m7x2qsm3hz2evbwgft2w3620",
-      "updatedAt": "2026-11-27T12:32:11.613Z",
+      "updatedAt": "2026-11-27T12:35:29.934Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20724,7 +21009,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b40ef946f51738e24953086910203702319e6dc016f965d285d1459e00b6f969",
       "ticketId": "tk_01m7x2qsm3025aarbw206tv8hk",
-      "updatedAt": "2026-11-27T12:28:25.560Z",
+      "updatedAt": "2026-11-27T12:35:29.386Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
