@@ -21305,7 +21305,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fd30254208684adf255fdd9357368b61e205257d5581f4f2d9e10658933e9727",
       "ticketId": "tk_01m7x2qsm3scfejfqh6s5nretq",
-      "updatedAt": "2026-11-27T13:03:17.623Z",
+      "updatedAt": "2026-11-27T13:07:27.456Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21488,21 +21488,115 @@
       "createdAt": "2026-11-27T12:45:30.794Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 118696,
+            "height": 800,
+            "id": "im_01m8ehw4djvbj39zgb9hghc7q9",
+            "label": "question-multi.png: docked multi question, Lint + Unit tests checked, 2 selected, Submit enabled, Question 1 of 2 (1280x800)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8347c58a8e99c7c3edb954075583ec46bd5629a4e6d6ee790e3ed77b808fbd33",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "3 files, 99 tests passed on e3989389 (first run, no reruns)",
+            "name": "npx vitest run src/renderer/src/agentChat/PendingPromptCard.test.tsx src/renderer/src/agentChat/useAgentChat.test.tsx scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfig projects, exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 (a complexity 11 finding in Prompt was fixed by extracting Detail before this run)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 31 states, exit 0 (runFailures empty) at 1280x800",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "`npx vitest run src/renderer/src/agentChat/PendingPromptCard.test.tsx src/renderer/src/agentChat/useAgentChat.test.tsx` passes (60 tests; the hook test file is useAgentChat.test.tsx, the criterion's .ts name does not exist). New PendingPromptCard tests: checkboxes in fieldset/legend with descriptions; '2 selected' enables Submit and zero keeps it disabled; one Submit with ['A','C'] in option order and card/fieldset disabled while pending; Other text adds 'text' in option order with verbatim text; failed answer keeps selection + inline alert; single question still one click with 'Question 2 of 3'; next prompt shows 'Question 2 of 2' with nothing checked. useAgentChat test forwards optionIds+text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Attachment im_01m8ehw4djvbj39zgb9hghc7q9 (question-multi.png, 1280x800, capture state question-multi from e3989389): docked card shows 'Question 1 of 2', legend 'Which checks should the worker run before it submits?', Lint and Unit tests checked (accent border/fill), Typecheck unchecked, '2 selected', enabled crimson Submit; option list scrolls with Build/Other below. Inspected; agent-approval.png also inspected: single-select card unchanged."
+          }
+        ],
+        "notes": "Space-toggle and Tab-to-Submit come from native checkbox/button semantics inside the fieldset; not separately simulated (no @testing-library/user-event in the repo). The multi card's max-height is 60% (approval cards keep 45%) so the question, count and Submit fit; at 1280x800 the transcript above shrinks to about one line while a multi question is docked. Usage metrics not reported by the worker (host session files are read by the orchestrator)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8egm69a9vvzt6yqv771m4rp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "question-multi.png capture (attachment im_01m8ehw4djvbj39zgb9hghc7q9)",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1034",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts"
+        ],
+        "commits": [
+          "acaacab6b5b149c02c69afe316d9d6bf4f8e41a6",
+          "e39893890b5f8342eef5ecd0b8eddb92fad8810e"
+        ],
+        "summary": "PendingPromptCard renders prompt.multi === true questions as a <form><fieldset> with the question as <legend>, a real <input type=checkbox> per option (label + description), an 'N selected' count (aria-live), an optional Other textarea when the prompt offers the `text` option (nonblank text counts as a selection and adds 'text' to optionIds in option order, text sent verbatim), and one Submit disabled until something is selected. Submit sends answer({promptId, optionIds, text?}) once (synchronous lock as before); while pending the fieldset disables everything; on error the selection is kept and the message shows inline via the existing submit handling. 'Question i of n' renders from prompt.progress for any question; selection resets per prompt id via the existing key={prompt.id}. Single-select prompts keep their one-click buttons. The multi card uses .glass-strong and is a flex column (max 60% of the stage) whose option list scrolls so the question, count and Submit stay in view. useAgentChat.answer now takes an AgentChatAnswer ({promptId, text?} & ({optionId}|{optionIds})) and spreads it into api.answer; AgentChatAnswer is now used by the renderer, so its .tsprune-ignore baseline line was removed (deadcode passes). Capture: new state question-multi (preview seeds a docked multi question 1 of 2 and clicks Lint + Unit tests); STATES 31, OVERALL_LIMIT_MS 480 s; question-multi checks progress/legend, checked labels + '2 selected', enabled Submit. Branch merges cleanly with origin/sprint/agent-gui-s3 tip c8675cac (git merge-tree)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T13:07:48.977Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:13b5a30941bd8ab39c15e2ba35ab1d1e6350768b83a3cad80320a67918f34de5",
       "ticketId": "tk_01m8dcdtn3qpxcrzp6dcz1zw33",
-      "updatedAt": "2026-11-27T13:04:10.544Z",
+      "updatedAt": "2026-11-27T13:07:48.977Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -21667,7 +21761,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d1d13eeacdf09e54efb27915b5cd210c1d89320d794543a6fd11dd156673f242",
       "ticketId": "tk_01m8dkt127e1brptd3ghcm12jq",
-      "updatedAt": "2026-11-27T13:03:17.282Z",
+      "updatedAt": "2026-11-27T13:07:27.124Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -21725,7 +21819,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:fab948a51e73171e6aa7b5fa7789145e56785dd3c490fe1c3a001d0ba9f381f2",
       "ticketId": "tk_01m8dcdtn3wtj1re41ywjggkdc",
-      "updatedAt": "2026-11-27T13:03:34.261Z",
+      "updatedAt": "2026-11-27T13:07:43.943Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -23273,11 +23367,13 @@
       "recordedBy": "dm CLI",
       "row": 8,
       "sprintId": "sp_01m7x2qskjj6crhg7m18t5j850"
-    }
-  ],
-  "runId": "rn_01m8dkxc4sq5042d6k76q2r5x3",
-  "skillVersion": "1.17.0",
-  "startedAt": "2026-11-27T04:24:24.680Z",
-  "state": "running",
-  "updatedAt": "2026-11-27T11:10:05.963Z"
-}
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at c3c74997",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 
