@@ -14203,21 +14203,137 @@
       "createdAt": "2026-11-27T05:41:50.618Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 59675,
+            "height": 768,
+            "id": "im_01m8dtpagwqcb62kkabk9arz50",
+            "label": "DM-1014 landing-notification 1024x768 (cff6672c)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "57f8a0219eaf41e94fdd00acdd671c7276982c9510f5b617a606330b29b353a8",
+            "width": 1024
+          },
+          {
+            "bytes": 67341,
+            "height": 768,
+            "id": "im_01m8dtqf0qejv50zsr13crh087",
+            "label": "DM-1014 landing-activity 1024x768 (cff6672c)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9ac216c47bd29469722affda89727fc47d6883ff6c956e7be6321203a2aebf6d",
+            "width": 1024
+          },
+          {
+            "bytes": 55405,
+            "height": 768,
+            "id": "im_01m8dtrnzfsxn9vf86pa7nwt8m",
+            "label": "DM-1014 rail-collapsed 1024x768 (cff6672c)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0c2d274ca9aa21e7ac9b2752b542d69c659a819863316f2dfacdb44df2622d4a",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "36 files / 485 tests passed at cff6672c: EpicAgentPanel.reveal (new), EpicAgentPanel, EpicWorkspace*, OrchestratorFeed*, OrchestratorMessages, RunBar, landingActions, workspaceState, agentChat/*, agentTree/*, RightRail, notificationNavigate, scripts/capture-agent-chat.test.mjs. The first run hung on an infinite reveal effect loop; that was fixed (stable rail setters), not rerun to green.",
+            "name": "npx vitest run <touched test files>",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at cff6672c",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at cff6672c. An earlier run flagged max-lines and complexity, which I fixed by splitting describes and extracting useRailReveal",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (RailReveal export added)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "All 21 states captured and validated at cff6672c. The landing states show rail width 280 with no Expand click and the selected rows Acolyte:DM-2 and Acolyte:DM-1, with ticketPanel false",
+            "name": "node scripts/capture-agent-chat.mjs --viewport 1024x768",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Notification: EpicAgentPanel.reveal.test.tsx runs at 1024 px (matchMedia max-width:1099px) with the rail starting collapsed. An epicAgent landing on the Acolyte:DM-2 chat expands the rail with that row aria-selected. The reveal is taken once, so a later collapse stands. Activity tab: Open chat expands the rail and opens the Finished group so the selected Acolyte:DM-202 row shows. Tree click: the row stays selected in the expanded rail. AgentTree.test covers opening hidden ancestors and scrolling once, with no scroll on an in-tree click. Screenshots landing-notification.png (im_01m8dtpagwqcb62kkabk9arz50) and landing-activity.png (im_01m8dtqf0qejv50zsr13crh087) are from 1024x768 captures with no Expand click. The rail-collapsed baseline is im_01m8dtrnzfsxn9vf86pa7nwt8m."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "open_agent clears selectedTicketId, activity and ticketScorecard (workspaceState.test 'agent landing reveal'). In EpicAgentPanel.reveal.test, the Activity tab test checks that after Open chat the 'Ticket DM-202' panel and the .ew-main.has-panel class are gone and the rail shows the thread. In the landing-activity.png capture (im_01m8dtqf0qejv50zsr13crh087), ticketPanel is false and the full 280 px rail is visible."
+          }
+        ],
+        "notes": "Test case 'Land on Acolyte:DM-2 from a notification': by design (landing.ts), a notification lands on the chat that holds the card, never on a thread. The test and the capture therefore use a GUI worker chat titled Acolyte:DM-2 bound to the epic. A worker thread is reached through the Activity tab path, and the tree reveal covers it there. Design decision: open_agent (every 'Open chat' link and the notification landing) now closes the ticket panel, not only the ActivityTab path, because the panel is absolutely positioned over the stage and covers the rail whatever the link was. The capture harness overall limit goes from 300 s to 360 s only because 2 states were added (21 x 15 s = 315 s); the per-state deadline is unchanged. Visual evidence: captures from the repo's Electron preview harness (preview/epic-agent over renderer fakes) at 1024x768, revision cff6672c. The landing-notification state shows the rail expanded with Acolyte:DM-2 highlighted. The landing-activity state shows the ticket panel closed, Finished 1 expanded and Acolyte:DM-1 highlighted. Rail-collapsed is the baseline at the same width. No git stash was used. Discoveries:\n- title: Switching to the Agent tab manually with a ticket selected still floats the ticket panel over the rail\n  reason: SidePanel in EpicWorkspace.tsx renders whenever selectedTicketId is set, whatever the layout. Only open_agent now closes it; show_layout 'agent' keeps a selected ticket's panel over the epic rail. I did not change this (outside c2's ActivityTab landing).\n  ticket: DM-1014"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcdwt29yeyncp51a940sb",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Reveal jsdom tests",
+            "location": "src/renderer/src/epic/EpicAgentPanel.reveal.test.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1014",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/agentTree/AgentTree.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.tsx",
+          "src/renderer/src/components/RightRail.test.tsx",
+          "src/renderer/src/components/RightRail.tsx",
+          "src/renderer/src/components/useRailState.ts",
+          "src/renderer/src/epic/EpicAgentPanel.reveal.test.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/epic/workspaceState.test.ts",
+          "src/renderer/src/epic/workspaceState.ts"
+        ],
+        "commits": [
+          "cff6672c2f993fda99418e72cf9c06750f47fc44"
+        ],
+        "summary": "Landing on an agent now expands the epic Agent rail and shows the selected agent's row, including at 1024 px where the rail starts collapsed. Changes: workspaceState gains agentReveal. open_agent (used by notification epicAgent landings, the ticket Activity tab's Open chat, RunBar and feed links) sets it and closes the ticket panel (selectedTicketId/activity/ticketScorecard set to null), which used to float over the rail. agent_revealed clears it. RightRail takes an optional reveal {tab, onRevealed}: it expands on that tab once, then the caller drops the request, so a later collapse by the person stands. useRailState setters now keep their identity (useMemo). Without that the reveal effect looped forever: the first targeted vitest run hung at 2.4 GB until I killed it. EpicAgentPanel passes the reveal through a useRailReveal hook. AgentTree opens the rows that hide a selected node (a collapsed ancestor or the closed Finished group) and scrolls it into view once per selection. A row clicked inside the tree is marked as already shown, so it does not scroll. The preview and capture harness gain the landing-notification and landing-activity states, with validator checks: rail is 280 px with no Expand click, the agent is selected, and no ticket panel. With 21 states, OVERALL_LIMIT_MS goes from 300 s to 360 s."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:24:22.463Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T06:17:26.995Z",
+      "updatedAt": "2026-11-27T06:24:22.463Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14519,8 +14635,35 @@
     },
     {
       "createdAt": "2026-11-27T05:41:51.505Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:25:43.303Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "changedPaths: git diff --name-only --no-renames -z with safeArg and '--', NUL split, null on non-zero exit; git.test exact args, spaced/non-ASCII paths, exits 1/128/129, unsafe names refused, real repo incl. rename both sides."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "All fakes (createStubGit, createFakeGit, branchEpics fake, forgeService timed wrapper) implement both methods; typecheck exit 0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "mergeBase(a,b) (Fix 32) with safeArg, accepts exactly one commit id else null; tests for squash/merge bases, unknown names, unrelated histories, hostile names. The check-3 rule belongs to the delivery-verification ticket."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "f98c2f4760dba8abd83b99bd67e6807398fe11c1",
+          "verification": "On the integration branch after merging DM-832/833/834: one run of graph/diff/runWarnings, git/branchEpics, mcp main, cli main, capabilities, installedApp, workspaceOwnerRuntime, workspaceOwner, utilityWorkspace tests -> 12 files, 408/408 passed; npm run typecheck exit 0; npm run lint exit 0."
+        },
+        "notes": "Tested 7a1a9c08; integrated as f98c2f47. Inquisitor ACCEPT. Recorded failed check: worker's forgeService.test.ts run had 2 EPERM renames of TicketStore/forge-world.json + 1 timeout (also 1/29 EPERM on base 1789e79b); Inquisitor's run passed 29/29; suspected holder a concurrent world-sync git child (updateForge not awaiting active/pending/checking) or Defender - tracked for the acceptance node.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -14573,17 +14716,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/core/repo/git.ts commitQueries().changedPaths; types.ts doc. git.test.ts 'GitAdapter.mergeBase and changedPaths (CLI answers)' (argv, NUL parse, null on non-zero exits), hostile-ref test (unsafe_path), and 'GitAdapter real repositories of its own' > changedPaths lists both files ... path with a space (createGitRepo temp repo). 58/58 passed."
+            "note": "changedPaths: git diff --name-only --no-renames -z with safeArg and '--', NUL split, null on non-zero exit; git.test exact args, spaced/non-ASCII paths, exits 1/128/129, unsafe names refused, real repo incl. rename both sides."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "createStubGit (src/test/repoEnv.ts), createFakeGit (src/test/workspaceHarness.ts), fakeGit (src/core/repo/branchEpics.test.ts) return null for changedPaths and mergeBase; forgeService.test.ts timed adapter passes both through. npm run typecheck exit 0."
+            "note": "All fakes (createStubGit, createFakeGit, branchEpics fake, forgeService timed wrapper) implement both methods; typecheck exit 0."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fix 32's part for this ticket (s2-gitpaths): GitAdapter.mergeBase(a,b): Promise<string|null> added (git merge-base, read-only, null on failure) with tests in git.test.ts (CLI answers, real repo: squash/merge bases, unknown name null, unrelated histories null, hostile names refused, read-only snapshot). The deliveryVerify check-3 rule and its deliveryVerify.test.ts case belong to s2-deliverycheck, not this ticket."
+            "note": "mergeBase(a,b) (Fix 32) with safeArg, accepts exactly one commit id else null; tests for squash/merge bases, unknown names, unrelated histories, hostile names. The check-3 rule belongs to the delivery-verification ticket."
           }
         ],
         "notes": "Did not use git stash. Usage metrics not recorded by me (host session files assumed read by the orchestrator).\n\nDiscoveries:\n- title: Fix forgeService.test.ts EPERM rename and timeout failures on the loaded Windows host\n  reason: src/main/desktop/forgeService.test.ts fails on unmodified sprint/agent-gui-s2 1789e79b: EPERM renaming TicketStore/forge-world.json.<uuid> -> forge-world.json in 'uses previously validated cached data after a real rejected import (true)'; on the branch run also 'keeps old member preparation errors out of a retracked root generation' (same EPERM) and a 15 s timeout in 'requires a live foreign source process to exit before restoring'. Likely an atomic-rename racing another handle (scanner/indexer or the test's own reader) on Windows.\n  ticket: DM-833"
@@ -14613,12 +14756,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:06:22.695Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:43441fa172d93d3197436dfa449c43089221d56190f396a4afea035a46a6d07b",
       "ticketId": "tk_01m7x2qsm3bad005mw977dta4f",
-      "updatedAt": "2026-11-27T06:06:22.695Z",
+      "updatedAt": "2026-11-27T06:25:43.303Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14754,21 +14897,121 @@
       "createdAt": "2026-11-27T05:41:51.672Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 20622,
+            "height": 400,
+            "id": "im_01m8dtksn56wjafarsgzy3adna",
+            "label": "DM-1022 ChatHeader: resolver chat has no GUI switch, ordinary chat keeps it",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "34b7b36322732d790fa58443a544fb4d42ab1e5fb1c0c8e7de67219377382cba",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "First 7-file run under host load: 3 failed — wiring untrack test (my assertion on fake-PTY terminal isLive; fixed), and 2 timeouts: forgeResolver.test.ts queues real conflicts (15s limit; 7.2s alone) and agentChatSessions interrupt deadline force-kills (10s limit; 9.6s alone). After the fix: agentChatWiring+agentChatSessions 161/161 passed; other 5 files 77/77 passed. The timeouts are reported as failures, not cleared by rerun; code paths of both are unchanged by this ticket (see Discoveries).",
+            "name": "npx vitest run (targeted: agentChatSessions, agentChatWiring, chatSurfaceStart, forgeAgents, forgeResolver, terminalSessions, ChatHeader)",
+            "status": "failed"
+          },
+          {
+            "detail": "clean on final tree",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean (after splitting a test describe and createChatProcesses for max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (ChatLaunch made module-private)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts \"native GUI untrack and agent removal\" (claude+omp): untrack stops the GUI process (pid dead), revokes grant-1 before forget, refuses starts during untrack; endAgent stops and revokes. agentChatWiring.test.ts \"untrack and agent removal\": releasingChatOwners stops GUI process and terminal (kill+revoke) before forget; endAgent stops both. Wired in bootstrap.ts ownerRelease/bridgeHandlers endAgentSessions."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "forgeAgents.ts startResolver uses launchChatOnSurface (forgeAgents.test.ts: resolver record pinned to surface terminal, GUI never started, legacy gui-surface resolver moved to terminal); peer/board resume uses resumeChatOnSurface (chatSurfaceStart.test.ts resumeChatOnSurface cases; bootstrap createContextTerminals). GUI refuses resolver chats (agentChatSessions.test.ts resolver refusal); header hides the switch (ChatHeader.test.tsx + screenshot im_01m8dtksn56wjafarsgzy3adna)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "terminalSessions.ts killTree/killsExhausted: at most 3 kills per PTY; terminalSessions.test.ts \"bounded tree kill retry\": 3 kill steps over 5 stops, generic error x3, one exhausted error naming chat and pid, chat stays fenced (start refused busy). onError goes to logger.error in bootstrap."
+          }
+        ],
+        "notes": "Screenshot: throwaway Vite page (repo preview vite config) rendering the real ChatHeader at revision 16cbc52f, Electron capturePage 1280x400, scale 1: resolver chat header shows no GUI button, ordinary claude chat shows it (observations {resolverGui:false, ordinaryGui:true}); the throwaway page was deleted. Design decision approved by orchestrator: resolver terminal-only rather than porting Forge World reach into the GUI launch. After an exhausted kill retry the chat stays fenced until app restart (safety over an unproven dead tree). Board-message reconcile paste (boardTransport.paste) still pastes into a terminal; GUI board messages bypass the ledger so it is not reached for GUI chats today.\n\nDiscoveries:\n- title: Give GUI chats at a Forge World root member reach and resolver context\n  reason: agentChatSessions.runStart only computes reach for project-less chats and startFiles never passes forgeResolver/world context to writeTerminalFiles, while terminalSessions uses forgeScope/forgeResolverFolders and scopeFolders (with member-untrack stops). Any GUI chat at a world root runs without member grants; the resolver is pinned to the terminal for this reason.\n  ticket: DM-1022\n- title: Fix near-timeout tests that fail under host load\n  reason: agentChatSessions.test.ts interrupt deadline force-kill takes 9.6s alone against a 10s limit; forgeResolver.test.ts queues real conflicts took 7.2s alone and timed out at 15s in a 7-file parallel run. Both exercise code this ticket did not change; they need their slow steps (Windows process-tree kill, git operations) made faster or deterministic.\n  ticket: DM-1022"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcexrjc6gthcebmmyrdp0",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Branch work2/dm-1022",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work2/dm-1022",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1022",
+        "changedFiles": [
+          "docs/reports/agent-chat-protocols.md",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/chatSurfaceStart.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/forgeAgents.ts",
+          "src/main/desktop/forgeAgents.test.ts",
+          "src/main/desktop/forgeResolver.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/main/terminals/terminalSessions.test.ts",
+          "src/renderer/src/agents/ChatHeader.tsx",
+          "src/renderer/src/agents/ChatHeader.test.tsx"
+        ],
+        "commits": [
+          "16cbc52f1e3fd309c5920fe5f4e99859f0b519aa",
+          "3f4126f5c08b7a385e4bffb72cabf9210d7518a2"
+        ],
+        "summary": "Forge resolver launches through the shared launchChatOnSurface path. Resolver records are terminal-only (stored surface terminal; GUI start/setSurface refuse unsupported; ChatHeader hides the GUI switch) because the GUI launch has no Forge World member reach or resolver context (orchestrator-approved). Peer/board delivery wake chats via resumeChatOnSurface (GUI chats through the one GUI manager, terminals attach as before). AgentChatSessions gains releaseFolder/endAgent; releasingChatOwners stops both owners on untrack (starts refused, processes closed, grants revoked before forget) and agent removal; bootstrap wires both. Terminal tree kills are bounded to 3 per PTY; the exhausted retry is logged once with chat id and pid, and the owner stays fenced. Docs: docs/reports/agent-chat-protocols.md."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:23:06.875Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ab08f34a9c5eebe95c6922426cc330ed165e626bda58eda9c717321ab514b3af",
       "ticketId": "tk_01m8d4j2gc4z3cf0q9e7aq0r11",
-      "updatedAt": "2026-11-27T06:17:10.187Z",
+      "updatedAt": "2026-11-27T06:23:06.875Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14783,21 +15026,217 @@
       "createdAt": "2026-11-27T05:41:51.989Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 73783,
+            "height": 1152,
+            "id": "im_01m8dtcbt9ga3565qhsz5jyym1",
+            "label": "Packaged exe e2e: new chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1ef6d4ff63a7f61178492a073c184105c8044de43a56b444656de3b6fb5af044",
+            "width": 1536
+          },
+          {
+            "bytes": 86629,
+            "height": 1152,
+            "id": "im_01m8dtmwdrsgejp3xv65qr64te",
+            "label": "Packaged exe e2e: tool step",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "088249d2710d80f46576f8ad7b82e4b89048a20d18f226e3f26bb149fbcafef1",
+            "width": 1536
+          },
+          {
+            "bytes": 89385,
+            "height": 1152,
+            "id": "im_01m8dtdshgygqcm98ec6k67td2",
+            "label": "Packaged exe e2e: toggle terminal pane",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a91df089c9afa5c86b7451f9d1a83f676d34dbff7e66fec49ce63e85cffadfc8",
+            "width": 1536
+          },
+          {
+            "bytes": 19229,
+            "height": 296,
+            "id": "im_01m8dtav7xys5c8dhvm4nqp4dg",
+            "label": "Packaged exe e2e: native stop-terminal dialog",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a577223d3be1663b136d6c64436a80ba2d26c7940451df18b3c46a6ff3b421ac",
+            "width": 856
+          },
+          {
+            "bytes": 148808,
+            "height": 1350,
+            "id": "im_01m8dtf43sb0xa2hrr659va9zm",
+            "label": "Packaged exe e2e: epic Agent tab tree",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3a01babfcff3ad7d7f21d8f0e416de185c2500886a2f8e623b4955b12469ff27",
+            "width": 2160
+          },
+          {
+            "bytes": 134197,
+            "height": 1152,
+            "id": "im_01m8dtk7eq125hsktejtak4jgc",
+            "label": "Packaged exe e2e: last state before quit",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "857d5fd747e95a0a1c10509d8318df57570ca7c2457648c95d5c9950b90fd859",
+            "width": 1536
+          },
+          {
+            "bytes": 144509,
+            "height": 1152,
+            "id": "im_01m8dtgcvgvtyxtkjyd5zr1xx0",
+            "label": "Packaged exe e2e: restart-resume Magos",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "028ede364c64895443a2776edfbe97ee6e374ce353bfd058f30e336b4ec51b88",
+            "width": 1536
+          },
+          {
+            "bytes": 69869,
+            "height": 800,
+            "id": "im_01m8dthx266xmdc6f6j9q2gp07",
+            "label": "Preview capture: agent-tool with scenario callsign",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "723668e44ec45a5cd4a56f6d31348b5f8089752421617353e93292892665fa8c",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "exit 0 incl. new tsconfig.preview.json, on cd0d5655 content (later commit touches only scripts/e2e-agent-chat.mjs)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension exit 0 on b5ddf34f",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "linearPacket, fakeAgentCli, AgentChat, EpicWorkspace.transfer, TurnActivityLine, e2e-agent-chat, capture-agent-chat: 7 files, 233 passed 1 skipped; e2e-agent-chat.test.mjs re-run on b5ddf34f: 39 passed 1 skipped",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Final run on b5ddf34f against release/win-unpacked (from electron-builder --win portable, same payload as DarkMechanicus-0.87.0-Portable.exe sha256 5119476e...) copied to %TEMP%/dm1020-portable: verdict ok, 19/19, header 0.87.0 = package.json 0.87.0. Earlier exe runs FAILED and were fixed by code changes, not reruns: (a) app ready timed out because awaitPromise evaluation never answers while main is paused; (b) toggle+quit timed out because under --inspect-brk node-pty's ConPTY worker waited for a debugger and main blocked (deadlock), fixed by execArgv:[] for workers.",
+            "name": "e2e packaged exe (node scripts/e2e-agent-chat.mjs --exe)",
+            "status": "passed"
+          },
+          {
+            "detail": "First run on cd0d5655 FAILED at 'app ready' (missed 10 s deadline; renderer UI was mounted, readyProbe still waiting on sign-in check) with host CPU at 91% from concurrent workers. The later run on b5ddf34f passed 19/19 (ready 4.5 s). Reported as failed per the flake rule; cause is host contention, no deadline raised.",
+            "name": "e2e built sources (node scripts/e2e-agent-chat.mjs)",
+            "status": "failed"
+          },
+          {
+            "detail": "19 states captured with no node:crypto alias; agent-tool names Acolyte:DM-785 from the scenario",
+            "name": "preview capture (node scripts/capture-agent-chat.mjs)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (built locally only as e2e input)",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Live: a packaged-exe run was hard-killed (Stop-Process -Force on the harness) after new-chat, leaving %TEMP%/dm-e2e-agent-chat-tLeUJ1 with harness.json {pid:16108}; the app quit itself (watchdog). The next run's step 'stale isolated roots removed' listed that root and it was gone. Unit tests: scripts/e2e-agent-chat.test.mjs 'stale isolated roots' (incl. SIGKILLed child)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "package.json: typecheck adds tsc -p tsconfig.preview.json (include preview/**), lint adds preview; both exit 0."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "exe-verdict.json: 19/19 ok incl. new-chat, stream, tool, approval, todo, toggle, epic-agent, quit, restart-resume, in an isolated root; app ready headerVersion 0.87.0 = package version; quit newChatTitle 'Fake agent conversation'. Screenshots attached and inspected."
+          }
+        ],
+        "notes": "Testcase precondition: no 7-Zip on host to extract the Portable exe; used electron-builder's win-unpacked output (the Portable's payload) copied to the temp folder. Running the Portable directly would self-extract and launch outside isolation. The exe should be built from the same revision as the checkout because the harness seeds stores with this checkout's code. Under the host's load toggle took 7-8 s of its 10 s deadline.\nDiscoveries:\n- title: e2e step deadlines are near the limit under concurrent host load\n  reason: Built-sources 'app ready' missed 10 s at 91% CPU (passed in 4.5 s later); toggle takes 7-8 s of 10 s. Concurrent worker e2e/build runs on the same host will make the built-app e2e fail; runs need an exclusive heavy-check slot or less contention.\n  ticket: DM-1020\n- title: Packaged app honours --inspect-brk into main\n  reason: The packaged exe accepts --inspect-brk (and the S1 report notes ELECTRON_RUN_AS_NODE); the harness relies on it. If fuses are tightened later, the --exe mode needs another control channel.\n  ticket: DM-1020"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcf7neq9ms5jk7dg9gdxh",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Packaged-exe e2e verdict (all 19 steps ok)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm1020-evidence/exe-verdict.json",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Built-sources e2e verdict (all 19 steps ok)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm1020-evidence/src-verdict.json",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1020",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/reports/agent-chat-protocols.md",
+          "package.json",
+          "tsconfig.preview.json",
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/nodeCrypto.ts",
+          "preview/epic-agent/vite.config.ts",
+          "preview/inbox/inbox.tsx",
+          "preview/mascot/graph.tsx",
+          "preview/mascot/mascot.tsx",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "src/core/services/transfers.ts",
+          "src/core/transfer/linearPacket.ts",
+          "src/core/transfer/linearPacket.test.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/__mocks__/agentChatScenario.ts",
+          "src/renderer/src/epic/__mocks__/fixtures.ts"
+        ],
+        "commits": [
+          "cd0d56552b6c63fb8ad2a389afdb84d1fd8cdd45",
+          "b5ddf34fd5fc6e97ab894c3dd7d1eb1d70764f73"
+        ],
+        "summary": "e2e harness hygiene. (1) Stale temp profiles: each isolated root now carries harness.json {pid}; every run first removes roots whose harness pid is gone (or ownerless and >60 s old) as step 'stale isolated roots removed' (staleRoots/removeStaleRoots, unit-tested incl. a SIGKILLed child). (2) preview/: new tsconfig.preview.json (5th project in npm run typecheck); npm run lint now lints preview; fixed 3 unused React imports. (3) node:crypto: buildLinearPacket takes the hash function; core passes contentHash, the renderer fixture passes a fixed stand-in hash, so preview/epic-agent's nodeCrypto.ts shim and Vite alias are deleted. (4) The tool scenario's thread carries callsign Acolyte:DM-785 in agentChatScenario.ts (preview stamp removed; AgentChat.test expectation updated). (5) Fake CLI: with FAKE_AGENT_NAME_CHATS=1 (set by the e2e) a chat whose instructions include first-message naming runs the instructions' own dm line 'call name_chat {title:\"Fake agent conversation\"}'; the quit step asserts the new chat's record has that title. (6) --exe <packaged.exe>: launches the exe in the same isolated env with --inspect-brk; over main's inspector it sets home, makes worker threads start unpaused (node-pty's ConPTY worker otherwise deadlocks main under --inspect-brk), installs a harness-gone watchdog, reads app.getVersion(), resumes; resize and quit go over the inspector, which is closed before waiting for exit. app ready now asserts the sidebar header version equals the app's version. Seed sets notifications whenFocused:'notify'. Docs: architecture.md (preview project), agent-chat-protocols.md (FAKE_AGENT_NAME_CHATS)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:22:24.981Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T06:19:30.077Z",
+      "updatedAt": "2026-11-27T06:22:24.981Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14810,8 +15249,31 @@
     },
     {
       "createdAt": "2026-11-27T05:41:52.090Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:21:06.728Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "servitorOrdinals (src/shared/agents/callsign.ts) shared by tree, transcript and main; withLegacyNames applied to the whole chat in ThreadView (EpicAgentPanel.tsx); EpicAgentPanel tests for all-legacy, stamped Servitor-1 present; screenshots im_01m8dscnt1gq6an8gw8jymrmr6 and im_01m8dse80pyk5epkgx45q085fh inspected by the Inquisitor (unique names, tree and thread view agree)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Main seeds ordinals via storedCallsigns (agentChatSessions.test 'stamps a live legacy thread with the ordinal the renderer already shows'); EpicAgentPanel 'child later stamped' test keeps Servitor-2."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "22a6ef7449e3336f00c4173f0970658eb7f6c34b",
+          "verification": "Integration merge (capture-agent-chat.test.mjs conflict resolved keeping DM-1016's needs-you state and DM-1012's chat-rail-legacy state). On the integration branch, one run of the 10 touched test files: 302/302 passed; capture 21 states failures []; typecheck exit 0. Note: the Inquisitor's separate run in the worker worktree had agentChatSessions.test.ts:933 (real 5 s interrupt deadline) time out at 13.8 s under host load - recorded as a failed check, test not exercised by this diff, tracked for the acceptance node."
+        },
+        "notes": "Attempt 2 (work2/dm-1012-r2 c8d09a17, cherry-picks of attempt 1 + thread-view fix). Inquisitor: code correct, earlier defect fixed; its one test run had a load-induced timeout in an unrelated real-deadline test (recorded). Capture OVERALL_LIMIT_MS 330 s for 21 states judged a scaled bound.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -14881,12 +15343,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Unique Servitor-N across legacy and stamped threads. Evidence: callsign.test.ts, chatAgentNodes.test.ts, AgentTree.test.tsx and threadModel.test.ts, plus the new EpicAgentPanel.test.tsx describe \"legacy thread names in a thread view\". In that test the nested legacy child reads Servitor-2 in an all-legacy chat and Servitor-3 when a stamped Servitor-1 exists, matching the tree each time. Screenshot im_01m8dscnt1gq6an8gw8jymrmr6: tree Servitor-2 > Servitor-3 plus Servitor-1, and the thread view shows Servitor-3. Screenshot im_01m8dse80pyk5epkgx45q085fh shows the same names in the chat transcript."
+            "note": "servitorOrdinals (src/shared/agents/callsign.ts) shared by tree, transcript and main; withLegacyNames applied to the whole chat in ThreadView (EpicAgentPanel.tsx); EpicAgentPanel tests for all-legacy, stamped Servitor-1 present; screenshots im_01m8dscnt1gq6an8gw8jymrmr6 and im_01m8dse80pyk5epkgx45q085fh inspected by the Inquisitor (unique names, tree and thread view agree)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "A live legacy thread keeps one name. Main seeds its ordinal from storedCallsigns (agentChatSessions.test.ts), and the renderer names the thread from the full chat. EpicAgentPanel.test.tsx case \"a chat whose live child main has since stamped\": the child reads Servitor-2 before and after main stamps it with ordinal 2."
+            "note": "Main seeds ordinals via storedCallsigns (agentChatSessions.test 'stamps a live legacy thread with the ordinal the renderer already shows'); EpicAgentPanel 'child later stamped' test keeps Servitor-2."
           }
         ],
         "notes": "Capture harness: adding the agent-legacy-thread state made 21 states x 15 s = 315 s, so OVERALL_LIMIT_MS rose from 300 s to 330 s. The real run took about 32 s. The bound is still above states x 15 s, as capture-agent-chat.test.mjs asserts. Worktree: C:/Users/davgo/dmwork/dm2-1012-r2. The branch is pushed to origin."
@@ -14944,12 +15406,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:01:37.472Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T06:01:37.472Z",
+      "updatedAt": "2026-11-27T06:21:06.728Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -14962,8 +15424,30 @@
     },
     {
       "createdAt": "2026-11-27T06:05:04.795Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:25:10.825Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "graph.ts deliveryWarnings adds delivery_without_acceptance / delivery_final_sprint / delivery_multi_repo as warnings only with exact messages and sprintIds; graph.test covers each alone, none without delivery, combined; Inquisitor ran validatePlan over all 103 Forge World snapshots: 0 delivery warnings."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "diff.ts deliveryText via arrow('delivery') gives one edited sprint change for add/change/remove; runWarnings settingsOf hashes delivery with unchanged hash for sprints without it; passed-sprint delivery change reports 'sprint settings changed'."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "7abd65053bc9ce4169ebd9ab78820747d693b428",
+          "verification": "On the integration branch after merging DM-832/833/834: one run of graph/diff/runWarnings, git/branchEpics, mcp main, cli main, capabilities, installedApp, workspaceOwnerRuntime, workspaceOwner, utilityWorkspace tests -> 12 files, 408/408 passed; npm run typecheck exit 0; npm run lint exit 0."
+        },
+        "notes": "Tested 9ff38d32; integrated as 7abd6505. Inquisitor ACCEPT. Deviation accepted: private deliveryWarnings drops the unused index parameter.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -15006,12 +15490,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "graph.test.ts describes 'validatePlan delivery warnings that do not fire' / 'that fire': no delivery warnings without delivery (also full warnings unchanged), none for non-final sprint with acceptance node and repositories null/[]/absent; each warning fires alone with exact message and sprintIds; combined case lists all five in order; none are errors."
+            "note": "graph.ts deliveryWarnings adds delivery_without_acceptance / delivery_final_sprint / delivery_multi_repo as warnings only with exact messages and sprintIds; graph.test covers each alone, none without delivery, combined; Inquisitor ran validatePlan over all 103 Forge World snapshots: 0 delivery warnings."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "diff.test.ts 'computeChanges for sprint delivery': add/change/remove each yield one edited sprint change ('delivery none → main', 'delivery main → release/1 · release · verify installed', 'delivery main → none'), unchanged yields none. runWarnings.test.ts 'sprint delivery in a passed sprint': settingsOf(sprint without delivery) === contentHash of the five old fields literal; added/changed/removed delivery on passed Sprint 1 reports edits_passed_sprint 'sprint settings changed'; unchanged delivery no warning."
+            "note": "diff.ts deliveryText via arrow('delivery') gives one edited sprint change for add/change/remove; runWarnings settingsOf hashes delivery with unchanged hash for sprints without it; passed-sprint delivery change reports 'sprint settings changed'."
           }
         ],
         "notes": "No UI change, so no screenshots. Usage metrics not recorded by the worker (left to orchestrator host-session read). Signature deviation: deliveryWarnings omits the unused index parameter named in the ticket."
@@ -15040,12 +15524,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:13:58.653Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4bb4f1800dd0d9c2d9150868dab68bbce2c3e97703294c80411f4d13752a89ab",
       "ticketId": "tk_01m7x2qsm3f37hagg73r0x6f84",
-      "updatedAt": "2026-11-27T06:13:58.653Z",
+      "updatedAt": "2026-11-27T06:25:10.825Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -15058,8 +15542,36 @@
     },
     {
       "createdAt": "2026-11-27T06:11:03.490Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:23:34.284Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useAgentChat.ts one refcounted ChatSubscription per chat (autoStartViews count restarts an exited chat when a start-capable view rejoins); useAgentChat sharing + restart tests; EpicAgentPanel 10-chat test counts 10 chat subscriptions + 1 attention listener."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Single shared preload IPC listener (src/preload/index.ts); agentChatEvents.test with a real EventEmitter at default limit 10: 15 subscribers -> 1 listener, no warning."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Planners numbered Lexmechanic, Lexmechanic-2... by creation time (epicAgentsView.ts, chatAgentNodes.ts, callsign.ts); tests; screenshots im_01m8dtee33pqfd919qza24y4wx (agent-planners) and im_01m8dtfr6g41ygyjsv3nmxybx5 inspected by the Inquisitor."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "9da08eb3dbbcec9d8b40b91244e50386b7a34524",
+          "verification": "Integration merge with capture conflicts resolved (22 states: DM-1012 agent-legacy-thread/chat-rail-legacy + DM-1015 agent-planners; OVERALL_LIMIT_MS 345 s = 22x15 s + 15 s start). On the integration branch: npx vitest run capture-agent-chat.test.mjs, agentChatEvents.test.ts, useAgentChat.test.tsx, epicAgentsView.test.ts, EpicAgentPanel.test.tsx -> 101/101; node scripts/capture-agent-chat.mjs -> 22 states, failures []; tsc web exit 0."
+        },
+        "notes": "Attempt 2 (work2/dm-1015-r2 ad7e2bc7). Inquisitor ACCEPT. P3 discovery: the active run's orchestrator feed keeps autoStartViews > 0, so an exited GUI orchestrator is not restarted on reselect while the epic panel stays open (useAgentChat.ts:61); send still restarts it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -15129,17 +15641,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "useAgentChat.ts sharedSubscription/ChatSubscription: one onEvent per chat for all views; useAgentChat.test.tsx \"shares one push subscription between every view...\" asserts api.subscribers() equals chat count; restart regression covered by new test \"restarts an exited chat when a start-capable view rejoins...\"."
+            "note": "useAgentChat.ts one refcounted ChatSubscription per chat (autoStartViews count restarts an exited chat when a start-capable view rejoins); useAgentChat sharing + restart tests; EpicAgentPanel 10-chat test counts 10 chat subscriptions + 1 attention listener."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx 10-GUI-chat panel test (lead + selected) counts listeners == chat count with no MaxListeners warning; preload single listener in src/preload/index.ts covered by agentChatEvents.test.ts."
+            "note": "Single shared preload IPC listener (src/preload/index.ts); agentChatEvents.test with a real EventEmitter at default limit 10: 15 subscribers -> 1 listener, no warning."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "callsign.ts/chatAgentNodes.ts/epicAgentsView.ts number duplicate root callsigns Lexmechanic, Lexmechanic-2..; epicAgentsView.test.ts; screenshot im_01m8dtee33pqfd919qza24y4wx (agent-planners, Lexmechanic-2 selected, distinct names)."
+            "note": "Planners numbered Lexmechanic, Lexmechanic-2... by creation time (epicAgentsView.ts, chatAgentNodes.ts, callsign.ts); tests; screenshots im_01m8dtee33pqfd919qza24y4wx (agent-planners) and im_01m8dtfr6g41ygyjsv3nmxybx5 inspected by the Inquisitor."
           }
         ],
         "notes": "Capture run on commit ad7e2bc7, 1280x800, preview harness; agent-planners shows Magos + Lexmechanic..Lexmechanic-9 distinct with Lexmechanic-2 selected; agent-needs-you (im_01m8dtfr6g41ygyjsv3nmxybx5) confirms DM-1016 state intact after conflict resolution. DM-1012 legacy capture state was not present on the sprint tip at branch time. Hook behaviour verified with jsdom tests only, not in the live app."
@@ -15182,12 +15694,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:19:44.281Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
       "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
-      "updatedAt": "2026-11-27T06:19:44.281Z",
+      "updatedAt": "2026-11-27T06:23:34.284Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
