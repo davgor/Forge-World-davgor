@@ -18087,23 +18087,179 @@
     },
     {
       "createdAt": "2026-11-27T08:24:25.250Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T08:37:26.921Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Committed harness states delivery-editor (DM-199 acceptance node Sprint delivery section: deliver, target main, release, verify installed), delivery-pending (RunBar 'Sprint 1 delivery to main: the latest check failed' with two passes, the failed installed-version check and Waive...), delivery-checkpoint (gate 'After approval, Sprint 3 claims wait...' note and Previous sprint delivery checks); observations sprintDeliveryRegion/deliveryLine/deliveryApproval/previousDelivery/firstFailedCheck; no page errors."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs passes; attachments im_01m8e27cx2r6ftc46wm7enegmt (delivery-editor.png), im_01m8e285n9g311y7pna9abmap3 (delivery-pending.png), im_01m8e28x61pt0z2q1wjzr5eeg5 (delivery-checkpoint.png) inspected by worker and orchestrator."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "503aa019b4b8094eb9ee1e5299a5e0e71939472b",
+          "verification": "On the integration branch: npx vitest run capture-agent-chat.test.mjs RunBar.delivery.test.tsx -> 38/38; node scripts/capture-agent-chat.mjs -> 27 states, failures []; typecheck exit 0; lint exit 0. Orchestrator opened and inspected delivery-editor.png, delivery-pending.png and delivery-checkpoint.png."
+        },
+        "notes": "Tested 5ce1e8c4; integrated as 503aa019. OVERALL_LIMIT_MS 420 s = 27 x 15 s + 15 s (per-state 15 s unchanged). Screenshots are preview fixtures, not the installed app. Discovery: the run fixture has no execution entry for acceptance nodes (DM-199 shows NOT IN RUN).",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 148531,
+            "height": 800,
+            "id": "im_01m8e27cx2r6ftc46wm7enegmt",
+            "label": "delivery-editor.png (capture-agent-chat, 1280x800, commit 5ce1e8c4)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "186ed62d0c52e48d0b564c5ea418ffa1c1562982a15b9e166c6f4935ba34076b",
+            "width": 1280
+          },
+          {
+            "bytes": 138665,
+            "height": 800,
+            "id": "im_01m8e285n9g311y7pna9abmap3",
+            "label": "delivery-pending.png (capture-agent-chat, 1280x800, commit 5ce1e8c4)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0b02de7c363c4f58c8cb6ff76cff511ad56f903267e7656c74dc489710b5f0cf",
+            "width": 1280
+          },
+          {
+            "bytes": 103149,
+            "height": 800,
+            "id": "im_01m8e28x61pt0z2q1wjzr5eeg5",
+            "label": "delivery-checkpoint.png (capture-agent-chat, 1280x800, commit 5ce1e8c4)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "644516763f8b3e5e4f735d4668c5bbcc134a898d6920d36be90db1ef8d2a108b",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 38 tests passed",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs src/renderer/src/epic/RunBar.delivery.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, \"Captured 27 states\", observations.json failures [] (Windows host, 1280x800, ~24 s)",
+            "name": "node scripts/capture-agent-chat.mjs --out <tmp>/shots",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (all five projects incl. tsconfig.preview.json)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Committed harness states delivery-editor (DM-199 acceptance node Sprint delivery section: deliver, target main, release, verify installed), delivery-pending (RunBar 'Sprint 1 delivery to main: the latest check failed' with two passes, the failed installed-version check and Waive...), delivery-checkpoint (gate 'After approval, Sprint 3 claims wait...' note and Previous sprint delivery checks); observations sprintDeliveryRegion/deliveryLine/deliveryApproval/previousDelivery/firstFailedCheck; no page errors."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs passes; attachments im_01m8e27cx2r6ftc46wm7enegmt (delivery-editor.png), im_01m8e285n9g311y7pna9abmap3 (delivery-pending.png), im_01m8e28x61pt0z2q1wjzr5eeg5 (delivery-checkpoint.png) inspected by worker and orchestrator."
+          }
+        ],
+        "notes": "Screenshots are fixture captures of the preview over renderer fakes (not the installed package). The capture ran on the working tree identical to commit 5ce1e8c4 except one type-only import (EventView) restored afterwards; type imports are erased by Vite so runtime output is identical. First capture pass showed the editor's Sprint delivery section and the checkpoint's Previous sprint delivery section below the fold; fixed by scrollIntoView in the preview and a trimmed checkpoint report seed, then re-captured and re-inspected. Usage metrics not self-reported (host session files are read by the orchestrator).\nDiscoveries:\n- title: Show the acceptance node of a delivering sprint as run-tracked in the preview fixtures\n  reason: In delivery-pending.png the seeded Sprint 1 acceptance node DM-199 renders 'NOT IN RUN' because runView() fixture tickets have no execution for acceptance nodes; cosmetic in screenshots only, but a real run would track it.\n  ticket: DM-848"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8e1p3x27jq19n17vs3ahbw0",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "capture harness",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "preview states",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "delivery-editor.png",
+            "location": "attachment im_01m8e27cx2r6ftc46wm7enegmt",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "delivery-pending.png",
+            "location": "attachment im_01m8e285n9g311y7pna9abmap3",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "delivery-checkpoint.png",
+            "location": "attachment im_01m8e28x61pt0z2q1wjzr5eeg5",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-848",
+        "changedFiles": [
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "preview/epic-agent/agent.tsx",
+          "src/renderer/src/epic/__mocks__/fixtures.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/renderer/src/epic/RunBar.delivery.test.tsx"
+        ],
+        "commits": [
+          "5ce1e8c42970a1b6b504ac50acefd30eb29573fc"
+        ],
+        "summary": "Extended the S1 capture harness with three delivery states. Seeds: fixtures.ts deliveryBundle(delivering) (sample plan plus Sprint 1 acceptance node DM-199, the listed sprints declaring delivery {target:'main', release:true, verifyInstalled:true}) and deliveryCheck(number, checks); fakeBackend.ts deliveryScenario('draft'|'run'|'checkpoint'): a draft of that plan, a Sprint 2 run whose Sprint 1 check failed 'Installed app version: 0.49.0 is older than 0.50.0', and a Sprint 2 checkpoint with Sprints 1 and 2 delivering (report trimmed of changes/checks so the gate note and the Previous sprint delivery section fit one 1280x800 screen). preview/epic-agent/agent.tsx: delivery-editor (click View draft, click the Sprint 1 acceptance node, scroll the Sprint delivery section into view), delivery-pending (run bar Sprint delivery line with a failed check), delivery-checkpoint (click Sprint report, scroll Previous sprint delivery into the nearest view). New observations on every state: sprintDeliveryRegion, deliveryLine, deliveryApproval, previousDelivery, firstFailedCheck ('name: detail'). capture-agent-chat.mjs: 27 states, OVERALL_LIMIT_MS = 27 x 15 s + 15 s = 420000 (per-state 15 s deadline unchanged), the three states treated as plan (non-Agent-tab) epic states, with per-state checks. Tests extended; RunBar.delivery.test.tsx gained one test over the run seed (consumes the new export for deadcode)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T08:35:26.729Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:add47ac6070afaaf0a2258b43a9ffe4b3ff28d6422af9e99650ea09a50c1896b",
       "ticketId": "tk_01m7x2qsm3m659bcvqs172ba54",
-      "updatedAt": "2026-11-27T08:25:50.456Z",
+      "updatedAt": "2026-11-27T08:37:26.921Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
