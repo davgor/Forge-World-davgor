@@ -13892,21 +13892,105 @@
       "createdAt": "2026-11-27T05:38:44.108Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 624 tests passed at the pre-lint-fix tree; final tree b2448736 with draftOps.test and mcp/tools/define.test added: 5 files, 771 tests passed",
+            "name": "npx vitest run src/core/plan/normalize.test.ts src/core/schemas.test.ts src/core/plan/deliveryCompat.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "same test with snapshots copied into .darkmechanicus/epics temporarily: 76 snapshots at base 3e5597a4 -> 80/80; 102 current Forge World snapshots (82 CRLF) -> 106/106. Negative control: sprintDef delivery .nullable().default(null) made 3 fixture cases fail with 'Snapshot contentHash does not match its bundle' (reverted).",
+            "name": "deliveryCompat over real corpora",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at b2448736",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 (first run flagged max-lines-per-function in the new describe; fixed)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "bundle.ts SprintDelivery + SprintDef.delivery?; api.ts SprintInput.delivery?: SprintDelivery | null; schemas.ts sprintDelivery, sprintInput.delivery, sprintDef.delivery; schemas.test 'sprintInput delivery' rejects verifyInstalled without release with message 'verifyInstalled needs release'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "normalize.test 'sprint delivery' describe: buildSprint key set without delivery; patchSprint {}/{goal: same}/{delivery:null} keep Object.keys and contentHash; set round-trips; null removes key and restores hash."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "deliveryCompat.test parses every .darkmechanicus/epics/*/snapshots/*.json under the repo root (0 in this checkout, records moved to the Forge World in 3ec92221) plus 3 committed real legacy snapshot fixtures with stored contentHash and no delivery key; the 76 base and 102 Forge World snapshots pass the same test when copied in. npm run typecheck exit 0."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots. Adjustment: the ticket's snapshot glob finds no files in the code repo since plan records moved to the Forge World; the test also covers committed fixtures and the full corpora were verified manually as above (comment cm_01m8ds3h4w6a7s68w1pzw7xwqk). Tested revision b2448736.\n\nDiscoveries:\n- title: Give the legacy-plan compatibility test a corpus that tracks the Forge World records\n  reason: .darkmechanicus/epics moved from the code repository to Forge-World-davgor/DarkMechanicus in 3ec92221, so tests that the plan expects to scan the repository's saved snapshots (deliveryCompat.test, 76 files at planning time) only see the 3 committed fixtures in CI; newer saved plans are not guarded unless someone copies them in.\n  ticket: DM-831"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dr6qrcf0p75qtsytbbzn24",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Legacy snapshot compatibility test",
+            "location": "src/core/plan/deliveryCompat.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-831",
+        "changedFiles": [
+          "src/core/plan/deliveryCompat.test.ts",
+          "src/core/plan/normalize.test.ts",
+          "src/core/plan/normalize.ts",
+          "src/core/schemas.test.ts",
+          "src/core/schemas.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/bundle.ts"
+        ],
+        "commits": [
+          "b24487368edb3d171bf0e53715c98f544b8bac45"
+        ],
+        "summary": "Optional structured sprint delivery. bundle.ts: SprintDelivery {target, release, verifyInstalled} (documented) and SprintDef.delivery? (absent when undeclared; never null or defaulted). api.ts: SprintInput.delivery?: SprintDelivery | null. schemas.ts: exported sprintDelivery = strictObject({target: epicBranchName, release, verifyInstalled}).refine(..., 'verifyInstalled needs release') on the delivery object only (sprintInput.partial() still works); sprintInput.delivery nullable+optional with the planned describe text; sprintDef.delivery optional with no default. normalize.ts: buildSprint adds delivery only when set, in fixed key order target/release/verifyInstalled; patchSprint via delivered(): undefined keeps, null deletes, object replaces (follows resized/budgeted). Tests: normalize.test (key set, hash-keeping patches {}, same goal, delivery null; round-trip; null removal restores hash; replace), schemas.test (accept delivery/null incl. partial; reject unknown key, a..b, missing target, non-boolean, verifyInstalled without release with exact message; sprintDef without delivery adds no key, rejects null), new deliveryCompat.test. Reviewer note: the code repo no longer tracks .darkmechanicus/epics (moved to the Forge World in 3ec92221), so deliveryCompat reads that folder when present plus the 3 committed real legacy snapshot fixtures; the 76 base and 102 Forge World snapshots were verified by running the same test with them temporarily copied in (comment cm_01m8ds3h4w6a7s68w1pzw7xwqk)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:57:17.199Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1851408b112748a1ebd40b9802cbf39d742a67ee11f808eb553d179cc41e3a55",
       "ticketId": "tk_01m7x2qsm3wh9bks1zf3yk6jqg",
-      "updatedAt": "2026-11-27T05:51:45.208Z",
+      "updatedAt": "2026-11-27T05:57:17.199Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -13964,7 +14048,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:15be214b260fbfb0afcbd912b0d819b333ce8fee31232b5966bbb0b6c2af0140",
       "ticketId": "tk_01m8d4j2gcgtbqb4rqeschkzv3",
-      "updatedAt": "2026-11-27T05:51:10.949Z",
+      "updatedAt": "2026-11-27T05:56:10.618Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -13979,21 +14063,98 @@
       "createdAt": "2026-11-27T05:41:50.670Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 458 tests passed (514 s on loaded host); promptArbitration.test.ts re-run on the committed version after a describe split for lint: 44 passed",
+            "name": "npx vitest run src/main/magos/arbitrationRules.test.ts src/main/agentChat/promptArbitration.test.ts src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 after splitting a describe that exceeded max-lines-per-function",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed (only the ExclusionReason union widened)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbitrationRules.test.ts 'too-long names (DM-1008)' describe.each(['win32','linux']): fake disk ENAMETOOLONG word ('cat long'), 256-byte word, quoted 256-byte word, 128x'é' (256 bytes), 256-byte path segment all -> path_too_long; 255-byte word stays inside; precedence test step 'cat <256 a>' -> path_too_long on both platforms. promptArbitration.test.ts escalated list 'path_too_long' (real fs, host win32) shows exclusionText('path_too_long')."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "arbitrationRules.test.ts 'still reports a real outside path, and a control file, over a too-long word' (both platforms) and precedence steps; promptArbitration.test.ts 'a real outside path outranks a word over 255 bytes, clipped or not' (clipped and unclipped -> outside_folder) plus existing clipped outside_folder tests and agentChatSessions clipped test still pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "promptArbitration.test.ts: path_too_long escalated case, clipped too-long case, outside-over-long case and worktree-recheck too-long case all assert runner.start (startArbiter) not called; arbitrationRules 'never asks the disk about an over-long name'."
+          }
+        ],
+        "notes": "Linux evidence is via the platform-parameterised fake disk in arbitrationRules.test.ts (vitest ran on win32 host); promptArbitration.test.ts uses the real fs and so covers only the host platform (win32). Component limit uses UTF-8 bytes for both platforms (stricter than Windows' 255 UTF-16 units; fail-closed). No UI change, so no screenshots."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8drcdyd4szhc9ktk3wh1bpj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Branch work2/dm-1008",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work2/dm-1008",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1008",
+        "changedFiles": [
+          "src/main/magos/arbitrationRules.ts",
+          "src/main/magos/arbitrationRules.test.ts",
+          "src/main/agentChat/promptArbitration.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "68c29bfca0e1c1bbfed0a941928b695552d20bba"
+        ],
+        "summary": "New exclusion reason path_too_long ('This request names a path too long to check; decide this yourself.') in src/main/magos/arbitrationRules.ts. checkResolved measures each path component of a word before asking the disk: over 255 UTF-8 bytes -> too long (Windows reports such names absent/ENOENT, so this makes win32 and linux agree). realPrefix now distinguishes ENAMETOOLONG (TOO_LONG) from other unknowns. Scan precedence: control > outside > too_long > inside, so a real outside path or control file still wins. Exclusions still outrank the clip flag in promptArbitration (unchanged code); the worktree-roots recheck surfaces path_too_long once an outside path proves to be in a worktree. Behaviour change on win32: a >255-byte word that previously reached the arbiter now escalates. docs/architecture.md updated; stale comments in two test files corrected."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:58:13.738Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:50b04655420ae50dead79968ac38c73ade088213390f195d26da2975671ee27f",
       "ticketId": "tk_01m8d4j2gb4m2x4sa8bax1xm61",
-      "updatedAt": "2026-11-27T05:52:09.306Z",
+      "updatedAt": "2026-11-27T05:58:13.738Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14022,7 +14183,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:91adf30e444af7dd40c0af043559cd577cde1451789028d19e5bf2c90dfcadf1",
       "ticketId": "tk_01m8d4j2gcj92ta73n6cv5vc7m",
-      "updatedAt": "2026-11-27T05:52:26.756Z",
+      "updatedAt": "2026-11-27T05:58:11.870Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -14051,7 +14212,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:43441fa172d93d3197436dfa449c43089221d56190f396a4afea035a46a6d07b",
       "ticketId": "tk_01m7x2qsm3bad005mw977dta4f",
-      "updatedAt": "2026-11-27T05:54:05.813Z",
+      "updatedAt": "2026-11-27T05:57:44.074Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14080,7 +14241,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:f4e1a8800be75a7c98238c813797dca48afa024b6c03640be171551778553523",
       "ticketId": "tk_01m7x2qsm32432gn5tfhkwbv3c",
-      "updatedAt": "2026-11-27T05:52:25.904Z",
+      "updatedAt": "2026-11-27T05:58:11.856Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -14167,7 +14328,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:51:24.679Z",
+      "updatedAt": "2026-11-27T05:57:01.513Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
