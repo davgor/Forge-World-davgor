@@ -20071,21 +20071,120 @@
       "createdAt": "2026-11-27T11:30:28.641Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 251/251 passed",
+            "name": "npx vitest run src/core/db/migrations.test.ts src/core/services/agentMail.test.ts src/main/agents/chatMailboxes.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "7 files, 249/249 passed (src/cli/main.test.ts field list fixed after the related run)",
+            "name": "npx vitest run (other touched tests: cli/main, skitariiMessaging, terminalSessions.lifecycle, skitariiDmClient, commands/agentMail, agentPeers.concurrent, chatGrants.reach)",
+            "status": "passed"
+          },
+          {
+            "detail": "349 files run in parallel on a heavily loaded host: 16 failed. 1 was a real expectation in cli/main.test.ts (fields list), since fixed and passing. 15 were 15s/60s timeouts, plus 1 process-kill assertion. Run alone with --maxWorkers=1, every timed-out file passed except integration-ui/agentChatSessions.test.ts, where a different test timed out each run. Run alone, that file passed 40/40 on base 7c637ffc and had 39/40 on the branch (another test timed out at 17.8s). The 3 tests that timed out took the same time on base and branch when run with -t (31.1s vs 33.7s for 4 tests). Diagnosis: host load near the 15s limit, not this change. Still reported failed per policy.",
+            "name": "npx vitest related --run <changed sources>",
+            "status": "failed"
+          },
+          {
+            "detail": "all 5 tsconfig projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean (after splitting two over-long describe blocks)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "npx vitest run src/core/db/migrations.test.ts src/core/services/agentMail.test.ts src/main/agents/chatMailboxes.test.ts: 251/251 passed. migrations.test.ts 'schema v38' covers the v37->v38 upgrade (new columns, old rows null, no data loss) and the CHECK constraint. agentMail.test.ts 'trusted epic and role of peers' covers: planner for epic E listed with {epicId:E, role:'planner'}; epic-only and role-only filters; paging; rename keeps epic and role; caller cannot set them (agent provision/rename unauthorized; grant role never becomes chat role). chatMailboxes.test.ts 'trusted epic and role from the chat record' covers: provisioning passes the record's epicId and role; Magos finds exactly the Lexmechanic; legacy transfer/conversation/run bindings; refresh on rename and binding."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Real dm CLI bundled from the branch (src/cli/main.ts), fixture folder with epics E and F. Chats were provisioned through main's provisionAll/bindChatMailbox: Lexmechanic(E), Magos(E), Lexmechanic(F), unbound planner. The Magos chat got an orchestrator grant. Output of dm call list_agent_peers {epicId:E, role:'planner'}: only me_01m8ed5cdvrbgt636fhkgm526g 'Lexmechanic', epicId E, role planner. Full output in notes."
+          }
+        ],
+        "notes": "c2 command output:\n$ dm call get_agent_identity\n{\n  \"ok\": true,\n  \"data\": {\n    \"endpointId\": \"me_01m8ed5cdw3xfpwszthmqcktbc\",\n    \"name\": \"Magos\",\n    \"role\": \"orchestrator\",\n    \"boundAt\": \"2026-11-27T11:44:59.851Z\"\n  }\n}\n\n$ dm call list_agent_peers '{\"epicId\":\"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\"role\":\"planner\"}'\n{\n  \"ok\": true,\n  \"data\": {\n    \"peers\": [\n      {\n        \"endpointId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n        \"name\": \"Lexmechanic\",\n        \"epicId\": \"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\n        \"role\": \"planner\"\n      }\n    ],\n    \"nextAfterId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n    \"hasMore\": false\n  }\n}\n\n$ dm call list_agent_peers '{}'\n{\n  \"ok\": true,\n  \"data\": {\n    \"peers\": [\n      {\n        \"endpointId\": \"me_01m8ed5cdvrbgt636fhkgm526g\",\n        \"name\": \"Lexmechanic\",\n        \"epicId\": \"ep_01m8ed5cd4jjt1r7j3swavcrjr\",\n        \"role\": \"planner\"\n      },\n      {\n        \"endpointId\": \"me_01m8ed5cdwcp19p7cvhwsrh4kp\",\n        \"name\": \"Lexmechanic (unbound)\",\n        \"epicId\": null,\n        \"role\": \"planner\"\n      },\n      {\n        \"endpointId\": \"me_01m8ed5cdwx0a8j9n1beqw4c1k\",\n        \"name\": \"Lexmechanic (other epic)\",\n        \"epicId\": \"ep_01m8ed5cdj5xwqy90tzwm1pv5v\",\n        \"role\": \"planner\"\n      }\n    ],\n    \"nextAfterId\": \"me_01m8ed5cdwx0a8j9n1beqw4c1k\",\n    \"hasMore\": false\n  }\n}\n\n$ dm call list_agent_peers '{\"role\":\"captain\"}'\n{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"invalid_input\",\n    \"message\": \"Invalid listAgentPeers input at role: Invalid option: expected one of \\\"planner\\\"|\\\"orchestrator\\\"|\\\"worker\\\"|\\\"reviewer\\\"\"\n  }\n}\n\n\nOne deviation from the ticket text: MailboxChat makes role and the epic-binding fields optional, because tombstone and suspend paths build ids-only chats; every real chat path passes the full record via mailboxChat(). The native dm_agent_peers tool was extended too (outside the listed files, same behaviour). Metrics not recorded by me (the orchestrator reads host session files).\n\nDiscoveries:\n- title: Give integration-ui agentChatSessions tests headroom or less work under load\n  reason: src/integration-ui/agentChatSessions.test.ts has tests taking ~8s alone that time out at 15s under host load. A different test failed in each of 3 runs ('retains OMP responses…', 'claude removes actionable prompts…', 'stop preserves its transport deadline…'), with base and branch timings equal.\n  ticket: DM-1047"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ecasn1htjyjatgxyc7gdg5",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Schema v38 migration",
+            "location": "src/core/db/migrations.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "c2 dm CLI output (fixture folder, Magos grant)",
+            "location": "C:/Users/davgo/dmwork/c2-1047/out/c2-cli-output.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1047",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/cli.md",
+          "resources/skitarii/extension/dmClient.ts",
+          "resources/skitarii/extension/messaging.ts",
+          "src/cli/agentPeers.concurrent.test.ts",
+          "src/cli/main.test.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/agentMail.test.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/services/agentMail.test.ts",
+          "src/core/services/agentMail.ts",
+          "src/core/services/agentMailStore.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatGrants.reach.test.ts",
+          "src/main/agents/chatMailboxOperations.ts",
+          "src/main/agents/chatMailboxes.test.ts",
+          "src/main/agents/chatMailboxes.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/terminals/skitariiMessaging.test.ts",
+          "src/main/terminals/terminalSessions.lifecycle.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/mcp/tools/agentMail.ts",
+          "src/shared/domain/agentMail.ts",
+          "src/shared/domain/api.ts"
+        ],
+        "commits": [
+          "c259fbc49848b332527deaf8f9fc0b7e3a8aa35a"
+        ],
+        "summary": "Schema v38 (src/core/db/migrations.ts) adds nullable epic_id and chat_role (CHECK planner|orchestrator|worker|reviewer) to agent_mail_endpoints; existing rows stay null. The store/service provisioning and rename paths carry epicId/chatRole. Provision records what main passes and null when omitted. A rename without metadata keeps the stored values; main's rename refreshes them from the chat record. Main supplies them from its own chat record via mailboxChat/mailboxChatMeta in chatMailboxOperations.ts, never from an agent: explicit epicId, else the legacy bindings transferEpicId, conversation.epicId, or the epic of the run in chat.runId. MailboxChat now = Pick<ChatRecord,'id'|'agent'|'title'> & Partial<Pick<'role'|'epicId'|'runId'|'transferEpicId'|'conversation'>>. Grant issue (terminalSessions.ts, agentChatSessions.ts) passes these via mailboxChat(chat), so binding refreshes them. Rename (workspaceOperations renameMailbox now takes the chat) refreshes them, and every listing (provisionAll) refreshes them too. listAgentPeers returns epicId and role (null when unknown) and accepts optional epicId/role filters. The filters are in COMMAND_SCHEMAS (strict; role is z.enum(CHAT_ROLES)), the MCP tool description, CommandApi, and also the native Skitarii dm_agent_peers tool (extension types + params; a scope addition so a Skitarii Magos can filter natively). AgentPeerView documents both as trusted, server-recorded metadata, unlike name. Who may mail whom is unchanged. Docs updated: cli.md, agents.md, architecture.md. Branch merges cleanly with origin/sprint/agent-gui-s3 tip 98e42c96 (SCHEMA_VERSION still 37 there)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:18:21.259Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dbecbbd16cdd7712e75b41134edcc3939e1a1830be0108e4ba38ae129c84911e",
       "ticketId": "tk_01m8dcytbfgvv024ardnwkn6g4",
-      "updatedAt": "2026-11-27T12:11:54.965Z",
+      "updatedAt": "2026-11-27T12:18:21.259Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -20114,7 +20213,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:66ed166cea172cb94697f6fec3b50476b01150512489ea3c3a71136fe57606f1",
       "ticketId": "tk_01m7x2qsm37e6r53h18hdckbd4",
-      "updatedAt": "2026-11-27T12:15:06.884Z",
+      "updatedAt": "2026-11-27T12:18:08.053Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -20143,7 +20242,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2107347c4052db56d3a378b03fdbc0c00de51d712f1f9840f2799f6d1d4613cf",
       "ticketId": "tk_01m8dcdtn2xkd7f5xbmptwqes9",
-      "updatedAt": "2026-11-27T12:11:36.274Z",
+      "updatedAt": "2026-11-27T12:19:30.912Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20172,7 +20271,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ced66177bf8f5e9596c3514e33f2a90ddad44c1390f5e34bf9f208b376a56a45",
       "ticketId": "tk_01m8dcdtn2drvnxy638e2kqcr1",
-      "updatedAt": "2026-11-27T12:11:53.727Z",
+      "updatedAt": "2026-11-27T12:19:29.124Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20187,21 +20286,102 @@
       "createdAt": "2026-11-27T12:04:31.018Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "2 files, 36 tests passed (final run after the lint split)",
+            "name": "npx vitest run src/main/agents/guiMailDelivery.test.ts src/main/agents/agentMailDesktop.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "25 files, 408 tests passed",
+            "name": "npx vitest related --run src/main/agents/chatSurfaceStart.ts src/main/agents/agentMailDesktop.ts src/main/desktop/bootstrap.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "With base agentMailDesktop.ts restored, \"reports a refused start as the pending blocker\" fails as expected; HEAD restored afterwards",
+            "name": "mutation check",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0. The first run flagged max-lines-per-function in the new describe; fixed by splitting it before commit",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The traced path:line record is in evidence.notes (first section), written before any edit, on base 1d99afc1."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentMailDesktop.test.ts: \"Skitarii mail to a stopped GUI recipient\" (agentChats.start once, terminals.attach never, delivered once); \"a live GUI recipient\" (one start, no second process or send, deliveredCount 2 for 2 messages); \"a terminal-surface recipient\" (attach, never GUI). guiMailDelivery.test.ts: a stopped GUI Claude recipient is started in the GUI, sent once and never pasted; a live GUI recipient is not re-sent a body its extension delivered and gets it exactly once across receipt and fallback send; an unverified claim is not re-sent; terminal recipients keep paste and attach. All passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentMailDesktop.test.ts \"Skitarii mail to a GUI recipient that does not start\" (failed, signed_out and refused DomainError): pushed and read ChatMailState.delivery = {pendingCount 1, deliveredCount 0, problem <real reason>}. The live test shows pending with no false delivery until the transcript holds the body. guiMailDelivery.test.ts \"a GUI start that fails\" leaves the ledger pending, unclaimed and unsent with the reason, and also covers the refused start and busy_elsewhere."
+          }
+        ],
+        "notes": "Traced before any change, on base 1d99afc1 (origin/sprint/agent-gui-s3):\nPEER MAIL: monitor agentMailDesktop.ts:268-285 poll -> :189-200 inspectPage -> delivery.hasMessage = agentContextDelivery.ts:174-187, reading OMP session JSONL at ompFilePaths(userData, chat.id).sessionDir (agentContextDelivery.ts:76-84); the GUI launch passes the same --session-dir and -e extension (agentChatLaunch.ts:80). Undelivered -> agentMailDesktop.ts:287-300 resumeUndelivered -> delivery.resume = bootstrap.ts:1102 services.resumeChat = bootstrap.ts:658 resumeChatOnSurface -> chatSurfaceStart.ts:67-71: GUI -> agentChats.start (no PTY; a running chat is returned as is, agentChatSessions.ts:678-686), terminal -> resumeContextChat terminals.attach (agentContextDelivery.ts:33-48). Bodies are inserted in-process by the extension's MailWatcher (messaging.ts:1027-1044, started on session_start for the main agent; sendUserMessage aside at messaging.ts:899-906). No paste on this path: peer wake was already GUI-correct (DM-1022). Terminal assumption found: a thrown wake refusal (GUI start unsupported/not_found, or terminal attach busy_elsewhere) rejects at agentMailDesktop.ts:293, aborts the whole sweep in poll's catch (:280-281) and is never recorded, so DeliveryStatus showed pending with no blocker.\nBOARD (person) BODIES: new sends to GUI chats go straight to agentChats.send (chatHandlers.ts:536 sendGuiTurn :508-516). Pending ledger bodies are reconciled on each poll (bootstrap.ts:1104 -> agentContextDelivery.ts:286-299 -> #deliverBoard :251-270): OMP -> publishBoard outbox (:209-230, read by the extension at dmClient.ts:636) + transport.resume (GUI-correct); non-OMP -> transport.paste = bootstrap.ts:663-666 terminals.paste(chat, boardContextText(message), message.id) -> terminalSessions.ts:1512-1535 paste -> pasteTarget :1498-1505 -> beginStart :1332: for a STOPPED GUI Claude chat this starts a hidden PTY (refuseSetupStart :1384 refuses only when the GUI chat is live, throwing busy_elsewhere). The dedupe claim is terminal-side: beforeContextPaste -> reserveBoardInput (agentContextDelivery.ts:232-241, called at terminalSessions.ts:738-739).\n\nLimits: this attempt changes no UI, so it has no screenshots. The OMP extension's in-process delivery in RPC (GUI) mode is shown by its code (attachMailWatcher starts for ctx.agent.kind === 'main', independent of hasUI), not by running a real OMP. The tests fake the GUI manager and the extension's transcript insertion. Behaviour change for terminal chats: a thrown attach refusal (for example busy_elsewhere) is now recorded as the delivery problem instead of aborting the sweep. The terminal activation transport itself is unchanged. I did not edit any DM-1047 files (messaging/extension). Token usage was not self-reported because the host session files are read by the orchestrator.\n\nDiscoveries:\n- title: Tooling-recovery notices to a non-OMP GUI chat use terminal paste\n  reason: toolingRecoveryDesktop.ts:101-109 resumes OMP chats, but for other kinds it calls terminals.paste / pasteIfRunning with no surface check. Like the board path fixed here, this would start a hidden PTY for a stopped GUI Claude chat [INFERENCE from code; not exercised].\n  ticket: DM-1048\n- title: Board send to a GUI chat reports delivered before the host records it\n  reason: chatHandlers.ts:508-516 sendGuiTurn returns state 'delivered' as soon as agentChats.send writes the turn, and records no ledger entry. The terminal and OMP paths wait for a transcript receipt. A send that the CLI then drops would show as delivered in the conversation status.\n  ticket: DM-1048"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ee945ax8gvrhptve4mwpc8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1048",
+        "changedFiles": [
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/agents/agentMailDesktop.ts",
+          "src/main/agents/agentMailDesktop.test.ts",
+          "src/main/agents/guiMailDelivery.test.ts"
+        ],
+        "commits": [
+          "f6d800016c710594d1a7bbcea51ce855e68d600f"
+        ],
+        "summary": "Traced the live-GUI mail path first (see evidence notes). Peer-mail wake was already GUI-correct from DM-1022, so this ticket fixes the two terminal assumptions left. (1) A pending board body for a non-OMP GUI recipient went to terminals.paste, which starts a hidden PTY for a stopped GUI chat. New pasteBoardOnSurface (chatSurfaceStart.ts) keeps the terminal paste for terminal chats. For a GUI chat it starts the chat with agentChats.start (no PTY, same session), claims the body in the ledger (reserveBoardInput) and sends boardContextText once with agentChats.send, which queues behind a running turn and never interrupts. A body that was already claimed is not sent again, and only the host transcript marks it delivered. bootstrap.ts boardTransport.paste uses it. (2) agentMailDesktop resumeUndelivered now records a thrown wake refusal as the recipient's delivery problem, so DeliveryStatus shows a truthful blocker. Before, the sweep was abandoned and nothing was published. Tests: new guiMailDelivery.test.ts (real ledger and transcript observer, fake GUI manager and fake terminals). New describes in agentMailDesktop.test.ts (real mailboxes and monitor, fake GUI manager playing the extension). No renderer change and no UI change."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T12:20:15.370Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c8a4d8e3ea9b83aa376d9014b8725f3f1255eb3eda4652a323065af26cd8ffe7",
       "ticketId": "tk_01m8dcytbfrfv5501z6n67f1ee",
-      "updatedAt": "2026-11-27T12:14:41.783Z",
+      "updatedAt": "2026-11-27T12:20:15.370Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -20230,7 +20410,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9c7789a633e02082107bbb5c63dafc0f958f96613756acf346bab679188dbbb1",
       "ticketId": "tk_01m7x2qsm3hz2evbwgft2w3620",
-      "updatedAt": "2026-11-27T12:14:53.968Z",
+      "updatedAt": "2026-11-27T12:17:54.708Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -20259,7 +20439,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b40ef946f51738e24953086910203702319e6dc016f965d285d1459e00b6f969",
       "ticketId": "tk_01m7x2qsm3025aarbw206tv8hk",
-      "updatedAt": "2026-11-27T12:15:42.214Z",
+      "updatedAt": "2026-11-27T12:19:54.465Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
