@@ -12345,8 +12345,41 @@
     },
     {
       "createdAt": "2026-11-27T04:44:11.032Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:22:33.422Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Inquisitor: 1024 app shot im_01m8dpc8bcjad734r3de56c9w6 breadcrumb one line beside the View group (heading right 527.5 < View left 654.6, same row); long names ellipsised with title tooltips (WorkspaceHeader.tsx:193,197; im_01m8dpc8edjvddp4geqf38rjma). Plan actions wrap to a second row at 1024 (header ~95 px) - accepted as within criteria."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "1440 header one 64 px row (im_01m8dpc8hdqs4y76kjfbgxgje7, im_01m8dpc8m1r9kxybvm5k5xywhe); only Agent icon/position changed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Order Agent, Graph, List, Scorecard in unit test, e2e at both sizes and preview capture; MascotGlyph.tsx reuses assets/mascot/idle.png frame 0, no new asset, no animation; bold Agent label kept."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "EpicAgentPanel test keeps the selected thread across Graph->List->Scorecard->Agent; e2e Tab order Agent, Graph, List, Scorecard, no tabindex, at both sizes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "50ab3d23534f3aeac3c82bacfe1f18f0b0b1b005",
+          "verification": "Worker merged the integration tip into work2/dm-1010 (1a280d2a) resolving DM-1006/DM-1013 capture conflicts; on the integration branch: npx vitest run capture-agent-chat.test.mjs, EpicWorkspace.test.tsx, EpicAgentPanel.test.tsx -> 69/69 passed; node scripts/capture-agent-chat.mjs -> 19 states captured."
+        },
+        "notes": "Tested c4b583fc (+ conflict-resolution merge 1a280d2a); integrated as 50ab3d23. Independent Inquisitor review: ACCEPT. Discovery: collapse plan actions into an overflow menu so the 1024 header stays one row.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -12441,22 +12474,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Built app at 1024x768: the e2e headerRow check passed (crumb on one line, beside and on the same row as the View group, nothing spilling, no overflow). Screenshot app-epic-agent-1024x768 (im_01m8dpc8bcjad734r3de56c9w6). Long names: preview header-long at 1024x768 (im_01m8dpc8edjvddp4geqf38rjma) shows the folder name and title truncated with an ellipsis; the capture check asserts both are truncated and carry title = full text. jsdom: EpicWorkspace.test.tsx 'gives the truncating breadcrumb and title their full text as a title tooltip'. Caveat: at 1024 with the sidebar, Start run and Delete epic wrap to a second action row (header 95 px)."
+            "note": "Inquisitor: 1024 app shot im_01m8dpc8bcjad734r3de56c9w6 breadcrumb one line beside the View group (heading right 527.5 < View left 654.6, same row); long names ellipsised with title tooltips (WorkspaceHeader.tsx:193,197; im_01m8dpc8edjvddp4geqf38rjma). Plan actions wrap to a second row at 1024 (header ~95 px) - accepted as within criteria."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Built app at 1440x900, screenshot app-epic-agent-1440x900 (im_01m8dpc8hdqs4y76kjfbgxgje7): a single 64 px row with the same heading and actions placement as before, apart from the Agent icon and position. The headerRow check passed at 1440. Preview at 1440 (im_01m8dpc8m1r9kxybvm5k5xywhe) also shows one row with long names."
+            "note": "1440 header one 64 px row (im_01m8dpc8hdqs4y76kjfbgxgje7, im_01m8dpc8m1r9kxybvm5k5xywhe); only Agent icon/position changed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Order Agent, Graph, List, Scorecard is asserted in EpicWorkspace.test.tsx ('puts Agent first with the static mascot and its bold label': no svg, a .mascot-glyph with frame 'settled' from idle.png, aria-hidden, bold strong label, role button named 'Agent'). It is also asserted in the built-app e2e at 1024x768 and 1440x900 and in the preview capture check. Visible in all four attached screenshots."
+            "note": "Order Agent, Graph, List, Scorecard in unit test, e2e at both sizes and preview capture; MascotGlyph.tsx reuses assets/mascot/idle.png frame 0, no new asset, no animation; bold Agent label kept."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx 'keeps the selected worker thread while every other view opens in the View order and Agent returns' selects Acolyte:DM-201, opens Graph, List and Scorecard, then returns to Agent with the thread and the aria-selected tree row intact. Built-app e2e epicViews does the same at both sizes with Acolyte:DM-2 (threadView ok after returning). Keyboard: real CDP Tab presses from Agent visit Agent, Graph, List, Scorecard at both sizes. The jsdom test asserts exactly four focusable native buttons with no tabindex, in DOM order."
+            "note": "EpicAgentPanel test keeps the selected thread across Graph->List->Scorecard->Agent; e2e Tab order Agent, Graph, List, Scorecard, no tabindex, at both sizes."
           }
         ],
         "notes": "Attachments: im_01m8dpc8bcjad734r3de56c9w6, im_01m8dpc8hdqs4y76kjfbgxgje7, im_01m8dpc8edjvddp4geqf38rjma, im_01m8dpc8m1r9kxybvm5k5xywhe. The app screenshots come from the built (unpackaged) Electron app, run through scripts/e2e-agent-chat.mjs with an isolated profile, not from the packaged installer. I opened and inspected all four. The e2e folder name is short ('e2e-repo / Backlog' fits at 1024), so long-name truncation is shown in the preview harness, which renders the real EpicWorkspace without the sidebar. Usage metrics were not recorded by me (the orchestrator reads host session files).\nDiscoveries:\n- title: Shorten or collapse the epic header plan actions at narrow widths\n  reason: At 1024x768 with the sidebar, the epic header's actions (View group, Edit draft, Transfer to Linear, Start run, Delete epic) are about 590 px in a 752 px content area. DM-1010 keeps the breadcrumb and View group on one row by wrapping Start run and Delete epic to a second row (header 64 -> 95 px; see e2e-epic-agent-1024). A compact action set (for example an overflow menu) would keep the header to one row.\n  ticket: DM-1010"
@@ -12513,12 +12546,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:09:38.615Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:40f9f1d3c0df781d3ce9c3fb616bb92eaf80f4ce2469a846d93b35eba700873f",
       "ticketId": "tk_01m8d4j2gb986whrh6tzetwk8p",
-      "updatedAt": "2026-11-27T05:09:38.615Z",
+      "updatedAt": "2026-11-27T05:22:33.422Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12975,7 +13008,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:16:42.346Z",
+      "updatedAt": "2026-11-27T05:21:54.072Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
