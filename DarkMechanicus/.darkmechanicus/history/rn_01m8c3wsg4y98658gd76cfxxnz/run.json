@@ -2808,8 +2808,45 @@
     },
     {
       "createdAt": "2026-11-27T04:29:49.666Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T07:38:57.111Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "planForgeCouncil.test.ts (real temporary workspace cores, real dm CLI sessions per member grant): 5 of 6 reported -> refused with missingFixed ['quality']; a duplicate security report still leaves quality missing; each of the six blocks when it alone is missing; untagged reports do not count."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "planForgeCouncil.test.ts: synthesis of a revision the Magos did not write is refused; Magos edits the bound draft; plan_invalid returns real validatePlan errors; after fix and new synthesis the unsaved draft concludes with recorded accepted/rejected decisions and reasons."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "planForgeCouncil.test.ts: a desktop edit to the target mid-run returns target_stale and the run keeps running; an untracked folder is refused with no fallback; target read only through the workspace pool (cultPlanTrace / core planTrace.ts)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "planForgeCouncil.test.ts: acolytes read/validate but are refused edit and Save; the Magos is refused Save while owning an active run (grant run_save=0, core schema 37), then saves after the allow_save petition is approved; ordinary orchestrator grants keep run-ownership Save."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "planForgeCouncil.test.ts: a required Magos-created type adds to missingCreated and must appear in the synthesis; an optional one never blocks; a created type cannot stand in for a fixed one."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "a32905512060062516fd82bcfecd4df3dc626766",
+          "verification": "Tested head 7ce0ba015fce265d52df3815521b3db2704f2c46 (contains sprint head a9997c23) merged --no-ff at a3290551. Orchestrator ran vitest over src/core, src/mcp, src/main/{cults,terminals,agents,agentChat,desktop,naming}, src/shared/cults, src/renderer/src/{cults,mascot}: 11423 passed, 88 failed. 86 are the pre-existing macOS-host failures identical on origin/main 55c5bef5. The other 2 already failed at a9997c23 before this merge and are the open PR #99 CI defects under repair on fix/cults-ci (comments on DM-626/DM-628): cultSupervisor 'does not count paused time' race and src/mcp/server.test.ts command inventory (which now also needs DM-738's cult_record_synthesis classified). npm run typecheck exit 0; oxlint src scripts resources/skitarii/extension exit 0."
+        },
+        "notes": "Accepted. Schema bumps: core 36->37 (grants.run_save), app DB 6->7 (specialist report run_worker_type_id). New Magos-only command cult_record_synthesis and code synthesis_missing. DM-739 needs nothing more for the gate: created types use cult_run_worker_types (required=1, active) and synthesis items name the dyn_<n> id. Plan Forge runs already active before this change have no binding and read as stale until restarted. The worker reports it printed the claim token in its own tool output once (never in a file, commit or message); the attempt is now decided so the token no longer authorizes writes.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -2857,27 +2894,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "planForgeCouncil.test.ts 'binds the run at launch, counts one distinct member report per fixed type, and blocks on duplicates with the exact missing type' (5 of 6 -> reports_missing {missingFixed:['quality']}; a second security report still leaves quality missing), 'blocks conclusion while only %s has no report' (each of the six), and 'counts no untagged report'. Coverage needs a distinct member per type and a target-revision tag."
+            "note": "planForgeCouncil.test.ts (real temporary workspace cores, real dm CLI sessions per member grant): 5 of 6 reported -> refused with missingFixed ['quality']; a duplicate security report still leaves quality missing; each of the six blocks when it alone is missing; untagged reports do not count."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "'needs a synthesis of the Magos edit, refuses an invalid draft with its errors, then concludes the valid unsaved draft': a synthesis of a revision the Magos did not write -> synthesis_missing; the Magos edits the bound draft through its own dm grant; real validatePlan errors (missing_test_cases, missing_deployment_verification under Delivery Standards) -> plan_invalid; after a fix and a new synthesis it concludes, and the stored recommendations keep decision and reason."
+            "note": "planForgeCouncil.test.ts: synthesis of a revision the Magos did not write is refused; Magos edits the bound draft; plan_invalid returns real validatePlan errors; after fix and new synthesis the unsaved draft concludes with recorded accepted/rejected decisions and reasons."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "'refuses a change to the target made outside the run as target_stale, and the run keeps running' (desktop session edits the draft), plan_invalid keeps state running, chronicle null. 'reads the target only through the workspace it is given': an untracked folder is refused with no fallback. The council's only target access is workspaceFor(folder).call('cultPlanTrace') and .validatePlan through the pool (bootstrap uses desktopWorkspace, the tracked-folder gate)."
+            "note": "planForgeCouncil.test.ts: a desktop edit to the target mid-run returns target_stale and the run keeps running; an untracked folder is refused with no fallback; target read only through the workspace pool (cultPlanTrace / core planTrace.ts)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "'lets acolytes read and validate but not edit or save; the Magos edits, and saves only after Allow save even while it owns a run': real dm CLI sessions with each member's grant token; acolyte getPlan/validatePlan ok, updatePlanDraft and savePlan unauthorized; the Magos savePlan is unauthorized even with an owned active run (runSave:false), then 'saved' after the allow_save petition is approved (DM-626 setGrantAllowSave path). 'leaves every other orchestrator grant its run-ownership Save' (DM-900 unchanged) and 'issues the Magos grant without run-ownership Save and every acolyte grant as before'."
+            "note": "planForgeCouncil.test.ts: acolytes read/validate but are refused edit and Save; the Magos is refused Save while owning an active run (grant run_save=0, core schema 37), then saves after the allow_save petition is approved; ordinary orchestrator grants keep run-ownership Save."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "'adds required created types to the six, ignores optional ones, and needs them in the synthesis' (required dyn type -> missingCreated; an optional one never gates; its report comes through cult_conclude_service; a synthesis without it -> synthesis_missing) and 'never lets a created type stand in for a fixed one' (missingFixed ['ui_ux'])."
+            "note": "planForgeCouncil.test.ts: a required Magos-created type adds to missingCreated and must appear in the synthesis; an optional one never blocks; a created type cannot stand in for a fixed one."
           }
         ],
         "notes": "Merged sprint/cults-s1 a9997c23 (fast-forward, no conflicts) before the final checks; every check ran on 7ce0ba015fce265d52df3815521b3db2704f2c46.\n\nDesign: an external change is detected through the folder's event log, by the session grant of each draft/save event since the binding (core planTrace, via the workspace op cultPlanTrace). Any change not made through one of the Magos's grants is target_stale, including a person opening or editing the draft at the desktop mid-run. The synthesis must match the current draft revision and that revision must come from a Magos draft.updated, which also confirms the draft belongs to the bound target and the Magos. planTargetRevision (DM-628) kept its string form; DM-628's council stub test was updated to the new council interface and a cult_record_synthesis entry added to its ARGS table.\n\nDM-739 contract: Magos-created types use the existing cult_run_worker_types record (DM-623/737) with required=1 and state active. This ticket added the report path for them: cult_specialist_reports.run_worker_type_id (app DB v7) and concludeService storing a run-type holder's report. DM-739 needs nothing more for the gate. Its synthesis items must name the dyn_<n> id.\n\nSchema bumps: core SCHEMA_VERSION 36->37 (grants.run_save) and app DB 6->7 (cult_plan_bindings, cult_syntheses, rebuilt cult_specialist_reports). A Plan Forge run started before this build has no binding and reads stale.\n\nIncident: early in the session I printed the claim token to my own tool output, through a bash jq call, so I could pass it to the reporting tool. It was not written to any file, commit or message. Consider rotating it if your policy requires.\n\nDiscoveries:\n- title: Core schema version contention\n  reason: This ticket moves core SCHEMA_VERSION to 37 and app DB to 7. Any parallel ticket that bumps either version will conflict at integration and must renumber.\n  ticket: DM-738\n- title: Desktop draft open marks a Plan Forge run stale\n  reason: openDraft/updatePlanDraft from the person's desktop session on the target during a run is treated as an external change (target_stale). This is intended by c3, but the UI may want to warn before editing a target that a live Plan Forge run is bound to.\n  ticket: DM-738"
@@ -2946,17 +2983,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T07:34:38.792Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:74430a0b55e5c605c3a4ae6f251c7d0e8d6ec167b09f043703a0063bbe413d63",
       "ticketId": "tk_01m7rxcswgw5xg6zyfn6767z2p",
-      "updatedAt": "2026-11-27T07:34:38.792Z",
+      "updatedAt": "2026-11-27T07:38:57.111Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
         "hostId": "omp-macbook-davgor",
         "label": "DM-738-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T07:39:14.680Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8dz3cvrs736hn8vtrhm96c7",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d31f9b370632337251b475569dd12d10664e2099235d8da5f6ae9713ec160ef0",
+      "ticketId": "tk_01m7rxt5rc9kqr7txq73w7d5h2",
+      "updatedAt": "2026-11-27T07:39:50.300Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "high",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-739-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
