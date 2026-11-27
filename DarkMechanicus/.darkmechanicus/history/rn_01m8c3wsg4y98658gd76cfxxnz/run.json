@@ -3175,28 +3175,220 @@
     },
     {
       "createdAt": "2026-11-27T08:06:08.610Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T09:17:58.438Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "preload/index.test.ts calls every cults method through its registered channel and checks dm.cults.onEvent; cultHandlers.test.ts checks one channel per method and refuses 11 malformed inputs with invalid_input."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultHandlers.test.ts 'refuses a folder cult whose folder is not tracked…': an untracked path and a sanctum path are refused with folder_not_tracked."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultHandlers.test.ts c3 blocks: pause, resume, stop, kill now, raise cap, petition decision and dismiss reach the real supervisor and arrive as cults:event snapshots; none after unsubscribe."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "cultHandlers.test.ts: all six archetypes round-trip; custom slots keep order, ids, labels, missions; Plan Forge shows target and council coverage; outside target and cap 5 refused on create and update."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultHandlers.test.ts: Magos-created type, assignment and report arrive live through the real control pipe marked magos_created; seven renderer attempts to create or forge a type are refused by strict schemas and the store is unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "4b131d7066df38ee1436376d98ec06cfe3ecd550",
+          "verification": "Tested head b068ef29c436474bc4fdc809b804c58f4b7ae527 (on sprint 53fe9c3b, whose PR #99 Windows CI run 45968353344 is green) merged --no-ff at 4b131d70. Orchestrator ran vitest over src/core, src/mcp, src/preload, src/main/{cults,terminals,agents,agentChat,desktop,naming}, src/shared/cults, src/renderer/src/{cults,mascot}: 11506 passed, 86 failed; all 86 are the pre-existing macOS-host failures identical on origin/main 55c5bef5. npm run typecheck, npm run lint and npm run deadcode exit 0."
+        },
+        "notes": "Accepted. Hand-offs done and tested: delete stops an active run gracefully, waits, then deletes; a member (re)launching while its run is paused gets the pause re-sent (new terminal onLaunch hook). pipeline() is declared and returns operation_unavailable until DM-630. Renderer-facing input/view types in cultApi.ts are not exported yet; the UI tickets export what they import.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On merged head b068ef29c436474bc4fdc809b804c58f4b7ae527 (sprint/cults-s1 53fe9c3b15ab963150c4415c9186e45bde4239d5 included): vitest src/main/cults (all), src/preload/index.test.ts, src/main/desktop/bootstrap.test.ts, src/main/agents/chatIpc.test.ts, src/mcp/server.test.ts, src/main/desktop/handlers.test.ts, src/main/terminals/terminalSessions*.test.ts: 29 files, 567 passed, 1 skipped, 0 failed. src/main/cults/cultHandlers.test.ts: 26 passed in about 3.6 s.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, integration-ui, fireguard) exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 14 touched files: clean",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "preload/index.test.ts calls every cults method through its registered channel and checks dm.cults.onEvent; cultHandlers.test.ts checks one channel per method and refuses 11 malformed inputs with invalid_input."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultHandlers.test.ts 'refuses a folder cult whose folder is not tracked…': an untracked path and a sanctum path are refused with folder_not_tracked."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultHandlers.test.ts c3 blocks: pause, resume, stop, kill now, raise cap, petition decision and dismiss reach the real supervisor and arrive as cults:event snapshots; none after unsubscribe."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "cultHandlers.test.ts: all six archetypes round-trip; custom slots keep order, ids, labels, missions; Plan Forge shows target and council coverage; outside target and cap 5 refused on create and update."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultHandlers.test.ts: Magos-created type, assignment and report arrive live through the real control pipe marked magos_created; seven renderer attempts to create or forge a type are refused by strict schemas and the store is unchanged."
+          }
+        ],
+        "notes": "Tested revision: b068ef29c436474bc4fdc809b804c58f4b7ae527 (contains sprint/cults-s1 53fe9c3b15ab963150c4415c9186e45bde4239d5). Commits: 55b0f03833a61a44b9dc0682325a42f0fe0a8d47, b068ef29c436474bc4fdc809b804c58f4b7ae527.\nPipeline: cults:pipeline validates (runId, {afterSeq?, limit}) and returns typed operation_unavailable until DM-630 serves it.\nHand-off a (delete during an active run): the cults:delete handler calls supervisor.endRun (a graceful Stop unless the run is already shutting down, then waits for cult_changed 'ended'), then launcher.deleteCult. Test: \"ends an active run gracefully before deleting its cult, which the store alone refuses\" (also checks the store's deleteCult refuses active_run_exists).\nHand-off b (paused state on a member launch): the supervisor re-sends 'interrupt' when a member launches while its run is paused, (1) at the end of track() for supervisor-started members and (2) through a new additive TerminalSessions.onLaunch hook (fired when a start becomes the chat's running launch, with a new generation) for relaunches of a member still in a supervised run. Tests: \"re-sends the paused state to a member's new launch, whose control file starts afresh\" (new generation; control file stamped with the new epoch holding the interrupt alone) and \"sends nothing to a relaunched member of a running run\".\nValidation: the renderer's folder is checked against the Folders registry only (never the sanctum-aware gates); sanctum cults name no folder. Plan Forge: cap at least 6, and the target is resolved through that folder's own workspace (getEpic).\nEdits to files the CI repair also touches: cultSupervisor.ts only (additive: raiseCap/changed/endRun on the interface and factory, the resendPause/memberLaunched/watchTerminals/raiseCap/endRun helpers, an optional onLaunch on the terminals dep, and the raiseCap store pick). cultRig.ts, server.test.ts, the chamber CSS and deadcode-check.mjs are untouched. Merged with sprint/cults-s1 53fe9c3b15ab963150c4415c9186e45bde4239d5 with no conflicts.\nAlso touched: terminalSessions.ts (additive onLaunch and launchListeners), cultRuns.ts/cultStore.ts (raiseCap), shared/desktop/api.ts (DmApi.cults), and the renderer fakes (idleCults).\nDiscoveries:\n- title: Renderer-facing cult types are not exported yet\n  reason: The renderer-facing input/view types in cultApi.ts (CultDefinitionInput, CultSlotInput, CultRunOverrides, etc.) are module-local so deadcode stays clean; the chamber UI ticket should export the ones it imports.\n  ticket: DM-627\n"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8e0mmz2cj3b93sb2m5y23tp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "b068ef29c436474bc4fdc809b804c58f4b7ae527",
+            "label": "work/DM-627 branch head",
+            "location": "/Users/davidgorden/src/dm-cults-wt/DM-627 (branch work/DM-627)",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-627",
+        "changedFiles": [
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/idleCults.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/cults/cultApi.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "55b0f03833a61a44b9dc0682325a42f0fe0a8d47",
+          "b068ef29c436474bc4fdc809b804c58f4b7ae527"
+        ],
+        "summary": "Typed cults desktop IPC: CultsApi (src/shared/cults/cultApi.ts) with the ticket methods plus the archetype catalog; strict-zod handlers (src/main/cults/cultHandlers.ts) registered in bootstrap; preload window.dm.cults; cults:event pushes a CultRunDetail on every supervisor change and after each successful Magos/acolyte control command (announcingDispatcher). Run details show the members with typeOrigin (definition_slot|magos_created|null) and report state, slot coverage, Magos-created types (origin magos_created, required/optional, assigned members, report counts), missing slots/types, the synthesis and the target epic. Delete ends an active run first (graceful Stop, then waits for the end), then deletes. Supervisor: raiseCap, changed, endRun, plus a paused-state re-send on member launch (in track, and via a new additive TerminalSessions.onLaunch hook for relaunches). pipeline() is declared and returns operation_unavailable until DM-630."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T09:13:34.975Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0ea687b896f5bfbfa70f7598e5458e1db673b20bebb192e3b7ca66182fb47996",
       "ticketId": "tk_01m7gp4cenzna8sn9hmnv1j7jf",
-      "updatedAt": "2026-11-27T08:06:41.037Z",
+      "updatedAt": "2026-11-27T09:17:58.438Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "low",
         "hostId": "omp-macbook-davgor",
         "label": "DM-627-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T09:18:04.358Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8e4rbj6z25scnbn0hj3whrj",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7e845115f9c9d077c3b5bdfa165ea37eae02588b22cca8d7aad600d831450c6e",
+      "ticketId": "tk_01m7gp4cen5xbgbnvtjbns7vya",
+      "updatedAt": "2026-11-27T09:18:04.358Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-630-worker",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-27T09:18:08.561Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8e4rfnhrjg1gzvtht1gjf7w",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a335fb30c2d0f5d31fd4b5e9ee9e54b541fce09a523aaac0d8cc36751539b7a4",
+      "ticketId": "tk_01m7h7b8nbspvkfs1varp82rr4",
+      "updatedAt": "2026-11-27T09:18:08.561Z",
+      "worker": {
+        "catalogRevision": "2026-11-26.1",
+        "effort": "medium",
+        "hostId": "omp-macbook-davgor",
+        "label": "DM-666-worker",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Recommended by match_capabilities (only eligible model; ticket effort).",
         "sessionId": null
@@ -3345,6 +3537,68 @@
       "number": 5,
       "recordedBy": "dm CLI",
       "row": 5,
+      "sprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq"
+    },
+    {
+      "checks": [
+        {
+          "detail": "CI Checks run 45968353344 on 53fe9c3b (windows-latest): all test shards, Fireguard shards and flake gate, lint, typecheck/build passed; Dead Code Check and Security Audit passed.",
+          "name": "Windows CI (PR #99)",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck exit 0 at 53fe9c3b.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint (whole tree incl. scripts) exit 0 at 53fe9c3b.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: no new dead exports at 53fe9c3b.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "53fe9c3b15ab963150c4415c9186e45bde4239d5",
+      "createdAt": "2026-11-27T09:15:18.421Z",
+      "id": "rk_01m8e4k9gndtp85gcdjk4mjxcn",
+      "number": 6,
+      "recordedBy": "dm CLI",
+      "row": 6,
+      "sprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq"
+    },
+    {
+      "checks": [
+        {
+          "detail": "CI Checks run 45968353344 on 53fe9c3b (windows-latest): all test shards, Fireguard shards and flake gate, lint, typecheck/build passed; Dead Code Check and Security Audit passed.",
+          "name": "Windows CI (PR #99)",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck exit 0 at 53fe9c3b.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint (whole tree incl. scripts) exit 0 at 53fe9c3b.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: no new dead exports at 53fe9c3b.",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "53fe9c3b15ab963150c4415c9186e45bde4239d5",
+      "createdAt": "2026-11-27T09:15:23.285Z",
+      "id": "rk_01m8e4ke8n8n2en8qxh9w17mxj",
+      "number": 7,
+      "recordedBy": "dm CLI",
+      "row": 7,
       "sprintId": "sp_01m7gnwzbtcnd2rykev98z8tpq"
     }
   ],
