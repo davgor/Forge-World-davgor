@@ -11977,8 +11977,31 @@
     },
     {
       "createdAt": "2026-11-27T04:43:29.053Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:08:52.429Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator re-ran on the integration branch (c8af000a): NODE_OPTIONS --require guard that throws on resolving 'electron' + npx vitest run src/main/macUpdate.test.ts -> 18 passed, 3 skipped, no electron resolution. Fix: vi.mock('./logger') in src/main/macUpdate.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Diff a60452b5 only adds the 9-line logger mock and comment; no assertion lines changed (reviewed git diff)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "c8af000aa8b90e0eb822c44f3fa14e609f886619",
+          "verification": "Guarded NODE_OPTIONS electron-require run of npx vitest run src/main/macUpdate.test.ts on the integration branch: 18 passed, 3 skipped, no electron resolution."
+        },
+        "notes": "Tested revision a60452b5 (work2/dm-1007); integrated into sprint/agent-gui-s2 as merge c8af000a and re-verified there with the guarded targeted test. Full suite/coverage/build left to acceptance node DM-766.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -12026,12 +12049,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Under the NODE_OPTIONS guard that throws on resolving 'electron', the vitest run on src/main/macUpdate.test.ts passed with 0 resolutions. The same run at the base commit failed via electron-log."
+            "note": "Orchestrator re-ran on the integration branch (c8af000a): NODE_OPTIONS --require guard that throws on resolving 'electron' + npx vitest run src/main/macUpdate.test.ts -> 18 passed, 3 skipped, no electron resolution. Fix: vi.mock('./logger') in src/main/macUpdate.test.ts."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Commit a60452b5 only adds the vi.mock('./logger') block and a comment (10 inserted lines, no deletions). No expect() was changed."
+            "note": "Diff a60452b5 only adds the 9-line logger mock and comment; no assertion lines changed (reviewed git diff)."
           }
         ],
         "notes": "The Electron binary was not installed (node install.js was not run). The guarded run therefore also shows that the test needs no electron runtime. heartbeat_attempt calls with progress {note} timed out at 200-300 s, so this attempt had no confirmed heartbeat after the first call, which was rejected as invalid input because progress was a string."
@@ -12061,12 +12084,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T04:58:00.564Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0a3d8edbbeb6f1d6d49b945db272b40a219c3040a8753f42edda6ca93cc1edcc",
       "ticketId": "tk_01m8d4j2gbrb3w3k4hbe6df4tr",
-      "updatedAt": "2026-11-27T04:58:00.564Z",
+      "updatedAt": "2026-11-27T05:08:52.429Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12081,21 +12104,83 @@
       "createdAt": "2026-11-27T04:44:10.643Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "after npm ci in a fresh worktree: 1 file, 1 test passed",
+            "name": "vitest src/main/electronFree.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run lint exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "package.json devDependencies esbuild ^0.25.12; package-lock.json root entry updated; npm ls esbuild --depth=0 -> 0.25.12 (same as hoisted)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "npm ci then npx vitest run src/main/electronFree.test.ts passed in fresh worktree dm2-1009."
+          }
+        ],
+        "notes": "Heartbeats never landed (CLI starvation and progress-shape confusion); no metrics recorded. No discoveries."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dn2v0kgqybpm37vg08p5m4",
       "kind": "work",
       "number": 1,
-      "outputs": null,
-      "reconciledAt": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1009",
+        "changedFiles": [
+          "package.json",
+          "package-lock.json"
+        ],
+        "commits": [
+          "6ea7f62c37f114ffd1f9bdc43bea298e01b3eaf7"
+        ],
+        "summary": "Declared esbuild ^0.25.12 as a direct devDependency (after electron-vite) and updated package-lock.json with npm install --package-lock-only; only the root devDependencies entry changed and the installed/hoisted esbuild stays 0.25.12."
+      },
+      "reconciledAt": "2026-11-27T05:09:56.975Z",
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "lease_expired",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:09:56.974Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5cf176d7fb9fa6eb88c69dd4e392eb17aa02f126301d79209c80705d1e17f1ba",
       "ticketId": "tk_01m8d4j2gb2v8fjm7fn1b9m0yh",
-      "updatedAt": "2026-11-27T04:59:11.372Z",
+      "updatedAt": "2026-11-27T05:09:56.974Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12110,21 +12195,178 @@
       "createdAt": "2026-11-27T04:44:11.032Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 134101,
+            "height": 1152,
+            "id": "im_01m8dpc8bcjad734r3de56c9w6",
+            "label": "DM-1010 built app 1024x768: Agent first with mascot, breadcrumb beside View, selected Acolyte:DM-2 thread",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "58092d626b8b96df8b80f5e50b478beded2e5b26db30fb726d1fecdb77ac98ac",
+            "width": 1536
+          },
+          {
+            "bytes": 148710,
+            "height": 1350,
+            "id": "im_01m8dpc8hdqs4y76kjfbgxgje7",
+            "label": "DM-1010 built app 1440x900: Agent first with mascot, one-row header, selected Acolyte:DM-2 thread",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "648a376aa6437cd388128d4e4c33fabf126ecbf72be8fed2f8793f7269c9dfd3",
+            "width": 2160
+          },
+          {
+            "bytes": 130785,
+            "height": 768,
+            "id": "im_01m8dpc8edjvddp4geqf38rjma",
+            "label": "DM-1010 preview 1024x768: long folder name and title truncate beside the View group",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "039751197cee37692b1a9bb48645f46b8116920b4983f73644ce36761d9c1e75",
+            "width": 1024
+          },
+          {
+            "bytes": 163907,
+            "height": 900,
+            "id": "im_01m8dpc8m1r9kxybvm5k5xywhe",
+            "label": "DM-1010 preview 1440x900: long folder name and title truncate beside the View group",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2810b983d9292dde8f989cab4b6966dac6ad7af3ab411ef84bd7d4c9232b9888",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/epic/EpicWorkspace.test.tsx src/renderer/src/epic/EpicAgentPanel.test.tsx scripts/capture-agent-chat.test.mjs scripts/e2e-agent-chat.test.mjs: 4 files, 102 passed, 1 skipped (pre-existing skip). After a lint-driven refactor, EpicAgentPanel.test.tsx and e2e-agent-chat.test.mjs reran: 55 passed, 1 skipped. Code is identical to c4b583fc. Note: the first run of the new selection test failed because it read the re-mounted thread synchronously; it was fixed to await it (a test bug, not a flake).",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, integration-ui, fireguard) exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run lint exit 0 after splitting headerRow (complexity) and moving the new test into its own describe (max-lines-per-function); the first run reported those 2 errors",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run build, then node scripts/e2e-agent-chat.mjs --steps ready,epic-agent: verdict ok, every step ok, run on the final script (code identical to c4b583fc). The run's 1024 header box: crumb 296-413 x 25-39, heading right 527.5, View group 654.6-914 x 8.3-43.7. Tab order and the selected Acolyte:DM-2 thread were verified at both sizes.",
+            "name": "built-app e2e (epic-agent)",
+            "status": "passed"
+          },
+          {
+            "detail": "node scripts/capture-agent-chat.mjs at --viewport 1024x768 and 1440x900: 18 states captured, no failures, including header-long and the header check on every epic state",
+            "name": "preview capture (capture-agent-chat)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (npm run build was run locally only to feed the e2e)",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Built app at 1024x768: the e2e headerRow check passed (crumb on one line, beside and on the same row as the View group, nothing spilling, no overflow). Screenshot app-epic-agent-1024x768 (im_01m8dpc8bcjad734r3de56c9w6). Long names: preview header-long at 1024x768 (im_01m8dpc8edjvddp4geqf38rjma) shows the folder name and title truncated with an ellipsis; the capture check asserts both are truncated and carry title = full text. jsdom: EpicWorkspace.test.tsx 'gives the truncating breadcrumb and title their full text as a title tooltip'. Caveat: at 1024 with the sidebar, Start run and Delete epic wrap to a second action row (header 95 px)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Built app at 1440x900, screenshot app-epic-agent-1440x900 (im_01m8dpc8hdqs4y76kjfbgxgje7): a single 64 px row with the same heading and actions placement as before, apart from the Agent icon and position. The headerRow check passed at 1440. Preview at 1440 (im_01m8dpc8m1r9kxybvm5k5xywhe) also shows one row with long names."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Order Agent, Graph, List, Scorecard is asserted in EpicWorkspace.test.tsx ('puts Agent first with the static mascot and its bold label': no svg, a .mascot-glyph with frame 'settled' from idle.png, aria-hidden, bold strong label, role button named 'Agent'). It is also asserted in the built-app e2e at 1024x768 and 1440x900 and in the preview capture check. Visible in all four attached screenshots."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx 'keeps the selected worker thread while every other view opens in the View order and Agent returns' selects Acolyte:DM-201, opens Graph, List and Scorecard, then returns to Agent with the thread and the aria-selected tree row intact. Built-app e2e epicViews does the same at both sizes with Acolyte:DM-2 (threadView ok after returning). Keyboard: real CDP Tab presses from Agent visit Agent, Graph, List, Scorecard at both sizes. The jsdom test asserts exactly four focusable native buttons with no tabindex, in DOM order."
+          }
+        ],
+        "notes": "Attachments: im_01m8dpc8bcjad734r3de56c9w6, im_01m8dpc8hdqs4y76kjfbgxgje7, im_01m8dpc8edjvddp4geqf38rjma, im_01m8dpc8m1r9kxybvm5k5xywhe. The app screenshots come from the built (unpackaged) Electron app, run through scripts/e2e-agent-chat.mjs with an isolated profile, not from the packaged installer. I opened and inspected all four. The e2e folder name is short ('e2e-repo / Backlog' fits at 1024), so long-name truncation is shown in the preview harness, which renders the real EpicWorkspace without the sidebar. Usage metrics were not recorded by me (the orchestrator reads host session files).\nDiscoveries:\n- title: Shorten or collapse the epic header plan actions at narrow widths\n  reason: At 1024x768 with the sidebar, the epic header's actions (View group, Edit draft, Transfer to Linear, Start run, Delete epic) are about 590 px in a 752 px content area. DM-1010 keeps the breadcrumb and View group on one row by wrapping Start run and Delete epic to a second row (header 64 -> 95 px; see e2e-epic-agent-1024). A compact action set (for example an overflow menu) would keep the header to one row.\n  ticket: DM-1010"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dn2vcr950sr5p6mdgeq1n8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "MascotGlyph (static mascot tab icon)",
+            "location": "src/renderer/src/mascot/MascotGlyph.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Epic header and View group",
+            "location": "src/renderer/src/epic/WorkspaceHeader.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Built-app e2e epic-agent header/tab/view checks",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Preview header-long state",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1010",
+        "changedFiles": [
+          "docs/runbooks/agents.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/EpicWorkspace.test.tsx",
+          "src/renderer/src/epic/WorkspaceHeader.tsx",
+          "src/renderer/src/epic/epic.css",
+          "src/renderer/src/mascot/MascotGlyph.tsx"
+        ],
+        "commits": [
+          "c4b583fc763cc521ab2416940effb289a3128434"
+        ],
+        "summary": "The epic View group now reads Agent, Graph, List, Scorecard. The Agent tab uses a new MascotGlyph instead of the person glyph: one still frame ('settled', idle.png) of the plan graph mascot's sprite atlas, cropped to the character, 20 px, aria-hidden. It keeps the bold <strong>Agent</strong> label, the 'Agent' accessible name, aria-pressed and the same show_layout dispatch. The breadcrumb text is now a .ew-crumb span with title={breadcrumb}, kept to one line (nowrap, ellipsis), and the h1 also gets a title. Root cause of the wrap: .ew-heading had min-width:0 and no basis while .ew-header-actions could not shrink (flex-shrink:0), so at 1024 the heading was squeezed to about 6 px and its contents spilled under the View group. The built app's first 1024 capture showed this; the title and pill overlapped the toggle. Fix: .ew-heading uses flex 1 1 260px, and .ew-header-actions uses flex 0 3 auto with flex-wrap (justify-content: flex-end). The View group stays on the breadcrumb's row, and when the row is too narrow the plan buttons wrap below it instead of overlapping. Reviewer must know: at 1024x768 with a sidebar, the saved-epic header has View, Edit draft and Transfer to Linear on row 1 and Start run and Delete epic on row 2. The header is 95 px tall there instead of 64 px. At 1440 everything is on one 64 px row as before. Harness changes: (1) scripts/e2e-agent-chat.mjs epic-agent step, at 1440x900 and 1024x768 in the built app with the Acolyte:DM-2 thread selected. It checks the header row geometry (crumb on one line, heading ends before the View group, nothing in the heading spills, no horizontal overflow, crumb and View share the row, crumb title, mascot on the first button, order). It sends real CDP Tab presses from Agent and expects Agent, Graph, List, Scorecard. It opens Graph, List and Scorecard, returns to Agent and requires the same selected thread, then captures. (2) The preview/epic-agent + capture-agent-chat harness gets a header-long state (long folder name and title) and a header check on every epic state. Its expected View order is updated. The runbook docs/runbooks/agents.md describes the new order and icon."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:09:38.615Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:40f9f1d3c0df781d3ce9c3fb616bb92eaf80f4ce2469a846d93b35eba700873f",
       "ticketId": "tk_01m8d4j2gb986whrh6tzetwk8p",
-      "updatedAt": "2026-11-27T05:01:36.458Z",
+      "updatedAt": "2026-11-27T05:09:38.615Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12195,8 +12437,31 @@
     },
     {
       "createdAt": "2026-11-27T04:45:31.805Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:05:27.710Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "takeRestartMarker rejects writtenAt more than 60 s ahead after deleting the file (restartResume.ts); unit test (1 min+1 ms and 1 h ahead -> null, file gone) and wiring test (1 h ahead -> no setSurface/send). Orchestrator re-ran both files on the integration branch: 46/46 passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Existing tests unchanged and passing: 1-minute-old marker resumes; exactly 15-minute-old still taken; exactly 1 minute ahead accepted. Reviewed diff c6c9b70e."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "b8201e2c7d1e339dffd74de83c9378f99588dbb8",
+          "verification": "npx vitest run src/main/agentChat/restartResume.test.ts src/main/agentChat/restartResume.wiring.test.ts on the integration branch: 46/46 passed."
+        },
+        "notes": "Tested revision c6c9b70e (work2/dm-1019); integrated as b8201e2c on sprint/agent-gui-s2 and re-verified with the two restartResume test files.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -12244,12 +12509,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "restartResume.test.ts 'a marker dated more than 1 minute in the future is null and deleted...' (1 min + 1 ms and 1 h ahead -> null, file gone) and restartResume.wiring.test.ts 'a marker dated 1 hour in the future sends nothing, launches nothing and is deleted' (sessions.calls empty: no setSurface, no send; file removed). Both pass; both fail without the fix."
+            "note": "takeRestartMarker rejects writtenAt more than 60 s ahead after deleting the file (restartResume.ts); unit test (1 min+1 ms and 1 h ahead -> null, file gone) and wiring test (1 h ahead -> no setSurface/send). Orchestrator re-ran both files on the integration branch: 46/46 passed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Existing tests unchanged and passing: valid 1-minute-old marker resumes chats ('sends exactly one fixed message...'), 15-minute edge still taken; new boundary test shows a marker exactly 1 minute ahead (clock skew) is still taken."
+            "note": "Existing tests unchanged and passing: 1-minute-old marker resumes; exactly 15-minute-old still taken; exactly 1 minute ahead accepted. Reviewed diff c6c9b70e."
           }
         ],
         "notes": "Ticket test case (marker 1 h in the future -> no launch, no message, marker removed) is the wiring test above. No UI change, so no screenshots. Design choice: markers up to 1 minute ahead are accepted to tolerate clock skew, per c1's wording."
@@ -12283,12 +12548,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T04:59:39.828Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8711fd61bb4942a44bd0170b4d0126cb818ac3cb5516188e5c36b7cb76f57201",
       "ticketId": "tk_01m8d4j2gc97r88wtbfkrpz8z8",
-      "updatedAt": "2026-11-27T04:59:39.828Z",
+      "updatedAt": "2026-11-27T05:05:27.710Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12301,8 +12566,31 @@
     },
     {
       "createdAt": "2026-11-27T04:45:32.202Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:07:22.978Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "notifiedAttention key is prompt:[folder, chatId, promptId] (agentChatWiring.ts); new agentChatWiring test raises the same prompt id in two real GUI chats through createNotifier and sees two notifications, same-chat repeat still once. Re-run on integration branch 9b80710dc787013bdc5cd3c9febc63f9624e30e3."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Rule documented in useEventFeed.ts, runNotifications.ts and docs/architecture.md (pre-restart revisions silent; first new revision after restart notifies once; later ones silent) and covered by useEventFeed.test.tsx remount test and notifier.test.ts. Orchestrator accepts the in-memory rule (no persisted keys) as the decision."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "9b80710dc787013bdc5cd3c9febc63f9624e30e3",
+          "verification": "npx vitest run agentChatWiring.test.ts, notifier.test.ts, useEventFeed.test.tsx on the integration branch (see orchestrator log)."
+        },
+        "notes": "Tested revision 6eecdaa5 (work2/dm-1017); integrated as 9b80710dc787013bdc5cd3c9febc63f9624e30e3 and re-verified with agentChatWiring/notifier/useEventFeed tests. Decision: keep in-memory dedupe across restarts as the worker proposed.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -12345,12 +12633,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatWiring.ts notifiedAttention key includes event.ref folder+id; test 'the same prompt id waiting in two chats shows two OS notifications' in agentChatWiring.test.ts runs two real GUI chats raising req_T1_worker_approval through the real createNotifier and asserts 2 shown (and same chat repeat still deduped)."
+            "note": "notifiedAttention key is prompt:[folder, chatId, promptId] (agentChatWiring.ts); new agentChatWiring test raises the same prompt id in two real GUI chats through createNotifier and sees two notifications, same-chat repeat still once. Re-run on integration branch 9b80710dc787013bdc5cd3c9febc63f9624e30e3."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Rule documented in docs/architecture.md (Notifications), useEventFeed.ts raiseNotifications doc and runNotifications.ts; tests: useEventFeed.test.tsx 'after a restart, a new report revision of an already-notified sprint notifies once more; earlier revisions stay silent' and notifier.test.ts 'keeps its dedupe in memory only: after a restart the same key shows again'."
+            "note": "Rule documented in useEventFeed.ts, runNotifications.ts and docs/architecture.md (pre-restart revisions silent; first new revision after restart notifies once; later ones silent) and covered by useEventFeed.test.tsx remount test and notifier.test.ts. Orchestrator accepts the in-memory rule (no persisted keys) as the decision."
           }
         ],
         "notes": "No visible UI change (notification text unchanged), so no screenshots. Decision for DM-824: re-notify once after restart for a new revision rather than persisting dedupe; rationale: the checkpoint waits on the person again and this session has not told them. Orchestrator may overrule; persisting would need app_meta storage."
@@ -12379,12 +12667,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T04:59:49.695Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3677b42dbe58b380279323255fc4a5adaee58c677d3623b59522aad904ebf35a",
       "ticketId": "tk_01m8d4j2gc2d2eqhekx5y3mz2y",
-      "updatedAt": "2026-11-27T04:59:49.695Z",
+      "updatedAt": "2026-11-27T05:07:22.978Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -12413,7 +12701,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:02:41.201Z",
+      "updatedAt": "2026-11-27T05:09:52.828Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -12428,21 +12716,113 @@
       "createdAt": "2026-11-27T04:54:16.078Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 50549,
+            "height": 800,
+            "id": "im_01m8dp6xjn2s7g7g78b5ng0j6d",
+            "label": "DM-1018 settings-notifications (gear icon at 15px/96px)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "827b098a1e4e2071237b88162bf2bedecb80930f54dd71b3758536d63155eaa4",
+            "width": 1280
+          },
+          {
+            "bytes": 13393,
+            "height": 800,
+            "id": "im_01m8dpcpyj0vhvyhtqwyfzf8nj",
+            "label": "DM-1018 settings-load-failed (gear icon at 15px/96px)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "edfe0bed77dcce7ca05209ae7082a391089763e1142139c7e93d3bc8a0b791a4",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Icon.test.tsx, NotificationSettings.test.tsx, SidebarFooter.test.tsx: 3 files, 45 tests passed at 20b24147 content",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsc projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0, no findings",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Icon.tsx settings path = closed 8-tooth gear; Icon.test.tsx 'draws Settings as a gear' (2 closed subpaths, no loose rays); screenshots im_01m8dp6xjn2s7g7g78b5ng0j6d and im_01m8dpcpyj0vhvyhtqwyfzf8nj show the footer Settings link at 15px and the glyph at 96px, inspected: reads as a gear"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "NotificationSettings.test.tsx 'always-ask error reset (DM-1018 c2)': refusal cleared on Revert and on successful save; kept on an error refusal"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "NotificationSettings.test.tsx 'failed load (DM-1018 c3)': rejecting stub shows alert + Retry, no 'Loading…', Retry loads the form; ok:false answer also shows Retry. Screenshot im_01m8dpcpyj0vhvyhtqwyfzf8nj shows the failed-load state"
+          }
+        ],
+        "notes": "Visual capture: capture-agent-chat.mjs at 1280x800 in the repo's Electron, states settings-notifications and settings-load-failed via a temporary uncommitted preview extension (reverted before commit); the harness's epic-only assertions failed for the added state as expected, PNGs were written and inspected. Revert/save remount also clears an unadded draft in the always-ask input (intentional: the editor restarts).\n\nDiscoveries:\n- title: Icon test name list misses chart, bell, kanban\n  reason: src/renderer/src/components/Icon.test.tsx NAMES omits 'chart', 'bell' and 'kanban', so their paths are not checked for presence or uniqueness.\n  ticket: DM-1018"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dnna8esp26m9553865zvs0",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1018",
+        "changedFiles": [
+          "src/renderer/src/components/Icon.tsx",
+          "src/renderer/src/components/Icon.test.tsx",
+          "src/renderer/src/settings/NotificationSettings.tsx",
+          "src/renderer/src/settings/NotificationSettings.test.tsx",
+          "src/renderer/src/settings/settings.css"
+        ],
+        "commits": [
+          "20b2414723bb5b4ad90dbdba609e04fc4fd9da8e"
+        ],
+        "summary": "Three settings fixes (DM-828/829 follow-ups).\n\n- **c1 gear icon**: `Icon` name `settings` is now one closed eight-tooth gear outline round a closed hub (two closed subpaths) instead of a hub with eight loose rays that read as a sun. Used by the sidebar footer Settings link.\n- **c2 always-ask error reset**: `NotificationSettings` keeps a `generation` counter bumped on Revert, a successful save and a declined confirm; the always-ask editor is keyed on it, so its inline refusal (and the refused draft) clears. A save refused with an error keeps the refusal.\n- **c3 failed load**: the initial `getNotifications` load is now a `loading | failed | loaded` state; a rejection or an `ok:false` answer shows `Could not load the notification settings. <reason>` (role=alert) with a Retry button that reloads, instead of `Loading…` forever. The load error is no longer a toast.\n\nScreenshots were taken with the repo's `scripts/capture-agent-chat.mjs` + `preview/epic-agent` harness, temporarily extended (uncommitted, reverted) with the real footer-line markup + a 96px icon and a rejecting load stub."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:08:44.421Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b80ac97569512551077340ff695f34096830def3e5f13a97925078363408e62",
       "ticketId": "tk_01m8d4j2gcs1c2806c5vm3pp1p",
-      "updatedAt": "2026-11-27T04:54:16.078Z",
+      "updatedAt": "2026-11-27T05:08:44.421Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12466,12 +12846,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:d4c837658131baa073b943c272bb7644bf8bdbff97bafd0b3d1e00765d54d19b",
       "ticketId": "tk_01m8d4j2gcxa05h2xd7yc2tdhk",
-      "updatedAt": "2026-11-27T05:03:09.861Z",
+      "updatedAt": "2026-11-27T05:08:53.327Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12495,12 +12875,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:c519c3128b95de4f7803a4c3f089a5aec8c3357f1f4730c9eb2efd210e5040e0",
       "ticketId": "tk_01m8d4j2gbdvw67w168vjs7dmj",
-      "updatedAt": "2026-11-27T05:03:10.077Z",
+      "updatedAt": "2026-11-27T05:08:33.133Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
