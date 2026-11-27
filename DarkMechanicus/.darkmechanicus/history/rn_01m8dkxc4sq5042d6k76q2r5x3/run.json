@@ -17284,7 +17284,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2332bb84635d0a455f3fd62cf67f1261069b1cb5ba74cc16717e468017ff55a8",
       "ticketId": "tk_01m7x2qsm3vs0qc6kssq9x24zs",
-      "updatedAt": "2026-11-27T07:54:19.606Z",
+      "updatedAt": "2026-11-27T08:00:20.864Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -17297,23 +17297,136 @@
     },
     {
       "createdAt": "2026-11-27T07:47:19.423Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T07:59:39.825Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skills/orchestrator.md kernel clause + sprint-delivery pull-only topic; new skills/knowledge/orchestrator/sprint-delivery.md (topic-only, priority 87) holds the procedure and the restart marker; post-checkpoint-delivery.md and branch-model.md keep PR/rollout before the checkpoint and treat later PRs as explicitly authorized legacy exceptions."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "graph-planner.md delivery bullet (when to use, verifyInstalled needs release, delivery_pending hold, never replaces the human checkpoint, three validate_plan warnings); SKILLS_VERSION 1.17.0 -> 1.18.0 with a skills.test assertion; listed tests pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 34: 796-word kernel, fact with no events, updated topics list (builtin.test), no event push drops a fact within the default budget (knowledgePush.test)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "08784a1239afe0730d39d534b55e680f556400f8",
+          "verification": "On the integration branch: npx vitest run src/core/knowledge, src/mcp/skills.test.ts, prompts.test.ts, roles.test.ts, rubric.docs.test.ts, knowledgePush.test.ts -> 13 files, 284/284; wc -w skills/orchestrator.md = 796 (cap 800); SKILLS_VERSION 1.18.0. Orchestrator read the new sprint-delivery fact."
+        },
+        "notes": "Tested f4a83dc4; integrated as 08784a12. Reviewed by the orchestrator (skills/knowledge content + tests). Also touched docs/runbooks/knowledge.md topics table. Discovery: run.recovery/checkpoint.approved pushes now have exactly the 50-token minimum spare; trim or move facts before adding more.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Test Files 13 passed (13); Tests 284 passed (284) at f4a83dc4 (first runs before fixes failed on budget margins, fixed by compacting post-checkpoint-delivery; not a rerun-to-green: content changed)",
+            "name": "npx vitest run src/core/knowledge src/mcp/skills.test.ts src/mcp/prompts.test.ts src/mcp/roles.test.ts src/core/space/rubric.docs.test.ts src/core/commands/knowledgePush.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "796 (≤800)",
+            "name": "wc -w skills/orchestrator.md",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after moving the version test into its own describe",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skills/orchestrator.md kernel clause + sprint-delivery pull-only topic; new skills/knowledge/orchestrator/sprint-delivery.md (topic-only, priority 87) holds the procedure and the restart marker; post-checkpoint-delivery.md and branch-model.md keep PR/rollout before the checkpoint and treat later PRs as explicitly authorized legacy exceptions."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "graph-planner.md delivery bullet (when to use, verifyInstalled needs release, delivery_pending hold, never replaces the human checkpoint, three validate_plan warnings); SKILLS_VERSION 1.17.0 -> 1.18.0 with a skills.test assertion; listed tests pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fix 34: 796-word kernel, fact with no events, updated topics list (builtin.test), no event push drops a fact within the default budget (knowledgePush.test)."
+          }
+        ],
+        "notes": "Kernel word count 796. The ticket's original loop step 5 / Rules marker definition were replaced per Fix 34. The existing orchestrator.restart-resume fact (run.recovery) was left as is since any update restart, not only delivery, needs it. Metrics not recorded by the worker (host session files read by the orchestrator).\n\nDiscoveries:\n- title: Free context budget on run.recovery and checkpoint.approved pushes\n  reason: builtin.test.ts 'leaves room for folder facts after run.recovery' now passes at exactly 50 tokens of margin (the minimum); adding ~45 chars to post-checkpoint-delivery.md made it fail (42), so any further run.recovery fact growth will fail. Facts pushed with run.recovery should be trimmed or re-scoped to topics.\n  ticket: DM-845"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dzj67zs0tay856gvtss0mj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "sprint-delivery fact",
+            "location": "skills/knowledge/orchestrator/sprint-delivery.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-845",
+        "changedFiles": [
+          "docs/runbooks/knowledge.md",
+          "skills/graph-planner.md",
+          "skills/knowledge/orchestrator/branch-model.md",
+          "skills/knowledge/orchestrator/post-checkpoint-delivery.md",
+          "skills/knowledge/orchestrator/sprint-delivery.md",
+          "skills/orchestrator.md",
+          "src/core/knowledge/builtin.test.ts",
+          "src/core/version.ts",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "f4a83dc421f94a425cfff5de454716bac33a2a74"
+        ],
+        "summary": "Added topic `sprint-delivery` to the kernel's pull-only list and appended to loop step 4 ', then verify declared delivery per topic `sprint-delivery`' (7 words; Fix 34). Trimmed two Rules sentences so the kernel stays at 796 words (wc -w skills/orchestrator.md = 796, ≤800). New fact skills/knowledge/orchestrator/sprint-delivery.md (procedure, roles [orchestrator], topics [sprint-delivery] only, no events, priority 87, ≤400 tokens) owns the full procedure: delivery is a post-approval verification hold, not a delay of PR/release; fetch tags; release via gh run list/watch + gh release view, never dispatch, skipped release -> tell person, hold until waived; verifyInstalled: person alone restarts, never terminate host, restart-marker definition `[App restarted after an update from vA to vB: resume your run from get_run]` (resumption signal, no authority, get_run and continue), check installed header/runtime + packaged server.version/server.packaged, package.json never proves; record_delivery with commit/releaseTag/observedInstalledVersion/checks, failed verdict -> fix cause, never rerun CI; only the person waives. post-checkpoint-delivery.md keeps the pre-checkpoint merge/rollout default, separation of approval vs merge authorization, points declared delivery to post-approval verification, and labels later PR as a legacy exception; it was compacted (all phrase tests kept) because it is pushed with run.recovery whose budget margin is now exactly 50 tokens. branch-model.md: default protected PR merge/rollout before checkpoint, separate post-approval hold, later PR only an explicitly authorized legacy exception. graph-planner.md: delivery {target, release, verifyInstalled} bullet with usage, verifyInstalled needs release, delivery_pending hold, never a checkpoint substitute, validate_plan warnings (no acceptance node, final sprint, folder of repositories). SKILLS_VERSION 1.17.0 -> 1.18.0 with a 'moved past 1.17.0' test naming orchestrator.sprint-delivery (in its own describe to satisfy max-lines-per-function). builtin.test.ts expected topics include 'sprint-delivery'. docs/runbooks/knowledge.md topics table gains the sprint-delivery row (DM-846 owns architecture.md/auto-update.md; told AcolyteDM846 not to bump SKILLS_VERSION)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T07:58:49.488Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:49fc0e7a369ba1b19b9c28b0d8288d10408bfc661f63cb52ef92f22485420316",
       "ticketId": "tk_01m7x2qsm38g04ee84qhtvmbmg",
-      "updatedAt": "2026-11-27T07:54:45.001Z",
+      "updatedAt": "2026-11-27T07:59:39.825Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -17326,8 +17439,30 @@
     },
     {
       "createdAt": "2026-11-27T07:47:19.487Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T08:01:16.057Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/integration/sprintDelivery.test.ts through Workspace/COMMANDS over a real temp repo: delivery_pending hold after Sprint 1 approval, claim refused naming record_delivery, failed record #1 before origin/main exists, passing record #2 after squash onto main + tag v1.2.0 with installed source serverInfo, ticket ready and claim succeeds (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Installed 1.1.0 fails only 'Installed app version' and the hold stays; orchestrator waiver unauthorized, desktop waiver releases; no-delivery plan has no hold; delivery null restores the original sprint hash; vitest command passes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "29131054f12fc68494a032fba430cac5b59d6789",
+          "verification": "On the integration branch: npx vitest run --no-file-parallelism src/integration/sprintDelivery.test.ts (+ meta, deliveries, bootstrap, workspaceOwnerRuntime) -> 5 files 59/59; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 9ed9348d; integrated as 29131054. Inquisitor ACCEPT. Harness gained a serverInfo option (test-only).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -17370,12 +17505,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/integration/sprintDelivery.test.ts, describe \"a sprint that declares delivery\", first test: hold (waiting + delivery_pending), refused claim naming record_delivery, failed record #1 before origin/main, passing record #2 over a squash-merged main and tag v1.2.0, released claim; passed in npx vitest run"
+            "note": "src/integration/sprintDelivery.test.ts through Workspace/COMMANDS over a real temp repo: delivery_pending hold after Sprint 1 approval, claim refused naming record_delivery, failed record #1 before origin/main exists, passing record #2 after squash onto main + tag v1.2.0 with installed source serverInfo, ticket ready and claim succeeds (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Same file: too-old installed 1.1.0 test (only Installed app version fails, hold stays); describe \"the person's waiver\" (orchestrator unauthorized, desktop waiver releases); describe \"a sprint without delivery\" (no hold; set-then-clear delivery restores contentHash(sprint)); npx vitest run src/integration/sprintDelivery.test.ts: 5 passed"
+            "note": "Installed 1.1.0 fails only 'Installed app version' and the hold stays; orchestrator waiver unauthorized, desktop waiver releases; no-delivery plan has no hold; delivery null restores the original sprint hash; vitest command passes."
           }
         ],
         "notes": "Deterministic: no timers; a real temp repo per test via createGitRepo; the delivered commit is the squash on main (origin/main), contained in tag v1.2.0 whose package.json says 1.2.0. Sprints carry no stored contentHash field, so the sprint hash is core/canonical contentHash of the saved bundle sprint. Checks run serially on a loaded host."
@@ -17412,12 +17547,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T07:56:23.874Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c906a5d708d7f81f3c28168621579cb6f85ebff5b8d53c3074e8b5d686ccc560",
       "ticketId": "tk_01m7x2qsm3gwp5mtdqe24gnjg0",
-      "updatedAt": "2026-11-27T07:56:23.874Z",
+      "updatedAt": "2026-11-27T08:01:16.057Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
