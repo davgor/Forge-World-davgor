@@ -25243,8 +25243,35 @@
     },
     {
       "createdAt": "2026-11-27T16:18:16.100Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T16:41:06.486Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/decisions/0008-chat-images.md (0007 already taken by 0007-targeted-reconcile.md; numbering approved by orchestrator) records the id-only image rule replacing the v1 text-only rule, chat image store vs folder attachments and why, images cannot be secret-masked; chat-shells.md 'Superseded in part' records ids-only IPC and the Codex-style transcript/composer standard (Inquisitor verified against code)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "architecture.md and runbooks/agents.md cover images, models/thinking/featuredModels/modelChoice, multi-select, process lifecycle incl. agentChat:stop, mail in GUI chats and wake, transcript/composer/role pickers/tab strip/model chip, IPC table rows, AUMID; spot checks of limits and strings matched the code; no secrets or personal paths in docs or the 9 runbook images."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "rubric.docs, skills, prompts, knowledge builtin tests 166/166; no role guide changed so no SKILLS_VERSION bump."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "3b44971f582150df1cba4e61c0125c3adb64f607",
+          "verification": "On sprint/agent-gui-s3 at 3b44971f (docs-only merge): rubric.docs, skills, prompts, knowledge builtin tests 166/166 (serial); lint exit 0."
+        },
+        "notes": "Tested 049bf298 (docs only). Inquisitor ACCEPT. P3 wording: image id described as random base32 (it's a ULID); runbook names the attach button by its tooltip. Discoveries: ChatImagesContext/addStaged has no production consumer; staged-but-unsent chat images are never pruned; Sprint 4 s4-docs browser decision must use 0009. Integrated as 3b44971f.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -25374,17 +25401,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/decisions/0008-chat-images.md (Decision: ids-only rule, chat image store vs attachments + why, masking limit); docs/design/chat-shells.md lines 25-32 (ids only via agentChat:stageImage per 0008; Codex-style transcript/composer standard). Numbered 0008 because 0007 was taken (orchestrator-approved)."
+            "note": "docs/decisions/0008-chat-images.md (0007 already taken by 0007-targeted-reconcile.md; numbering approved by orchestrator) records the id-only image rule replacing the v1 text-only rule, chat image store vs folder attachments and why, images cannot be secret-masked; chat-shells.md 'Superseded in part' records ids-only IPC and the Codex-style transcript/composer standard (Inquisitor verified against code)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "architecture.md GUI chats: Images, Models, Multi-select (with verification status), Process lifecycle (releaseFolder/endAgent), Mail in GUI chats, transcript/composer/pickers paragraph (ChatComposer, Copy, turnGroups, agentRoles, AgentTabStrip), IPC rows, Windows AppUserModelId bullet; runbooks/agents.md: screenshots in Chats, role cards (New chat + epic Agent tab), Copy, Worked for, Images, multi-select + Claude encoding verification status, Skitarii model switching, agent tabs + Skitarii-only coordination (wake, cards, Claude has no mailbox), isolated-profile AUMID."
+            "note": "architecture.md and runbooks/agents.md cover images, models/thinking/featuredModels/modelChoice, multi-select, process lifecycle incl. agentChat:stop, mail in GUI chats and wake, transcript/composer/role pickers/tab strip/model chip, IPC table rows, AUMID; spot checks of limits and strings matched the code; no secrets or personal paths in docs or the 9 runbook images."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Listed doc tests: 166/166 passed. No role guide changed, so SKILLS_VERSION stays 1.20.0 and no moved-past test was needed; skills/orchestrator.md is 799 words."
+            "note": "rubric.docs, skills, prompts, knowledge builtin tests 166/166; no role guide changed so no SKILLS_VERSION bump."
           }
         ],
         "notes": "Multi-select verification: no s3-multiselect-main artifact exists in the repo; the documented status comes from docs/reports/agent-chat-protocols.md (DM-1033 read the encoding from Claude Code 2.1.332 claude.exe, not executed). Usage metrics are left to the orchestrator reading host session files.\n\nDiscoveries:\n- title: Prune chat images staged but never sent\n  reason: src/main/agentChat/chatImages.ts has no pruning; an image staged via agentChat:stageImage and never sent stays under userData/agents/chat-images until the chat is deleted (documented in decision 0008 as a consequence). Long-lived chats can accumulate up to 10 MiB per abandoned image.\n  ticket: DM-880\n- title: Remove or wire the unused ChatImagesContext/addStaged\n  reason: src/renderer/src/agentChat useChatImages exposes addStaged/ChatImagesContext for the browser camera but nothing consumes it yet; deadcode or Sprint 4 browser work should decide.\n  ticket: DM-880"
@@ -25450,12 +25477,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T16:38:11.190Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:590b0fd88e3947bedf4a6e17deb3e1b905252d01580ed669f11cea8024423cad",
       "ticketId": "tk_01m7x2qsm3danv6jsc5z1dv9ra",
-      "updatedAt": "2026-11-27T16:38:11.190Z",
+      "updatedAt": "2026-11-27T16:41:06.486Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -25468,23 +25495,187 @@
     },
     {
       "createdAt": "2026-11-27T16:18:53.292Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T16:42:57.637Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "One run, zero retries, on npm run build of 63703552 with the omp fake (verdict ok:true, ticket comment cm_01m8exse7c6d79a2jx36kf1sqg): model-pick 1510 ms (chip from get_state; exactly set_model openai-codex/gpt-6-astra then set_thinking_level medium; chip and model_change row updated), model-busy 4361 ms (busy hint, both commands sent mid-turn, no abort/turn_stopped, same pid, chip 'queued'), model-restart quit/launch/resumed 2742/948/940 ms (relaunch --model anthropic/claude-fable-5-2 --thinking high, chip restored). PNGs inspected by worker and Inquisitor: im_01m8exjn3bz1y45mxqfjv1336e, im_01m8exkrnxr24kgqvmhgd80pfa, im_01m8exnw5gnae8zc1rp9cg14k3, im_01m8expz2t3grsavrhy4jeb21f, im_01m8exr5ce0w6tkqzth65bxa9b, im_01m8exr636jq74j9rbb5gfy7mc."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "b1c0ae986bb50528ba45aa188cf308c13fbb234c",
+          "verification": "On sprint/agent-gui-s3 at b1c0ae98: turnGroups, ChatTranscript, e2e-agent-chat.test, fakeAgentCli tests 243 passed + 1 POSIX-only skip (serial); node --check e2e-agent-chat.mjs exit 0; typecheck exit 0; lint exit 0. Built-app model e2e from 63703552; the acceptance node reruns it on the sprint build."
+        },
+        "notes": "Tested 63703552 (built and e2e-run). Inquisitor ACCEPT. Accepted product fix found by the e2e: turnGroups.ts never folds model_change (like error/turn_stopped); keeps DM-1029's final-reply rule and order, with tests. Fake switches (start model/effort, control log, 400 ms [slow]) only when model steps are named. Discoveries: model menu translucency shows transcript through headings; Worked-for duration stretches to a later model change; fake resume fixture shows a To-dos card in screenshots. Integrated as b1c0ae98.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 171482,
+            "height": 1152,
+            "id": "im_01m8exjn3bz1y45mxqfjv1336e",
+            "label": "DM-1058 e2e-model-pick-menu.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "68197b1b5d658b44d247ec89bca4a5fefc739653884696b554b6187a6c249d94",
+            "width": 1536
+          },
+          {
+            "bytes": 137388,
+            "height": 1152,
+            "id": "im_01m8exkrnxr24kgqvmhgd80pfa",
+            "label": "DM-1058 e2e-model-pick.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "45678287ccff937d5256b5e2a484ffc85674eaf8fd85821c730a84bfc220abda",
+            "width": 1536
+          },
+          {
+            "bytes": 193348,
+            "height": 1152,
+            "id": "im_01m8exnw5gnae8zc1rp9cg14k3",
+            "label": "DM-1058 e2e-model-busy-menu.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9b92a2a91a3fe0b39efbc66e6e76ad331a18beafed8157f2aeb69f39d48c8227",
+            "width": 1536
+          },
+          {
+            "bytes": 156253,
+            "height": 1152,
+            "id": "im_01m8expz2t3grsavrhy4jeb21f",
+            "label": "DM-1058 e2e-model-busy-queued.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4c5e0d91c04e2bef154b4a819a799142b92e9ba3a862aa1fabd2487839a0f594",
+            "width": 1536
+          },
+          {
+            "bytes": 147899,
+            "height": 1152,
+            "id": "im_01m8exr5ce0w6tkqzth65bxa9b",
+            "label": "DM-1058 e2e-model-busy.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "481318b651cad3f697b70b194ee5334db81d5cfb4adcadafdb5707a84f6f0e72",
+            "width": 1536
+          },
+          {
+            "bytes": 219929,
+            "height": 1152,
+            "id": "im_01m8exr636jq74j9rbb5gfy7mc",
+            "label": "DM-1058 e2e-model-restart.png (final run, tip 63703552, 1024x768 @1.5x)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b4441574678fbee14109d686a94dbb71bffbeb614ff8c3610cde20f8a12c3c31",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "3 files, 222 passed, 1 skipped (pre-existing skip)",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs src/main/agentChat/fakeAgentCli.test.ts src/renderer/src/agentChat/turnGroups.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "on tip",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors on tip (first lint run flagged complexity/max-params/max-lines in my new code; refactored, then passed)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (on tip)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "built once on the tip for the final e2e run",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "final evidence run once on tip, ok:true, every step once, zero retries; two earlier development runs while writing the steps (dev1 failed model-pick on the turnGroups fold defect, fixed in product; dev2 passed) - not reruns of the final run",
+            "name": "node scripts/e2e-agent-chat.mjs --out <dir> --steps model-pick,model-busy,model-restart",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "no capture state added; left to the acceptance node",
+            "name": "capture (scripts/capture-*.mjs)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "One run, zero retries, on npm run build of 63703552 with the omp fake (verdict ok:true, ticket comment cm_01m8exse7c6d79a2jx36kf1sqg): model-pick 1510 ms (chip from get_state; exactly set_model openai-codex/gpt-6-astra then set_thinking_level medium; chip and model_change row updated), model-busy 4361 ms (busy hint, both commands sent mid-turn, no abort/turn_stopped, same pid, chip 'queued'), model-restart quit/launch/resumed 2742/948/940 ms (relaunch --model anthropic/claude-fable-5-2 --thinking high, chip restored). PNGs inspected by worker and Inquisitor: im_01m8exjn3bz1y45mxqfjv1336e, im_01m8exkrnxr24kgqvmhgd80pfa, im_01m8exnw5gnae8zc1rp9cg14k3, im_01m8expz2t3grsavrhy4jeb21f, im_01m8exr5ce0w6tkqzth65bxa9b, im_01m8exr636jq74j9rbb5gfy7mc."
+          }
+        ],
+        "notes": "Windows host, window 1024x768 at dpr 1.5 (PNGs 1536x1152). Busy switch arrived at once (busy:true on both controls), per DM-1054. The [slow] pause is 400 ms per line for model runs (FAKE_AGENT_SLOW_MS) to leave room to switch during the turn; model-busy took 4.4 s of its 10 s deadline. Folder New chat defaults the role to orchestrator; not relevant to the steps.\n\nDiscoveries:\n- title: Model menu glass lets transcript text show through its headings\n  reason: In e2e-model-busy-menu.png the open ModelPicker menu (.glass-strong) over the transcript shows the model_change notice text and the [slow] bubble faintly behind the CLAUDE heading and items; readable but noisy. Consider a more opaque menu background.\n  ticket: DM-1058\n- title: Restarted OMP chat shows the fake resume golden To-dos card\n  reason: After relaunch the fake init_resume get_state returns todoPhases, so e2e-model-restart.png shows a To-dos card the chat never made. Fixture-only noise for e2e captures; harmless, noted so reviewers are not surprised.\n  ticket: DM-1058"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ewtwqc3b8k6dbhqna1v0mc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "e2e harness with model steps",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:78b3a9536ce02165d9f76e9bc9983765232576675bec9d5d7a8f6b62430f4971",
+            "label": "verdict.json (final run)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dmorch/run-agentgui/e2e1058-final/verdict.json",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1058",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/renderer/src/agentChat/turnGroups.ts",
+          "src/renderer/src/agentChat/turnGroups.test.ts"
+        ],
+        "commits": [
+          "63703552d0de6c2270d8e59891ae37b4a5a9b41e"
+        ],
+        "summary": "Three built-app e2e steps prove Skitarii model switching on the omp fake (s3-fakeskitarii = fake-omp). scripts/e2e-agent-chat.mjs: model-pick (new folder Skitarii GUI chat; chip reads the fake get_state model Opus 5.5 · High; first featured Codex model GPT-6 Astra at Medium -> fake logs set_model openai-codex/gpt-6-astra + set_thinking_level medium exactly, chip GPT-6 Astra · Medium, snapshot model_change and transcript notice), model-busy (during [slow] the chip title is the busy hint and the menu shows it; first featured Claude model Fable 5.2 at High -> fake receives both controls at once while busy (busy:true), chip shows queued, the turn ends whole on the same fake pid with Hello world, no abort, no turn_stopped), model-restart (phases quit/launch/resumed: record keeps anthropic/claude-fable-5-2 + high; after relaunch the chat launch argv carries --model anthropic/claude-fable-5-2 --thinking high, chip Fable 5.2 · High). Steps run only when named, imply --agent omp (new skitarii flag shared with coord steps), each once under the 10 s condition deadline, zero retries. Fake: FAKE_AGENT_OMP_START_MODEL/_THINKING (configured default get_state reports without --model) and FAKE_AGENT_CONTROL_LOG (set_model/set_thinking_level/abort with busy flag; copied to <out>/fake-controls.jsonl). TICKET ADJUSTMENT (reported to orchestrator): the first dev run showed a product defect blocking c1 - a model switch after a finished turn was folded into Worked for together with the turn final reply (turnGroups: the last non-kept item was the model_change, so nothing stayed final). Fixed minimally in src/renderer/src/agentChat/turnGroups.ts: model_change is never folded (like error/turn_stopped), with a unit test. Final evidence run: one run on tip 63703552d0de6c2270d8e59891ae37b4a5a9b41e after npm run build; verdict posted as ticket comment cm_01m8exse7c6d79a2jx36kf1sqg; six PNGs attached and inspected."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T16:39:26.557Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0eecfe355a689f83727f7c80da7872b70e7d041f14478d0f22564ee7b4b08c65",
       "ticketId": "tk_01m8dkt14a4aqv4zq58gs27zmt",
-      "updatedAt": "2026-11-27T16:34:53.082Z",
+      "updatedAt": "2026-11-27T16:42:57.637Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -27208,6 +27399,68 @@
       "number": 14,
       "recordedBy": "dm CLI",
       "row": 6,
+      "sprintId": "sp_01m7x2qsm2r0kreb3bm8rt92hx"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at b1c0ae98",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at b1c0ae98",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "turnGroups, ChatTranscript, e2e-agent-chat.test, fakeAgentCli 243 passed + 1 POSIX-only skip serial at b1c0ae98; row tickets each verified on integration (DM-876 dfe88cd3, DM-877 167c14cf, DM-880 3b44971f, DM-1052 5a1585a0, DM-1058 b1c0ae98)",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "per-ticket single runs: image steps (DM-877), coord steps (DM-1052), model steps (DM-1058); full rerun on the sprint build at the acceptance node",
+          "name": "built-app e2e",
+          "status": "passed"
+        }
+      ],
+      "commit": "b1c0ae986bb50528ba45aa188cf308c13fbb234c",
+      "createdAt": "2026-11-27T16:43:27.380Z",
+      "id": "rk_01m8ey7w8mqch1wjvg12kyq0ky",
+      "number": 15,
+      "recordedBy": "dm CLI",
+      "row": 7,
+      "sprintId": "sp_01m7x2qsm2r0kreb3bm8rt92hx"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at b1c0ae98",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at b1c0ae98",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "turnGroups, ChatTranscript, e2e-agent-chat.test, fakeAgentCli 243 passed + 1 POSIX-only skip serial at b1c0ae98; row tickets each verified on integration (DM-876 dfe88cd3, DM-877 167c14cf, DM-880 3b44971f, DM-1052 5a1585a0, DM-1058 b1c0ae98)",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "per-ticket single runs: image steps (DM-877), coord steps (DM-1052), model steps (DM-1058); full rerun on the sprint build at the acceptance node",
+          "name": "built-app e2e",
+          "status": "passed"
+        }
+      ],
+      "commit": "b1c0ae986bb50528ba45aa188cf308c13fbb234c",
+      "createdAt": "2026-11-27T16:44:00.614Z",
+      "id": "rk_01m8ey8wq66zrfere2hzzfn83a",
+      "number": 16,
+      "recordedBy": "dm CLI",
+      "row": 8,
       "sprintId": "sp_01m7x2qsm2r0kreb3bm8rt92hx"
     }
   ],
