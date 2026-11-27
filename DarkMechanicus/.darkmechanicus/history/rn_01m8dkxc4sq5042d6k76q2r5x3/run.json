@@ -16951,21 +16951,124 @@
       "createdAt": "2026-11-27T07:05:37.216Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "tested revision a6641ac4 (work2/dm-837 on origin/sprint/agent-gui-s2 902247c1): deliveries.test, authz.test, cli/main.test, src/mcp (incl. roles, server, validation), commands/capabilities.test, deliveryVerify.test, integration/incrementMerged.test, actionMarkers.test: 36 files, 974 tests passed, first run",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "tested revision a6641ac4 (work2/dm-837 on origin/sprint/agent-gui-s2 902247c1): all five tsc projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "tested revision a6641ac4 (work2/dm-837 on origin/sprint/agent-gui-s2 902247c1): oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports; RecordDeliveryInput baselined in .tsprune-ignore like RecordRowCheckInput/SubmitAttemptInput (ts-prune flags api.ts input types although consumed)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (an electron-vite build was run locally only to execute out/main/cli.js --list)",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/core/services/deliveries.test.ts (9 tests, real temp repo): each refusal with its code (unauthorized for worker/reviewer/planner/reader/desktop, run_not_owned, run_not_active canceled and completed non-final, not_found, invalid_input no delivery / folder of repositories / no accepted passing increment, unauthorized_transition before checkpoint, conflict on changed increment/moved checkout); passing record number 1 kind check passed true with 5 server checks and run.delivery_recorded payload; caller failed/skipped -> passed false; failed server verdict stored not thrown; idempotency replay stores one row and mismatch refused; outbox run_history asserted; installed source fallback/preference."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "authz.ts/authz.test.ts (only orchestrator holds run.delivery; desktop never: AGENT_ONLY); command table (execution.ts), COMMAND_CAPABILITIES, api.ts, stubApi; MCP record_delivery in src/mcp/tools/execution.ts with server.test.ts TOOLS entry and roles.test.ts orchestrator list (worker/reviewer/planner listings exclude it); get_ready_tickets description names delivery_pending. All in the 974 passing tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "npm run typecheck clean at a6641ac4; node out/main/cli.js --list (local electron-vite build of a6641ac4) returned {command:record_delivery, alias:recordDelivery, capability:run.delivery, mutates:true}; also asserted in src/cli/main.test.ts."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 35: mcp-setup.md row renamed Row and delivery checks with record_delivery, orchestrator Total raised by one to 117 (117 with --allow-save; current table was 116, not the 106 the fix assumed), server.test.ts and roles.test.ts entries; npx vitest run src/mcp passes incl. roles.runbook.test. Fix 36: split into the command (requireCapability via deliveryContextOf, await verifyDelivery(core.gitFor(null)) outside a tx) and synchronous recordDelivery inside withIdempotency re-applying the refusals; tested in deliveries.test.ts."
+          }
+        ],
+        "notes": "Design notes: (1) Installed source naming is appended to the Installed app version check detail as (source: ...) through an optional DeliveryContext.installed.source in DM-836 deliveryVerify.ts; existing deliveryVerify tests unchanged and passing. (2) Replays with an idempotency key still re-run deliveryContextOf and git verification before withIdempotency returns the stored response (same pattern as submitAttempt), so a replay after the run left the recordable state is refused rather than replayed. (3) actionMarkers.ts gained a phrase string for record_delivery; no screenshot was captured (it only renders when an agent chat calls the tool; no fixture chat surface was exercised) - visual evidence gap reported honestly. (4) Usage metrics not self-reported: orchestrator reads host session files. (5) Did not touch DM-838 claim hold; the tool text assumes the newest check of the sprint decides, which DM-838 must match.\n\nDiscoveries:\n- title: Keep MCP schema fingerprints current when plan input schemas change\n  reason: src/mcp/validation.test.ts failed on origin/sprint/agent-gui-s2 (902247c1) because DM-831 added sprint delivery to update_plan_draft without refreshing the update_plan_draft fingerprint (c01df936794e1763 -> aa3e54e9dd5cd43d). Fixed here in b081c5df; the sprint integration lacked a src/mcp run after DM-831.\n  ticket: DM-837\n- title: Document record_delivery and delivery checks in docs/architecture.md\n  reason: docs/architecture.md describes row checks (recordRowCheck, run.row_check, row_checks) but has no delivery-check entry; this ticket only updated the mcp-setup.md tools table.\n  ticket: DM-837"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dx5tp0e79pwzms36xy1e6b",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "deliveries service",
+            "location": "src/core/services/deliveries.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "deliveries tests",
+            "location": "src/core/services/deliveries.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-837",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "docs/runbooks/mcp-setup.md",
+          "src/cli/main.test.ts",
+          "src/core/authz.test.ts",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/execution.ts",
+          "src/core/services/deliveries.test.ts",
+          "src/core/services/deliveries.ts",
+          "src/core/services/deliveryVerify.ts",
+          "src/mcp/roles.test.ts",
+          "src/mcp/server.test.ts",
+          "src/mcp/tools/execution.ts",
+          "src/mcp/validation.test.ts",
+          "src/renderer/src/agents/actionMarkers.ts",
+          "src/shared/domain/api.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "a6641ac4cdeaef72e349481ee385f1fbadec9a6b",
+          "b081c5dff48471d775f7eb3b22cf1d94834679d0"
+        ],
+        "summary": "record_delivery: new src/core/services/deliveries.ts with deliveryContextOf (read-only; applies every refusal: run.delivery capability, requireOwnedRun, run_not_active unless active or completed+final sprint, not_found, invalid_input no delivery, unauthorized_transition before checkpoint, invalid_input folder of repositories, invalid_input no accepted passing increment) and a synchronous recordDelivery(ctx,input,verified) inside withIdempotency that re-applies the refusals, refuses conflict if the accepted increment changed during the await, calls the adapter assertCurrent, appends caller checks after the server checks (failed/skipped caller entries fail it and add reasons), inserts kind=check number=MAX+1 recorded_by=session label, appends run.delivery_recorded {deliveryCheckId,sprintId,passed} and enqueues run_history (Fix 36 split). The recordDelivery command (src/core/commands/execution.ts) runs deliveryContextOf, then verifyDelivery(core.gitFor(null), ...) outside any transaction (gitFor(null) = Forge code checkout in Forge mode, same adapter increments use). Installed build: readInstalledApp(ctx) preferred, session serverInfo fallback; the source is named in the Installed app version check detail via a new optional DeliveryContext.installed.source in deliveryVerify.ts. Wiring: authz run.delivery (CAPABILITIES, ORCHESTRATOR, AGENT_ONLY), api RecordDeliveryInput + recordDelivery, commandSchemas, capabilities map, stubApi, MCP record_delivery tool + delivery_pending in get_ready_tickets, actionMarkers phrase, mcp-setup.md row renamed \"Row and delivery checks\" and orchestrator Total 116->117 (the fix text said 107; the table had already grown to 116), server.test/roles.test/capabilities.test probes, cli main.test listing. Separate commit b081c5df refreshes the stale update_plan_draft fingerprint in src/mcp/validation.test.ts (failing on the sprint branch since DM-831 added sprint delivery to update_sprint/add_sprint)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T07:21:39.842Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:144fef712bfd057244305768ea10561533bfe2ce0874b1a4ed98e30ca8540064",
       "ticketId": "tk_01m7x2qsm3gwwgyhjpa0td415b",
-      "updatedAt": "2026-11-27T07:09:52.537Z",
+      "updatedAt": "2026-11-27T07:21:39.842Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
