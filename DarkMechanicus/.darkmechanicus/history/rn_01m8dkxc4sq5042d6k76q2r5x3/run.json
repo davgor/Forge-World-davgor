@@ -26239,23 +26239,195 @@
     },
     {
       "createdAt": "2026-11-27T21:35:17.966Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T21:46:12.828Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "git merge-base --is-ancestor 5bd08ef0 origin/main exits 0; I 243d2407 and M 5bd08ef0 share tree 1e075f67; squash rule 258/258 paths identical (report S3 → S4)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CI on M failed (46061210966) and Deploy 46062217309 skipped M — reported as not a delivery; fix PR #106 CI 46066616601 passed, Deploy 46067040682 succeeded; v0.89.0 (R 0c87dc38) contains M, package.json/latest.yml 0.89.0, assets include DarkMechanicus-Setup-0.89.0.exe and latest.yml."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Registry, exe and app.asar 0.89.0 at %LOCALAPPDATA%/Programs/dark-mechanicus; running PID 13760 --updated started 21:22:11Z after publish; header v0.89.0 (im_01m8ffdpvpwj09jhb02jjcttnf); main.log shows the person's install from v0.88.0."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Same chatId chat_5c20535d… and sessionId 01a21b3e… across the restart (index lines 11/12, session file, omp logs pid 296 → 18256); 414,500 earlier items intact, restart message at line 414,501; Magos live (im_01m8ffehzvc94cyzqtv46117rd); no token in evidence."
+          },
+          {
+            "criterionId": "c5",
+            "met": false,
+            "note": "NOT MET as written: Fixes 60, 62, 64 hold (restartResume tests, squash method, claim order 21:21:58 restart → 21:34:06 approval → 21:35:17 claim). Fix 73's pre-restart line was not appended — an orchestrator miss, not the worker's; continuity was instead proven against records written before the restart (S2→S3 section, index line 11, pid 296 log). Orchestrator will append the pre-restart line before every future restart request."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "d6831c07b32d56867315de0c436f1a580800116e",
+          "verification": "Doc-only report (docs/reports/agent-gui-chat-delivery.md S3 → S4 section) integrated on sprint/agent-gui-s4 at d6831c07; worker ran restartResume tests 46/46 at 113a8588; orchestrator independently confirmed installed ProductVersion 0.89.0.0 and the restart message in this chat."
+        },
+        "notes": "Tested and integrated as d6831c07 (doc only). Accepted with c5 recorded unmet: the missing Fix 73 step was the orchestrator's responsibility and cannot be done retroactively; the continuity it protects is proven by equivalent pre-restart records.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 12942,
+            "height": 135,
+            "id": "im_01m8ffdpvpwj09jhb02jjcttnf",
+            "label": "dm881-header.png",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2488c286b52f0d369fcac7c8edd7a49fdef08b5bfb8560606c2a42156e8cb635",
+            "width": 430
+          },
+          {
+            "bytes": 67641,
+            "height": 410,
+            "id": "im_01m8ffehzvc94cyzqtv46117rd",
+            "label": "dm881-magos-live.png",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "24e8fcedfc4f814c4dd75e442a8028febb600c8d9a862769fe0d96ce6a38de9f",
+            "width": 1721
+          }
+        ],
+        "checks": [
+          {
+            "detail": "exit 0 for M=5bd08ef0 on origin/main=0c87dc38",
+            "name": "git merge-base --is-ancestor M origin/main",
+            "status": "passed"
+          },
+          {
+            "detail": "I^..I and B..I: 258 paths identical, 0 fail; I^{tree}=M^{tree}=1e075f67",
+            "name": "Squash/content rule (DM-830 check 3, Fix 32)",
+            "status": "passed"
+          },
+          {
+            "detail": "M: CI 46061210966 failed, Deploy 46062217309 skipped (recorded). #106: CI 46066616601 success, Deploy 46067040682 success; v0.89.0 published, contains M",
+            "name": "CI/Deploy/release (DM-830 check 4)",
+            "status": "passed"
+          },
+          {
+            "detail": "registry 0.89.0, exe 0.89.0.0, asar 0.89.0, PID 13760 --updated 21:22:11Z, header v0.89.0",
+            "name": "Installed version and provenance",
+            "status": "passed"
+          },
+          {
+            "detail": "same chatId/sessionId, gui, transcript intact, restart message, live",
+            "name": "Magos continuity",
+            "status": "passed"
+          },
+          {
+            "detail": "restart 21:21:58Z, message 21:22:21Z, approved 21:34:06Z, claimed 21:35:17Z",
+            "name": "Claim order (Fix 64)",
+            "status": "passed"
+          },
+          {
+            "detail": "2 files, 46 tests passed at 113a8588 (restartResume files identical to v0.89.0)",
+            "name": "npx vitest run src/main/agentChat/restartResume.test.ts src/main/agentChat/restartResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "no pre-restart: line appended before this restart",
+            "name": "Pre-restart record line (Fix 73)",
+            "status": "failed"
+          },
+          {
+            "detail": "docs-only change; no code touched",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs-only change; no code touched",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "git merge-base --is-ancestor 5bd08ef0 origin/main exits 0; I 243d2407 and M 5bd08ef0 share tree 1e075f67; squash rule 258/258 paths identical (report S3 → S4)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CI on M failed (46061210966) and Deploy 46062217309 skipped M — reported as not a delivery; fix PR #106 CI 46066616601 passed, Deploy 46067040682 succeeded; v0.89.0 (R 0c87dc38) contains M, package.json/latest.yml 0.89.0, assets include DarkMechanicus-Setup-0.89.0.exe and latest.yml."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Registry, exe and app.asar 0.89.0 at %LOCALAPPDATA%/Programs/dark-mechanicus; running PID 13760 --updated started 21:22:11Z after publish; header v0.89.0 (im_01m8ffdpvpwj09jhb02jjcttnf); main.log shows the person's install from v0.88.0."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Same chatId chat_5c20535d… and sessionId 01a21b3e… across the restart (index lines 11/12, session file, omp logs pid 296 → 18256); 414,500 earlier items intact, restart message at line 414,501; Magos live (im_01m8ffehzvc94cyzqtv46117rd); no token in evidence."
+          },
+          {
+            "criterionId": "c5",
+            "met": false,
+            "note": "NOT MET as written: Fixes 60, 62, 64 hold (restartResume tests, squash method, claim order 21:21:58 restart → 21:34:06 approval → 21:35:17 claim). Fix 73's pre-restart line was not appended — an orchestrator miss, not the worker's; continuity was instead proven against records written before the restart (S2→S3 section, index line 11, pid 296 log). Orchestrator will append the pre-restart line before every future restart request."
+          }
+        ],
+        "notes": "Read-only; nothing restarted, installed, rerun or dispatched. Screenshots are PrintWindow captures of the person's installed app (PID 13760) taken 21:38:36Z: dm881-header.png (header v0.89.0) and dm881-magos-live.png (run RUNNING, Sprint 4 of 5, Magos working). Fix 73 deviation is the only unmet point.\nDiscoveries:\n- title: Write the Fix 73 pre-restart line before asking for Restart now\n  reason: For both the S2->S3 and S3->S4 restarts the Magos did not append the pre-restart: chatId/sessionId/lastItemId line to docs/reports/agent-gui-chat-delivery.md before the restart (git log -S and the saved S3 report rp_01m8fdrbv962kyb8v413kx1et5 show none), so each delivery check has to reconstruct continuity from logs. A checkpoint-prep step or check would prevent a repeat at S4->S5.\n  ticket: DM-881"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fey8ee1jmsg3csbmzbmebq",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Delivery evidence record (S3 -> S4 section)",
+            "location": "docs/reports/agent-gui-chat-delivery.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-881",
+        "changedFiles": [
+          "docs/reports/agent-gui-chat-delivery.md"
+        ],
+        "commits": [
+          "ce26f458459db42cbd9287fb4d18fcd1a2db5bcc"
+        ],
+        "summary": "Read-only S3 -> S4 delivery check recorded as a new 'S3 -> S4' section of docs/reports/agent-gui-chat-delivery.md (DM-849's format). I=243d2407 is on origin/main via squash PR #105 M=5bd08ef0 (is-ancestor M origin/main exit 0; trees identical 1e075f67; Fix 32: 258/258 paths identical). CI 46061210966 on M FAILED (restartResume.wiring legacy-terminal test timed out) and Deploy 46062217309 SKIPPED M; fix PR #106 95dc3ff2 passed CI 46066616601 and Deploy 46067040682 succeeded; first release after M is v0.89.0 (R=0c87dc38, published 21:03:54Z, Setup/latest.yml present, tag contains M, package.json/latest.yml 0.89.0). Installed app: HKCU DisplayVersion 0.89.0, exe ProductVersion 0.89.0.0, asar 0.89.0 with S3-only code, PID 13760 from the install folder started 21:22:11Z with --updated, header v0.89.0 (screenshot). Magos chat_5c20535d / session 01a21b3e kept across the v0.88.0->v0.89.0 restart, transcript intact (414,500 prior items), fixed restart message at 21:22:21Z, live (omp pid 18256). Claim order (Fix 64) and Fix 60 tests (46/46) pass. Deviation: no Fix 73 pre-restart line was written before this restart, so c5 is reported unmet. Nothing restarted/installed/rerun."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T21:45:15.720Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:de41211179d3890f0b81754d1a9caae533283c908858a3468ea337c660342dc8",
       "ticketId": "tk_01m7x2qsm38f9h2q9xxdxmjmcx",
-      "updatedAt": "2026-11-27T21:36:49.512Z",
+      "updatedAt": "2026-11-27T21:46:12.828Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
