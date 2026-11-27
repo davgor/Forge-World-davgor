@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "The process/handle holding forge-world.json during the EPERM is identified with captured evidence (or an A/B that isolates it)"
+    },
+    {
+      "id": "c2",
+      "text": "If the holder is Dark Mechanicus itself, the handle lifetime is fixed with a regression test; otherwise the bounded backoff decision is documented"
+    }
+  ],
+  "body": "## Problem\n`replaceForgeFile` (src/core/repo/forgeManifest.ts) intermittently gets EPERM renaming onto `TicketStore/forge-world.json` on Windows. Seen in Sprint 2 (forgeService.test.ts, 1/29 on base) and at the Sprint 3 acceptance gate (DM-767, epic ep_01m7wwrct94nzbeskqarzqevc9): the fixture showed no git child in flight, the owner already closed, 17% CPU, Defender real-time protection on; a 300-cycle Restart Manager loop in %TEMP% found no refusals. Sprint 3 widened the busy-rename backoff to a bounded ~2-3 s schedule as a robustness fix; the holder is still unidentified.\n\n## Change\nIdentify the holder (e.g. Restart Manager RmGetList or a Sysinternals Handle capture at the moment of the final EPERM, Defender exclusion A/B on a scratch folder) and record it; if it is the app's own process, fix the handle lifetime instead of relying on backoff.\n\n## Verification\nA recorded capture naming the holder process (or a demonstrated A/B), and either a fix with a regression test or a documented decision that the bounded backoff is the right handling.",
+  "createdAt": "2026-11-27T17:58:55.713Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8f2j2apr3etd1gdj3sq6g93",
+  "key": "DM-1065",
+  "priority": "normal",
+  "references": [
+    {
+      "hash": "16b3136944206a6904b04d29458e4960e9d970fa",
+      "kind": "file",
+      "label": "Forge manifest writer",
+      "location": "src/core/repo/forgeManifest.ts",
+      "remoteOnly": false
+    }
+  ],
+  "size": "small",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8f2j2apr3etd1gdj3sq6g93",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 6,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Identify what holds forge-world.json when its rename fails with EPERM on Windows",
+  "updatedAt": "2026-11-27T17:58:55.713Z"
+}
