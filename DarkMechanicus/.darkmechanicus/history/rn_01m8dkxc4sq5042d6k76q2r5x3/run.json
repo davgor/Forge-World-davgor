@@ -24163,21 +24163,150 @@
       "createdAt": "2026-11-27T14:50:16.183Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 138954,
+            "height": 1152,
+            "id": "im_01m8ernspfzrxabrq149b0p1hm",
+            "label": "DM-877 e2e-image-send.png (final e2e on 22dcd836)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a4d619232ad97f69a5e04fd0e9430d12362724b508fca61be97b2e773ac58946",
+            "width": 1536
+          },
+          {
+            "bytes": 174991,
+            "height": 1152,
+            "id": "im_01m8erprdnxhe1t11xhyj79a9x",
+            "label": "DM-877 e2e-image-result.png (final e2e on 22dcd836)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1567c5072dad9b5d2e765c85c2f166fc3f01a1a082d335ea78240d1428dd665a",
+            "width": 1536
+          },
+          {
+            "bytes": 117774,
+            "height": 1152,
+            "id": "im_01m8erqwf37xpeeefv62zj1hs6",
+            "label": "DM-877 e2e-image-result-lightbox.png (final e2e on 22dcd836)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d6ca848058fb36a6af749c325c46f096fb3936d1788cb6b274a0a077799aedd6",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "56 passed, 1 skipped (pre-existing skip); the 5 new image-steps tests pass (-t \"image steps\": 5 passed)",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on merged tip 22dcd836",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on merged tip (an earlier run flagged complexity in two new probes; fixed before commit)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "built merged tip 22dcd836 before the final e2e",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "single final run on 22dcd836 after npm run build: ok true, exit 0, zero retries; app ready 886 ms, image-send 1381 ms, image-result 2165 ms, cleanup steps ok. Earlier development runs failed while I fixed the step itself (Run with agent opens a folder chat view; the toast text included the dismiss x): harness bugs, fixed in code, not reruns of a flaky check.",
+            "name": "node scripts/e2e-agent-chat.mjs --out <dir> --steps image-send,image-result",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Final verdict (comment cm_01m8err3m2rqz6ke342623vrm7): after npm run build, image-send and image-result ok in one run with zero retries; image-send reply `received image image/png 132 6f7ffeeb8892` equals the expected line; the transcript user message has images [ci_... image/png 64x64 132]; base64Found false for prefix iVBORw0KGgoAAAANSUhEUgAAAEAAAABA. Screenshot e2e-image-send.png (im_01m8ernspfzrxabrq149b0p1hm)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "image-result detail: thumbnail naturalWidth 64, scheme dm-chat-image, Attach as evidence offered; lightbox image naturalWidth 64; toast \"Attached the image to the epic as evidence.\"; listComments (dm call list_comments, reader, no token) = 1 comment with 1 attachment, sha256 6f7ffeeb88929a8a2e34ea973c871f069be70cbaf1459fff345db59453934435 == swatch.png; no image CSP refusal. Screenshots e2e-image-result.png (im_01m8erprdnxhe1t11xhyj79a9x) and e2e-image-result-lightbox.png (im_01m8erqwf37xpeeefv62zj1hs6)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Verdict JSON posted as ticket comment cm_01m8err3m2rqz6ke342623vrm7 (add_attachment takes PNG/JPEG only); e2e-image-send.png im_01m8ernspfzrxabrq149b0p1hm, e2e-image-result.png im_01m8erprdnxhe1t11xhyj79a9x and e2e-image-result-lightbox.png im_01m8erqwf37xpeeefv62zj1hs6 attached. Inspected: send shows the look bubble with the red 64x64 swatch thumbnail and the reply received image image/png 132 6f7ffeeb8892; result shows the epic Agent tab Magos chat, [image], the opened Worked for row with the Read swatch.png DONE card and its red thumbnail, and the evidence toast (the Attach button sits just below the transcript fold); the lightbox shows \"Image from agent, 64x64\" with the red swatch."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 45: CSP img-src dm-chat-image: and cspChatImage.test.ts were already on the sprint branch (electron.vite.config.ts lines 13/23); this ticket adds the image-result assertions (thumbnail naturalWidth > 0, no image refusal in the console) and applies them to image-send too, with unit tests for consoleText/refusedImages; a negative run with dm-chat-image: removed proved the refusal is captured. This Chromium's wording is `Loading the image ... violates ... Content Security Policy`, matched alongside the ticket's `Refused to load the image`. Fix 52: its requires edges and the disposeChat wiring belong to the plan and to s3-browserdispatch (moved to Sprint 4; replan rev 12 voided the s3-e2eimg edge), so no code here."
+          }
+        ],
+        "notes": "Run: Windows host, built sources (out/) through the harness wrapper, isolated profile, claude fake. Window 1024x768 at dpr 1.5 (PNGs 1536x1152). image-result starts the Magos through the real Start run dialog rather than a store seed, so it needs an epic whose run has not started (true for --steps image-send,image-result; combining it with restart-resume in one run would conflict, since that seeds a run on the same epic).\n\nDiscoveries:\n- title: Run with agent opens the Magos as a plain folder chat without Attach as evidence\n  reason: After Start run -> Run with agent the app navigates to the folder chat view of the orchestrator chat (seen in the first e2e attempt's failure screenshot); that view renders AgentChat without the epic prop, so its tool images offer no Attach as evidence until the person opens the epic Agent tab. Possibly intended, but the person lands where the evidence action is missing.\n  ticket: DM-877\n- title: CSP refusal wording changed in the bundled Chromium\n  reason: The renderer logs `Loading the image ... violates the following Content Security Policy directive ... The action has been blocked.` instead of `Refused to load the image`; any other check or doc searching for the old wording silently passes. Seen in the negative run of scripts/e2e-agent-chat.mjs with dm-chat-image: removed from img-src.\n  ticket: DM-877"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8eqrm7q7qap70y7nb8bzjfa",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "e2e harness image steps",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "harness unit tests (image steps describe)",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Final verdict JSON (ticket comment)",
+            "location": "comment cm_01m8err3m2rqz6ke342623vrm7",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-877",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "33e84289e73b5cd89bb840112c4a490911dea1d8",
+          "22dcd8366d2338cf3ba28ba09710d4ab5a85e4e4"
+        ],
+        "summary": "Extended scripts/e2e-agent-chat.mjs with two steps that run only when named (like the polish ones; condition-based 10 s deadlines, zero retries). image-send: New chat in the fixture folder, DOM.setFileInputFiles sets swatch.png on the composer's hidden file input (one chip, image loaded), sends `look`; checks the fake reply's first line equals `received image image/png 132 6f7ffeeb8892` (computed from the file), the stored .jsonl user_message carries one images ref, and the file holds none of the first 32 base64 chars. image-result: opens the seeded epic's Agent tab, starts the Magos through the Magos card -> Start run -> Run with agent (a GUI orchestrator chat bound to the epic), sends `[image]`, returns to the epic Agent tab (Run with agent opens the chat as a folder chat, which has no Attach as evidence), checks the Read tool card's thumbnail (dm-chat-image:, naturalWidth 64) and the lightbox image load, closes it, clicks Attach as evidence, waits for the toast, then `dm call list_comments {epicId}` (built out/main/cli.js, seeded folder, isolated env without token) shows exactly one comment with one attachment whose sha256 = swatch.png's 6f7ffeeb88929a8a2e34ea973c871f069be70cbaf1459fff345db59453934435. Fix 45: the harness now records the renderer console/log over CDP (Log.enable + Runtime.enable in attach); both image steps fail on an image CSP refusal, and failure details list refusals. This Electron's Chromium words the refusal `Loading the image ... violates the following Content Security Policy directive ... The action has been blocked.`, not `Refused to load the image`; refusedImages matches both (proved by a negative run with dm-chat-image: removed from img-src: image-send failed with the chip unloaded and the refusal captured; config restored, not committed). Fix 45's CSP config + cspChatImage.test.ts were already on the sprint branch (DM-853). Fix 52's items are plan edges / wiring assigned to s3-browserdispatch (moved to Sprint 4, replan rev 12): nothing for this ticket. The verdict JSON is posted as ticket comment cm_01m8err3m2rqz6ke342623vrm7 (attachments accept only PNG/JPEG). Extra screenshot e2e-image-result-lightbox.png shows the lightbox."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T15:08:34.727Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0d87cd12c807b5af17dcd59eb7ceb07f8643bb3135d36009b5ff064773495f80",
       "ticketId": "tk_01m7x2qsm378g3enn56c1vgr14",
-      "updatedAt": "2026-11-27T15:02:27.602Z",
+      "updatedAt": "2026-11-27T15:08:34.727Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -25822,6 +25951,42 @@
       "number": 11,
       "recordedBy": "dm CLI",
       "row": 3,
+      "sprintId": "sp_01m7x2qsm2r0kreb3bm8rt92hx"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at 454b4171",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at 454b4171",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "No new dead exports found at 454b4171",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "agentChatIpc, agentChatWiring, agentChatLaunch, ompProtocol, fakeAgentCli, ompSession, shared agentChat, terminalLaunchSpec 492/492 + agentChatSessions model/thinking/restart/chat images 25/25 serial at 454b4171; row tickets each verified on integration (DM-856 c99a8d9e, DM-857 c2f72da7, DM-1028 a0e2604d, DM-1031 1c3a1d05, DM-1032 e619b241, DM-1054 454b4171, DM-1057 5b1b505d)",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "40 states failures [] at 530e64fe (row 4 UI states included)",
+          "name": "capture-agent-chat",
+          "status": "passed"
+        }
+      ],
+      "commit": "454b4171a7edeaad755bb9d46c9bc56cee9f29a6",
+      "createdAt": "2026-11-27T15:09:16.202Z",
+      "id": "rk_01m8ervdha2czz2s2rmnsynr1r",
+      "number": 12,
+      "recordedBy": "dm CLI",
+      "row": 4,
       "sprintId": "sp_01m7x2qsm2r0kreb3bm8rt92hx"
     }
   ],
