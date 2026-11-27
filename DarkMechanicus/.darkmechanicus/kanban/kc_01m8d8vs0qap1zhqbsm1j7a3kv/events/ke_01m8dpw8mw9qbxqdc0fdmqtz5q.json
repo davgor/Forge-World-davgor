@@ -1,0 +1,544 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8dmntmhkezmpxbqds39zn9r",
+  "cardId": "kc_01m8d8vs0qap1zhqbsm1j7a3kv",
+  "createdAt": "2026-11-27T05:15:32.378Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8dpw8mw9qbxqdc0fdmqtz5q",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "npm run lint (oxlint src scripts resources/skitarii/extension) exit 0 at 16fe6d430031c538658edf761dfbdf155f2b54c9 (tree identical to 9280090f4222a50f9d1a7a58b0c7cf9be178961b apart from EOL). fireguard/ is outside the lint scope by the script definition.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck (node, web, integration-ui, fireguard projects) exit 0 with the Fireguard changes and the first webProgram.test.ts. After its last edit (allowlist and roots), tsc --noEmit -p tsconfig.node.json exit 0 again; the other three projects do not include that file.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "The whole suite was not run: the orchestrator directed targeted tests only while host CPU was saturated. Targeted runs: npx vitest run src/main/webProgram.test.ts passed 2/2 (1.2 s and 0.5 s per test on the final version). npx vitest run --config fireguard/vitest.config.ts test/runFireguard.test.ts test/cli.test.ts passed 10/10. Recorded failure: the first run of that fireguard pair failed 3 tests while it ran in parallel with a 31 s webProgram run of mine, which saturated the CPU. The failing test names were not captured (output tail only). The isolated runs that followed passed 10/10 twice. Treat the parallel run as failed evidence, caused by CPU contention against the fireguard suite 5 s default timeout.",
+          "name": "test",
+          "status": "skipped"
+        },
+        {
+          "detail": "Not run (whole-suite run, deferred by the orchestrator CPU directive). No production source under src/ changed; fireguard/ is outside vitest.config.ts coverage include.",
+          "name": "coverage",
+          "status": "skipped"
+        },
+        {
+          "detail": "npm run deadcode exit 0, \"No new dead exports found.\" at 16fe6d430031c538658edf761dfbdf155f2b54c9.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "Not run (CPU directive). The changes touch no electron-vite build input: only a test file under src/main and the fireguard tool, which is not part of the app build.",
+          "name": "build",
+          "status": "skipped"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Every snapshot item (67/67) has exactly one disposition with a cited reason, in learning.dispositions of this submission (31 learning, 7 duplicate, 29 not_reusable). Each of the 10 drafts cites only items disposed as learning, by kind, sourceId and contentHash, and every learning item is cited. A local check enforced both the set and the schema limits (title, rule, check lengths, definition size). The two guardrails are committed and pushed at 9280090f4222a50f9d1a7a58b0c7cf9be178961b."
+        }
+      ],
+      "learning": {
+        "dispositions": [
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-769 was rejected for defects in its own protocol reference: omp text.out.jsonl content indexes moving between stream and final snapshots, and missing Claude task_notification/async-launch mappings. These are fixture and contract facts of that ticket, fixed there, with no cross-ticket prevention rule.",
+            "sourceId": "at_01m863wxnnft1qk1b9r5nctf53"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-810: a shared web test imported core/schemas, which pulled core exports into the tsconfig.web.json ts-prune program and failed deadcode. DM-782, DM-812 and DM-820 repeat the same mechanism, and the retro says deadcode stayed red all sprint. Codified as the web-program boundary learning and guardrail.",
+            "sourceId": "at_01m866waswja8ecfcvapm8bvjc"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-785: the transcript's ResizeObserver watched only content, not the viewport, so bottom pinning failed when the textarea resized. This is a component-specific defect, fixed in the corrective attempt.",
+            "sourceId": "at_01m86aeys3ch7nmwpgpt58ssgc"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-773 #1: the OMP reducer missed ka_ and case-insensitive grant prefixes when masking split secrets, lost threadId on worker errors, and handled interleaved chunks wrongly. These are protocol-reducer defects of that ticket with no shared rule beyond its own adversarial tests.",
+            "sourceId": "at_01m86bz331ha1jtvwxvg306hf7"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-772 #1: five Claude translator defects (thinking retirement, streamed tool starts, dedup by content, ghost threads, empty AskUserQuestion). All are specific to claudeProtocol and were corrected in that ticket.",
+            "sourceId": "at_01m86byjp4he8059kwk9h21fzv"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-772 #2: cancelMainWork left a definitively unlaunched Agent/Task thread running. This is a Claude-protocol cancellation detail fixed in the ticket; no recurrence elsewhere in the snapshot.",
+            "sourceId": "at_01m86gdtgxwqaccajp2cm9cxe1"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-773 #2: ompFraming coerced chunkId with String() before header validation. A single input-validation defect in one framing module.",
+            "sourceId": "at_01m86fwka4kx62g7ys1nq0x40a"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-802 #1: TodoCard linger memory was not fenced by reducer turn, and the packet lacked raw logs. The defect is component-specific, and the evidence gap was a one-off already covered by the reviewer's raw-log request.",
+            "sourceId": "at_01m86h3pecq448ym8vsz4p2yn3"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-802 #2: a successful command snapshot replay erased current-turn completion in useAgentChat. An ordering defect specific to that hook.",
+            "sourceId": "at_01m86ktz03ygt1g8varg40s2tf"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-775 #2: process-group cleanup was deferred on POSIX natural exit, and on Windows descendants were lost after parent EOF. These are agentProcess shutdown details of that ticket.",
+            "sourceId": "at_01m87rnppdtvec62bz9facxkpk"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-811 #2: ompReducer gated claim extraction on thread absence, so a lifecycle without a task never emitted thread_claim. A protocol-specific defect.",
+            "sourceId": "at_01m87wqq62prq888gsdsemgjpc"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-816 #2: arbiterRunner awaited mkdtemp outside its time bound, and killTree failure paths left children alive. Both are runner-specific bound gaps, fixed in the ticket.",
+            "sourceId": "at_01m880s7tcexmdfczbryfn8tch"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-775 #3: double UTF-16/base64 encoding in windowsAgentJob exceeded the CreateProcessW argument limit. A one-off Windows launch-transport defect.",
+            "sourceId": "at_01m880h4qdbqer7zacr5rra70w"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-777 #1: five agentChatSessions lifecycle races (ID reuse across restarts, concurrent restart ownership, stop before exit, init-error hang, pending not cleared). These are specific to the session manager's design and corrected there.",
+            "sourceId": "at_01m88837t1vj7gtvbdgyfbfy96"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-777 #2: stopEntry cached its rejected five-second shutdown promise, so later stop, restart, delete and dispose could never recover after a late cleanup. DM-780 #3 repeats the pattern in terminalSessions. Codified as the cleanup-retry learning.",
+            "sourceId": "at_01m88d6rz08rcvenwz2p8gzgaw"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-777 #3: completeCleanup published closed while AgentProcess.stop was still pending. A completion-ordering defect specific to that session-manager state machine.",
+            "sourceId": "at_01m88fny4bjdjjkdm2c113cyyj"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-778: queued error-only Claude turns left queued=1. A queue-accounting defect specific to Claude turn consumption.",
+            "sourceId": "at_01m88hkfkg6cj0681bxdrrnngs"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-780 #3: setSurface rejected a switch to the owning surface; Forge setup chats bypassed the terminal-only gate in GUI start; a failed tree kill was cached until restart. It supports both the surface-gating learning (with DM-780 #4, DM-787, DM-808) and the cleanup-retry learning (with DM-777 #2).",
+            "sourceId": "at_01m88y5h551shn39n8m6zfm1d6"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-780 #4: tooling-repair chats could be switched to GUI and auto-started, bypassing assertRecoveryLaunch, the same class as Forge setup. Codified in the surface-gating learning.",
+            "sourceId": "at_01m895hfjyzs4ctfadxa8b2n80"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-791: the e2e harness failed to load under a core.autocrlf=true checkout because of a CRLF shebang line; the worker's LF tree hid it. The cmd.exe shim test also depended on the caller's PATH. Cited by the line-ending learning and the child-process PATH learning.",
+            "sourceId": "at_01m89g9wenjth5pr3cdanz4bcj"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-782: a type import in chatFixtures dragged chatRecords.ts into the web ts-prune program (deadcode P3), and docs/architecture.md missed the new start path and IPC channel. Cited by the web-program boundary learning and the IPC-contract learning.",
+            "sourceId": "at_01m89g8wjarkz4t05xpdvb32pg"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-817: settingsIpc let a DomainError cross ipcMain.handle, so the renderer lost the refusal code, and docs/architecture.md missed the new channels and app_meta key. Cited by the IPC-contract learning.",
+            "sourceId": "at_01m89nxz48n9ctfzhpb457fch4"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-812: a new type import reachable from the renderer integration test swapped deadcode findings (P2). This is the third rejection for the same web-program drag. Codified in the web-program boundary learning.",
+            "sourceId": "at_01m89nx03nbtva49shn7h6jtk9"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-813 #2: quoting, escape, glob and cd bypasses in the arbitration shell-path scanner. These are security-parser specifics of that module, fixed with its platform tables.",
+            "sourceId": "at_01m8a1tvs3wpy0h76qea23j75z"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-813 #3: the brace-expansion regex excluded whitespace. A single scanner regex defect.",
+            "sourceId": "at_01m8a4wjb2y256sj8e2vptt0tx"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-787: CentrePane offered the GUI relay composer for a worker thread under a terminal-surface owner, which started a hidden GUI process. GUI-only behaviour was not gated on the owning chat's surface. Codified in the surface-gating learning.",
+            "sourceId": "at_01m8a3hvrdfs6363ey5m35kjaw"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-826: the worker ran only the 4 touched test files, while existing tests that render ThreadBlock (AgentChat.test.tsx, ChatPane.test.tsx) broke. The retro names the same gap: per-ticket checks scoped to touched files missed cross-cutting regressions. Codified as the related-tests learning.",
+            "sourceId": "at_01m8a7ajqbyzk1z7sp2cymvyds"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-808: AgentChangesCard took the terminal branch only when surface === 'terminal', so legacy chats with no surface were treated as GUI. Codified in the surface-gating learning (gate on surface === 'gui').",
+            "sourceId": "at_01m8a8m7e7n36p3s1tyzd9ehz1"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-818: clipping was decided from the post-masking length, so a masked claim token could hide a clipped command. Specific to claudeProtocol summaryInput and the arbitration gate.",
+            "sourceId": "at_01m8a6ysmgkfcdqn7zk189y7h9"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-788: open_agent landed in the Agent tab for chats not bound to the epic. A navigation-routing rule specific to epicChats membership, settled in that ticket.",
+            "sourceId": "at_01m8a8k90127322qvzspttev71"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-792: the e2e script's startsWith/findIndex matching let an earlier bubble satisfy later checks, and harness cleanup relied on normal exit. These are assertion details of that e2e script.",
+            "sourceId": "at_01m8ag18tadp8breba8kw4e4gv"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-820 #2: a new type import of promptArbitration from agentChatSessions pulled it into the web program through the renderer integration test (+6/-2 deadcode findings). This recurs with DM-810, DM-782 and DM-812. Codified in the web-program boundary learning.",
+            "sourceId": "at_01m8aqrwyayv326n4defgnsb9c"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "rejected_attempt",
+            "reason": "DM-790: a clipped chat-rail capture with the composer off-page. Already covered by the worker Images guidance (skills/worker.md 'Images', skills/collaboration.md:37): launch the changed surface, check the viewport, and open and inspect each capture against the criteria before submitting.",
+            "sourceId": "at_01m8awfdnjx9vnpkggyy771qjf"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-825: notification landings carried threadId into the read-only ThreadView instead of the owning chat. A contract detail settled by DM-787, specific to that landing path.",
+            "sourceId": "at_01m8b0hkv4q89wpjqr8v8k0zxt"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-793 #1: four inaccurate runbook statements. Content errors specific to that documentation ticket, corrected there.",
+            "sourceId": "at_01m8b66vygf65949nd30kv45mf"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "rejected_attempt",
+            "reason": "DM-793 #2: one inaccurate clause about approval headings. Specific doc content.",
+            "sourceId": "at_01m8b8wcsq4spe0b989wc3ntp8"
+          },
+          {
+            "disposition": "learning",
+            "kind": "rejected_attempt",
+            "reason": "DM-740 #1: sprint PR CI failed on Fireguard Gate 1 (5 empty tests, where only a direct expect counts) because no per-ticket step ran the AST gate, and the failure surfaced only at landing. Codified as the Fireguard --ast-only pre-check learning and guardrail, and the mid-sprint CI learning. The increment and criteria reasons are covered elsewhere.",
+            "sourceId": "at_01m8bcabej1jq6g8wjcw721kn1"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "rejected_attempt",
+            "reason": "DM-740 #2: the agentChatWiring -> arbiterRunner -> logger -> electron import chain made the Electron lazy installer download during CI tests. Already guarded at the base commit 9aaa570e by src/main/electronFree.test.ts, which bundles the shared entries and asserts no electron, electron-log or app-logger import.",
+            "sourceId": "at_01m8bz2k1jdpher3pf01h0gb3n"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "failed_attempt",
+            "reason": "DM-770: the claim response was lost before dispatch (the decoder expected an object). Already covered by orchestrator.lost-claim-replay: replay with the same idempotencyKey, release with fail_attempt without a token when no worker got it, then claim again with a new key.",
+            "sourceId": "at_01m863x5rqtdkfnq8fsf8p5gbc"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "failed_attempt",
+            "reason": "DM-771: the host's selective-commit namespace could not record git mode 100755, and recovery tooling refused. This is a host-tool limitation outside the repository, not a repo prevention rule.",
+            "sourceId": "at_01m869fmsn2v4gn5143d1a3r00"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-769 #2: the lease expired because native argument loss delayed the worker's tool reads and its heartbeat arrived after expiry. Foreground work blocked heartbeats. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m866v5mh7p6s7z2h77wb8jet"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-775: the worker's reporting transport failed before implementation, so no heartbeat was ever sent and the lease expired. The parent did not cover the gap. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m87jdega9mr839e974nvg85y"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-811: the same reporting-transport failure with no heartbeat before expiry. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m87jmntq5r6gmham6ctc9aec"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-816: the same failure with no heartbeats; the transport failed and the lease expired. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m87jyb88z2zjd70n1sv7exxw"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-775 reconciled attempt carrying only resubmitted evidence notes for finished work. No failure and no prevention rule.",
+            "sourceId": "at_01m87rnppdtvec62bz9facxkpk"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-770 #3: reporting state was lost to a parent evaluation reset, and a fractional-pixel geometry assertion and a commit/worktree mismatch followed. A tooling reset plus ticket-specific fixture issues, corrected in DM-770 #4.",
+            "sourceId": "at_01m87sd2xzcywsekz1ph6d43kb"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-770 #4 reconciled with final evidence for finished work. No failure content and no prevention rule.",
+            "sourceId": "at_01m87w76g8c318fnk6355mp3te"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-780 #1: the lease expired while the attempt waited on a human scope decision, with no heartbeat during the wait. Codified in the background-heartbeat learning (keep heartbeating, or release, while waiting).",
+            "sourceId": "at_01m88nqekrs8hgk1nzv6yhwt9v"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "reconciled_attempt",
+            "reason": "DM-780 #2: the worker's provider hit usage_limit_reached before any change. A provider quota event, not a repository or process rule.",
+            "sourceId": "at_01m88vg618rw18htpr310qvncp"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-797: the lease expired before the worker received its assignment because agent start-up was slow during a DM slowdown. The orchestrator did not heartbeat between claim and the worker's first heartbeat. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m89ysfzy566p2rqtk7q4e5wp"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-813: the lease expired before the worker received its assignment, the same slow start-up gap. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m89yvz3kpn2yrmpye5cde7cf"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-822: the lease expired while a get_epic DM call hung for about 14 minutes in the foreground, blocking heartbeats. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m89yz43rf39mz0n9j57re6fq"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "reconciled_attempt",
+            "reason": "DM-797 #2: the claim response was lost when the eval kernel died. Already covered by orchestrator.lost-claim-replay and orchestrator.lost-claim-dispatched: no worker held the token, so it was left to expire or released, then claimed again.",
+            "sourceId": "at_01m8a19snjbb57gyjrj38dry77"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-821: the worker missed heartbeats for 15 minutes while working. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m8afc745g0hrwqjq12th4z15"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-820: the worker went 15 minutes between heartbeats while reading code and editing. Codified in the background-heartbeat learning.",
+            "sourceId": "at_01m8akvg0gybeqcw9pv12f6j0k"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: four attempts were lost to missed heartbeats, and the DM slowdown expired leases. This summarizes the reconciled lease expiries cited by the background-heartbeat learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: the full DoD failed once on each of 5 SHAs at acceptance, and sprint PR CI failed 3 times. Per-ticket checks scoped to touched files and run only on Windows missed cross-cutting and Linux-only regressions. Cited by the related-tests, Fireguard pre-check and mid-sprint CI learnings.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: the deadcode gate was red for the whole sprint because a renderer integration test dragged main modules into the web program. Codified in the web-program boundary learning and its guardrail test.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: about 271 sprint files were stored with CRLF line endings and needed renormalizing at landing. Codified in the line-ending learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/3"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: the first acceptance submissions named no increment. Already covered by orchestrator.acceptance-landing (the orchestrator lands the squash and submits the increment) and the worker guidance for acceptance nodes (return evidence; the orchestrator submits).",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/4"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: the 20-attachment limit per record split the evidence. This is a product limit (LIMITS.attachmentsPerRecord), already documented in skills/worker.md. Lifting it would be product work, not a prevention rule.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.wentPoorly/5"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: run the full suite, coverage and Fireguard on Linux CI at a mid-sprint row, not only at acceptance. Codified in the mid-sprint CI learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: add a Fireguard AST pre-check to per-ticket review. Codified as the fireguard --ast-only guardrail and its learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: renormalize line endings per ticket during integration. Codified in the line-ending learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/2"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_action",
+            "reason": "Retro action: workers on acceptance nodes report and the orchestrator submits with the increment. Already covered by orchestrator.acceptance-landing and the worker guidance's acceptance-node rule.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/3"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_action",
+            "reason": "Retro action: keep shared main modules free of runtime electron and logger imports. Already guarded by src/main/electronFree.test.ts at the base commit, as the action itself states.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/4"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: use a single Windows-form PATH key in bash for child processes. Together with DM-791's PATH-dependent shim test, codified in the child-process PATH learning.",
+            "sourceId": "rp_01m8d4gcr0geyvb4016k72fxs0/retro.actions/5"
+          }
+        ],
+        "draftsHash": "sha256:5acd02071ab1c030ff7f203dad4624e5e9d0ebcae107e2c5e56d13f9f6d681ea",
+        "manifests": [
+          {
+            "base": "9aaa570e5e27a9502cd0009e0761cace7fe9c502",
+            "branch": "learnings/DM-1023/root",
+            "checks": [
+              {
+                "detail": "Covers the increment 9aaa570 of the repository.",
+                "name": "Manifest covers a recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Base 9aaa570 is the recorded increment.",
+                "name": "Names the recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Names learnings/DM-1023/root.",
+                "name": "Names the isolated branch",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 9280090 exists.",
+                "name": "Commit exists",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 9280090 descends from 9aaa570.",
+                "name": "Descends from the base",
+                "status": "passed"
+              },
+              {
+                "detail": "learnings/DM-1023/root points at 9280090.",
+                "name": "Matches the branch tip",
+                "status": "passed"
+              }
+            ],
+            "commit": "9280090f4222a50f9d1a7a58b0c7cf9be178961b",
+            "passed": true,
+            "repo": null
+          }
+        ],
+        "snapshotHash": "sha256:6c3d1be1baf4787e67c52c2542de2f708e3ccb6c41e76664ab26eee68cd7b51f"
+      },
+      "notes": "Base 9aaa570e5e27a9502cd0009e0761cace7fe9c502 (epic-agent-gui-chat increment); branch learnings/DM-1023/root at 9280090f4222a50f9d1a7a58b0c7cf9be178961b, pushed to origin (ls-remote matches). Nothing was merged or rebased, and the coordinating checkout was untouched. Worktree: C:/Users/davgo/OneDrive/Documents/Github/dm-1023-learnings.\n\nClassification basis: the snapshot items, the repo knowledge facts (skills/knowledge/orchestrator/*, skills/worker.md, skills/collaboration.md) and guardrails at the base commit (src/main/electronFree.test.ts). list_learnings returned no active learnings. Duplicates name what covers them: electronFree.test.ts (DM-740 #2, retro action 4); orchestrator.lost-claim-replay and lost-claim-dispatched (DM-770 #1, DM-797 #2); orchestrator.acceptance-landing plus the worker acceptance-node rule (retro went-poorly 4, action 3); worker Images guidance (DM-790).\n\nVerified commands cited in drafts: `npx vitest related --run src/renderer/src/agentChat/AgentChangesCard.tsx` ran 44 related files, 445 tests passed. The `fireguard -- --ast-only` flag is covered by unit tests; it was not run against this branch's own diff, because its tests live under fireguard/, which .fireguardrc.json excludes.\n\nHeartbeats ran from a background loop with progress notes from the start of the attempt, plus one manual heartbeat. The lease stayed live: the last confirmed leaseExpiresAt was 05:11:04Z at 04:56Z.\n\nLimits: test, coverage and build are skipped, not passed (CPU directive). Per the Kanban closeout, the worktree removal is left to the orchestrator, so it can inspect or amend before submit; the branch is pushed.\n\nDiscoveries:\n- title: Renormalize the 260 tracked text files still stored with CRLF\n  reason: At 9aaa570e5e27a9502cd0009e0761cace7fe9c502, `git ls-files --eol` shows 260 i/crlf and 3 i/mixed text files (for example .github/workflows/pr-checks.yml, AGENTS.md, fireguard/src/*.ts, src/mcp/tools/questions.ts). text=auto keeps CRLF blobs CRLF, so every ticket touching them either diffs whole files or carries CRLF on. A one-off EOL-only renormalize commit, plus a test asserting no i/crlf, would end it. That is a whole-repo change outside this card.\n  ticket: DM-1023\n- title: Make the Fireguard cli tests robust to CPU load\n  reason: fireguard/test/cli.test.ts tests run real git in temp repos at about 3 s each on this host, against the fireguard vitest config's 5 s default timeout. Under CPU contention (a parallel vitest run), 3 tests in runFireguard/cli failed while isolated runs passed. They need a cause fix (fewer git spawns or a shared fixture repo), not a raised timeout.\n  ticket: DM-1023",
+      "standardsRevision": 6
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Fireguard --ast-only pre-check (guardrail)",
+          "location": "fireguard/src/cli.ts",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Web ts-prune program boundary test (guardrail)",
+          "location": "src/main/webProgram.test.ts",
+          "remoteOnly": false
+        },
+        {
+          "hash": "9280090f4222a50f9d1a7a58b0c7cf9be178961b",
+          "label": "Pushed learnings branch",
+          "location": "https://github.com/davgor/DarkMechanicus/tree/learnings/DM-1023/root",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "learnings/DM-1023/root",
+      "changedFiles": [
+        "fireguard/src/cli.ts",
+        "fireguard/src/runFireguard.ts",
+        "fireguard/test/cli.test.ts",
+        "fireguard/test/runFireguard.test.ts",
+        "fireguard/README.md",
+        "src/main/webProgram.test.ts"
+      ],
+      "commits": [
+        "16fe6d430031c538658edf761dfbdf155f2b54c9",
+        "9280090f4222a50f9d1a7a58b0c7cf9be178961b"
+      ],
+      "summary": "Sprint 1 learning card. All 67 snapshot items are dispositioned: 31 learning, 7 duplicate, 29 not_reusable. Ten drafts cite every learning item. Two guardrails are committed on learnings/DM-1023/root, branched from 9aaa570e5e27a9502cd0009e0761cace7fe9c502 (epic-agent-gui-chat) and pushed to origin:\n\n1. `npm run fireguard -- --ast-only` runs Fireguard Gate 1 alone on the committed tests changed since FIREGUARD_BASE_REF. It opens no snapshots and refuses --shard and --merge-shards. Evidence: the DM-740 CI failure (5 empty tests found only at landing) and retro action \"Fireguard AST pre-check per ticket\". It changes fireguard/src/cli.ts and runFireguard.ts (new optional `astOnly` dep), adds tests in fireguard/test/cli.test.ts and runFireguard.test.ts, and documents the flag in fireguard/README.md.\n2. src/main/webProgram.test.ts walks the tsconfig.web.json program's imports (type-only included) with TypeScript resolution. It pins the 12 modules outside src/renderer and src/shared that the web program reaches today. Any new main or core drag fails it before `npm run deadcode` would. Evidence: rejections DM-810, DM-782, DM-812 and DM-820, and the retro \"deadcode red all sprint\".\n\nCommit 16fe6d430031c538658edf761dfbdf155f2b54c9 holds the guardrails. Commit 9280090f4222a50f9d1a7a58b0c7cf9be178961b is an EOL-only renormalize of the 5 Fireguard files it touched, which were CRLF in the index at base: `git diff --ignore-all-space` across it is empty. This follows the line-ending learning.\n\nA first idea, a whole-repo Fireguard AST unit test, was dropped: it took 16 s and timed out at 5 s. The first webProgram version without a resolution cache took 22-31 s and timed out at 15 s. Adding a module resolution cache brought it to about 1.2 s warm (5.7 s cold on the saturated host). Neither slow version was committed."
+    }
+  }
+}

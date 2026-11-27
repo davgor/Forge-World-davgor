@@ -11820,21 +11820,122 @@
       "createdAt": "2026-11-27T04:42:45.091Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "41/41 before the signature change",
+            "name": "targeted vitest (6 directly touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "191 passed, 4 failed on the 15 s timeout (forgeGit x3, forgeProvisioningWork 'creates and resumes a real private world', forgeService hook) while the host CPU was ~97%; diagnosed as host load (real-git tests take 1.6-6.1 s each alone); see notes",
+            "name": "targeted vitest (19 files incl. bindForge/withForgeTransfer callers)",
+            "status": "failed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after the max-params fix",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Per-writer tests (forgeProvisioning, forgeCleanup, forgeDirections, core/repo/forgeBinding): one EPERM/EBUSY refusal then success, two renames, note called with (code, file), under 300 ms."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Per-writer tests: four refusals rethrow the original EPERM, four renames tried, target unchanged/absent."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Per-writer ENOENT tests: thrown, one rename, no note, target unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "src/main/electronFree.test.ts passes; touched modules import neither electron nor ../logger; bootstrap.ts supplies the note."
+          }
+        ],
+        "notes": "Discoveries:\n- title: Remove leftover temp files when a Forge rename fails in cleanup and binding\n  reason: forgeCleanup.cleanupMcp and forgeBinding.bindForge/advance do not delete their temp file if the final rename throws (unlike writeJournal/replaceDirections/updateForge), leaving .mcp.json.<uuid> in the user's checkout or temp files under forge-bindings.\n  ticket: DM-1004\n- title: Audit the remaining Forge single-rename writers for busy-target retry\n  reason: forgeSetupJournal.ts:48, forgeSetupStorage.ts:148 and forgeProvisioningWork.ts:468 still fail on the first refusal.\n  ticket: DM-1004\n- title: Real-git Forge tests time out at 15 s under host load\n  reason: forgeGit, forgeProvisioningWork and forgeService tests timed out with 19 files in parallel on a ~97% CPU host; forgeGit alone takes 1.6-6.1 s per test (51 s per file), so a 2.5x slowdown crosses 15 s. Test speed or worker limits for the git/forge-recovery projects need attention before CI hits it.\n  ticket: DM-1004"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dn07f3dgx9kqcw37f5qeb5",
       "kind": "work",
       "number": 1,
-      "outputs": null,
-      "reconciledAt": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1004",
+        "changedFiles": [
+          "src/core/repo/forgeBinding.ts",
+          "src/core/repo/forgeBinding.test.ts",
+          "src/core/repo/forgeManifest.ts",
+          "src/core/repo/forgeManifest.test.ts",
+          "src/core/repo/forgeReference.test.ts",
+          "src/core/workspace.forge.test.ts",
+          "src/core/workspace.forgeForce.test.ts",
+          "src/core/workspace.forgePaused.test.ts",
+          "src/core/workspace.forgeVerification.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/forgeBootstrap.test.ts",
+          "src/main/desktop/forgeCleanup.ts",
+          "src/main/desktop/forgeCleanup.test.ts",
+          "src/main/desktop/forgeDirections.ts",
+          "src/main/desktop/forgeDirections.test.ts",
+          "src/main/desktop/forgeGit.ts",
+          "src/main/desktop/forgeHealth.ts",
+          "src/main/desktop/forgeManifest.ts",
+          "src/main/desktop/forgeProvisioning.ts",
+          "src/main/desktop/forgeProvisioning.test.ts",
+          "src/main/desktop/forgeProvisioningWork.ts",
+          "src/main/desktop/forgeService.ts",
+          "src/main/desktop/forgeService.test.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/desktop/workspaceOwnerRuntime.test.ts",
+          "src/test/busyRename.ts"
+        ],
+        "commits": [
+          "38f46394dfdffa4ab57cf101692b0024a857453d"
+        ],
+        "summary": "Bounded busy-rename helper replaceForgeFile moved to src/core/repo/forgeManifest.ts (retries only EPERM/EACCES/EBUSY after 50/100/150 ms, 300 ms total; rethrows others and the last busy refusal unchanged). Converted forgeProvisioning.writeJournal, forgeCleanup .mcp.json rewrite, forgeDirections.replaceDirections and all three renames in core/repo/forgeBinding. bootstrap.ts injects one onRenameRetry logger note through forgeService/forgeHealth/forgeProvisioningWork, so the modules stay Electron-free. bindForge(home, source, {member, note, onRetry}) to satisfy max-params (25 call sites); withForgeTransfer takes onRetry in its destination object; ensureForgeDirections writes fresh only when the file is really missing. New src/test/busyRename.ts helper and src/core/repo/forgeBinding.test.ts."
+      },
+      "reconciledAt": "2026-11-27T05:17:32.816Z",
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "lease_expired",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T05:17:32.816Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4a375d6cbfd3a001c82f3a6641fb046db18713b70d192a345bc09c241af77d20",
       "ticketId": "tk_01m8d4j2dwdzer31mbfvv7cw6w",
-      "updatedAt": "2026-11-27T04:57:45.871Z",
+      "updatedAt": "2026-11-27T05:17:32.816Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -12130,8 +12231,31 @@
     },
     {
       "createdAt": "2026-11-27T04:44:10.643Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:12:35.726Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "package.json devDependencies esbuild ^0.25.12; package-lock.json root devDependencies updated (diff reviewed)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Worker ran npm ci then vitest electronFree.test.ts in fresh worktree dm2-1009; orchestrator re-ran electronFree.test.ts on the integration branch: passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "7856ae15341e25934188ea2ee4f80c7188a9b120",
+          "verification": "npx vitest run src/main/electronFree.test.ts on the integration branch: passed; typecheck passed."
+        },
+        "notes": "Tested 6ea7f62c; integrated as 7856ae15. package.json esbuild ^0.25.12 matches hoisted 0.25.12.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -12174,12 +12298,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "package.json devDependencies esbuild ^0.25.12; package-lock.json root entry updated; npm ls esbuild --depth=0 -> 0.25.12 (same as hoisted)."
+            "note": "package.json devDependencies esbuild ^0.25.12; package-lock.json root devDependencies updated (diff reviewed)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "npm ci then npx vitest run src/main/electronFree.test.ts passed in fresh worktree dm2-1009."
+            "note": "Worker ran npm ci then vitest electronFree.test.ts in fresh worktree dm2-1009; orchestrator re-ran electronFree.test.ts on the integration branch: passed."
           }
         ],
         "notes": "Heartbeats never landed (CLI starvation and progress-shape confusion); no metrics recorded. No discoveries."
@@ -12203,12 +12327,12 @@
       },
       "reconciledAt": "2026-11-27T05:09:56.975Z",
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:09:56.974Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5cf176d7fb9fa6eb88c69dd4e392eb17aa02f126301d79209c80705d1e17f1ba",
       "ticketId": "tk_01m8d4j2gb2v8fjm7fn1b9m0yh",
-      "updatedAt": "2026-11-27T05:09:56.974Z",
+      "updatedAt": "2026-11-27T05:12:35.726Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12436,8 +12560,31 @@
     },
     {
       "createdAt": "2026-11-27T04:44:52.331Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:13:09.724Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useChatRail(chatId) shared by toggle and chevron (ChatAgentsRail.tsx:19-20, AgentChat.tsx:76-79,94,108, RightRail.tsx:31-42); AgentChat.test.tsx shares-one-state test; screenshots im_01m8dnz5p38mfgctft9j1yk2a1 / im_01m8dp4krp3f95tcbpmd28av59 with agentsPressed false/true."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ThreadBlock.tsx:26-31 skips handled nonce via RevealThread.handled owned by useThreadReveal; ThreadBlock.test.tsx remount test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "7b16024fb2a72740c8986f2b938a561924496959",
+          "verification": "npx vitest run ThreadBlock, ChatTranscript, AgentChat, RightRail tests and capture-agent-chat.test.mjs on the integration branch: passed (part of 82/82); typecheck passed."
+        },
+        "notes": "Inquisitor review: ACCEPT, 70/70 in worker worktree, screenshots chat-rail / chat-rail-collapsed inspected; one P3 (rail-less chats persist a default chat-rail record) recorded as discovery.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -12507,12 +12654,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "AgentChat.test.tsx 'shares one state between the Agents toggle and the rail chevron'; screenshots im_01m8dnz5p38mfgctft9j1yk2a1 (collapsed by chevron, agentsPressed false) and im_01m8dp4krp3f95tcbpmd28av59 (open, agentsPressed true) at 1280x800, revision f97e6fb6."
+            "note": "useChatRail(chatId) shared by toggle and chevron (ChatAgentsRail.tsx:19-20, AgentChat.tsx:76-79,94,108, RightRail.tsx:31-42); AgentChat.test.tsx shares-one-state test; screenshots im_01m8dnz5p38mfgctft9j1yk2a1 / im_01m8dp4krp3f95tcbpmd28av59 with agentsPressed false/true."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "ThreadBlock.test.tsx 'does not reveal again when remounted under the nonce it already handled' (nonce 4 handled once, remount stays collapsed, nonce 5 reveals)."
+            "note": "ThreadBlock.tsx:26-31 skips handled nonce via RevealThread.handled owned by useThreadReveal; ThreadBlock.test.tsx remount test."
           }
         ],
         "notes": "Discoveries:\n- title: Agents toggle has no pressed-state styling\n  reason: agentChat.css styles only .agent-chat-agents .chat-chip with no [aria-pressed='true'] rule (epic toggles have one, epic.css:220); open and closed toggles look identical in the chat-rail captures.\n  ticket: DM-1013\n- title: Viewed chats without a rail persist a default chat-rail record\n  reason: Reviewer P3: useChatRail runs for rail='none' ChatViews (EpicAgentPanel.tsx:258) and usePersistentState writes on mount, storing dm.chatRail.v1:<chatId> for chats that never show a rail. No user-visible effect.\n  ticket: DM-1013"
@@ -12546,12 +12693,12 @@
       },
       "reconciledAt": "2026-11-27T05:10:42.907Z",
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:10:42.907Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:81cd35c5324974a22d2317cf3e177e7bfe3c1691993bca1c1dffbd07cc850071",
       "ticketId": "tk_01m8d4j2gc4psjv5wa2satznd8",
-      "updatedAt": "2026-11-27T05:10:42.907Z",
+      "updatedAt": "2026-11-27T05:13:09.724Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -12828,7 +12975,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1c305f72b43bc554c4b9acc9552f51efe6e2744e9fdbb81bb51fa0d03a30cdb5",
       "ticketId": "tk_01m8d4j2gb0cdx4sk6xt49sppz",
-      "updatedAt": "2026-11-27T05:09:52.828Z",
+      "updatedAt": "2026-11-27T05:16:42.346Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -12841,8 +12988,36 @@
     },
     {
       "createdAt": "2026-11-27T04:54:16.078Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:13:46.983Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Icon.tsx settings path is a closed 8-tooth gear outline + hub; Icon.test.tsx shape test; screenshots im_01m8dp6xjn2s7g7g78b5ng0j6d / im_01m8dpcpyj0vhvyhtqwyfzf8nj inspected by orchestrator."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "generation counter resets per-field drafts and inline errors on Revert, successful save and declined confirm; three new NotificationSettings tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "useStoredSettings returns failed state with Retry for rejected or ok:false load; two tests; screenshot of the failed state inspected."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "d4257d66c3ea59a41da0cf9f285cbab4da5d0009",
+          "verification": "npx vitest run Icon.test.tsx and NotificationSettings.test.tsx on the integration branch after merge."
+        },
+        "notes": "Tested 20b24147; integrated as d4257d66c3ea59a41da0cf9f285cbab4da5d0009. Orchestrator inspected settings-notifications.png (gear reads as gear at 15 px and 96 px) and settings-load-failed.png (error + Retry).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -12907,17 +13082,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Icon.tsx settings path = closed 8-tooth gear; Icon.test.tsx 'draws Settings as a gear' (2 closed subpaths, no loose rays); screenshots im_01m8dp6xjn2s7g7g78b5ng0j6d and im_01m8dpcpyj0vhvyhtqwyfzf8nj show the footer Settings link at 15px and the glyph at 96px, inspected: reads as a gear"
+            "note": "Icon.tsx settings path is a closed 8-tooth gear outline + hub; Icon.test.tsx shape test; screenshots im_01m8dp6xjn2s7g7g78b5ng0j6d / im_01m8dpcpyj0vhvyhtqwyfzf8nj inspected by orchestrator."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "NotificationSettings.test.tsx 'always-ask error reset (DM-1018 c2)': refusal cleared on Revert and on successful save; kept on an error refusal"
+            "note": "generation counter resets per-field drafts and inline errors on Revert, successful save and declined confirm; three new NotificationSettings tests."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "NotificationSettings.test.tsx 'failed load (DM-1018 c3)': rejecting stub shows alert + Retry, no 'Loading…', Retry loads the form; ok:false answer also shows Retry. Screenshot im_01m8dpcpyj0vhvyhtqwyfzf8nj shows the failed-load state"
+            "note": "useStoredSettings returns failed state with Retry for rejected or ok:false load; two tests; screenshot of the failed state inspected."
           }
         ],
         "notes": "Visual capture: capture-agent-chat.mjs at 1280x800 in the repo's Electron, states settings-notifications and settings-load-failed via a temporary uncommitted preview extension (reverted before commit); the harness's epic-only assertions failed for the added state as expected, PNGs were written and inspected. Revert/save remount also clears an unadded draft in the always-ask input (intentional: the editor restarts).\n\nDiscoveries:\n- title: Icon test name list misses chart, bell, kanban\n  reason: src/renderer/src/components/Icon.test.tsx NAMES omits 'chart', 'bell' and 'kanban', so their paths are not checked for presence or uniqueness.\n  ticket: DM-1018"
@@ -12944,12 +13119,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:08:44.421Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b80ac97569512551077340ff695f34096830def3e5f13a97925078363408e62",
       "ticketId": "tk_01m8d4j2gcs1c2806c5vm3pp1p",
-      "updatedAt": "2026-11-27T05:08:44.421Z",
+      "updatedAt": "2026-11-27T05:13:46.983Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -12962,8 +13137,31 @@
     },
     {
       "createdAt": "2026-11-27T05:03:09.861Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T05:13:30.615Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ChatHeader.tsx canSwitchToGui hides the switch when forgeSetup or repairIncidentId is set — the same two cases agentChatSessions.ts:776-777 refuses; ChatHeader.test.tsx no-switch tests; screenshots im_01m8dpgbtxj2g8mz13grt4syq2 (Forge setup) and im_01m8dpjc0vg8j8tebt47zdp6v3 (repair)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Ordinary omp/claude chat keeps the GUI switch: ChatHeader.test.tsx test; screenshot im_01m8dpe7h03hjw4gwmge4tx659."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "440cd4f437bb808f5bfc7e985f725dd42d04e0f6",
+          "verification": "npx vitest run src/renderer/src/agents/ChatHeader.test.tsx on the integration branch: passed."
+        },
+        "notes": "Tested 872d561d; integrated and re-verified. Screenshots come from the real ChatHeader with app styles in an uncommitted harness page (offscreen Electron 1024x320).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -13038,12 +13236,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "ChatHeader.test.tsx 'renders no GUI switch for a Forge setup chat' and '... tooling repair chat' (jsdom, surfaceTarget with claude agent); screenshots im_01m8dpgbtxj2g8mz13grt4syq2 (forge-setup) and im_01m8dpjc0vg8j8tebt47zdp6v3 (repair) show no GUI button"
+            "note": "ChatHeader.tsx canSwitchToGui hides the switch when forgeSetup or repairIncidentId is set — the same two cases agentChatSessions.ts:776-777 refuses; ChatHeader.test.tsx no-switch tests; screenshots im_01m8dpgbtxj2g8mz13grt4syq2 (Forge setup) and im_01m8dpjc0vg8j8tebt47zdp6v3 (repair)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "ChatHeader.test.tsx 'keeps the GUI switch for a chat that can switch'; screenshot im_01m8dpe7h03hjw4gwmge4tx659 (regular chat) shows the GUI button"
+            "note": "Ordinary omp/claude chat keeps the GUI switch: ChatHeader.test.tsx test; screenshot im_01m8dpe7h03hjw4gwmge4tx659."
           }
         ],
         "notes": "Visual evidence: real ChatHeader + app styles.css/chatView.css/terminalPane.css rendered via a throwaway Vite page (not committed) and captured with the repo's scripts/capture-agent-chat.electron.cjs in Electron 42.11.18 offscreen, 1024x320, states regular/forge-setup/repair; observations guiButton true/false/false, no page errors. Captured from the working tree before the lint-driven extraction of canSwitchToGui (same boolean logic; jsdom tests re-run green after). Only the terminal-surface header changed; the GUI surface's Terminal switch is unaffected since these chats never reach the GUI. Usage metrics not self-reported (orchestrator reads host session files)."
@@ -13067,12 +13265,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T05:12:15.292Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4c837658131baa073b943c272bb7644bf8bdbff97bafd0b3d1e00765d54d19b",
       "ticketId": "tk_01m8d4j2gcxa05h2xd7yc2tdhk",
-      "updatedAt": "2026-11-27T05:12:15.292Z",
+      "updatedAt": "2026-11-27T05:13:30.615Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -13085,23 +13283,144 @@
     },
     {
       "createdAt": "2026-11-27T05:03:10.077Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T05:16:14.065Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "scripts/capture-agent-chat.mjs agent-tree checks assert each node level and parent plus Finished collapsed at start (finishedExpandedAtStart); worker real capture 17 states, failures []."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs: Acolyte:DM-1 at level 2 fails with expected/got message; also wrong parent, missing row, Finished expanded at start."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/design/chat-shells.md line 23 describes the collapsed Finished N group and the --attention needs-you colour."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "b1f25551142cab5d1e9cfdfb5dcaf6b8422074c4",
+          "verification": "Merged with a resolved conflict in the capture field list (kept DM-1013 agentsPressed and DM-1006 finishedExpandedAtStart); npx vitest run scripts/capture-agent-chat.test.mjs on the integration branch: 22/22 passed; typecheck passed."
+        },
+        "notes": "Tested e6541928; integrated as b1f25551. The closed Sprint 1 criteria text (c31/c34/c63) cannot be edited (closed-sprint rework); the reconciled wording lives in docs/design/chat-shells.md. Discovery: agentTree.css:26 and the NeedsYouDot comment still say amber while the fill is var(--attention).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 82799,
+            "height": 800,
+            "id": "im_01m8dpje607039kg5pbcrgjtre",
+            "label": "DM-1006 agent-tree capture 1280x800 (Finished 1 expanded by the state; levels validated)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0058f7bcb4f24d08c63478c2c019d219eeedb884d506442efb1c27ac7e611cda",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "1 file, 22 tests passed (3 new agent-tree level tests)",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "'Captured 17 states'; observations.json failures []; agent-tree finishedExpandedAtStart=false, rows [Magos,1],[Acolyte:DM-2,2],[Inquisitor:DM-2,3],[Servitor-1,2],[Finished 1,2],[Acolyte:DM-1,3]",
+            "name": "node scripts/capture-agent-chat.mjs --out tmp",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0. preview/ is in no tsconfig, so I also ran tsc on tsconfig.web plus preview/epic-agent/agent.tsx: exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after splitting the new tests into their own describe (first run failed max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "scripts/capture-agent-chat.mjs agent-tree checks assert each node level and parent plus Finished collapsed at start (finishedExpandedAtStart); worker real capture 17 states, failures []."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs: Acolyte:DM-1 at level 2 fails with expected/got message; also wrong parent, missing row, Finished expanded at start."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/design/chat-shells.md line 23 describes the collapsed Finished N group and the --attention needs-you colour."
+          }
+        ],
+        "notes": "Screenshot im_01m8dpje607039kg5pbcrgjtre: agent-tree state at 1280x800, worktree commit e6541928, real preview built by the capture harness, after the state's Expand Finished 1 click. It shows Magos > Acolyte:DM-2 > Inquisitor:DM-2, Servitor-1, then Finished 1 > Acolyte:DM-1. The pre-click collapsed state is shown by the observation, not the image. No product UI changed; only the preview harness changed. The c31/c34/c63 epic criteria text was not edited (plan edits are outside worker authority); that is the orchestrator's call. Usage metrics: not self-reported (assumed read from host session files).\nDiscoveries:\n- title: Replace stale 'amber' wording for the needs-you dot in agentTree code comments\n  reason: src/renderer/src/agentTree/agentTree.css line 26 says 'amber fill' and AgentTree.tsx's NeedsYouDot doc comment says 'The amber dot', but the fill is var(--attention) = #e889d0 (pink) per styles.css line 68. Comments only; I left them unchanged to stay in scope.\n  ticket: DM-1006"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dp5kqx7cp02p9mx1dczk4s",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "agent-tree capture screenshot",
+            "location": "im_01m8dpje607039kg5pbcrgjtre",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1006",
+        "changedFiles": [
+          "docs/design/chat-shells.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "e654192801d11dcc96b92a1084e0f65fcd9050b3"
+        ],
+        "summary": "Capture validator now checks agent-tree depth. preview/epic-agent/agent.tsx: the agent-tree state reads Finished 1's aria-expanded before its Expand click and stores it in a new observation, finishedExpandedAtStart (null for every other state). scripts/capture-agent-chat.mjs: finishedExpandedAtStart is now a required base field. The agent-tree state checks (a) finishedExpandedAtStart === false ('the Finished 1 group is collapsed by default') and (b) one check per shipped node, [name, aria-level, parent]: Magos 1/none, Acolyte:DM-2 2/Magos, Inquisitor:DM-2 3/Acolyte:DM-2, Servitor-1 2/Magos, Finished 1 2/Magos, Acolyte:DM-1 3/Finished 1. The parent is the nearest earlier row one level up, in document order. A mismatch reads e.g. 'expected Acolyte:DM-1 at level 3 under Finished 1; got level 2 under Magos'. These replace the old names-only check, whose description also had the order wrong (Finished listed before the live workers). docs/design/chat-shells.md: new 'named agent tree' paragraph covering the Finished N group (synthetic last child at parent+1, finished agents one level below, collapsed by default, never selected) and the needs-you dot/status colour as the --attention token. Reviewer note: the ticket title mentions reconciling epic criteria c31/c34/c63. Workers cannot edit plan/epic criteria, so that wording is reconciled only through the design doc. Changing the criteria text itself is the orchestrator's call."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dkv4baeyj3z5adxap37w3f",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T05:12:29.336Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c519c3128b95de4f7803a4c3f089a5aec8c3357f1f4730c9eb2efd210e5040e0",
       "ticketId": "tk_01m8d4j2gbdvw67w168vjs7dmj",
-      "updatedAt": "2026-11-27T05:11:01.956Z",
+      "updatedAt": "2026-11-27T05:16:14.065Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
