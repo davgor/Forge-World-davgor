@@ -4238,7 +4238,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c08baa306deb06858c7d8a404cea5d41c81d6237b8fe615470d58ca705e2c034",
       "ticketId": "tk_01m7gq08z10k1eaf4hxx4d0r3x",
-      "updatedAt": "2026-11-27T13:48:44.587Z",
+      "updatedAt": "2026-11-27T13:52:41.072Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "medium",
@@ -4251,8 +4251,40 @@
     },
     {
       "createdAt": "2026-11-27T13:32:16.096Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T13:53:52.654Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultShrine.test.ts refusals: outside by absolute path and '..', folder and file symlink, wrong types, folder, missing file, over 10 MiB, paused/ended run (shrine_refused); pipe refusal in cultHandlers.test.ts; outsiders refused in cultControl.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ShrinePanel.test.tsx (img for images/SVG, iframe sandbox='allow-scripts' for HTML), shrineProtocol.test.ts (exact CSP, 404 for other run/traversal/host, 405 non-GET), navigation.test.ts; Electron capture: HTML frame origin null, no window.dm, no storage, network blocked. Screenshots im_01m8em5t7adravzhn05kwt51s8, im_01m8em5zskn67xzmjckr0ym5qx."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultShrine.test.ts: edit before the watch is live, edit whose event never came, edit seen by both paths (one bump), stops on republish/end/dispose, real fs.watch driven by fake clock; cultHandlers.test.ts edit reaches cults:event; CultPage.test.tsx viewscreen updates without reopening. 50/50 under full CPU load (attempt 1 head: 47/50)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skitariiMessaging.test.ts: both roles run cult_publish_shrine via native cult_shrine, bad arguments refused unsent, tool counts; core/commands/cults.test.ts; src/mcp/server.test.ts CULT_MEMBER_ONLY."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "fd38a412aac0e0c940131b7b5d5d0fae8fd1da8e",
+          "verification": "Tested head b1a7e024dda636c59c33fa47a5e84e8dbcc49c52 (on 8204350b) merged --no-ff at fd38a412. Full parallel vitest over src/renderer, src/main/{cults,terminals,desktop}, src/shared/cults, src/preload, src/core/commands, src/mcp: 7758 passed, 8 failed, all 8 the pre-existing macOS-host failures identical on origin/main (sourceCheckoutIpc x2, agentMail child-process x5, skitariiDmClient x1); cultShrine real-watch test passed. npm run typecheck, lint, deadcode exit 0."
+        },
+        "notes": "Accepted after rework. Root cause was a production bug: macOS fs.watch can drop an edit made right after the watch starts or under load (measured 3/120 missed). The watch now treats events as hints and reconciles mtime/size/inode at start and every 2 s, serialized per watch, cancelled with the watch. Decision A recorded: the Cult page passes ShrinePanel compact into CultChamber's viewscreen; CultChamber.tsx untouched; DM-667 owns chamber behaviour. Discovery for the retro: other user-file watches should reconcile by stat the same way.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -4387,22 +4419,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "At b1a7e024: cultShrine.test.ts 'publish_shrine refusals (c1)' - outside by absolute path and '..', the work dir itself, junction/directory-symlink escape, file symlink escape (POSIX), txt/htm/exe/no extension/.png.txt/svgz, folder, missing file, over 10 MiB (exactly 10 MiB accepted), paused/ended run; nothing recorded, no watch. readShrine refuses a file grown past 10 MiB or replaced by a link. cultHandlers.test.ts refuses unsafe candidates over the real pipe (shrine_refused) and an extra runId (strict schema); cultControl.test.ts refuses non-members."
+            "note": "cultShrine.test.ts refusals: outside by absolute path and '..', folder and file symlink, wrong types, folder, missing file, over 10 MiB, paused/ended run (shrine_refused); pipe refusal in cultHandlers.test.ts; outsiders refused in cultControl.test.ts."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "At b1a7e024: ShrinePanel.test.tsx - image and SVG as IMG from dm-shrine://shrine/<run>/<rev>; HTML iframe sandbox exactly 'allow-scripts' (no allow, no srcdoc, no path); Enlarge dialog frame has the same sandbox. shrineProtocol.test.ts - HTML CSP exactly \"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:\", SVG script-free + sandbox, 404 for path/host/traversal/segment/query/unknown run/no shrine/record outside work dir, 405 non-GET, scheme standard+secure. navigation.test.ts - subframes navigate only to dm-shrine:. Electron capture: frame origin null, parent/preload/storage/network blocked."
+            "note": "ShrinePanel.test.tsx (img for images/SVG, iframe sandbox='allow-scripts' for HTML), shrineProtocol.test.ts (exact CSP, 404 for other run/traversal/host, 405 non-GET), navigation.test.ts; Electron capture: HTML frame origin null, no window.dm, no storage, network blocked. Screenshots im_01m8em5t7adravzhn05kwt51s8, im_01m8em5zskn67xzmjckr0ym5qx."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "At b1a7e024: cultShrine.test.ts - publish and each settled edit bump the revision and tell the run changed; an edit made before the watch was live bumps via the start reconcile; an edit whose event never came bumps at the next reconcile (2 s); an edit seen by event and reconcile bumps once; republish, run end and dispose stop the watch and leave no timer; the real fs.watch test bumps deterministically. cultHandlers.test.ts - on-disk edit reaches cults:event as revision 2, acolyte SVG publish as revision 3, Kill now stops the watch. CultPage.test.tsx - viewscreen updates from cults:event without reopening. 50/50 under full CPU load (was 47/50)."
+            "note": "cultShrine.test.ts: edit before the watch is live, edit whose event never came, edit seen by both paths (one bump), stops on republish/end/dispose, real fs.watch driven by fake clock; cultHandlers.test.ts edit reaches cults:event; CultPage.test.tsx viewscreen updates without reopening. 50/50 under full CPU load (attempt 1 head: 47/50)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "At b1a7e024: skitariiMessaging.test.ts 'Skitarii cult_shrine (DM-632)' - for Magos and acolyte, cult_shrine runs core cult_publish_shrine with {path} unchanged and returns inert data; missing path and extra runId refused unsent. Registration: Magos 12 cult tools incl. cult_shrine, acolyte cult_status, cult_conclude_service, cult_shrine. core/commands/cults.test.ts: cultPublishShrine registered as cult_publish_shrine with cult.act, relays {op, args:{path}}; mcp/server.test.ts CULT_MEMBER_ONLY lists cultPublishShrine."
+            "note": "skitariiMessaging.test.ts: both roles run cult_publish_shrine via native cult_shrine, bad arguments refused unsent, tool counts; core/commands/cults.test.ts; src/mcp/server.test.ts CULT_MEMBER_ONLY."
           }
         ],
         "notes": "Tested revision b1a7e024dda636c59c33fa47a5e84e8dbcc49c52 (base sprint/cults-s1 8204350bf6b39fcfc034fb6ba1283a7aa4b9dabf). Attempt 1's head a23bbd74 was the 'before' for every count.\n\nRoot cause of the rejected flake: production. fs.watch gives no readiness signal; on macOS FSEvents starts asynchronously and may not deliver an event for an edit made as the stream starts, or under heavy load. The probe (fs.watch on a folder, then an immediate write; 3 x 40 in parallel with 10 busy cores) missed 3 of 120 events within 3 s, while 40/40 arrived in ~11 ms when idle. The test exposed it: publish, then edit at once, then wait 2 s for the event. A user editing the Shrine right after publishing could have hit the same miss.\n\nFix (cultShrine.ts): each watch reconciles the file's stat with the last told one at once on start and every SHRINE_RECONCILE_MS (2 s); checks are serialized per watch, so a change is told once whichever path sees it; the reconcile is cancelled with the watch. An idle published file costs one stat per 2 s per active run. The 2 s eventually() wait was not raised and no retry was added: the tests no longer wait on OS delivery at all.\n\nDecision A (from attempt 1) stands: CultPage RoomScene mounts <ShrinePanel compact/> in the viewscreen; CultChamber.tsx untouched; DM-667 owns viewscreen behaviour.\n\nShared files for DM-634 merge: unchanged from attempt 1 (cultApi.ts CultShrineView + CultRunDetail.shrine; cultHandlers.ts shrineOf + latestShrineEvent in Pick; bootstrap.ts shrines service, protocol registration, dispatcher dep, dispose; CultPage.tsx viewscreen prop; preload untouched).\n\nThe remaining full-run failure, skitariiDmClient 'gets argv and stdin literally', is the orchestrator-listed macOS-only failure (/private/var vs /var cwd) and fails identically at the base.\n\nDiscoveries:\n- title: fs.watch events are not reliable enough to be the only signal\n  reason: Any other feature that watches a user file (cult wake files, activity, control files) and assumes every edit yields an event can miss edits on macOS under load; reconcile against stat as the Shrine now does.\n  ticket: DM-632\n- title: Viewscreen window is tiny at narrow widths\n  reason: 44x21 CSS px at 900x700 (100x48 at 1280x800); compact Shrine is a thumbnail there; Enlarge shows it full.\n  ticket: DM-667"
@@ -4482,12 +4514,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T13:48:53.038Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:88120c85183d60968b3cda445c101bba8913b3438a49a5b7faff1449397ac917",
       "ticketId": "tk_01m7gp4cepn2ye10s0efpaccy6",
-      "updatedAt": "2026-11-27T13:48:53.038Z",
+      "updatedAt": "2026-11-27T13:53:52.654Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
