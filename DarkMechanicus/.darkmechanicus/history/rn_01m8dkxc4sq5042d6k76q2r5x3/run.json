@@ -22616,8 +22616,31 @@
     },
     {
       "createdAt": "2026-11-27T13:23:20.170Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T14:08:20.379Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "turnGroups/ChatTranscript/AgentChat tests: turn bounds (person message to next; last turn open unless idle), final reply visible, errors/stop notices/pending approvals and threads waiting on a prompt never hidden, busy turn open, 'Stopped after 3m 02s', duration formats, disclosure reveals hidden items in order with aria-expanded; final reply only if nothing but error/turn_stopped/waiting prompt follows it (approval-after-text and stopped-turn tests)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agent-worked-for.png 1280 (im_01m8em23r945aafrkt96e7q7cj) and 1024 (im_01m8em3fv50becbsx2b198wdvf), agent-magos-decided (im_01m8em6p0s4a2w3kxc3q93ewsk) inspected by worker and Inquisitor: collapsed 'Worked for 28m 51s' with final reply under it; open turn lists Read, note, Edit, Bash in order."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s3",
+          "commit": "8f512482d35af9311af500c9b1a993fc3a92a8e4",
+          "verification": "On sprint/agent-gui-s3 at 8f512482: turnGroups, ChatTranscript, AgentChat, ChatImages, EpicAgentPanel(+reveal), e2e-agent-chat.test, capture-agent-chat tests 9 files 226 passed + 1 pre-existing skip (serial); capture-agent-chat 38 states failures []; node --check e2e-agent-chat.mjs exit 0; typecheck exit 0; lint exit 0; deadcode No new dead exports found."
+        },
+        "notes": "Tested ba9072ea -> 5ca0c12b. Inquisitor first REJECTed: P1 e2e probe toolCard expected folded cards (fixed: opens newest .chat-work-toggle), P2 final-reply rule reordered items (fixed with tests). Existing tests adapted to the fold (EpicAgentPanel, ChatImages, capture preview reachImageResult). Capture 38 states/585 s. Integrated as 8f512482 (orchestrator ran the full re-verification the worker left partial).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -22707,12 +22730,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The c1 command passed (36 tests in these two files; 112 with the capture and AgentChat tests). turnGroups.test.ts covers: collapse bounds (finished turn with 3 tools + intermediate text -> one collapsed-work + final reply; earlier turns fold while busy; turn ends at next message; only idle ends the last turn; nothing-to-fold turn; thread items fold with the work; no reply -> everything folds), final-reply visibility, never-hidden error and unanswered prompt (plus nested waiting prompt keeps the turn open), busy turn left open, Stopped after 3m 02s, durations 51s / 28m 51s / 1h 05m (+0s, negative, NaN). ChatTranscript.test.tsx: collapsed row + final reply with tools hidden; click reveals hidden items in original order with aria-expanded=true and aria-controls, click again folds; busy turn open; error + stop notice visible under Stopped after; reveal request opens the holding turn."
+            "note": "turnGroups/ChatTranscript/AgentChat tests: turn bounds (person message to next; last turn open unless idle), final reply visible, errors/stop notices/pending approvals and threads waiting on a prompt never hidden, busy turn open, 'Stopped after 3m 02s', duration formats, disclosure reveals hidden items in order with aria-expanded; final reply only if nothing but error/turn_stopped/waiting prompt follows it (approval-after-text and stopped-turn tests)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agent-worked-for.png (attachments im_01m8em23r945aafrkt96e7q7cj at 1280x800 from HEAD ae9186a4, im_01m8em3fv50becbsx2b198wdvf at 1024x768 from ba9072ea): first turn folded as \"Worked for 28m 51s ›\" followed directly by its final reply; second turn opened as \"Worked for 4m 05s\" listing Read, the intermediate note, Edit, Bash in order, then its final reply. Inspected both: no clipping, chevron rotated on the open turn, tool cards indented under a rule. The capture harness validated the same observations (toggles, reply after the folded row, opened tool order, no tool cards outside). Also attached agent-magos-decided (im_01m8em6p0s4a2w3kxc3q93ewsk) showing an opened turn in the epic Agent tab."
+            "note": "agent-worked-for.png 1280 (im_01m8em23r945aafrkt96e7q7cj) and 1024 (im_01m8em3fv50becbsx2b198wdvf), agent-magos-decided (im_01m8em6p0s4a2w3kxc3q93ewsk) inspected by worker and Inquisitor: collapsed 'Worked for 28m 51s' with final reply under it; open turn lists Read, note, Edit, Bash in order."
           }
         ],
         "notes": "Design choices to review: (1) 'Xm Ys' pads the second unit to two digits ('3m 02s', '1h 05m') to match the ticket's 'Stopped after 3m 02s' example; TurnActivityLine's formatElapsed stays unpadded and untouched. (2) Grouping is opt-in via ChatTranscript's status prop: only the live AgentChat (folder chats and the epic Agent tab's Magos chat) folds; EarlierConversation and epic thread views do not. (3) Hidden items that come after the final reply (e.g. the agent-magos-decided fixture's approval stored after the reply) render inside the disclosure above the reply when opened, so their relative order to the reply is not preserved in that rare case. (4) No 'relay message' item kind exists in ChatItem; turns start at chat-level (threadId-less) user_message items. Usage metrics were not recorded by me (record_attempt_metrics not called): the orchestrator reads host session files.\nDiscoveries:\n- title: Keep reply order when work follows the final agent reply in a folded turn\n  reason: turnGroups treats the last chat-level assistant_text as the final reply even when tool calls or approval records come after it (seen in the agent-magos-decided capture fixture: request+decision stored after the reply). Opened, those items show above the reply. Real CLI turns normally end with text, but a turn ending in tool calls after a text could read out of order; a rule (e.g. only treat the text as final when nothing foldable follows it) needs a product decision.\n  ticket: DM-1029"
@@ -22777,12 +22800,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8drz8d8qqz934xa0c2vjy63",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T13:49:29.110Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8c947227ad02e1f6d94bef22926f6c18216c9730e8f2610aa951aed5420b7ceb",
       "ticketId": "tk_01m8dcdtn2qxhcs1xmfzp90jbb",
-      "updatedAt": "2026-11-27T13:49:29.110Z",
+      "updatedAt": "2026-11-27T14:08:20.379Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -23190,7 +23213,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8b03caf8f9b8847017fb0bc14f9a06100346d88820b5beca6b3f6bf36330486f",
       "ticketId": "tk_01m8dkt14a3capavp133rvvn2f",
-      "updatedAt": "2026-11-27T14:00:16.699Z",
+      "updatedAt": "2026-11-27T14:07:40.967Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -23219,7 +23242,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:86ea5f09c215f7b35594f80ce07f81cd0a07d5fd7eda85fc0968cd3985749bd1",
       "ticketId": "tk_01m8dkt14azr394m037xn1a7j4",
-      "updatedAt": "2026-11-27T14:02:45.817Z",
+      "updatedAt": "2026-11-27T14:05:47.299Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
