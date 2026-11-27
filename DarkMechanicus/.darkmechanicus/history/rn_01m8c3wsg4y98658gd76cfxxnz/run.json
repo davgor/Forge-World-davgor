@@ -2436,23 +2436,202 @@
     },
     {
       "createdAt": "2026-11-26T22:18:09.316Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-27T04:28:59.714Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultControl.test.ts (real pipe, grants, desktop client): summon with no model runs on the cheapest signed-in model; unknown model refused model_unavailable listing the available ids."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultControl.test.ts: higher tier with no reason refused tier_reason_required; with a reason, the tier and reason are stored on the member."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultControl.test.ts: bound non-member grant and a foreign token refused on all 9 operations; acolyte refused every Magos-only command and the Magos the acolyte-only one; extra runId/role/sender arguments refused, also as a raw pipe frame; an order never reaches another run. cults.test.ts: input schemas refuse those fields."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultControl.test.ts: cap 3 with three acolytes -> cap_reached; run_paused/run_ending; all three petition kinds created pending; untracked folder -> folder_not_tracked."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultControl.test.ts: generated names unique; Magos name, a case variant and a generated name each refused name_taken."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "cultControl.test.ts: exactly one message per live acolyte from the Magos mailbox, one order_all event with the matching ids; refused with no acolytes, paused, ending, and from an acolyte."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultControl.test.ts: createEpic + plan_forge six default slots; slot_unknown, slot_occupied; roles and report states listed; report stored under the bound member with target revision; conclude refused reports_missing and through the council hook target_stale/plan_invalid; 32 KiB chronicle limit."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/cults-s1",
+          "commit": "aee50b91f9da3e5530a445f83b6f908cd52f352e",
+          "verification": "Tested head 7ab50af04385ab718fe551199ebb7b8b48ee041d (on sprint/cults-s1 1a4d75f1) merged --no-ff into sprint/cults-s1 at aee50b91. In the integration worktree the orchestrator ran vitest over src/core, src/main/cults, src/shared/cults, src/main/terminals, src/main/agents, src/main/desktop, src/main/naming, src/renderer/src/cults and src/renderer/src/mascot: 14 failures, none of them in touched modules. 3 are the known macOS realpath failures (sourceCheckoutIpc x2, skitariiDmClient x1). The other 11 (agentMail.test.ts child-process cases, workspace.storageMigration{,.guards,.safety}.test.ts) fail identically at the sprint base 1a4d75f1 and on unmodified origin/main e3768e92 (11 failed / 53 passed on all three); they are pre-existing on this macOS host (child-process eval module resolution) and are carried to DM-621. npm run typecheck exit 0; oxlint over src and resources/skitarii/extension exit 0."
+        },
+        "notes": "Two workers on one attempt: the first ran out of budget after implementing, the second wrote the tests, fixed lint and added the control-file replay fix (per-launch epoch stamped by main, ignored by a watcher of another launch; restart test in skitariiCultControl.test.ts), as the orchestrator directed. App DB migration v6 adds cult_events.data. Hand-offs: DM-738 must supply the Plan Forge council to the cult dispatcher in bootstrap (today main can only refuse a conclusion with reports_missing); DM-627 should have the supervisor re-send a run's paused state when a member launches, since an action sent while no launch runs is dropped.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "10/10 passed at 7ab50af04385ab718fe551199ebb7b8b48ee041d (input schemas, alias registration via resolveCommand, cult.act roles, relay, typed refusals).",
+            "name": "Ticket tests: src/core/commands/cults.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "13/13 passed at 7ab50af04385ab718fe551199ebb7b8b48ee041d; Magos, acolyte and non-member callers; real supervised runs on the cult rig.",
+            "name": "Ticket tests: src/main/cults/cultControl.test.ts (real pipe, grants, desktop client)",
+            "status": "passed"
+          },
+          {
+            "detail": "Passed at 7ab50af04385ab718fe551199ebb7b8b48ee041d: a restarted member (new launch epoch) does not re-apply entries an earlier launch was told; no write without a running launch; a session restart in one launch keeps the cursor; attach uses the descriptor generation; foreign or missing epoch is refused, and unknown keys are still refused.",
+            "name": "Replay fix tests: src/main/terminals/skitariiCultControl.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "At 7ab50af04385ab718fe551199ebb7b8b48ee041d: 72 files; 1332 passed, 2 skipped, 3 failed. All 3 are the known pre-existing macOS realpath failures: sourceCheckoutIpc.test.ts (2) and skitariiDmClient.test.ts (1, \"gets argv and stdin literally...\"). Nothing else failed. Scope: src/core/commands/{cults,capabilities}.test.ts, src/core/authz.test.ts, src/core/workspace.grants.test.ts, src/cli/main.test.ts, src/core/desktop/desktopClient.test.ts, src/main/naming/*, src/main/agents/chatGrants{,.reach,.yolo}.test.ts, src/main/cults/* (supervisor, store, launcher, rules, ompModels, cultControl), src/main/desktop/{appDatabase,workspaceOperations,bootstrap,sourceCheckoutIpc}.test.ts, and all of src/main/terminals (incl. skitariiMessaging, skitariiCultControl). No test was rerun for green.",
+            "name": "Test files of every touched module",
+            "status": "failed"
+          },
+          {
+            "detail": "Exit 0 at 7ab50af04385ab718fe551199ebb7b8b48ee041d.",
+            "name": "Typecheck (npm run typecheck: node, web, fireguard)",
+            "status": "passed"
+          },
+          {
+            "detail": "Clean on all 38 touched .ts files at 7ab50af04385ab718fe551199ebb7b8b48ee041d. The two required fixes: sendCultOrder moved to cultOrderOperations, and the pipe dispatch/listen moved out of createChatProcesses into pipeDispatcher/listenControlPipe.",
+            "name": "oxlint on touched files",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full suite, whole-tree lint, build, Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultControl.test.ts (real pipe, grants, desktop client): summon with no model runs on the cheapest signed-in model; unknown model refused model_unavailable listing the available ids."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultControl.test.ts: higher tier with no reason refused tier_reason_required; with a reason, the tier and reason are stored on the member."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultControl.test.ts: bound non-member grant and a foreign token refused on all 9 operations; acolyte refused every Magos-only command and the Magos the acolyte-only one; extra runId/role/sender arguments refused, also as a raw pipe frame; an order never reaches another run. cults.test.ts: input schemas refuse those fields."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "cultControl.test.ts: cap 3 with three acolytes -> cap_reached; run_paused/run_ending; all three petition kinds created pending; untracked folder -> folder_not_tracked."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "cultControl.test.ts: generated names unique; Magos name, a case variant and a generated name each refused name_taken."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "cultControl.test.ts: exactly one message per live acolyte from the Magos mailbox, one order_all event with the matching ids; refused with no acolytes, paused, ending, and from an acolyte."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "cultControl.test.ts: createEpic + plan_forge six default slots; slot_unknown, slot_occupied; roles and report states listed; report stored under the bound member with target revision; conclude refused reports_missing and through the council hook target_stale/plan_invalid; 32 KiB chronicle limit."
+          }
+        ],
+        "notes": "Tested revision: 7ab50af04385ab718fe551199ebb7b8b48ee041d (worktree clean at commit). Orchestrator decision applied: the control-file replay fix is in this ticket. Design: CultControl takes epochOf(chatId) = TerminalSessions.generationOf (the running launch's generation, which also names its dm-client descriptor). Each write is stamped with that epoch; the first write for a new epoch starts the action list afresh; a write with no running launch is dropped. The extension watcher derives its epoch from the descriptor file name, refuses any file whose epoch differs or is missing (strict keys kept), and shares one applied-seq cursor across session restarts within a launch. Also: TerminalSessions gained generationOf; the cult rig now binds member grants as main's terminals do; planTargetRevision moved into cultCommands.ts so bootstrap and tests share it. MCP/native tools are not here (DM-629). The target revision text stays \"saved N, draft M\" (DM-738 may change it). Not done here: the Plan Forge council service itself (DM-738). Without it the dispatcher refuses with reports_missing until every required slot has reported; target_stale and plan_invalid were checked through the council seam (CultCommandDeps.council). Metrics: active_ms and tokens_total recorded missing (host_unavailable).\n\nDiscoveries:\n- title: Plan Forge council seam unwired in main\n  reason: bootstrap passes no council to createCultDispatcher, so target_stale/plan_invalid can only come from a council DM-738 must supply; today main refuses only reports_missing.\n  ticket: DM-738\n- title: Cult control actions are dropped while a member has no running launch\n  reason: with the launch epoch, an action sent between launches (e.g. pause during a restart) is not persisted for the next launch. Run-level state (paused) is still in the store; the supervisor should re-send state on member start if that matters.\n  ticket: DM-626"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8cz00h4m9ydparp8v2v3793",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "7ab50af04385ab718fe551199ebb7b8b48ee041d",
+            "label": "branch work/DM-628 head",
+            "location": "/Users/davidgorden/src/dm-cults-wt/DM-628",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/DM-628",
+        "changedFiles": [
+          "resources/skitarii/extension/cultControl.ts",
+          "src/core/authz.test.ts",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/cults.test.ts",
+          "src/core/commands/cults.ts",
+          "src/core/commands/index.ts",
+          "src/core/desktop/desktopClient.ts",
+          "src/core/workspace.grants.test.ts",
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/cultControl.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultPetitions.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRules.test.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/ompModels.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/naming/controlPipe.test.ts",
+          "src/main/naming/controlPipe.ts",
+          "src/main/terminals/skitariiCultControl.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/agents/chatNaming.ts",
+          "src/shared/cults/cult.ts",
+          "src/shared/cults/cultControl.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/errors.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "cc249db7c333595e28f69a57c17a63efe4d0f7fa",
+          "3a0cb662e0bbfd100bfc7b08088cd0c40363f5a6",
+          "7ab50af04385ab718fe551199ebb7b8b48ee041d"
+        ],
+        "summary": "DM-628 on work/DM-628 (base sprint/cults-s1 1a4d75f1), head 7ab50af04385ab718fe551199ebb7b8b48ee041d. This adds nine dm cult commands (cult_status, summon/dismiss/list acolytes, petition, order_all, conclude_run, conclude_service, create_worker_type) with camelCase aliases and the cult.act capability. They go over the generalized desktop control pipe with per-operation size limits. Main resolves the caller only from the bound grant, then the chat, then live cult membership. The rules are enforced through cultSupervisor: summon defaults to the cheapest signed-in model, a model outside the list is refused with the available ids, a higher tier needs a tierReason, and refusals are typed (cap, paused/ending, unique or taken name, slot unknown/occupied, folder_not_tracked). order_all sends one mailbox message per live acolyte and records ONE order_all event (app DB v6 cult_events.data). conclude_run stores the chronicle and checks reports. The Magos rules now cover order_all. This continuation adds the replay fix: main stamps cult-control.json with the member launch generation (epoch), and the Skitarii watcher ignores a file from any other launch, so a restarted member never re-applies old entries. It also fixes two oxlint length errors and adds tests through the real pipe, grants and desktop client."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m84vzz9egvwsm0crbxwsf82s",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-27T04:24:08.588Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dc16abc62b8b8fb17c566f3ae52d56943ddbb82c8d045ef8782361dfe9a5f5c0",
       "ticketId": "tk_01m7gp4cen96sc2ne0v5df9kb1",
-      "updatedAt": "2026-11-26T22:18:33.297Z",
+      "updatedAt": "2026-11-27T04:28:59.714Z",
       "worker": {
         "catalogRevision": "2026-11-26.1",
         "effort": "high",
