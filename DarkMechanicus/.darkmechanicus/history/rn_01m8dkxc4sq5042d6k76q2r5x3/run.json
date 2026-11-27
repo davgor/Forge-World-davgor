@@ -14945,8 +14945,36 @@
     },
     {
       "createdAt": "2026-11-27T05:41:51.672Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-27T06:47:59.915Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AgentChatSessions.releaseFolder (agentChatSessions.ts:874-884) refuses starts, stops entries incl. in-flight starts, awaits cleanup and revocation before forget; removeAgent -> endAgentSessions ends terminal and GUI sessions (bootstrap.ts:1271); tests show process gone, grant revoked, start refused; Inquisitor verified ordering and races."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Resolver stores surface terminal and starts via launchChatOnSurface (forgeAgents.ts:71); GUI start/setSurface refuse forgeResolver with unsupported (agentChatSessions.ts:791); ChatHeader hides the switch; peer/board mail use resumeChatOnSurface (bootstrap.ts:658); screenshot im_01m8dtksn56wjafarsgzy3adna (component harness)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "KILL_ATTEMPTS = 3 per PTY (terminalSessions.ts:500-518); exhaustion logged once with chat id and pid; owner stays retiring so restarts are refused busy; terminalSessions test."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s2",
+          "commit": "7e6470da13db7d87abe598fbee151ef1ca58a03d",
+          "verification": "On the integration branch, one serial run (--no-file-parallelism) of the 7 touched test files (agentChatSessions, agentChatWiring, chatSurfaceStart, forgeAgents, forgeResolver, terminalSessions, ChatHeader): 239/239 passed; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 3f4126f5; integrated as 7e6470da. Inquisitor ACCEPT. Recorded failed check: worker's first targeted run had forgeResolver 'queues real conflicts' (15 s) and agentChatSessions 'interrupt deadline force-kills' (10 s) time out under host load; the interrupt-deadline test sits at its limit (10.2-11.6 s observed) and needs a deterministic clock - tracked for the acceptance node. Discoveries: GUI chats at a Forge World root lack member reach/resolver instructions; a pre-patch resolver record on the GUI surface is rewritten to terminal without setSurface's lock (start then refuses busy_elsewhere).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -15001,17 +15029,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.test.ts \"native GUI untrack and agent removal\" (claude+omp): untrack stops the GUI process (pid dead), revokes grant-1 before forget, refuses starts during untrack; endAgent stops and revokes. agentChatWiring.test.ts \"untrack and agent removal\": releasingChatOwners stops GUI process and terminal (kill+revoke) before forget; endAgent stops both. Wired in bootstrap.ts ownerRelease/bridgeHandlers endAgentSessions."
+            "note": "AgentChatSessions.releaseFolder (agentChatSessions.ts:874-884) refuses starts, stops entries incl. in-flight starts, awaits cleanup and revocation before forget; removeAgent -> endAgentSessions ends terminal and GUI sessions (bootstrap.ts:1271); tests show process gone, grant revoked, start refused; Inquisitor verified ordering and races."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "forgeAgents.ts startResolver uses launchChatOnSurface (forgeAgents.test.ts: resolver record pinned to surface terminal, GUI never started, legacy gui-surface resolver moved to terminal); peer/board resume uses resumeChatOnSurface (chatSurfaceStart.test.ts resumeChatOnSurface cases; bootstrap createContextTerminals). GUI refuses resolver chats (agentChatSessions.test.ts resolver refusal); header hides the switch (ChatHeader.test.tsx + screenshot im_01m8dtksn56wjafarsgzy3adna)."
+            "note": "Resolver stores surface terminal and starts via launchChatOnSurface (forgeAgents.ts:71); GUI start/setSurface refuse forgeResolver with unsupported (agentChatSessions.ts:791); ChatHeader hides the switch; peer/board mail use resumeChatOnSurface (bootstrap.ts:658); screenshot im_01m8dtksn56wjafarsgzy3adna (component harness)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "terminalSessions.ts killTree/killsExhausted: at most 3 kills per PTY; terminalSessions.test.ts \"bounded tree kill retry\": 3 kill steps over 5 stops, generic error x3, one exhausted error naming chat and pid, chat stays fenced (start refused busy). onError goes to logger.error in bootstrap."
+            "note": "KILL_ATTEMPTS = 3 per PTY (terminalSessions.ts:500-518); exhaustion logged once with chat id and pid; owner stays retiring so restarts are refused busy; terminalSessions test."
           }
         ],
         "notes": "Screenshot: throwaway Vite page (repo preview vite config) rendering the real ChatHeader at revision 16cbc52f, Electron capturePage 1280x400, scale 1: resolver chat header shows no GUI button, ordinary claude chat shows it (observations {resolverGui:false, ordinaryGui:true}); the throwaway page was deleted. Design decision approved by orchestrator: resolver terminal-only rather than porting Forge World reach into the GUI launch. After an exhausted kill retry the chat stays fenced until app restart (safety over an unproven dead tree). Board-message reconcile paste (boardTransport.paste) still pastes into a terminal; GUI board messages bypass the ledger so it is not reached for GUI chats today.\n\nDiscoveries:\n- title: Give GUI chats at a Forge World root member reach and resolver context\n  reason: agentChatSessions.runStart only computes reach for project-less chats and startFiles never passes forgeResolver/world context to writeTerminalFiles, while terminalSessions uses forgeScope/forgeResolverFolders and scopeFolders (with member-untrack stops). Any GUI chat at a world root runs without member grants; the resolver is pinned to the terminal for this reason.\n  ticket: DM-1022\n- title: Fix near-timeout tests that fail under host load\n  reason: agentChatSessions.test.ts interrupt deadline force-kill takes 9.6s alone against a 10s limit; forgeResolver.test.ts queues real conflicts took 7.2s alone and timed out at 15s in a 7-file parallel run. Both exercise code this ticket did not change; they need their slow steps (Windows process-tree kill, git operations) made faster or deterministic.\n  ticket: DM-1022"
@@ -15056,12 +15084,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T06:23:06.875Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ab08f34a9c5eebe95c6922426cc330ed165e626bda58eda9c717321ab514b3af",
       "ticketId": "tk_01m8d4j2gc4z3cf0q9e7aq0r11",
-      "updatedAt": "2026-11-27T06:23:06.875Z",
+      "updatedAt": "2026-11-27T06:47:59.915Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -15772,21 +15800,143 @@
       "createdAt": "2026-11-27T06:27:11.509Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 150440,
+            "height": 800,
+            "id": "im_01m8dvtegx64ykbzw6p395dhfw",
+            "label": "DM-840 Delivery declared (main, release, verify installed) 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dc5ea5e894736f9e931e1e2a9cd2e52fdad050af557d284527e266da1a2ce447",
+            "width": 1280
+          },
+          {
+            "bytes": 150251,
+            "height": 800,
+            "id": "im_01m8dvvspd1f2d68d9sxvv5kpv",
+            "label": "DM-840 No delivery, fields disabled 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "757b89415be598839616ac9fe82128642c8ea9b544ed5f401f701fac64fcdab8",
+            "width": 1280
+          },
+          {
+            "bytes": 151645,
+            "height": 800,
+            "id": "im_01m8dvx09n0v1bgsfrfwkazx0m",
+            "label": "DM-840 Invalid branch a..b blocks Apply 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "61eb3a81a92dd65ce93111d39f4d214c874d643bbe795a3310afdd97c491301f",
+            "width": 1280
+          },
+          {
+            "bytes": 124983,
+            "height": 700,
+            "id": "im_01m8dvy62ykrb0j70vae8ds5bh",
+            "label": "DM-840 No delivery 1024x700",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5c40f5687a00c5029ef58cf45487219df783a0746392a81f01885a2c41837632",
+            "width": 1024
+          }
+        ],
+        "checks": [
+          {
+            "detail": "3 files, 24 tests passed at the tip content (4 deliveryForm, 5 DeliveryFields, 15 TicketEditor incl. 2 new)",
+            "name": "npx vitest run src/renderer/src/ticket/deliveryForm.test.ts src/renderer/src/ticket/DeliveryFields.test.tsx src/renderer/src/ticket/TicketEditor.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "all four tsc projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting a 52-line describe; re-ran oxlint on src/renderer/src/ticket after the final unexport, exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (DeliveryFieldsProps unexported after first run flagged it)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "DeliveryFields.test.tsx: Apply emits exactly [[{op:update_sprint,sprint:sp_2,patch:{delivery:{target:main,release:true,verifyInstalled:true}}}]]; clearing emits patch {delivery:null}. TicketEditor.test.tsx DM-840 block: section shown on acceptance node DM-299 and applying sends one update_sprint op through updatePlanDraft; work ticket DM-202 has no section. Screenshots im_01m8dvtegx64ykbzw6p395dhfw (declared), im_01m8dvvspd1f2d68d9sxvv5kpv (none), im_01m8dvy62ykrb0j70vae8ds5bh (1024x700)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "deliveryForm.test.ts: a..b -> {error}, blank -> error, release off forces verifyInstalled false (withRelease and formToDelivery). DeliveryFields.test.tsx: a..b shows the error and disables Apply (click sends nothing); release off unchecks+disables verify. Screenshot im_01m8dvx09n0v1bgsfrfwkazx0m (invalid branch, Apply disabled)."
+          }
+        ],
+        "notes": "Tested revision: 7548ecba (tests/typecheck/deadcode on the same content). Visual: real EpicWorkspace draft graph view over FakeBackend in Electron 1280x800 and 1024x700, states declared (main+release+verify), none (all sub-fields disabled and dimmed), invalid (a..b error, Apply disabled); no page errors observed. The shared scripts/capture-agent-chat.mjs harness was not changed (no new state) since DM-848 captures the final delivery-editor.png set. Design choice: target/release/verify inputs are disabled while Deliver is unchecked (form kept, emits null). Apply is not disabled when the form equals the draft (re-applying the same delivery is harmless)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8dtzf0nr4dks0640beptpzb",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "DeliveryFields.tsx",
+            "location": "src/renderer/src/ticket/DeliveryFields.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "deliveryForm.ts",
+            "location": "src/renderer/src/ticket/deliveryForm.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-840",
+        "changedFiles": [
+          "src/renderer/src/ticket/deliveryForm.ts",
+          "src/renderer/src/ticket/deliveryForm.test.ts",
+          "src/renderer/src/ticket/DeliveryFields.tsx",
+          "src/renderer/src/ticket/DeliveryFields.test.tsx",
+          "src/renderer/src/ticket/TicketEditor.tsx",
+          "src/renderer/src/ticket/TicketEditor.test.tsx",
+          "src/renderer/src/ticket/ticket.css"
+        ],
+        "commits": [
+          "7548ecbace0d863c43526164a1bf241a1160d65a"
+        ],
+        "summary": "New pure deliveryForm.ts (deliveryForm(sprint) -> {deliver,target,release,verifyInstalled}; withRelease forces verifyInstalled off with the release; formToDelivery -> SprintDelivery | null | {error}, target trimmed and validated with epicBranchName). New DeliveryFields.tsx: <section aria-label=\"Sprint delivery\"> with the four controls (target/release/verify disabled while delivery is unchecked; verify disabled+unchecked while release is off), inline branch error, Apply delivery disabled when invalid or busy, which calls applyOps([{op:update_sprint,sprint,patch:{delivery}}]) (delivery null when unchecked) and shows an applied/cleared status or the failure as an alert. TicketEditor renders it after CriteriaFields only for isAcceptanceTicket(ticket), sprint found via bundle.sprints ticketIds, keyed on sprint id + delivery JSON so a reloaded draft resets the form; busy disables it. Styles in ticket.css (dimmed disabled controls, nested verify indent, actions row). Base: origin/sprint/agent-gui-s2 at 36e9ff33. Screenshots via a throwaway Vite+Electron capture of the real EpicWorkspace draft view over the renderer fakes (not committed; the shared capture harness was not changed; DM-848 owns delivery-editor.png)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:44:23.046Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ae924049bbbed53db220d0d14ba53a6df8672aac7f4f13bb042e5c198ea188a4",
       "ticketId": "tk_01m7x2qsm3qrvqr33byx2h8gnp",
-      "updatedAt": "2026-11-27T06:41:49.839Z",
+      "updatedAt": "2026-11-27T06:44:23.046Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -16044,21 +16194,219 @@
       "createdAt": "2026-11-27T06:30:54.123Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 73783,
+            "height": 1152,
+            "id": "im_01m8dvmvjhhxga4ymapxjqs4jv",
+            "label": "Packaged exe e2e: new chat (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1ef6d4ff63a7f61178492a073c184105c8044de43a56b444656de3b6fb5af044",
+            "width": 1536
+          },
+          {
+            "bytes": 86629,
+            "height": 1152,
+            "id": "im_01m8dvp41x7ztqhy4wm9eky244",
+            "label": "Packaged exe e2e: tool step (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "088249d2710d80f46576f8ad7b82e4b89048a20d18f226e3f26bb149fbcafef1",
+            "width": 1536
+          },
+          {
+            "bytes": 89385,
+            "height": 1152,
+            "id": "im_01m8dvqc4h9awyn4r0dpewvav8",
+            "label": "Packaged exe e2e: toggle terminal pane (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a91df089c9afa5c86b7451f9d1a83f676d34dbff7e66fec49ce63e85cffadfc8",
+            "width": 1536
+          },
+          {
+            "bytes": 19229,
+            "height": 296,
+            "id": "im_01m8dvskha33bb1hs3pjpgewxj",
+            "label": "Packaged exe e2e: native stop-terminal dialog (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a577223d3be1663b136d6c64436a80ba2d26c7940451df18b3c46a6ff3b421ac",
+            "width": 856
+          },
+          {
+            "bytes": 148808,
+            "height": 1350,
+            "id": "im_01m8dvtyp5q4gv6bazynz45jhy",
+            "label": "Packaged exe e2e: epic Agent tab tree (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3a01babfcff3ad7d7f21d8f0e416de185c2500886a2f8e623b4955b12469ff27",
+            "width": 2160
+          },
+          {
+            "bytes": 134197,
+            "height": 1152,
+            "id": "im_01m8dvw9ydnjfwzn8cn0qrq05a",
+            "label": "Packaged exe e2e: last state before quit (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "857d5fd747e95a0a1c10509d8318df57570ca7c2457648c95d5c9950b90fd859",
+            "width": 1536
+          },
+          {
+            "bytes": 144509,
+            "height": 1152,
+            "id": "im_01m8dvxeg6s0mm8g91q1hnkra7",
+            "label": "Packaged exe e2e: restart-resume Magos (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "028ede364c64895443a2776edfbe97ee6e374ce353bfd058f30e336b4ec51b88",
+            "width": 1536
+          },
+          {
+            "bytes": 69869,
+            "height": 800,
+            "id": "im_01m8dvz341kkykkjp8vcwwp6pq",
+            "label": "Preview capture: agent-tool with scenario callsign (attempt 1, b5ddf34f)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "723668e44ec45a5cd4a56f6d31348b5f8089752421617353e93292892665fa8c",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "41 passed, 1 skipped (platform runIf: non-win32 sh shim) at b855ae0b",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "linearPacket.test.ts, fakeAgentCli.test.ts, AgentChat.test.tsx: 3 files, 148 passed at 085d9087 (b855ae0b does not touch them)",
+            "name": "npx vitest run (other touched test files)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at b855ae0b, includes tsconfig.preview.json",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at b855ae0b (oxlint src scripts preview ...). The first run flagged max-lines-per-function in the new tests; fixed by splitting the describe",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no export changes in this retry; the orchestrator verified attempt 1 exports",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "not rerun; reuses the attempt 1 run at b5ddf34f, which the orchestrator verified. This retry only changes the stale-root predicate, which the unit tests cover",
+            "name": "node scripts/e2e-agent-chat.mjs --exe",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "scripts/e2e-agent-chat.mjs staleRoots/removeStaleRoots, tested in scripts/e2e-agent-chat.test.mjs: the next run removes a killed run root; dead-owner and >6 h ownerless roots are removed; a 2-minute-old ownerless root and a live-owner root are kept; a root that vanishes mid-sweep is skipped. All passed at b855ae0b"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "package.json adds tsconfig.preview.json to npm run typecheck and preview to npm run lint; both exit 0 at b855ae0b"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "--exe mode comes from attempt 1 (085d9087 is b5ddf34f cherry-picked unchanged). The packaged Portable run verdict and screenshots are from attempt 1 at b5ddf34f, re-attached here (evidence.attachments). Not rerun in this retry."
+          }
+        ],
+        "notes": "Screenshots are re-attached from attempt 1 at b5ddf34f; the UI code is unchanged in this retry. Tradeoff for P2: an ownerless root left by a crashed run of an older harness now stays up to 6 h before a sweep removes it."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8dv68dbqsj1knvyjajc8ce5",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "e2e harness",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "harness tests",
+            "location": "scripts/e2e-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "preview tsconfig",
+            "location": "tsconfig.preview.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1020-r2",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/reports/agent-chat-protocols.md",
+          "package.json",
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/nodeCrypto.ts",
+          "preview/epic-agent/vite.config.ts",
+          "preview/inbox/inbox.tsx",
+          "preview/mascot/graph.tsx",
+          "preview/mascot/mascot.tsx",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "src/core/services/transfers.ts",
+          "src/core/transfer/linearPacket.test.ts",
+          "src/core/transfer/linearPacket.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/__mocks__/agentChatScenario.ts",
+          "src/renderer/src/epic/__mocks__/fixtures.ts",
+          "tsconfig.preview.json"
+        ],
+        "commits": [
+          "29c46d3250dfcda15c6d5289c566cdc92fae109e",
+          "085d9087b7accbc7d693ac79f9cfd68e7409ecd2",
+          "b855ae0b239b317e2ac7224b3ce0b0a292994fb1"
+        ],
+        "summary": "Retry of DM-1020. Cherry-picked attempt 1 (cd0d5655, b5ddf34f) onto origin/sprint/agent-gui-s2 @36e9ff33 as 29c46d32 + 085d9087. One conflict, in AgentChat.test.tsx, resolved to the attempt 1 side (Thread: Acolyte:DM-785), because the cherry-picked agentChatScenario mock stamps that callsign on the tool-scenario thread (the sprint side expected the unstamped Servitor-1 name). New commit b855ae0b fixes the rejected stale-root sweep in scripts/e2e-agent-chat.mjs. P2: UNOWNED_GRACE_MS is now 6 h instead of 60 s, so a concurrent new run never sweeps a live run of an older harness (no harness.json; those runs last minutes). P3: staleRoots wraps the owner read and statSync for each root and skips a root that raises ENOENT (its finishing run removed it mid-sweep); any other error is rethrown. Tests: a 2-minute-old ownerless root is kept (staleRoots and removeStaleRoots), a 7-hour-old ownerless root is still removed, and a root that vanishes mid-sweep is skipped without throwing. The test helper is hoisted and the describe split to satisfy max-lines-per-function. Everything else is unchanged from attempt 1."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-27T06:45:26.159Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5a21ae8c73b4b6f626ec38d3777e5a6e88a9933c04c8d2a569a9074151328e3f",
       "ticketId": "tk_01m8d4j2gcxjs9tcfeyjp0pqsx",
-      "updatedAt": "2026-11-27T06:42:49.932Z",
+      "updatedAt": "2026-11-27T06:45:26.159Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -16082,12 +16430,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8dpgdh9d77jc6aej2z6g3af",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:25983b26c36a292013a304923eeaeb1624754f6591e21e8610cd1d96bd2485e2",
       "ticketId": "tk_01m7x2qsm3yd6erf7bwppserh8",
-      "updatedAt": "2026-11-27T06:43:25.089Z",
+      "updatedAt": "2026-11-27T06:44:55.899Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
