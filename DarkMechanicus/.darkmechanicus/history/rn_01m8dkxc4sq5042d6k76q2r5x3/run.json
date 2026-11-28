@@ -32473,8 +32473,36 @@
     },
     {
       "createdAt": "2026-11-28T18:07:47.070Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T19:12:22.597Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-control-overlay.md: one transparent click-through non-focusable always-on-top overlay per display stayed above normal/maximized/borderless-fullscreen fixtures without taking focus (z order, foreground before/after, clicks reached the fixture); setContentProtection hid the border from desktopCapturer, GDI and OMP screenshots (14/14 → 0/14); multi-display, DPI change, RDP visibility of a protected overlay, elevated windows, secure desktop UNPROVEN. 7 cropped fixture/overlay screenshots attached (im_01m8hqxqc3x1qkjhvj0mmyj29v and siblings), checked for privacy by the reviewer."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "LLKHF_INJECTED distinguishes physical from injected ESC: SendInput and OMP win.press Escape flagged injected, no kill, reached the fixture; hook endured 10 min idle + 2 min at 100% CPU with max heartbeat gap 310 ms; kill: overlay 6.9 ms, tree 111 ms (OMP tree 135 ms); heartbeat-lost and helper-exited fail closed (helper-killed rerun 19:07Z with the fixture in front and a non-injecting stand-in: overlay 8.1 ms, tree 117 ms); parent-exit cleanup 5.6 ms (job-bound)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "esc-probe.mjs --self-test exits 0 on the fixed script (19:10:34Z, ELECTRON_RUN_AS_NODE stripped); the person's procedure gives `cd C:\\Users\\davgo\\dmwork\\s5-accept` then `node scripts/spike/desktop/esc-probe.mjs`, prints 'PHYSICAL ESC → kill in <ms> ms', and times out after 5 minutes; observation clock total 51 min 07 s of 90, timestamps recorded; global OMP config hash unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s5",
+          "commit": "df11d4fb95eae36d2a21642209475d641c29e0ee",
+          "verification": "On sprint/agent-gui-s5 at df11d4fb (no src/ changes): escDecision.test.mjs + rubric.docs 19/19; typecheck exit 0; lint exit 0. Inquisitor ran esc-probe --self-test once (exit 0); worker reran it on the fixed script 19:10:34Z (SELF-TEST PASS)."
+        },
+        "notes": "Tested cc28aafb, then fixes after Inquisitor REJECT: 99c830fb (helper-killed measurement relaunched with a fixture in front and a non-injecting stand-in; esc-probe stand-in sends no input and the tree ends before the hook; absolute path) and f5323057 (self-test rerun on fixed code); integrated as df11d4fb. Attempt outputs list only ffef83c6/cc28aafb (attempt already submitted when the rework started). Host-hygiene deviation disclosed: unassigned VK 0xE8 key pairs (no character) reached a non-fixture window in the helper-killed step (18:19-18:41Z, ~20 pairs × 6 runs) and earlier self-tests (18:15-18:43Z, ~50 pairs × 4), plus a possible stray pair in a crashed attempt and a theoretical ping gap at helper exit (recommendation: stop the ping thread before unhooking). Hand-off to DM-1043: RDP visibility of a protected overlay unproven; taskkill latency 110-135 ms; elevated-window hook/ping risk; piped stdin to the overlay's Electron main never arrived (socket used).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -32594,17 +32622,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/desktop-control-overlay.md \"Probe 1\": overlay above normal, maximized and borderless-fullscreen fixtures on the host's one display (window list z 2 over 3, foreground stays the fixture, click-through, 14/14 border samples), content-protection result for desktopCapturer, GDI and OMP computer.screenshot (14/14 -> 0/14), record docs/reports/desktop-control-overlay/overlay-probe.json and omp-esc-probe.json; attachments im_01m8hqxqc3x1qkjhvj0mmyj29v, im_01m8hqxqdhegkcdq50gpfz2qqy, im_01m8hqxqe3cn3mafd356gx39pw, im_01m8hqxqfhwkydphsfrnx2ryw6, im_01m8hqymhnh196bbjs9c5agbsh, im_01m8hqxqgma4sp2189hg1wcgn2, im_01m8hqymg8fn46z84k4k5fj0xg. Multi-display, display add/remove and DPI change are UNPROVEN (single monitor; scaling is the person's setting) and stated so."
+            "note": "docs/reports/desktop-control-overlay.md: one transparent click-through non-focusable always-on-top overlay per display stayed above normal/maximized/borderless-fullscreen fixtures without taking focus (z order, foreground before/after, clicks reached the fixture); setContentProtection hid the border from desktopCapturer, GDI and OMP screenshots (14/14 → 0/14); multi-display, DPI change, RDP visibility of a protected overlay, elevated windows, secure desktop UNPROVEN. 7 cropped fixture/overlay screenshots attached (im_01m8hqxqc3x1qkjhvj0mmyj29v and siblings), checked for privacy by the reviewer."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Report \"Probe 2\": SendInput ESC (overlay-probe.json sendInputEscape) and OMP win.press(\"escape\") (omp-esc-probe.json escapesSeenByHook) both injected:true, no kill, fixture got Escape; hook-endurance.json run 3: 10 min idle + 2 min at 100 % CPU, 594/594 and 119/119 pings, no kill condition; helper exits with parent (parentExit.jobBound 5.6 ms, ownWatch why=parent-exited 4.6 ms); kill measured (kills.triggered: overlay 6.9 ms, tree 111 ms, 0 agent keys after tree end; OMP tree 135 ms); fail-closed kills hookHelperKilled and heartbeatStopped; npx vitest run scripts/spike/desktop/escDecision.test.mjs 5/5 passed."
+            "note": "LLKHF_INJECTED distinguishes physical from injected ESC: SendInput and OMP win.press Escape flagged injected, no kill, reached the fixture; hook endured 10 min idle + 2 min at 100% CPU with max heartbeat gap 310 ms; kill: overlay 6.9 ms, tree 111 ms (OMP tree 135 ms); heartbeat-lost and helper-exited fail closed (helper-killed rerun 19:07Z with the fixture in front and a non-injecting stand-in: overlay 8.1 ms, tree 117 ms); parent-exit cleanup 5.6 ms (job-bound)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "docs/reports/desktop-control-overlay/esc-probe-self-test.txt: SELF-TEST PASS, exit code 0, electronRunAsNodeInParent true / electronRunAsNodeStripped true, two injected Escapes, killFired false. Report section \"Checkpoint procedure for the person (S5)\" gives the one-step physical-ESC procedure; \"UNPROVEN limits\" lists exclusive fullscreen, elevated windows (UIPI), secure desktop; time box start 18:08:37Z, end 18:57:00Z (48 min 23 s). The physical press itself remains the person's checkpoint step."
+            "note": "esc-probe.mjs --self-test exits 0 on the fixed script (19:10:34Z, ELECTRON_RUN_AS_NODE stripped); the person's procedure gives `cd C:\\Users\\davgo\\dmwork\\s5-accept` then `node scripts/spike/desktop/esc-probe.mjs`, prints 'PHYSICAL ESC → kill in <ms> ms', and times out after 5 minutes; observation clock total 51 min 07 s of 90, timestamps recorded; global OMP config hash unchanged."
           }
         ],
         "notes": "Physical ESC was not pressed (person's S5 checkpoint step); its callback-to-overlay time and the joint OMP-stop + DM-kill behaviour are UNPROVEN. OMP docs say its own Esc stop never swallows the key and ignores synthetic Escape, so both should fire on a physical press.\nKill bound stated: overlay removed within 10 ms and computer-use tree ended within 150 ms of the kill decision; up to ~8 stand-in keys (10 ms cadence) still landed before taskkill finished; none after. Build sprint can tighten with an immediate TerminateProcess of the known root after collecting descendants.\nElectron main process did not receive piped stdin lines in this spike; the overlay uses a loopback TCP command socket plus a parent-pid poll and a 10 s no-controller timeout. Root cause not investigated (UNPROVEN).\nWhether the person sees a content-protected overlay through RDP is UNPROVEN; esc-probe runs unprotected.\nEndurance run 1 and 2 load generator (one busy thread per CPU with setImmediate chunks) only reached ~39-45 % CPU; run 3 uses 4 tight-loop threads per CPU (100 %). All three runs kept every heartbeat and ping.\nDM-1041 fixture files extended (--mode top|maximized|fullscreen, buttonPhysical, fixtureArgs helper) without changing their default behaviour.\nNo record_attempt_metrics call: the orchestrator reads this host's session files.\n\nDiscoveries:\n- title: Overlay and fixture spike profiles left in %TEMP% after runs\n  reason: After the DM-1042 runs, eight %TEMP%\\dm1042-overlay-* Electron profile folders remained (deleted by hand at 18:57Z): overlay.cleanup() runs rmSync while Electron child processes may still hold files. A production overlay needs a cleanup that waits for the whole Electron tree to exit.\n  ticket: DM-1042\n- title: Elevated-foreground behaviour of the physical-ESC kill and its liveness ping\n  reason: With an elevated window focused, UIPI may hide physical keys from the medium-integrity hook and may block the helper's SendInput liveness ping, which control.mjs would read as ping-lost and kill. Not testable unattended (needs UAC); the build sprint should decide whether ping-lost under an elevated foreground is an acceptable fail-closed kill.\n  ticket: DM-1042"
@@ -32704,17 +32732,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T18:59:19.736Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:11155b677d4b7018cab05d7b6cbecdc7fd1e1a3e6c83d0c8c7fb51e70c0f6377",
       "ticketId": "tk_01m8dcdtn3ntrrfp4sszt12j2s",
-      "updatedAt": "2026-11-28T18:59:19.736Z",
+      "updatedAt": "2026-11-28T19:12:22.597Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1042",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:12:52.771Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hs66h3xmf558a7hv4xsf9e",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6b5f65df13b9818ad400e5270c249c1d297850d5caf16a4648167be63a8204f8",
+      "ticketId": "tk_01m8dcdtn3q8a0ftffphxbxwp4",
+      "updatedAt": "2026-11-28T19:13:48.214Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1043",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
