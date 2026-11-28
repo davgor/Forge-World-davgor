@@ -33,3 +33,58 @@ Checked 2026-11-28 against primary sources opened this session (GitHub REST API,
 5. tripo-mcp has been idle since 2025-04. Gate it on the investigation ticket.
 6. Poly Haven needs an attribution UI and a unique User-Agent. The epic mentions neither.
 7. mcp-for-blender pin candidate: 2.3.4. The epic has no pin yet.
+
+# Step 2 — re-check of researcher ADOPT/TRIAL picks and "stale/wrong in epic" claims
+
+Checked 2026-11-28 by re-opening the primary sources. Correction to Step 1, row 8: Unity CLI **1.1.0** was released 2026-11-25. It supersedes 1.0.1, so pin 1.1.0.
+
+| # | Claim (finding file) | Status | Correct value / note | Source |
+|---|---|---|---|---|
+| 1 | Unreal MCP needs the **All Toolsets** plugin (Toolset Registry auto-enabled) (engine-bridges) | verified | Setup: "Enable the Unreal MCP and All Toolsets plugins… depend on the Toolset Registry plugin, which is enabled automatically" | https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor?application_version=5.8&lang=en-US |
+| 2 | Flags `-ModelContextProtocolStartServer`, `-ModelContextProtocolPort=N` | verified | as stated; Auto Start Server setting otherwise | same |
+| 3 | HTTP/SSE only, `http://127.0.0.1:8000/mcp`, no stdio/WebSocket | verified | "Supports HTTP and Server-Sent Events only. The stdio and WebSocket transports are not supported"; default port 8000, path /mcp; loopback by default | same |
+| 4 | Unity CLI 1.1.0 | verified | 1.1.0 released 2026-11-25 | https://docs.unity.com/en-us/unity-cli/release-notes/2026/november |
+| 5 | Unity CLI installs by script/Homebrew/winget, not npm | verified | `curl -fsSL https://unity.com/install.sh \| bash`, PowerShell script, Homebrew, winget (MSIX); npm not mentioned | https://docs.unity.com/en-us/unity-cli/use-unity-cli |
+| 6 | `unity auth login` required before pipeline setup | partly verified | `unity auth login` exists (browser sign-in), and project creation fails with exit 3 if not signed in. That the **pipeline install** needs sign-in: unverifiable (the install-pipeline-package page is JS-rendered) | same |
+| 7 | `com.unity.pipeline` 1.0 | partly verified | package id verified (Step 1); version "1.0" unverified | https://unity.com/resources/a-beginners-guide-to-unity-cli-and-the-pipeline-package |
+| 8 | `tripo-cli` npm 0.11.4, MIT, `tripo mcp` (`--toolset full` from 0.9.0) | verified | npm latest 0.11.4, MIT; docs list `tripo mcp`. Note: docs say Node 20+, but the package `engines` field says **node >=22.12.0**, so pin Node ≥22.12. Env: `TRIPO_API_KEY` + `TRIPO_REGION` (ov/cn) | https://registry.npmjs.org/tripo-cli/latest , https://developers.tripo3d.ai/en/docs/cli |
+| 9 | mcp-for-blender telemetry on by default; `DISABLE_TELEMETRY`; `look` tool; `BLENDERMCP_ADDONS_DIR` | verified | README has a Telemetry Control section: "To turn off telemetry entirely… `DISABLE_TELEMETRY=true`"; tool `look` (viewport/camera/angles/frames); `BLENDERMCP_ADDONS_DIR` overrides the addon install path. "Default on" is implied (it is opt-out) | https://raw.githubusercontent.com/ahujasid/mcp-for-blender/main/README.md |
+| 10 | Blender Lab official MCP: GPL-3.0, Blender ≥5.1, port 9876 | verified | manifest `id="mcp"`, maintainer "Blender Lab", `blender_version_min="5.1.0"`; LICENSE GPL v3; `DEFAULT_PORT = 9876` in `mcp_to_blender_server.py` (port clash with mcp-for-blender confirmed). Alternative port via `BLENDER_MCP_PORT`: unverified | https://projects.blender.org/lab/blender_mcp (addon/blender_mcp_addon/blender_manifest.toml, mcp_to_blender_server.py, LICENSE) |
+| 11 | SkinTokens: UniRig successor, MIT, ≥14 GB | verified | UniRig README: "SkinTokens, the powerful successor to UniRig"; SkinTokens is MIT, "at least 14 GB" GPU memory for inference, Python ≥3.11 | https://github.com/VAST-AI-Research/SkinTokens , https://raw.githubusercontent.com/VAST-AI-Research/UniRig/main/README.md |
+| 12 | Blender 5.2.5 (2026-11-24) and 5.3.0 (2026-11-10) current | verified | 5.2.5 Windows zip dated 24-Nov-2026; 5.3.0 dated 10-Nov-2026. "5.2 is LTS": unverified | https://download.blender.org/release/Blender5.2/ , https://download.blender.org/release/Blender5.3/ |
+| 13 | Kimodo: code Apache-2.0; SOMA models under NVIDIA Open Model License; ~17 GB fully on GPU, `TEXT_ENCODER_DEVICE=cpu` for small cards; gated Llama-3-8B-Instruct | verified | LICENSE Apache-2.0; README "~17GB of VRAM… set `TEXT_ENCODER_DEVICE=cpu`"; install docs: "relies on the gated meta-llama/Meta-Llama-3-8B-Instruct" (needs HF access + token). "<3 GB with CPU encoder": unverified | https://github.com/nv-tlabs/kimodo , https://research.nvidia.com/labs/sil/projects/kimodo/docs/getting_started/installation.html |
+| 14 | Rhubarb v1.14.0, MIT | verified | latest release tag v1.14.0; MIT (with permissive dependencies) | https://github.com/DanielSWolf/rhubarb-lip-sync/releases/latest , …/LICENSE.md |
+| 15 | Hunyuan3D 2.1 excludes the EU, UK and South Korea | verified | "THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA" | https://huggingface.co/tencent/Hunyuan3D-2.1/raw/main/LICENSE |
+| 16 | Mixamo forbids using its content/output to train AI/ML | verified | Mixamo Additional Terms (2021-06-23) §1 "Restrictions on AI/ML": no use of the service or any content/output to create, train, test or improve ML/AI (confirmed via the official zh_CN PDF text and the en_US PDF listing) | https://wwwimages2.adobe.com/content/dam/cc/en/legal/servicetou/Mixamo-Addl-Terms-en_US-20210623.pdf |
+| 17 | ACE-Step 1.5: MIT code + MIT weights, licensed training data, <4 GB VRAM | verified, nuance | Code LICENSE MIT; HF model card `license: mit`, "Professionally licensed music tracks", "<4GB of VRAM". **But the 1.5 XL models need ≥12 GB VRAM (with offload), ≥20 GB recommended.** "<4 GB" holds only for the base model | https://github.com/ace-step/ACE-Step-1.5 , https://huggingface.co/ACE-Step/Ace-Step1.5 |
+| 18 | Yarn Spinner `ysc` 3.3.0, MIT | verified | core latest release v3.3.0; LICENSE MIT. The YarnSpinner-Console repo was not opened (ysc version taken from the core release) | https://github.com/YarnSpinnerTool/YarnSpinner/releases/latest |
+| 19 | `inkjs` provides the `inkjs-compiler` bin, MIT | verified | inkjs 2.4.0, MIT, `bin: {"inkjs-compiler": "bin/inkjs-compiler.js"}` | https://registry.npmjs.org/inkjs/latest |
+| 20 | Aseprite EULA forbids redistribution | verified | "(b) Distribution. You may not distribute copies of the SOFTWARE PRODUCT to third parties." | https://github.com/aseprite/aseprite/blob/main/EULA.txt |
+| 21 | tripo-mcp stale (PyPI 0.1.2) | verified | Consistent with Step 1 (last push 2025-04-14) | Step 1 row 6 |
+| 22 | build-qa-playtest.md | not checked | out of time box | — |
+
+## Step 2 WRONG items
+- Step 1 row 8 (mine): Unity CLI 1.0.1 → **1.1.0** (2026-11-25).
+- assets-3d / tripo-cli: "Node.js 20 or later" (vendor docs) conflicts with the npm `engines` field **>=22.12.0**. Pin Node ≥22.12.
+- content-audio-2d / ACE-Step "<4 GB VRAM": true only for the base model. **XL needs ≥12 GB (≥20 GB recommended)**.
+
+# Step 3 — build-qa-playtest.md ADOPT/TRIAL picks
+
+| # | Claim | Status | Correct value / note | Source |
+|---|---|---|---|---|
+| 1 | Unity CLI `unity build`, `unity test`, `unity command editor.playmode start`, `unity status --format json`, `unity mcp` `capture_game_view` | unverifiable | The CLI reference page is JS-rendered; none of these command strings appear in the fetched HTML. Command existence is not disproven. Record it in the DM-645 Q7 investigation on the machine (`unity --help`) | https://docs.unity.com/en-us/unity-cli/unity-cli-reference |
+| 2 | `-ExecCmds="Automation RunTest …;Quit"` + `-ReportExportPath` (JSON + HTML) | verified | "Stores results in a JSON format with related HTML files" | https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine?lang=en-US |
+| 3 | `RunUAT BuildCookRun -project=… -platform=Win64 -configuration=Development -build …` and Gauntlet `RunUnreal -test=UE.BootTest` | verified | Gauntlet page shows that BuildCookRun command and lists UE.BootTest / UE.EditorBootTest. UE.EditorAutomation / UE.TargetAutomation names: not checked | https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine |
+| 4 | Godot `--write-movie --fixed-fps --quit-after` | verified | all three documented; they work in exported projects | https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html |
+| 5 | Bevy `CI_TESTING_CONFIG` RON: Screenshot, NamedScreenshot, AppExit, screen recording | verified | `CiTestingEvent::{Screenshot, NamedScreenshot(String), AppExit, StartScreenRecording, StopScreenRecording}` on main | https://github.com/bevyengine/bevy/tree/main/crates/bevy_dev_tools/src/ci_testing |
+| 6 | Windows-MCP MIT, v0.9.0 | verified | latest release v0.9.0; README says MIT | https://github.com/CursorTouch/Windows-MCP |
+| 7 | Windows-MCP PowerShell tool | partly verified | README mentions a `PowerShell` external command under takeover; the tool table was not fully read | https://raw.githubusercontent.com/CursorTouch/Windows-MCP/main/README.md |
+| 8 | Windows-MCP telemetry | verified | `ANONYMIZED_TELEMETRY` default **true** (PostHog, us.i.posthog.com); set it to false, and optionally set `POSTHOG_API_KEY=""` | same |
+| 9 | pixelmatch ISC, npm, CLI | verified | 8.0.0, ISC, `bin: pixelmatch` | https://registry.npmjs.org/pixelmatch/latest |
+| 10 | gdUnit4 / GUT JUnit XML; gdUnit4 v6.2.3 | verified | both READMEs advertise JUnit XML export; gdUnit4 latest V6.2.3, and the repo has moved to `godot-gdunit-labs/gdUnit4` | https://github.com/godot-gdunit-labs/gdUnit4 , https://github.com/bitwes/Gut |
+| 11 | Sentry SDKs MIT: Unity 4.13.0, Unreal 1.27.0, Godot 2.5.1 | verified | all three versions are the latest releases; Unity and Unreal LICENSE files say MIT; Godot repo page shows MIT | https://github.com/getsentry/sentry-unity , https://github.com/getsentry/sentry-unreal , https://github.com/getsentry/sentry-godot |
+| 12 | Sentry MCP FSL-1.1-Apache-2.0 | verified | LICENSE.md "FSL-1.1-Apache-2.0" | https://github.com/getsentry/sentry-mcp |
+| 13 | GameCI `unity-builder` latest v6.0.0 | verified | latest release tag v6.0.0 | https://github.com/game-ci/unity-builder/releases/latest |
+| 14 | Sentry free Developer plan | not checked | out of time box | — |
+
+Step 3 WRONG items: none. Counts: 11 verified, 1 partly verified, 1 unverifiable (Unity CLI command names), 1 not checked.
