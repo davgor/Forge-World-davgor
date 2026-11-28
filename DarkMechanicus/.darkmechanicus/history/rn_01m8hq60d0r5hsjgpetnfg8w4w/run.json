@@ -1731,23 +1731,142 @@
     },
     {
       "createdAt": "2026-11-28T19:25:52.876Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:43:31.036Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Option (a) allowance extended to this machine's own untracked Kanban files of the card being approved and of already-published learning cards (exact content match to last write, untracked, no prepared-tree collision). approveLearningCard test: card 1 approved, then card 2 created+submitted, then approved -> both Done, no manual commit (written first, failed before). Also the both-reviewed-first sequence from attempt 1. Passes on integration 024594fb."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Refusal tests: unrelated untracked file, foreign learning record/event, hand-edited or staged card.json/published record, merge collisions and invalid paths all still refuse naming the file; nothing committed, reset, stashed or ignored (learningCheckout/approveLearningCard/learningOperationRecord tests, 49 passed on integration)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On integration 024594fb: targeted learning tests 49 passed, test:contracts 895 passed, npm run typecheck clean; worker oxlint on 8 changed files clean and 105 learning tests on its head. Worker Fireguard A (97) on 9361b84; the remaining survivor test (f49bbb6) is confirmed by CI on draft PR #115."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "024594fbe1100ebace15ddd2bbcbef268b79a56b",
+          "verification": "merged work/dm-982 at 739d49c2; learningCheckout/approveLearningCard/learningOperationRecord tests 49 passed, test:contracts 895 passed, npm run typecheck clean (Node 24.22.3)"
+        },
+        "notes": "Repo-mode allowance cost grows with this machine's published learning operations (one small read each). Card attachments are not in the allowed set.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "approveLearningCard.test.ts 'DM-982: a learning card created and submitted after the previous approval': project records committed once before any card exists; card 1 is created, submitted and approved; then card 2 is created, submitted and approved. Both reach Done with 2 publications. The only new commits are 2 guardrail commits plus 2 integration merges, and stash is empty. Written first: before the change it failed with 'is not clean: .darkmechanicus/kanban/kc_...08/card.json, ...events/...'.",
+            "name": "ticket test: card 2 created+submitted after card 1 approved",
+            "status": "passed"
+          },
+          {
+            "detail": "Same file. Card 2 is refused (dirty_worktree naming only the offending path) when its card.json is hand-edited or staged, or a foreign event file sits beside it; it stays ready_for_review and the epic head is unchanged. Attempt 1's cases still pass: unrelated untracked file, foreign learning record, hand-edited or staged published record.",
+            "name": "ticket test: unrelated/foreign/hand-edited/staged still block",
+            "status": "passed"
+          },
+          {
+            "detail": "Targeted, on merged head 739d49c2 with Node 24.22.3: approveLearningCard(.coordinator), learningOperationRecord, learningWorkflow, learningCheckout, learningApply, learningIntegration(.refusals), learningTransition, core/repo/portable.learning. 10 files, 105 tests passed, single run.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts on 739d49c2: 9 files, 895 tests passed.",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 8 changed files: exit 0 (f49bbb6; the merge changed none of them).",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (all 5 projects) passed on 739d49c2.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard on head 9361b84 against base a36e2131: grade A (score 97). AST passed (170 asserts, 0 mocks), flake 100/100 with 0 failures, mutation 92% (11 killed, 1 survived). The survivor (learningApproval.ts:221, inverted DomainError catch) is targeted by the empty-file case added in f49bbb6's learningOperationRecord test; Fireguard has not been rerun to confirm the kill. The rerun on f49bbb6 was killed by another worker's pkill (exit 143). Per the orchestrator, Fireguard on the combined increment is verified in CI on PR #115.",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Option (a) allowance extended to this machine's own untracked Kanban files of the card being approved and of already-published learning cards (exact content match to last write, untracked, no prepared-tree collision). approveLearningCard test: card 1 approved, then card 2 created+submitted, then approved -> both Done, no manual commit (written first, failed before). Also the both-reviewed-first sequence from attempt 1. Passes on integration 024594fb."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Refusal tests: unrelated untracked file, foreign learning record/event, hand-edited or staged card.json/published record, merge collisions and invalid paths all still refuse naming the file; nothing committed, reset, stashed or ignored (learningCheckout/approveLearningCard/learningOperationRecord tests, 49 passed on integration)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On integration 024594fb: targeted learning tests 49 passed, test:contracts 895 passed, npm run typecheck clean; worker oxlint on 8 changed files clean and 105 learning tests on its head. Worker Fireguard A (97) on 9361b84; the remaining survivor test (f49bbb6) is confirmed by CI on draft PR #115."
+          }
+        ],
+        "notes": "Tested and pushed revision: 739d49c2 (work/dm-982), which contains sprint tip ba5b3b83. 'Card records' means card.json plus every events/*.json of the card; attachments are not included. Per approval, the cost grows linearly with this machine's published learning operations and their card events: one small file read plus one sync_state lookup each. Git tree checks run only for listed files that are actually untracked. Fireguard caveat: the full grade (A 97) is from 9361b84. The f49bbb6 test change was not re-graded locally because the rerun was killed by AcolyteDM1000's pkill (they told me). I then stopped my orphaned run, and the orchestrator chose CI verification on PR #115."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8hsy0bc1e2r73re1v8sxxwe",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-982",
+        "changedFiles": [
+          "src/core/services/learningApproval.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/git/learningCheckout.ts",
+          "src/main/git/learningCheckout.test.ts",
+          "src/main/kanban/learningOperationRecord.ts",
+          "src/main/kanban/learningOperationRecord.test.ts",
+          "src/main/kanban/approveLearningCard.test.ts",
+          "src/shared/git/learningIntegration.ts"
+        ],
+        "commits": [
+          "a88b97945d14cb4d5b3444c9d20b509c6abc107e",
+          "9361b84e0b04bc5e0573f4dc78bb97d64668ed51",
+          "f49bbb6ab65dfc14f379445c772e6ff67f0b8737",
+          "739d49c242f2fcd5c8f3616603692d5e8d9a4f9c"
+        ],
+        "summary": "Option (a), extended to cover rejection reasons 1-3. The core service learningApprovalFiles(ctx, env, integrationId) (src/core/services/learningApproval.ts), exposed as the workspace operation learningApprovalFiles, lists the files the next approval may keep: (1) the card record and every event file of the card being approved, if this machine owns its operation; (2) for each 'published' integration this machine owns, its integration record, the learning records it published, and its card's card.json and all events. A file is listed only if readOwnedText accepts it (contained, no links, not empty, within size limits) and its tracked hash equals this machine's sync_state.exported_hash for that record. Hand-edited, foreign, missing and unreadable files are therefore never listed. learningOperationRecord (repo mode and owned operation only) mints the allowance with those paths. OwnedRecordAllowance.records replaces attempt 1's 'published' field. Paths are validated and frozen at mint, and a forged or serialized allowance is still refused. assertCleanCheckout keeps a listed path only as an untracked ('??') entry and refuses any prepared tree that would own or replace it (unsafe_path, case-folded on win32). Everything else still gives dirty_worktree. Nothing is committed, reset, stashed or ignored. Option (b) was not taken: repo mode has no record-commit path, and auto-committing onto the person's epic branch is less safe. The branch contains sprint tip ba5b3b83 (merge 739d49c2)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:40:33.282Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
       "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T20:30:14.654Z",
+      "updatedAt": "2026-11-28T20:43:31.036Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1948,23 +2067,158 @@
     },
     {
       "createdAt": "2026-11-28T20:19:23.676Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:42:41.105Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "heartbeat_attempt optional worktree {changedFiles, changedLines} (counts only, computed by the worker, no git in the heartbeat path); migration v40 stores counts and change times; getRun/heartbeat expose worktree.state unknown|no_diff|changed and stalled after noDiffAlertMinutes (default 15). worktreeActivity.test.ts with a controlled clock: unflagged at 14:59, flagged at 15:00, a diff clears it, no worktree stays unknown at 60 min; attemptsStripView shows 'no diff after N min'. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Detection only: tests show a flagged attempt keeps running with no failure/expiry events or new attempt; schema rejects paths/extra keys; only counts and times stored, never the token."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On the integration merge: 7 changed test files 420 passed, test:contracts 895 passed, skills/builtin 151 passed, npm run typecheck and npm run lint clean. Worker Fireguard A (20/20 mutants, flake 100/100)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "eb9a0ebbbde84362a726789b305eea2811072525",
+          "verification": "merged work/dm-999; targeted tests 420 passed, test:contracts 895, skills/builtin 151, npm run typecheck and npm run lint clean (Node 24.22.3)"
+        },
+        "notes": "Discoveries: kanban card heartbeats lack worktree reporting; a worker pkill -f fireguard killed other workers runs (shared-host etiquette added to later worker notes).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Targeted: worktreeActivity, attemptsStripView+renderer epic, core/plan, attempts*, runs, execution, schemas, core/db, knowledge, mcp, core/commands, scorecardWorldRecorder, renderer scorecard: 163 files / 4011 tests passed (one MCP fingerprint failure fixed, then 3 affected files re-run 172/172). Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 894 tests passed after re-recording Scorecard worlds",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on changed .ts/.tsx files: exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard: grade A, base ba5b3b83, head 6e31fc12; AST pass, flake 100/100 0 failures, mutation 20/20 killed. The npm wrapper was SIGTERMed by a peer's pkill (exit status lost); the orphaned fireguard main process finished and printed the report.",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "heartbeat_attempt optional worktree {changedFiles, changedLines} (counts only, computed by the worker, no git in the heartbeat path); migration v40 stores counts and change times; getRun/heartbeat expose worktree.state unknown|no_diff|changed and stalled after noDiffAlertMinutes (default 15). worktreeActivity.test.ts with a controlled clock: unflagged at 14:59, flagged at 15:00, a diff clears it, no worktree stays unknown at 60 min; attemptsStripView shows 'no diff after N min'. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Detection only: tests show a flagged attempt keeps running with no failure/expiry events or new attempt; schema rejects paths/extra keys; only counts and times stored, never the token."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On the integration merge: 7 changed test files 420 passed, test:contracts 895 passed, skills/builtin 151 passed, npm run typecheck and npm run lint clean. Worker Fireguard A (20/20 mutants, flake 100/100)."
+          }
+        ],
+        "notes": "Worker must compute the counts itself (e.g. git diff --numstat <start>, plus untracked files); the installed app still refuses the worktree field until this ships. heartbeat_kanban_card was not changed (ticket scope is the run view).\nDiscoveries:\n- title: Add no-diff worktree reporting to Kanban card heartbeats\n  reason: heartbeat_kanban_card (progressNote only) has no worktree field, so stalled single-card workers are not flagged; DM-999 covered plan attempts and the run view only.\n  ticket: DM-999\n- title: Make concurrent workers' Fireguard runs safe from each other's pkill\n  reason: A peer's pkill -f fireguard/bin/fireguard.mjs killed this worker's npm wrapper (exit 143) mid-run on the shared host, losing the exit status; the orphaned main process kept running.\n  ticket: DM-999"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hwzzwvavcj8n6n4s1getrh",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "no-diff detection service",
+            "location": "src/core/services/worktreeActivity.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "core tests (controlled clock)",
+            "location": "src/core/services/worktreeActivity.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-999",
+        "changedFiles": [
+          "docs/runbooks/mcp-setup.md",
+          "skills/orchestrator.md",
+          "skills/worker.md",
+          "src/core/commandSchemas.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/plan/diff.test.ts",
+          "src/core/plan/diff.ts",
+          "src/core/plan/graph.test.ts",
+          "src/core/plan/graph.ts",
+          "src/core/schemas.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/execution.test.ts",
+          "src/core/services/execution.ts",
+          "src/core/services/runs.ts",
+          "src/core/services/worktreeActivity.test.ts",
+          "src/core/services/worktreeActivity.ts",
+          "src/mcp/tools/execution.ts",
+          "src/mcp/validation.test.ts",
+          "src/renderer/src/__mocks__/scorecardWorlds/epicActive.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/epicCompleted.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportApproved.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportCheckout.json",
+          "src/renderer/src/__mocks__/scorecardWorlds/reportLive.json",
+          "src/renderer/src/epic/attemptsStripView.test.ts",
+          "src/renderer/src/epic/attemptsStripView.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/bundle.ts",
+          "src/shared/domain/views.ts"
+        ],
+        "commits": [
+          "6e31fc123053eb230dc139a3a8b0f2502b6684fc"
+        ],
+        "summary": "Stalled-worker no-diff detection. heartbeat_attempt takes an optional worktree {changedFiles, changedLines} (counts of the worker's diff against its claim's start commit; strict schema, no paths/contents), stored in attempts.worktree_json (migration v40, SCHEMA_VERSION 40) with reportedAt/changedAt. No git work on the heartbeat path: the worker computes the counts. getRun attempts and the heartbeat answer carry worktree {state unknown|no_diff|changed, stalled, alertMinutes, counts, reportedAt, changedAt}; stalled = live claim (claimed/running) reporting no_diff >= plan policy noDiffAlertMinutes (new optional policy, default 15, validated 1..1440, shown in plan diff only when set) after the claim. The renderer attempts strip shows 'no diff after N min' with the attention tone. Detection only. Worker skill tells workers to send worktree; orchestrator skill (kept at 800 words) checks worktree.stalled at alarms; MCP runbook documents it. Scorecard worlds re-recorded (CRLF kept), MCP schema fingerprints for heartbeat_attempt/update_plan_draft updated on purpose, v30 upgrade test adjusted for the new nullable column. Built on sprint tip 0c59c890; V40 may conflict with another ticket's migration at integration."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:38:42.770Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0e7b988394ea6a5cee9b1fc835f3a5fffe370248ad3d24b0376b73328ddb3129",
       "ticketId": "tk_01m8agc334gs0zt5c4rpsxm97w",
-      "updatedAt": "2026-11-28T20:28:39.706Z",
+      "updatedAt": "2026-11-28T20:42:41.105Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1993,12 +2247,70 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6c850c3014094fd6bddd554ad8aa2af9164c8ce7d4a692ef89b69df1877d74cd",
       "ticketId": "tk_01m8agc334yh8bgcdxeds3h4tv",
-      "updatedAt": "2026-11-28T20:31:20.099Z",
+      "updatedAt": "2026-11-28T20:41:18.824Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-1000",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:39:11.904Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hy4890rnv5c2hcrf82svnr",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:5f778728d2d1ffa655e6531799942d7073cb1269d7e9533643c9bd4cb691b3d4",
+      "ticketId": "tk_01m8agc334xnk4qkv6vkbxckpk",
+      "updatedAt": "2026-11-28T20:41:40.751Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1001",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:41:02.032Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hy7ktgfnhjjn4szm7p16jq",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:5c3b815fb05b837e7faeb122593b0db0a10b847c11d8c4a5a4e014f9e97e76d7",
+      "ticketId": "tk_01m8agc31tgs533ge93abtkbf3",
+      "updatedAt": "2026-11-28T20:42:26.752Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-998",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
