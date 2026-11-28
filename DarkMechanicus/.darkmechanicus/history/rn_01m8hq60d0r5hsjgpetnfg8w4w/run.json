@@ -2998,8 +2998,46 @@
     },
     {
       "createdAt": "2026-11-28T21:11:46.667Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T21:48:56.392Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skills/orchestrator.md 680/800 words (15% headroom); checkpoint.approved 1,533 and run.recovery 1,470 of 1,800 tokens (<90%), no required fact omitted; knowledge budget tests pass on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Facts/worker/planner guidance encode: heartbeat cadence and error.code busy retries, ignore notices for the pinned revision, first edit within ~10 min, test:contracts + coverage:changed, PR CI/verify:ci for full gates and Fireguard, no pkill/pattern kills, fresh-copy planning verifies referenced commits/branches/worktrees exist. skills.test.ts (tool names, parseability) passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "close_optional_ticket (orchestrator-only capability, not human-only, migration v41 closure table): optional undispatched ticket closes with required reason, drops from ready and blocked lists, claim refused; refuses required/acceptance/attempted/already-closed/required-by-another tickets, empty/long reasons, inactive runs; never counts as acceptance (ticketClosures.test.ts, checkpoints.test.ts MCP mapping). UI NOT NEEDED label + reason in panel: orchestrator inspected im_01m8hzmqapwzz8hh02np82z51y."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "SKILLS_VERSION 1.22.0; on integration merge 763 targeted tests, test:contracts 903 passed, npm run typecheck clean; worker changed-file lint clean; coverage:changed every changed file and aggregate above thresholds (99.74/96.75/99.71/99.91; exit 1 only from the macOS-only skitariiDmClient env test, also failing on untouched base). verify:ci run https://github.com/davgor/DarkMechanicus/actions/runs/46192785314 on 911c14b6: all 7 checks passed, Fireguard A 20/20."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Guidance encodes code-level edit plan and pre-coding reviewer pass for deep/high-risk tickets, serial-chain splitting by file ownership (planner.md), durable private orchestrator state (orchestrator.md); skills and knowledge budget tests pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "7cb0779d3478c49c228d296582fd44d8b4103f5e",
+          "verification": "merged origin/work/dm-984-a2 (911c14b6); 763 targeted tests, test:contracts 903, npm run typecheck clean; CI run 46192785314 green on the ticket head"
+        },
+        "notes": "Discovery: skitariiDmClient.test.ts fails on macOS (__CF_USER_TEXT_ENCODING), making coverage:changed exit 1 locally for related changes.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -3052,27 +3090,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "skills/orchestrator.md has 680 of 800 words (15% headroom). On the merged head, src/core/knowledge/builtin.test.ts passes the kernel word cap and 'context headroom after checkpoint approval and recovery', which checks that the required facts are pushed and the budget stays below 90% (attempt 1 measured 1533 and 1470 of 1800)."
+            "note": "skills/orchestrator.md 680/800 words (15% headroom); checkpoint.approved 1,533 and run.recovery 1,470 of 1,800 tokens (<90%), no required fact omitted; knowledge budget tests pass on integration."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "skills/worker.md, the worker-pacing, flakes and heartbeat facts, and the planner.md fresh-copy rule. src/mcp/skills.test.ts 'pacing, lease, notice, verification and planning-hygiene guidance' and the server.test exposed-tool checks pass on the merged head."
+            "note": "Facts/worker/planner guidance encode: heartbeat cadence and error.code busy retries, ignore notices for the pinned revision, first edit within ~10 min, test:contracts + coverage:changed, PR CI/verify:ci for full gates and Fireguard, no pkill/pattern kills, fresh-copy planning verifies referenced commits/branches/worktrees exist. skills.test.ts (tool names, parseability) passes."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/core/services/ticketClosures.test.ts shows an optional ticket closing with a reason, leaving ready and counts unchanged, and refusals for a required, required-by-another, dispatched, duplicate, unscheduled or unknown ticket, an empty or overlong reason, a worker and an inactive run. closeOptionalTicket.test.ts shows the ticket leaving get_ready_tickets with its reason shown. The MCP handler mapping and refusal are in src/mcp/tools/checkpoints.test.ts. Screenshot im_01m8hzmqapwzz8hh02np82z51y is from attempt 1; the UI files are unchanged since then and TicketPanel.test.tsx passes."
+            "note": "close_optional_ticket (orchestrator-only capability, not human-only, migration v41 closure table): optional undispatched ticket closes with required reason, drops from ready and blocked lists, claim refused; refuses required/acceptance/attempted/already-closed/required-by-another tickets, empty/long reasons, inactive runs; never counts as acceptance (ticketClosures.test.ts, checkpoints.test.ts MCP mapping). UI NOT NEEDED label + reason in panel: orchestrator inspected im_01m8hzmqapwzz8hh02np82z51y."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "SKILLS_VERSION is 1.22.0 (was 1.21.0). Targeted tests, changed-file lint, typecheck and the full verify:ci run on 911c14b6 pass."
+            "note": "SKILLS_VERSION 1.22.0; on integration merge 763 targeted tests, test:contracts 903 passed, npm run typecheck clean; worker changed-file lint clean; coverage:changed every changed file and aggregate above thresholds (99.74/96.75/99.71/99.91; exit 1 only from the macOS-only skitariiDmClient env test, also failing on untouched base). verify:ci run https://github.com/davgor/DarkMechanicus/actions/runs/46192785314 on 911c14b6: all 7 checks passed, Fireguard A 20/20."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "skills/knowledge/orchestrator/deep-tickets.md, planner.md 'Deep or high-risk tickets' and 'Serial chains', and the kernel line on durable private state. The builtin.test edit-plan/design-review push and the skills.test planner assertions pass on the merged head."
+            "note": "Guidance encodes code-level edit plan and pre-coding reviewer pass for deep/high-risk tickets, serial-chain splitting by file ownership (planner.md), durable private orchestrator state (orchestrator.md); skills and knowledge budget tests pass."
           }
         ],
         "notes": "Merged the sprint tip 1511d4d8 into attempt 1's branch. Coverage tests were added for gaps that already existed in changed files (commands/execution.ts, migrations.ts, readiness.ts, the checkpoints MCP tools), because coverage:changed counts whole files. Test harness change: workspaceHarness accepts serverInfo: null (a new helper serverInfoOf keeps openOptions under the lint complexity cap). Effort was productive: closing the requested gaps.\nDiscoveries:\n- title: skitariiDmClient env allow-list test fails on macOS hosts (__CF_USER_TEXT_ENCODING)\n  reason: src/main/terminals/skitariiDmClient.test.ts:344 'gets argv and stdin literally...' gets ['__CF_USER_TEXT_ENCODING'] where it expects []. On this host it fails on the untouched sprint tip 1511d4d8 too (Node 24.22.3), so coverage:changed exits 1 on macOS for any ticket whose related tests include it. CI does not run on macOS. The test allows libuv-filled names on win32 only; macOS CoreFoundation adds __CF_USER_TEXT_ENCODING to the child environment.\n  ticket: DM-984"
@@ -3171,17 +3209,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T21:47:22.131Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
       "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
-      "updatedAt": "2026-11-28T21:47:22.131Z",
+      "updatedAt": "2026-11-28T21:48:56.392Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-984",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T21:49:26.668Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8j24w8cz16c4yegvx7z0bdj",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d27330323c86ad60ea4e16830b479a1943004161a48e1b00ea62be63f54c5016",
+      "ticketId": "tk_01m89yevhe8n97kv0bz4y6hm6t",
+      "updatedAt": "2026-11-28T21:50:15.654Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-985",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
