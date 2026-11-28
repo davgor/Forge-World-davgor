@@ -30374,7 +30374,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9377154c42286265f72e8f72caa9c5679c95ece2a2b5c3276ac3810971900a2b",
       "ticketId": "tk_01m7x2qsm3m5y5thtavwpnyxw4",
-      "updatedAt": "2026-11-28T02:55:13.783Z",
+      "updatedAt": "2026-11-28T03:01:55.565Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -30389,21 +30389,152 @@
       "createdAt": "2026-11-28T02:52:52.274Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 100442,
+            "height": 800,
+            "id": "im_01m8g1qfw3qz66gx3x4tpg0k9z",
+            "label": "DM-1038 browser-agent.png (1280x800, capture run on 57d0a822)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2ef36e57cc8168a4ccfbd42e0c67d600f18eeb65335e85465b31ff9a3dfcb63c",
+            "width": 1280
+          },
+          {
+            "bytes": 99995,
+            "height": 800,
+            "id": "im_01m8g1r8fataq3647yt6jh5s4k",
+            "label": "DM-1038 browser-person.png (1280x800, capture run on 57d0a822)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f4f8b7bf596332039c34e5800ded1a24bd2aa8d761c0b2cb488a2fff5e7d9eac",
+            "width": 1280
+          },
+          {
+            "bytes": 111722,
+            "height": 800,
+            "id": "im_01m8g1s726bfsgby6vqzmf7vg5",
+            "label": "DM-1038 browser-origin.png (1280x800, capture run on 57d0a822)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f4a78e432738aa6cc3de59828d7f611a1f3c34e55351b8bda82433ad5950a677",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "99/99 passed at 57d0a822",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (node, web, integration-ui, preview, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 after splitting browserObservations (complexity) and the new describe (max-lines-per-function)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "one real run on the Windows host with final code: exit 0, 81 states captured in 58 s (built preview 4.1 s); an earlier pre-refactor run also exit 0",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Real run (exit 0, 81 states) wrote browser-agent.png, browser-person.png, browser-origin.png; observations.json: railWidth 576 > agentsRail.width 280 (tab Agents), badge text, controls list, origin siteCard.buttons [Allow once, Always allow, Deny]. Validator enforces each (scripts/capture-agent-chat.mjs browserChecks/siteCardCheck)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "npx vitest run scripts/capture-agent-chat.test.mjs: 99 passed. PNGs opened and inspected (Browser tab selected, Agents tab beside it, badge, red Stop agent + Take control / disabled Stop agent + Hand back, origin card with three buttons above composer, preview-only label in page area); attached im_01m8g1qfw3qz66gx3x4tpg0k9z (browser-agent), im_01m8g1r8fataq3647yt6jh5s4k (browser-person), im_01m8g1s726bfsgby6vqzmf7vg5 (browser-origin)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "OVERALL_LIMIT_MS = 1,230,000 = 81 x 15,000 + 15,000; test pins both the value and STATES.length * STATE_DEADLINE_MS + 15_000, and STATE_DEADLINE_MS === 15_000 (capture-agent-chat.test.mjs, state list and bounds)."
+          }
+        ],
+        "notes": "Worktree C:/Users/davgo/dmwork/dm-1038. npm ci warned that install-scripts (node-pty, esbuild) were not approved under npm 11; electron installed via node node_modules/electron/install.js; tests/capture unaffected. Agents rail width measured after openAgentTab expands the rail (data-collapsed=false), immediately before the Browser-tab click. Fixture widths for the 1280 state use measured values (stage 1280, rail 576, Agents 280); older 1024/1440 fixtures (760/1176) were left as they were. Usage metrics not recorded by me (left to the orchestrator reading host session files).\n\nDiscoveries:\n- title: Align Browser capture test fixtures with measured stage widths\n  reason: capture-agent-chat.test.mjs BROWSER_STAGE uses stageWidth 760/1176 for 1024/1440, but the real run observes stage 1024/1440 and rail 460.8/648; the fixtures still pass the formula but no longer mirror the surface.\n  ticket: DM-1038"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8g13r5jcq8x7pbn7ddb2ggr",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "capture script",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "capture tests",
+            "location": "scripts/capture-agent-chat.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "preview states/observations",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "preview-only page label",
+            "location": "preview/epic-agent/preview.css",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1038",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/preview.css",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "57d0a82221f312aa3feaba833bf4ce7d8f2f9a76"
+        ],
+        "summary": "One commit on work2/dm-1038 (base origin/sprint/agent-gui-s4 67a2ee8c, pushed). Reuses DM-871/872 browserState/browserObservations. STATES gains the three unsized states browser-agent, browser-person, browser-origin (captured at the run default 1280x800, so the run writes browser-agent.png, browser-person.png, browser-origin.png); the existing -1024/-1440 variants are unchanged (no duplicates: these are the only unsized Browser states). OVERALL_LIMIT_MS = 81 x 15,000 + 15,000 = 1,230,000 (R19-1 formula; STATE_DEADLINE_MS stays 15 s). Preview: browserState records the rail (selected tab text + width) once expanded on its Agents tab, just before the real Browser-tab click (agentsRail); browserObservations adds controls (which of Stop agent/Take control/Hand back are present) and pageStandIn; browserObservations split into browserControlObservations/browserPageObservations for the complexity lint. preview.css adds a preview-only label on an empty .bp-content (::before, preview stylesheet only, not product CSS): \"Preview only: the agent’s page is drawn here by the native browser view\". browserChecks (all 26 Browser states) now also checks: Browser rail wider than the Agents-tab rail, controls === [Stop agent, toggle], and preview-only label exactly when the page area has no note. Real run on host: 81 states, exit 0, 58 s; browser-agent/person/origin observations: railWidth 576 vs agentsRail {tab:Agents,width:280}; badges Driven by: Acolyte:DM-442 / You have control / Driven by: Acolyte:DM-442; controls [Stop agent,Take control] / [Stop agent,Hand back] / [Stop agent,Take control]; origin card buttons [Allow once,Always allow,Deny] above the composer. Deviation to note: the ticket says the placeholder is a static page div from the scenario; it is a fixed CSS label in the preview stylesheet (BrowserPanel renders no slot for scenario content and product code was out of scope)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T03:05:01.812Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ef2bcb8792ca26e959d887e5535ee62cd901d2c24723297edf171cb04075a7fb",
       "ticketId": "tk_01m8dcdtn3nt1mfqeztzzf23js",
-      "updatedAt": "2026-11-28T02:55:08.371Z",
+      "updatedAt": "2026-11-28T03:05:01.812Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -30418,21 +30549,116 @@
       "createdAt": "2026-11-28T02:53:21.815Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Test Files 6 passed (6); Tests 242 passed (242); 7.75s, single run",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts src/mcp/skills.test.ts src/mcp/prompts.test.ts src/mcp/roles.test.ts src/core/knowledge/builtin.test.ts src/main/agents/cliInstructions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Test Files 6 passed; Tests 181 passed, 3 skipped (pre-existing platform skips); single run",
+            "name": "npx vitest run (instruction consumers: terminalFiles, terminalInstructions.projectless, agentChatLaunch, terminalLaunchSpec, cliConfig, kanbanKickoff)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, all five projects",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports added or removed (browserGuidance is module-private)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "800 (cap 800; builtin.test.ts kernel test passed)",
+            "name": "wc -w skills/orchestrator.md",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/decisions/0009-agent-browser.md (Decision bullets + Threat model table: prompt injection, egress, credentials with maskAgentChatSecretsDeep(text) !== text on raw and percent-decoded URL, native view over renderer, Windows pipe ACLs/token auth; rejected emulated CDP endpoint; never-arbitrated site approvals; default-on fail-closed). docs/architecture.md section The agent browser (src/main/browser) + browser:* rows in IPC surface. docs/runbooks/agents.md section In-app browser incl. Signing in bullet with label Private tab (agents cannot see this; sign-ins here do not carry over) verbatim from BrowserPanel.tsx PRIVATE_TAB_LABEL. Per ticket, no test reads these; reviewer opens them."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md ### In-app browser (5 bullets) and skills/knowledge/orchestrator/agent-browser.md (same 5) asserted by skills.test.ts the in-app browser guidance; orchestrator.md gains only `agent-browser` on the Topics line, 800 words (builtin.test.ts topic list + kernel <=800 pass); cliInstructions.ts browserGuidance in cliInstructions (browser.drive roles) and skitariiMailGuidance, asserted per rule for both variants in cliInstructions.test.ts the in-app browser rules; SKILLS_VERSION 1.21.0 with moved past 1.20.0 test; listed doc tests 242/242 pass."
+          }
+        ],
+        "notes": "Revision 19 followed: decision number 0009 (R19-1), one-word topic (R19-2), untrusted-content block in both cliInstructions variants with tests (R19-3), mask-comparison wording (R19-4), GO list additions (R19-5). s4-notes items folded in: Fix 55 label, Windows %LOCALAPPDATA%\\\\Temp chmod sentence (decision 0009, architecture browserShots row, runbook), 61,440-byte browser_read budget, history navigation re-check, person-requested site prompts never notify, terminal-surface chats answer the card in the Browser panel. No visible UI change, so no screenshots. Usage metrics not self-reported (host session files are read by the orchestrator). The cliInstructions browser block is gated on grantedCapabilities(role).includes(browser.drive) so planner/reviewer chats get none (tested); the Skitarii section is constant text, so it is conditional on get_capabilities.\n\nDiscoveries:\n- title: Reconcile SKILLS_VERSION with pending learning cards DM-1066/DM-1060\n  reason: s4-notes records DM-1066 bumping SKILLS_VERSION to 1.18.1 and the DM-1060 reconcile branch to 1.20.2; this ticket moves the sprint branch to 1.21.0, so whichever lands later must bump past 1.21.0 and keep the moved-past tests consistent.\n  ticket: DM-1039"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8g14n0q3h9313s1g83a73yc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Decision 0009",
+            "location": "docs/decisions/0009-agent-browser.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Orchestrator agent-browser fact",
+            "location": "skills/knowledge/orchestrator/agent-browser.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1039",
+        "changedFiles": [
+          "docs/decisions/0009-agent-browser.md",
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "docs/reports/agent-browser.md",
+          "skills/worker.md",
+          "skills/orchestrator.md",
+          "skills/knowledge/orchestrator/agent-browser.md",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/agents/cliInstructions.test.ts",
+          "src/core/version.ts",
+          "src/mcp/skills.test.ts",
+          "src/core/knowledge/builtin.test.ts"
+        ],
+        "commits": [
+          "7d3cc83f274072a916418169d985926b2727b41f"
+        ],
+        "summary": "Browser docs and agent guidance for DM-1039 on work2/dm-1039 (one commit on origin/sprint/agent-gui-s4 67a2ee8c). New decision 0009 (threat model with mitigations incl. mask-comparison secret detection per R19-4, rejected emulated CDP endpoint, never-arbitrated site approvals, default-on behind fail-closed origins, Windows %LOCALAPPDATA%\\\\Temp copy sentence). architecture.md: new section The agent browser (src/main/browser) with every module, the browser pipe and DM_BROWSER_PIPE, site prompts, renderer, 61,440-byte browser_read budget, history re-check; 11 browser:* IPC rows; decision bullet. runbooks/agents.md: new In-app browser section (switch, Stop/Take control/Hand back, site card incl. terminal-surface chats answering in the Browser panel and person-requested prompts not notifying, Back/Forward/Reload re-check, Sites, Private tab with the DM-871 label verbatim and the sign-in-under-Take-control story, evidence), storage row, known limitation for unmeasured on-screen placement. reports/agent-browser.md GO list adds DOM.describeNode and DOM.scrollIntoViewIfNeeded. skills/worker.md In-app browser (5 bullets); new fact orchestrator.agent-browser (topic agent-browser, same 5 bullets); orchestrator.md gains only `agent-browser` (wc -w = 800). cliInstructions: browser block for dm CLI chats whose grant holds browser.drive (orchestrator/worker) and in the Skitarii dm_call section (conditional on get_capabilities listing browser.drive), tested. SKILLS_VERSION 1.20.0 -> 1.21.0 with moved-past-1.20.0 test."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T03:04:29.729Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f3a9b0dab9a9923316dfd3efcb98e0fa3b4d27d7cdac3476d8360ec375b87c1b",
       "ticketId": "tk_01m8dcdtn32h945fvs9avme4p0",
-      "updatedAt": "2026-11-28T02:55:12.326Z",
+      "updatedAt": "2026-11-28T03:04:29.729Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
