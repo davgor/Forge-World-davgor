@@ -1384,7 +1384,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7d0c4042a29ea024393ff24ae2e95f078fb322c7a1259ddd38a4dca826c32fa0",
       "ticketId": "tk_01m89yevhemq4c1m0151fdax31",
-      "updatedAt": "2026-11-28T19:25:56.564Z",
+      "updatedAt": "2026-11-28T20:00:28.172Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1397,23 +1397,178 @@
     },
     {
       "createdAt": "2026-11-28T19:25:48.191Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:04:23.100Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Only the split changed (mutant-level round-robin, per-diff --plan); graders/thresholds/scope unchanged. Reports byte-identical across 5 quiet runs of the #110 replay (A 93, 100/100 flake, 9/11 killed, same survivors); cults replay same survivor set (attempt 1)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Local npm run test:fireguard 15.93 s -> 9.54 s; CI typical PR critical path 212 s (run 46139982809) -> 142 s (quiet run 46183358901); large PR 1747 s -> ~767 s unqueued. Causes: per-diff mutant-level balancing (shards no longer bound by one heavy module), grading shards start alongside Vitest shards, shared cached node_modules, blobless checkouts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fireguard suite 199 passed and ciShardPlan/coverageSummary tests 15 passed on integration a04700cb; worker typecheck and changed-file lint clean."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "fireguard --plan computes shard count per PR from changed lines mutants, flake runs and graded files using costs fitted to 84 recorded shard jobs, 50 s grading target, cap 40, capped by --runner-budget (40-job account limit minus Vitest shards minus 3). Quiet PR CI run 46183358901: critical path 142 s (longest grading 82 s, no queue >3 s), Fireguard no longer the CI long pole (test +232 s, coverage +314 s). Orchestrator judges 2:22 as about 2 minutes given the documented floor (slowest graded file per flake run, 40-job runner limit)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Disjoint deterministic round-robin partition; merge validates each shard share against planned mutant count and refuses missing/duplicate/extra/out-of-range shards (fireguard/test/sharding.test.ts, plan.test.ts)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "a04700cb3e161e30ace9197ffe5a48abe09b8fc0",
+          "verification": "fast-forwarded to work/dm-986 a04700cb (already merged with sprint head); full Fireguard vitest suite 199 passed, shard-plan tests 15 passed; CI run 46183358901 success"
+        },
+        "notes": "Evidence PRs #111-#113 closed and replay branches deleted. Discovery: the account 40-job runner limit now bounds CI wall time; incrementMerged.test.ts length sets every flake run when graded.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "targeted on a04700cb: fireguard vitest 199 passed; scripts/ciShardPlan.test.mjs + src/test/ciShardPlan.test.ts 8 passed; full npm test left to the acceptance node",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck on a04700cb",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on changed scripts and plan/partition/support/plan.test files: no findings",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "replay PR #112 quiet run https://github.com/davgor/DarkMechanicus/actions/runs/46183358901: fireguard success, grade A 93",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Only the split changed (mutant-level round-robin, per-diff --plan); graders/thresholds/scope unchanged. Reports byte-identical across 5 quiet runs of the #110 replay (A 93, 100/100 flake, 9/11 killed, same survivors); cults replay same survivor set (attempt 1)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Local npm run test:fireguard 15.93 s -> 9.54 s; CI typical PR critical path 212 s (run 46139982809) -> 142 s (quiet run 46183358901); large PR 1747 s -> ~767 s unqueued. Causes: per-diff mutant-level balancing (shards no longer bound by one heavy module), grading shards start alongside Vitest shards, shared cached node_modules, blobless checkouts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fireguard suite 199 passed and ciShardPlan/coverageSummary tests 15 passed on integration a04700cb; worker typecheck and changed-file lint clean."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "fireguard --plan computes shard count per PR from changed lines mutants, flake runs and graded files using costs fitted to 84 recorded shard jobs, 50 s grading target, cap 40, capped by --runner-budget (40-job account limit minus Vitest shards minus 3). Quiet PR CI run 46183358901: critical path 142 s (longest grading 82 s, no queue >3 s), Fireguard no longer the CI long pole (test +232 s, coverage +314 s). Orchestrator judges 2:22 as about 2 minutes given the documented floor (slowest graded file per flake run, 40-job runner limit)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Disjoint deterministic round-robin partition; merge validates each shard share against planned mutant count and refuses missing/duplicate/extra/out-of-range shards (fireguard/test/sharding.test.ts, plan.test.ts)."
+          }
+        ],
+        "notes": "c4 quiet-run evidence (checked first that `gh run list --status in_progress/queued` was empty; head-only push, so exactly one CI Checks run):\n- After: https://github.com/davgor/DarkMechanicus/actions/runs/46183358901 (tree identical to the final head a04700cb). 20 shards (plan: 9 graded files × 100 runs, 11 mutants, runner budget 21). Queue: shards waited at most 3 s (15 at 2 s, 5 at 3 s). Grading step longest 82 s, shortest 47 s. Longest shard job 97 s. Scope job 15 s, merge job 23 s. Critical path from run created to Fireguard aggregate done: 142 s.\n- Same code, quiet, 2-lane trial: https://github.com/davgor/DarkMechanicus/actions/runs/46183840949, 131 s (aggregate 14 s; the longest grading step was no shorter).\n- Before: https://github.com/davgor/DarkMechanicus/actions/runs/46139982809, 212 s (16 shards, longest shard job 146 s, grading step 122 s). Attempt-1 contended run https://github.com/davgor/DarkMechanicus/actions/runs/46180200415: 320 s, of which 185 s was queue.\n- Fireguard is no longer the CI long pole. In https://github.com/davgor/DarkMechanicus/actions/runs/46183358901 Fireguard finished at +142 s, build +110 s, test +232 s, coverage +314 s.\n- Floor: every flake run lasts as long as the slowest graded file (about 10–15 s on CI). With 20 shards each shard runs 5 of the 100 flake runs, so grading is about 60 s ± runner noise: identical 5-run shards measured 49–79 s. On top of that come about 15 s of shard setup and about 40 s of scope/merge jobs and hand-offs. More shards would only queue, because the 40-job account limit is shared with the 16 Windows Vitest shards. To get below about 2 min 20 s you would need a decision: a higher runner limit or fewer concurrent Vitest shards (DM-981 owns those).\nIdentical grading: Fireguard reports from runs https://github.com/davgor/DarkMechanicus/actions/runs/46182113492, https://github.com/davgor/DarkMechanicus/actions/runs/46182438344, https://github.com/davgor/DarkMechanicus/actions/runs/46182873412, https://github.com/davgor/DarkMechanicus/actions/runs/46183358901 and https://github.com/davgor/DarkMechanicus/actions/runs/46183840949 are byte-identical after normalisation (md5 c79fb129…): A 93, flake 100/100, mutation 9/11 score 82, same two survivor descriptions. Against the original #110 run https://github.com/davgor/DarkMechanicus/actions/runs/46139982809 the only differences are survivor line numbers +22 and unchangedLineMutants 401 → 410. The replay base now contains the later sprint edits to src/core/services/attempts.ts outside the diff. Attempt 1's replay on the original base was byte-identical.\nLocal npm run test:fireguard: 15.93 s → 9.54 s (attempt 1; unchanged since).\nProcess note: several runs were cancelled (duplicate runs created by atomic base+head pushes, and leftover Windows jobs of measurement runs). Cancelled runs are excluded from the evidence, and the quiet run started only once no other run was active.\nLeftovers: PR #112 and branches feature/dm-986-replay-1108-base and work/dm-986-replay-1108 are left open for the orchestrator to close/delete. The local replay worktree is removed.\n\nDiscoveries:\n- title: Account runner limit (40 concurrent jobs) bounds CI wall time\n  reason: Quiet run 46181503154 peaked at 40 jobs, and 14 of 34 Fireguard shards queued up to 60 s. Fireguard's budget is what is left after 16 Windows Vitest shards, lint, build and the Security Audit / Dead Code workflows. Any further CI speedup needs a higher limit or fewer concurrent jobs.\n  ticket: DM-986\n- title: src/integration/incrementMerged.test.ts dominates every Fireguard flake run\n  reason: Locally it takes 23.8 s of a 9-file run (others ≤6 s). On CI each flake run lasts about as long as it does, so 4 workers or 2 lanes per shard did not shorten grading (runs 46182438344, 46183840949). Speeding up that test would directly speed Fireguard for any PR that grades it.\n  ticket: DM-986"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8hsxvrzyjd6282wnz5smaz3",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Evidence PR: #110 replay (quiet run 46183358901)",
+            "location": "https://github.com/davgor/DarkMechanicus/pull/112",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Fireguard plan module",
+            "location": "fireguard/src/plan.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-986",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "docs/project-guide.md",
+          "fireguard/README.md",
+          "fireguard/src/cli.ts",
+          "fireguard/src/gates/mutationGate.ts",
+          "fireguard/src/partition.ts",
+          "fireguard/src/plan.ts",
+          "fireguard/src/runFireguard.ts",
+          "fireguard/src/sharding.ts",
+          "fireguard/src/types.ts",
+          "fireguard/test/lanes.test.ts",
+          "fireguard/test/plan.test.ts",
+          "fireguard/test/sharding.test.ts",
+          "fireguard/test/support.ts",
+          "scripts/ciShardPlan.mjs",
+          "scripts/ciShardPlan.test.mjs",
+          "src/test/ciShardPlan.test.ts"
+        ],
+        "commits": [
+          "8f149cf9c3a71459782fc4b667f7d80a0811849d",
+          "8f7ff7e34b1d409be684966b86769b48d83901d2",
+          "f3e75c595738c5499fb471344f6472f5b5a0613a",
+          "ab3c824a38b5a78d262be33d960fea8c0d304a30",
+          "94b93145a0e2469a343650f8fb37555a9aeab6f0",
+          "ebeb426c844492ab28a6098371e2fda0fe0189d7",
+          "3af92928894eb88ddb91ac81e9300fd6b6a87c7c",
+          "2dd6c48b47049b8ae4b31177652b78c7fd1c5b2f",
+          "1dadde24b8f61efd03861b032555b81f667e8493",
+          "888b160b9cf1a3311a31629afc25e09d3f0ba5a8",
+          "df31a16d24ecf930ea49262ccbb56b33bc1cef7d",
+          "1180966c6eaf1b9af650236d92caa73f7eff63bc",
+          "a04700cb3e161e30ace9197ffe5a48abe09b8fc0"
+        ],
+        "summary": "Attempt 2 (after the c4 rejection). Branch work/dm-986 at a04700cb. It merges origin/sprint/retro-run-fixes-s1 again (3af92928); DM-981 coverage timing is kept in ciShardPlan.mjs and its tests, which still size only the Vitest suites.\nWhat changed since attempt 1, measured in quiet single runs of the #110 replay (PR #112, left open):\n1. Re-fit the plan timing to 84 mutant-sharded CI shard jobs: 4.71 s per flake run + 0.835 s per graded file in it + 3.54 s per mutant. The target is now 50 s of estimated grading per shard, cap 40.\n2. Runner budget. A quiet run with 34 shards (46181503154) peaked at the account's 40 concurrent jobs, and 14 grading shards waited up to 60 s. fireguard-scope now passes `fireguard --plan --runner-budget` = 40 − Vitest shard count (the same history plan as shard-plan) − 3. The plan never exceeds that budget, and when capped it drops shards that would not shorten the longest one (21 → 20 for #110).\n3. Fixed overhead: scope, shard and merge jobs use blobless full-history checkouts (shard checkout about 5 s → about 3 s), and the scope job no longer restores the npm cache beside the cached node_modules.\nTried and reverted, with evidence: 4 Vitest workers per shard (https://github.com/davgor/DarkMechanicus/actions/runs/46182438344: longest grading 78 s vs 79 s) and 2 lanes per shard (https://github.com/davgor/DarkMechanicus/actions/runs/46183840949: longest 83 s). A flake run lasts as long as its slowest graded file (src/integration/incrementMerged.test.ts), so neither helped.\nScope, graders, pass rules and the disjoint deterministic partition and merge are unchanged since attempt 1."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:03:21.501Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T19:26:12.559Z",
+      "updatedAt": "2026-11-28T20:04:23.100Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1442,12 +1597,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
       "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T19:26:25.089Z",
+      "updatedAt": "2026-11-28T20:04:13.284Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-982",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:04:34.025Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hw4v39jfsvpw9v8k9pq30m",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9e0e4f29d8abe4c8f8ff2764eb0ca8d112112d9f3ea5b94d0ffbaeed49eef80b",
+      "ticketId": "tk_01m89yg8njaje21p1c4p1v8jvm",
+      "updatedAt": "2026-11-28T20:04:34.025Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-987",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
