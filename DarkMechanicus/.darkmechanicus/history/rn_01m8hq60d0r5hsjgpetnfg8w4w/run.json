@@ -389,21 +389,135 @@
       "createdAt": "2026-11-28T18:44:07.919Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Targeted: npx vitest run on every test file that mentions leases or 900, plus src/core/commands, src/core/services, src/mcp, src/cli/main.test.ts, src/cli/projectContention.concurrent.test.ts, src/main/terminals/skitariiMessaging.test.ts and src/core/workspace*.test.ts: 216 files, 5311 passed. 7 failed, all of which fail identically on the base commit with my changes stashed (agentMail.test.ts mail-poll-load x5, workspace.storageMigration.guards and .safety). Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "projectContention.concurrent.test.ts 'renews three live leases from concurrent CLI heartbeats while another process holds the repo-mode writer': 3 CLI child processes, writer held in another connection until each child has signalled writer-busy twice; all return ok/running with a lease in the future. No sleeps. Bounded by an 8 s failure guard and no existing timeout raised. Also passes on base.",
+            "name": "DM-975 multi-process heartbeats",
+            "status": "passed"
+          },
+          {
+            "detail": "leaseRenewal.test.ts 6/6. With renewal disabled (temporary env switch, reverted) the comment/attachment-renewal and card tests fail: 'expected 2690000 to be 3600000'.",
+            "name": "DM-975 controlled-clock lease tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all changed .ts files: exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/cli/projectContention.concurrent.test.ts, the last test: three concurrent CLI heartbeats, each from its own claim, while another connection holds BEGIN IMMEDIATE past each child's busy timeout twice. All succeed and every lease_expires_at is still in the future. The test was written before the fix and also passes on base (the #91 writer wait); heartbeats now also open lease-only with no reconcile or flush."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The CLI envelope carries error.code 'busy' (src/cli/main.test.ts busy stage tests). dm_call returns the code as JSON (new skitariiMessaging.test.ts 'dm_call: busy refusals', which also checks that a success whose body mentions busy is not an error). skills/worker.md now says to retry on error.code 'busy' alone, never on words in a response body. No client in the repo text-matches 'busy'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "No timeout raised and no retry added. Renewal runs only after a command has committed: it is a separate compare-under-lock write and never replays a command. Idempotency keys are unchanged; the claim token is hashed into the request hash, never stored. A silent claim still expires (leaseRenewal.test.ts silent tests, plan and card). Targeted tests, changed-file oxlint and typecheck pass."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "leaseRenewal.test.ts: a holder making only add_comment and add_attachment calls with its token, 850 s apart for 10,200 s, never expires and its lease stays now+3600. A silent claim expires at 3601 s and its ticket is re-claimable after reconcile. Card claims are kept alive by add_kanban_message and expire when silent. DEFAULT_POLICIES.leaseSeconds is 3600 and asserted."
+          }
+        ],
+        "notes": "Limits: the default changes only new plans and cards. Saved plans store policies.leaseSeconds explicitly (900 from the old default), so existing epics keep 900 s until replanned or until the orchestrator passes leaseSeconds on claim; I did not migrate stored plans. heartbeatIntervalSeconds follows lease/3 and is now 1200 s for default claims. Comment and attachment calls renew only when the worker passes claimToken, so the worker guidance now says so. I did not reproduce the incident's 'busy while opening the command session' refusal; candidate causes not covered by the #91 wait are a SQLITE_BUSY from a statement outside BEGIN IMMEDIATE during the open-time reconcile, or an extended busy code. Both are removed from heartbeat opens by the lease-only path.\n\nDiscoveries:\n- title: Process-spawning workspace tests fail locally on Node 24.8 with 'does not provide an export named openWorkspace'\n  reason: src/core/commands/agentMail.test.ts (mail-poll-load project, 5 tests) and src/core/workspace.storageMigration.safety.test.ts fail identically on base 3f6c2d44 with my changes stashed. Their child processes import src/core/workspace.ts and die with 'SyntaxError: The requested module ... does not provide an export named openWorkspace'. These tests may need a different runtime or loader than local node 24.8, or they are broken on the sprint branch.\n  ticket: DM-975\n- title: storage switch cleanup edge test fails on base\n  reason: src/core/workspace.storageMigration.guards.test.ts 'unlinks a linked folder in the local records without touching what it points to' fails on base 3f6c2d44 too: expected { mode: 'db', cleanupPending: false } got a different object (cleanupPending true or extra key) on macOS.\n  ticket: DM-975\n- title: Existing saved plans keep the 900 s lease\n  reason: Plans persist policies.leaseSeconds, so the 3600 s default reaches only new plans. Raising leases for in-flight epics needs a plan policy edit or a migration decision.\n  ticket: DM-975"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hqhj3fxdt2h91wmdyqdzhr",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Lease renewal dispatcher",
+            "location": "src/core/services/claimRenewal.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Controlled-clock lease tests",
+            "location": "src/core/commands/leaseRenewal.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Multi-process heartbeat contention test",
+            "location": "src/cli/projectContention.concurrent.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-975",
+        "changedFiles": [
+          "docs/architecture.md",
+          "skills/worker.md",
+          "src/cli/main.ts",
+          "src/cli/projectContention.concurrent.test.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/leaseRenewal.test.ts",
+          "src/core/plan/diff.test.ts",
+          "src/core/plan/draftOps.test.ts",
+          "src/core/services/activity.test.ts",
+          "src/core/services/attempts.test.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/attemptsEdges.test.ts",
+          "src/core/services/attemptsIncrement.test.ts",
+          "src/core/services/claimRenewal.ts",
+          "src/core/services/kanban/attempts.test.ts",
+          "src/core/services/kanban/attempts.ts",
+          "src/core/services/kanban/ordinaryCardCompat.test.ts",
+          "src/core/services/timing.test.ts",
+          "src/core/workspace.ts",
+          "src/main/terminals/skitariiMessaging.test.ts",
+          "src/mcp/tools/attachments.ts",
+          "src/mcp/tools/comments.ts",
+          "src/mcp/tools/kanban.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/bundle.ts"
+        ],
+        "commits": [
+          "7f4352a091d88209f60871253dca23ecf563bc74"
+        ],
+        "summary": "Leases now survive contention and busy is detected by code. (1) Any successful command whose input carries a live claim token renews that plan or card lease by the length it holds (src/core/services/claimRenewal.ts, renewAttemptLease, renewCardLease, hooked in Workspace.afterCommand). add_comment, add_attachment and add_kanban_message gained an optional claimToken (schemas, api types, MCP tools); record_attempt_metrics already had one. Only the token proves the holder, because several workers may share one grant, so a silent holder still expires. (2) DEFAULT_POLICIES.leaseSeconds went from 900 to 3600, which also sets the Kanban default. heartbeatIntervalSeconds stays at lease/3, so it is now 1200. (3) The dm CLI opens heartbeat_attempt and heartbeat_kanban_card as a lease-only session (OpenWorkspaceOptions.leaseOnly): it skips the staged-image prune, the open-time reconcile and every flush, and it refuses any other command. Writer waits stay the existing bounded per-statement busy timeout plus the supervisor-notified wait from #91. No timeout was raised and no retry was added. (4) The busy envelope code was already present ({ok:false,error:{code:'busy'}}, tested in src/cli/main.test.ts) and dm_call already passed the code through. I added a dm_call test for a busy refusal versus a success whose body says 'busy', and one line in skills/worker.md: retry on error.code 'busy' only, and pass claimToken to comments and attachments. Reviewer note: the new three-heartbeat multi-process test was written before the fix and also passes on the base commit, because the #91 BEGIN IMMEDIATE wait already covers writer contention at the transaction start. I could not reproduce the exact 'busy while opening the command session' refusal from the incident, so the lease-only open path is preventive hardening that removes reconcile and flush work from heartbeat opens, not a demonstrated root-cause fix."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T19:03:19.723Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:17d06d78aecc5ee7d9898abb832de2862940f1bad43f7a5a515bdb8c939b5379",
       "ticketId": "tk_01m89yevhd78wmnxhtw0rfg4jg",
-      "updatedAt": "2026-11-28T19:00:37.205Z",
+      "updatedAt": "2026-11-28T19:03:19.723Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -510,6 +624,35 @@
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-976",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:03:20.878Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hrmr1emqbw7vaw71khsbaa",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:40564545fe45bfb9ab94e9ca2d6f91f9abb5e3f26f9924da9b5d059ea3f91181",
+      "ticketId": "tk_01m89yevhevs8e7d6jfnghge9t",
+      "updatedAt": "2026-11-28T19:03:20.878Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-981",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
