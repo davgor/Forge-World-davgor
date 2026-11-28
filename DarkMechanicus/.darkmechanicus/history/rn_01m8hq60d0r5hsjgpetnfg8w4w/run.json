@@ -80,12 +80,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T18:39:47.146Z",
+      "updatedAt": "2026-11-28T18:44:15.860Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -98,23 +98,103 @@
     },
     {
       "createdAt": "2026-11-28T18:41:45.079Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T18:43:55.077Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed: main already self-provisions (scripts/installer-nsh.test.mjs provisionCompiler beforeAll runs prepareInstallerToolchain when out/installer-test-toolchain.json is missing, PR #102); npm test and npm run coverage share that vitest config, so order no longer matters. Suite is win32-only (describe.runIf), skipped on this mac; Windows execution confirmed at acceptance/CI."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "prepareInstallerTests.mjs still uses electron-builder getMakeNsisPath (checksum-pinned); failure now throws 'Pinned NSIS toolchain unavailable' with cause; scripts/prepareInstallerTests.test.mjs proves it (passed in integration worktree)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Named tests passed on integration 3f6c2d442ccb27825528605fcc38ab22ae55d22f (1 passed, installer suite skipped off-Windows); worker ran oxlint on changed files and npm run typecheck: clean."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "3f6c2d442ccb27825528605fcc38ab22ae55d22f",
+          "verification": "npx vitest run --project unit scripts/prepareInstallerTests.test.mjs scripts/installer-nsh.test.mjs in the integration worktree: 1 passed, 11 skipped (win32-only)"
+        },
+        "notes": "Fast-forwarded into sprint/retro-run-fixes-s1 at 3f6c2d442ccb27825528605fcc38ab22ae55d22f. Tested revision = integrated revision.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run --project unit scripts/prepareInstallerTests.test.mjs scripts/installer-nsh.test.mjs on fresh worktree without out/installer-test-toolchain.json: 1 passed, 11 skipped (installer suite win32-only on macOS host)",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on both changed files: no findings",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed: main already self-provisions (scripts/installer-nsh.test.mjs provisionCompiler beforeAll runs prepareInstallerToolchain when out/installer-test-toolchain.json is missing, PR #102); npm test and npm run coverage share that vitest config, so order no longer matters. Suite is win32-only (describe.runIf), skipped on this mac; Windows execution confirmed at acceptance/CI."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "prepareInstallerTests.mjs still uses electron-builder getMakeNsisPath (checksum-pinned); failure now throws 'Pinned NSIS toolchain unavailable' with cause; scripts/prepareInstallerTests.test.mjs proves it (passed in integration worktree)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Named tests passed on integration 3f6c2d442ccb27825528605fcc38ab22ae55d22f (1 passed, installer suite skipped off-Windows); worker ran oxlint on changed files and npm run typecheck: clean."
+          }
+        ],
+        "notes": "Main already contained the self-provisioning part; only the clear-failure message was added. Windows-native execution of the installer suite not observed locally (host is macOS)."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8hqd6kphrr9z9xs1rzf4436",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-979",
+        "changedFiles": [
+          "scripts/prepareInstallerTests.mjs",
+          "scripts/prepareInstallerTests.test.mjs"
+        ],
+        "commits": [
+          "3f6c2d442ccb27825528605fcc38ab22ae55d22f"
+        ],
+        "summary": "Self-provisioning already on main: scripts/installer-nsh.test.mjs beforeAll(provisionCompiler) calls prepareInstallerToolchain() when out/installer-test-toolchain.json is missing (added in 8b487d7f, PR #102), so npm test and npm run coverage need no manual step in any order. This attempt adds the missing clear failure: prepareInstallerToolchain wraps getMakeNsisPath errors as 'Pinned NSIS toolchain unavailable: ...' (cause preserved), with a unit test. Pinned toolchain unchanged (electron-builder getMakeNsisPath). Installer suite is Windows-only (runIf win32); on this macOS host it is skipped, so Windows execution evidence comes from CI."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T18:43:20.601Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9d954ee6e74761963b0459f07664c9fc493bc145cb5c1698a3fa0a557543f676",
       "ticketId": "tk_01m89yevhe04gfats7r6xch298",
-      "updatedAt": "2026-11-28T18:41:45.079Z",
+      "updatedAt": "2026-11-28T18:43:55.077Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "low",
@@ -138,12 +218,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:6a8676e5b3817da6935c0e5868ff3b51a450d5b96ac0c054ad4aef30a8daddbf",
       "ticketId": "tk_01m89yevhee9sagrvmtc7teavm",
-      "updatedAt": "2026-11-28T18:41:48.934Z",
+      "updatedAt": "2026-11-28T18:43:19.195Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -151,6 +231,35 @@
         "label": "Acolyte:DM-980",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "OMP task tool approves only the orchestrator's own model for per-call workers (haiku refused at preflight); host re-registered with canSelectWorkerModel false, so the worker runs on anthropic/claude-opus-5-5 at the ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T18:44:07.919Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hqhj3fxdt2h91wmdyqdzhr",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:17d06d78aecc5ee7d9898abb832de2862940f1bad43f7a5a515bdb8c939b5379",
+      "ticketId": "tk_01m89yevhd78wmnxhtw0rfg4jg",
+      "updatedAt": "2026-11-28T18:44:37.502Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-975",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
       }
     }
