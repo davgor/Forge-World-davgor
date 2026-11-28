@@ -3000,21 +3000,183 @@
       "createdAt": "2026-11-28T21:11:46.667Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "verify:ci lint job passed on 911c14b6 (https://github.com/davgor/DarkMechanicus/actions/runs/46192785314); local npx oxlint on all changed .ts/.tsx: exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci typecheck passed on 911c14b6; local npm run typecheck exit 0 on 5a19a111 (911c14b6 only drops an unused export)",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci sharded test passed on 911c14b6. Local targeted: checkpoints MCP, ticketClosures, closeOptionalTicket, deliveries, migrations, readiness, builtin knowledge, skills, TicketPanel, authz, capabilities, workspace.forge, sprintDelivery all passed",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 903 tests passed on the merged head",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base origin/sprint/retro-run-fixes-s1 on 5a19a111: every one of the 20 changed source files meets 97/95/96/97 (checkpoints.ts MCP 100%, ticketClosures.ts 100% branches, commands/execution.ts 95.74% branches, readiness.ts 96.88%, migrations.ts 100%); aggregate 99.74/96.75/99.71/99.91, PASS. The script still exits 1 because one related test fails: src/main/terminals/skitariiDmClient.test.ts expects no env name outside the allow-list but gets __CF_USER_TEXT_ENCODING (macOS). It fails the same way on the untouched sprint tip 1511d4d8 (checked in a detached worktree) and passes on CI. See discoveries",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci merged coverage on 911c14b6: statements 97.74, branches 95.4, functions 97.31, lines 98.5 (thresholds 97/95/96/97)",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci deadcode passed on 911c14b6 (it failed on 5a19a111 for the exported TICKET_NOT_NEEDED_EVENT, fixed); local npm run deadcode: no new dead exports",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci build passed on 911c14b6",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "verify:ci fireguard on 911c14b6 graded against 1511d4d8: grade A (100); AST pass (1021 asserts, 0 mocks); flake 100/100 with 0 failures; mutation 20 killed, 0 survived, 20 total on changed lines. https://github.com/davgor/DarkMechanicus/actions/runs/46192785314",
+            "name": "fireguard",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skills/orchestrator.md has 680 of 800 words (15% headroom). On the merged head, src/core/knowledge/builtin.test.ts passes the kernel word cap and 'context headroom after checkpoint approval and recovery', which checks that the required facts are pushed and the budget stays below 90% (attempt 1 measured 1533 and 1470 of 1800)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md, the worker-pacing, flakes and heartbeat facts, and the planner.md fresh-copy rule. src/mcp/skills.test.ts 'pacing, lease, notice, verification and planning-hygiene guidance' and the server.test exposed-tool checks pass on the merged head."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/core/services/ticketClosures.test.ts shows an optional ticket closing with a reason, leaving ready and counts unchanged, and refusals for a required, required-by-another, dispatched, duplicate, unscheduled or unknown ticket, an empty or overlong reason, a worker and an inactive run. closeOptionalTicket.test.ts shows the ticket leaving get_ready_tickets with its reason shown. The MCP handler mapping and refusal are in src/mcp/tools/checkpoints.test.ts. Screenshot im_01m8hzmqapwzz8hh02np82z51y is from attempt 1; the UI files are unchanged since then and TicketPanel.test.tsx passes."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "SKILLS_VERSION is 1.22.0 (was 1.21.0). Targeted tests, changed-file lint, typecheck and the full verify:ci run on 911c14b6 pass."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "skills/knowledge/orchestrator/deep-tickets.md, planner.md 'Deep or high-risk tickets' and 'Serial chains', and the kernel line on durable private state. The builtin.test edit-plan/design-review push and the skills.test planner assertions pass on the merged head."
+          }
+        ],
+        "notes": "Merged the sprint tip 1511d4d8 into attempt 1's branch. Coverage tests were added for gaps that already existed in changed files (commands/execution.ts, migrations.ts, readiness.ts, the checkpoints MCP tools), because coverage:changed counts whole files. Test harness change: workspaceHarness accepts serverInfo: null (a new helper serverInfoOf keeps openOptions under the lint complexity cap). Effort was productive: closing the requested gaps.\nDiscoveries:\n- title: skitariiDmClient env allow-list test fails on macOS hosts (__CF_USER_TEXT_ENCODING)\n  reason: src/main/terminals/skitariiDmClient.test.ts:344 'gets argv and stdin literally...' gets ['__CF_USER_TEXT_ENCODING'] where it expects []. On this host it fails on the untouched sprint tip 1511d4d8 too (Node 24.22.3), so coverage:changed exits 1 on macOS for any ticket whose related tests include it. CI does not run on macOS. The test allows libuv-filled names on win32 only; macOS CoreFoundation adds __CF_USER_TEXT_ENCODING to the child environment.\n  ticket: DM-984"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8hzzx7bb0rvarkf4rf9yqtk",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "verify:ci dispatched run on final head 911c14b6 (all 7 checks passed)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46192785314",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "verify:ci run on 5a19a111 (deadcode failed, fixed in 911c14b6; fireguard A there too)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46192119843",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "not_needed ticket panel screenshot from attempt 1",
+            "location": "im_01m8hzmqapwzz8hh02np82z51y",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-984-a2",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/mcp-setup.md",
+          "skills/knowledge/orchestrator/decisions.md",
+          "skills/knowledge/orchestrator/deep-tickets.md",
+          "skills/knowledge/orchestrator/dispatch-worker.md",
+          "skills/knowledge/orchestrator/flakes.md",
+          "skills/knowledge/orchestrator/heartbeat.md",
+          "skills/knowledge/orchestrator/kanban-boundary.md",
+          "skills/knowledge/orchestrator/kanban-launch.md",
+          "skills/knowledge/orchestrator/lost-claim-dispatched.md",
+          "skills/knowledge/orchestrator/optional-tickets.md",
+          "skills/knowledge/orchestrator/review-attempt.md",
+          "skills/knowledge/orchestrator/subagent-names.md",
+          "skills/knowledge/orchestrator/worker-pacing.md",
+          "skills/knowledge/orchestrator/worker-relay.md",
+          "skills/orchestrator.md",
+          "skills/planner.md",
+          "skills/worker.md",
+          "src/core/authz.test.ts",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/checkpoints.ts",
+          "src/core/commands/closeOptionalTicket.test.ts",
+          "src/core/commands/execution.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/knowledge/builtin.test.ts",
+          "src/core/plan/readiness.test.ts",
+          "src/core/plan/readiness.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/deliveries.test.ts",
+          "src/core/services/epicDeletion.ts",
+          "src/core/services/execution.ts",
+          "src/core/services/ticketClosures.test.ts",
+          "src/core/services/ticketClosures.ts",
+          "src/core/version.ts",
+          "src/mcp/roles.test.ts",
+          "src/mcp/server.test.ts",
+          "src/mcp/skills.test.ts",
+          "src/mcp/tools/checkpoints.test.ts",
+          "src/mcp/tools/checkpoints.ts",
+          "src/renderer/src/agents/actionMarkers.ts",
+          "src/renderer/src/components/StatePill.tsx",
+          "src/renderer/src/graph/ticketStates.ts",
+          "src/renderer/src/ticket/TicketPanel.test.tsx",
+          "src/renderer/src/ticket/ticketView.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/status.ts",
+          "src/shared/domain/views.ts",
+          "src/test/stubApi.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "9928194590dc4d4c4b226720efeefcea69af4519",
+          "815c97a9bffdb5adbd0c20093ad4ded970382f0e",
+          "b72453ac130becc8b31b1dfaaf21d72f207e7ab2",
+          "3c396a4a39a15f0da44ee193f61977438260d46f",
+          "5a19a11186e34a7304d8aa0a381d21bf9a86a7b5",
+          "911c14b6414745726fd0449e03180f2a5fd64231"
+        ],
+        "summary": "Attempt 2 keeps attempt 1's work (branch work/dm-984, commits 99281945, 815c97a9, b72453ac). It merges origin/sprint/retro-run-fixes-s1 at 1511d4d8 (merge 3c396a4a, no conflicts; migration v41 follows DM-999's v40) and closes the two rejection gaps. (1) Coverage: src/mcp/tools/checkpoints.test.ts now covers close_optional_ticket: the success mapping, a refusal (unauthorized_transition) passed back as a structured failure, and schema rejections. It also covers the file's other tools that were never exercised (retry_ticket, preview/create_corrections, get_retro_findings, get_experiment, record_experiment_event), so the file is at 100%. ticketClosures.test.ts adds the refusal for an optional ticket that no sprint schedules, which brings ticketClosures.ts to 100% branches. readiness.ts normalizes closures once (model.closures = input.closures ?? {}), removing two optional-chain branches. Gaps that already existed in changed files are covered by behaviour tests: a plan without sprints in readiness.test.ts, a db that returns no user_version row in migrations.test.ts, and in deliveries.test.ts an Installed app version check from a session with no serverInfo plus a moved checkout (assertCurrent throws) that stores nothing. To allow the serverInfo case, the test harness accepts serverInfo: null. npm run coverage:changed -- --base origin/sprint/retro-run-fixes-s1 shows every changed file and the aggregate meeting the thresholds. (2) verify:ci on head 911c14b6 passed all 7 checks. Fireguard grade A: 20 mutants on changed lines, 20 killed, 0 survived. The first dispatch on 5a19a111 failed deadcode because TICKET_NOT_NEEDED_EVENT was exported but unused; it is now module-private (911c14b6)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T21:47:22.131Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
       "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
-      "updatedAt": "2026-11-28T21:13:53.620Z",
+      "updatedAt": "2026-11-28T21:47:22.131Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
