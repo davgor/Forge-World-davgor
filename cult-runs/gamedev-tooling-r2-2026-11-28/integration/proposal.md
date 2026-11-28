@@ -1,119 +1,190 @@
 # Integration proposal: game dev epic ep_01m7h1qbqx5r4c5dr6np335310, revision 4
 
 Integrator (slot 5), run 2, 2026-11-28. Base: saved revision 3 (`../gamedev-tooling-2026-11-28/epic-digest.md`, DM-636..DM-660).
-Inputs: `findings/{engine-bridges,build-qa-playtest,content-audio-2d,animation-ai,assets-3d}.md`, `review/factcheck.md` (Step 1 + Step 2), `review/critique.md` (see §0).
+Inputs: `findings/{engine-bridges,build-qa-playtest,content-audio-2d,animation-ai,assets-3d}.md`, `review/factcheck.md` (Steps 1–3), `review/critique.md`.
 
-Citation keys: **[EB]** engine-bridges, **[BQ]** build-qa-playtest, **[CT]** content-audio-2d, **[AN]** animation-ai, **[A3]** assets-3d, **[FC1 #n]** factcheck Step 1 row n, **[FC1-S n]** Step 1 "stale or wrong" item n, **[FC2 #n]** factcheck Step 2 row n, **[CR]** critique. `§` numbers are the finding file's own section numbers.
+Citation keys:
+- **[EB]** engine-bridges, **[BQ]** build-qa-playtest, **[CT]** content-audio-2d, **[AN]** animation-ai, **[A3]** assets-3d.
+- **[FC1 #n]** factcheck Step 1 row n; **[FC1-S n]** Step 1 "stale or wrong" item n; **[FC2 #n]** Step 2 row n; **[FC3]** Step 3 (build-qa).
+- **[CR id]** critique verdict row (e.g. CR EB1), **[CR MUST n]**, **[CR SHOULD n]**, **[CR COULD n]**, **[CR TC-x]**, **[CR D n]**, **[CR §n]**.
+- `§` numbers are the cited file's own section numbers.
 
-Shape of the change (Magos guidance applied):
-- Three sprints stay. No new sprint is added inside this epic (a Game QA sprint is offered only as a person decision, D6).
-- Sprint 1 absorbs: detector additions, per-engine "official agent surface" text, and Epic's MIT `unreal-mcp` skill (NEW-1).
-- Sprint 2 gets corrected pins and setup facts (Unreal MCP, Unity CLI, mcp-for-blender, Tripo CLI, Blender), an HTTP form of `mcpServer`, foot-lock cleanup, and one new ticket (NEW-2 asset gate).
-- Sprint 3 gets corrected AssetRipper/CUE4Parse facts and named build entry points for quarantine.
-- Audio/2D/narrative/localization go to the sibling epic outline (§g).
-- Every rev-3 implementation ticket gets structured `testCases` (Magos addition).
+## 0. Shape, alignment and disagreements
 
----
+### Shape (Magos guidance plus Magos structure decision)
+- **Sprints.** Three sprints stay, and no sprint is added.
+- **Sprint 1** absorbs:
+  - detector additions;
+  - per-engine "official agent surface" text for Unreal, Unity, Godot, Bevy and Defold.
+- **Sprint 2** gets:
+  - corrected setup facts and pins (Unreal MCP, Unity CLI, mcp-for-blender, Tripo CLI, Blender 5.2);
+  - an `mcpServer` stdio/HTTP union;
+  - a default-deny cap proxy;
+  - telemetry opt-outs;
+  - a widened no-writes guard;
+  - Epic's MIT `unreal-mcp` skill, folded into DM-649;
+  - foot-lock cleanup;
+  - **two** new tickets: NEW-1 asset gate (trimmed) and NEW-2 window-scoped engine capture.
+- **Sprint 3** gets the corrected AssetRipper and CUE4Parse facts and the named build entry points for quarantine.
+- **Sibling epics.** Game QA and the content toolchain become sibling epic outlines (§g).
+- **Test cases.** Every rev-3 implementation ticket gets structured `testCases` (Magos addition).
 
-## 0. Critic alignment and disagreements
+### Alignment rule applied
+Only items the critic rated ADOPT or TRIAL are integrated, under the critic's conditions. TRIAL items enter only as DM-645/DM-654 probes or optional text. Items factcheck marked WRONG were corrected:
+- Unity CLI is **1.1.0** [FC2 #4].
+- tripo-cli requires **Node ≥22.12.0** [FC2 #8].
+- ACE-Step's "<4 GB" holds for the base model only [FC2 #17]; this applies to the sibling epic.
 
-`review/critique.md` did not exist when this draft was written. When it appears, this section records which items the critic marked ADOPT/TRIAL. Only those items stay, and only when factcheck has not marked them WRONG. Disagreements will be listed under "Disagreements" with evidence.
+[FC3] reported no WRONG items in build-qa, with three notes:
+- Unity CLI command names are unverifiable, so DM-645 Q7 confirms them with `unity --help`.
+- Windows-MCP telemetry is on by default.
+- gdUnit4 moved to `godot-gdunit-labs/gdUnit4`.
 
-Factcheck WRONG items already applied in this draft:
-- Unity CLI pin is **1.1.0** [FC2 #4, FC2 WRONG 1].
-- tripo-cli requires **Node ≥22.12.0**, not 20 [FC2 #8].
-- ACE-Step "<4 GB" holds only for the base model; XL needs ≥12 GB [FC2 #17]. This applies to the sibling epic only.
+### Changed from my first draft to match the critic
+- Epic `unreal-mcp` skill: moved from a Sprint 1 ticket into DM-649 (Sprint 2), with a reviewer reading its setup text [CR EB3a].
+- Unity CLI: install is **detect-only** (minimum 1.1.0); no winget or script [CR EB2a].
+- Asset gate: LOD generation dropped. The gate does validate + inspect + budget report only, and states that it checks the GLB twin of an FBX [CR AS3].
+- Tripo: plain `tripo mcp` (5 tools); the proxy is default-deny and confines paths [CR AS1].
+- Kimodo: DM-645 probe only; no implementation ticket [CR AN2, D8].
+- A window-scoped capture ticket was added [CR MUST 7, BQ3].
+- Roblox and GameMaker surface lines were removed from guidance [CR EB5].
+- Card connection hints list only the Unreal and Unity connections [CR EB6].
+
+### Disagreements with the critic
+1. **D-numbering, rigging default (critic D3).** The critic recommends Tripo hosted rigging as the *default* optional route, with SkinTokens or UniRig only if VRAM and WSL2 pass. I recommend the reverse precedence: local learned rig first when the DM-645 probe passes, Tripo hosted as the fallback. Evidence:
+   - Tripo hosted rigging spends credits under the same cap [A3 §1.4].
+   - It uploads the person's meshes to a third party [A3 §3.1 Tripo "Risks: hosted upload of person's meshes"].
+   - It emits non-Rigify skeletons [CR §3.3].
+
+   The local route has none of these costs once the probe shows it works. Both precedences are listed in D4 for the person.
+2. **No other disagreement.** On Godot text: the critic adopts Godot, Bevy and Defold surface text [CR EB5], and DM-640 below follows that. The critic's TC-W, TC-H, TC-C, TC-P and TC-T are integrated as written, with field names unified to `transport`.
 
 ---
 
 ## (a) Title, intent/outcome, success criteria
 
-### New title
-`Game projects: auto-injected gamedev and engine-vendor skills, a Skitarii Artis 3D/animation agent, and animation harvest`
-Reason: Sprint 1 now also ships Epic's official `unreal-mcp` skill (NEW-1) [EB pick 3, §3.3].
+### Title
+**Keep:** "Game projects: auto-injected gamedev skills, a Skitarii Artis 3D/animation agent, and animation harvest". The Epic skill is folded into Sprint 2's connection ticket, so the title stays accurate.
 
-### Replacement outcome paragraphs (replace the `## Outcome` list items 1–3; keep the motivation sentence)
+### Replacement outcome items (replace `## Outcome` items 1–3; keep the intro and motivation sentences; replace "arms every agent it starts there for game work" with "arms every agent it starts there for game code and 3D/animation work (content tools: see the sibling 'Game content toolchain' epic)" [CR COULD 4], [CT §2a 3])
 
-1. **Gamedev skills, auto-injected (Sprint 1).** The pinned third-party pack `gamedev-skills/awesome-gamedev-agent-skills` (v2.0.0, 79 Agent Skills plus a router, Apache-2.0) ships with the app. So does Epic's official MIT `unreal-mcp` skill at a pinned commit. When a folder's project files fingerprint a game engine, every agent the app starts there is told four things: the detected engine and its version, where the pack's router is, the engine vendor's skill when one is shipped, and that engine's official agent surface. Engines fingerprinted: Unreal `*.uproject`, Unity `Assets/` + `ProjectSettings/ProjectVersion.txt`, Godot, Bevy, GameMaker, Phaser and the router's other signals. Official agent surfaces: Unreal MCP, Unity CLI, Godot headless CLI, Bevy Remote Protocol, Defold editor HTTP API, Roblox Studio MCP, GameMaker `gm-cli`. Recipients are hosted chats of every kind, Kanban card chats, and orchestrator-spawned workers and reviewers through execution packets. The folder page shows the detection and an Auto / On / Off override.
-2. **Skitarii Artis (Sprint 2).** A specialised Skitarii (OMP) task agent for 3D modelling, rigging and animation. It drives Blender 5.2 through `mcp-for-blender` 2.3.4 (MCP first, telemetry and built-in third-party generators off). It sources props from Poly Haven and characters from Tripo through Tripo's official CLI (`tripo-cli`, MCP mode, per-chat cap enforced by an app-owned proxy). It rigs with Rigify + automatic weights; an optional learned auto-rig runs through WSL2 on the GPU machine. It retargets BVH/FBX mocap with a deterministic bpy pipeline and cleans clips: root motion, loop seams, foot contacts with foot-lock IK, and decimation. Before every export it verifies its own work with front / three-quarter / side renders. It passes every export through a glTF validation, budget and LOD gate. It then exports with the detected engine's preset and places assets through the official editor connections: Unreal MCP (HTTP, `ModelContextProtocol` + `AllToolsets`) and the Unity CLI 1.x with `com.unity.pipeline`. The toolchain is installed or detected and set up from the app after confirmation, as capabilities.
-3. **Animation harvest and combat-timing reference (Sprint 3).** Unchanged in purpose. From games the person owns, Artis extracts animation clips: Unity through AssetRipper's local headless web/MCP server, Unreal through an app-owned CLI over the Apache-2.0 CUE4Parse library, proprietary formats through REA-assisted parsers. It retargets and cleans them and records combat frame-data JSON. All of it lives in a gitignored `reference_corpus/`. A quarantine check runs in Artis export/import and before the supported Unity (`unity build`) and Unreal (`RunUAT BuildCookRun`) game builds, and keeps corpus content out of shipped game content.
+1. **Gamedev skills, auto-injected (Sprint 1).**
+   - The pinned third-party pack `gamedev-skills/awesome-gamedev-agent-skills` ships with the app: v2.0.0, 79 Agent Skills plus a router, Apache-2.0.
+   - When a folder's project files fingerprint a game engine, every agent the app starts there is told the detected engine and version, where the pack's router is, and that engine's official agent surface:
+     - Unreal: `*.uproject`; surface Unreal MCP;
+     - Unity: `Assets/` + `ProjectSettings/ProjectVersion.txt`; surface Unity CLI;
+     - Godot: surface headless CLI;
+     - Bevy: surface Remote Protocol;
+     - Defold: surface editor HTTP API;
+     - also Phaser, GameMaker and the router's other signals.
+   - The engines without pack skills get "detected; no pack skills".
+   - Recipients: hosted chats of every kind, Kanban card chats, and orchestrator-spawned workers and reviewers through execution packets.
+   - The folder page shows the detection and an Auto / On / Off override.
+2. **Skitarii Artis (Sprint 2).** A specialised Skitarii (OMP) task agent for 3D modelling, rigging and animation.
+   - **Blender.** It drives Blender 5.2 through `mcp-for-blender`: MCP first, telemetry off, the addon's built-in third-party generators off.
+   - **Sourcing.** Props come from Poly Haven, with its attribution and User-Agent duties. Characters come from Tripo through Tripo's official CLI in MCP mode, behind an app-owned, default-deny cap proxy.
+   - **Rigging.** Rigify + automatic weights, plus an optional learned auto-rig.
+   - **Animation.** It retargets BVH/FBX mocap with a deterministic bpy pipeline. Cleanup covers root motion, loop seams, foot contacts with foot-lock IK, and decimation.
+   - **Checks.** It verifies its work with front / three-quarter / side renders. It validates and budget-checks every export.
+   - **Engine placement.** It exports with the detected engine's preset and places assets through the official editor connections:
+     - Unreal MCP over HTTP (`ModelContextProtocol` + `AllToolsets`), with Epic's `unreal-mcp` skill;
+     - a detected Unity CLI ≥1.1.0 with `com.unity.pipeline`.
+   - **Evidence.** It captures window-scoped engine screenshots as evidence.
+   - **Toolchain.** The toolchain is installed or detected and set up from the app after confirmation, as capabilities. Setup writes only to app-owned folders, per-chat files and the confirmed project-file edits.
+3. **Animation harvest and combat-timing reference (Sprint 3).** Purpose unchanged.
+   - Extraction paths:
+     - Unity: AssetRipper's local headless web/MCP server;
+     - Unreal: an app-owned CLI over the Apache-2.0 CUE4Parse library;
+     - proprietary formats: REA-assisted parsers.
+   - The quarantine check runs in Artis export/import and before the supported Unity (`unity build`) and Unreal (`RunUAT BuildCookRun`) builds.
 
-Sources: [EB pick 1–6], [A3 §1.1, §1.2, §1.3, §2.1], [AN §1.1], [FC1 #4–#8, #12, #14], [FC2 #1–#12], [BQ §2.5].
+Sources: [EB pick 1–6], [A3 §1.1–1.3, §2.1], [AN §1.1], [BQ §2.5], [FC1 #4–#8, #12, #14, #16], [FC2 #1–#12], [CR MUST 1–12].
 
 ### Full replacement successCriteria
-- **s1:** In a folder whose project files fingerprint a game engine (at least Unreal, Unity and Godot), every agent the app starts there receives three things: the detected engine and its version, the path of the pinned gamedev skills router, and that engine's official agent surface line. Agents covered: hosted chats of every kind, Kanban card chats, and workers and reviewers through their execution packet. In an Unreal folder the agents also receive the path of the vendored Epic `unreal-mcp` skill. In a non-game folder (this repository) no agent receives any of this.
-- **s2:** The folder page shows the detected engine, version and signal, with an Auto / On / Off override. The override is stored in `.darkmechanicus/project.json` and applies on the next chat start or claim.
-- **s3:** The pinned gamedev pack (v2.0.0, commit `2ee85183…4804`) and the pinned Epic `unreal-mcp` skill (MIT, without its bash hook) ship with the packaged app. Each comes with its LICENSE/NOTICE and a `THIRD_PARTY_NOTICES` entry, and both are reproducible with the sync script. Nothing is written into the person's repository to deliver them.
-- **s4:** On the GPU machine, in a Unity 6.3 and an Unreal 5.8 project, the skitarii-artis agent produces a rigged, animated character through Blender MCP. The character uses a Tripo base or a person-approved CC0 base, a Rigify rig, and a retargeted clip cleaned with a foot-lock. Artis inspects a front / three-quarter / side render before export. The export passes the asset gate (glTF validation, budget, LOD or Nanite note), is made with the engine preset, and is imported through the official editor connection.
-- **s5:** The following are installed (or detected when already present) and set up from the app after confirmation, as capabilities: Blender, uv, mcp-for-blender (telemetry off, built-in generators off), Tripo CLI (key, per-chat cap through an app-owned proxy), the Unreal MCP plugins (`ModelContextProtocol` + `AllToolsets`) and the Unity CLI with the Pipeline package. No setup step writes `.mcp.json` or other agent configuration into the person's repository.
-- **s6:** Unchanged text from rev 3: "From a game the person owns, Artis extracts animation clips into a gitignored reference_corpus/ with a provenance manifest, retargets and cleans them, writes combat-timing JSON, and the quarantine check fails when a corpus-derived file lands under Assets/ or Content/. The supported Unity and Unreal game builds also stop before packaging and identify the path; clean fixtures build." Append: "The supported builds are `unity build` (Unity CLI) and `RunUAT BuildCookRun` (Unreal)."
+- **s1:** In a folder whose project files fingerprint a game engine (at least Unreal, Unity and Godot), every agent the app starts there receives:
+  - the detected engine and its version;
+  - the path of the pinned gamedev skills router;
+  - that engine's official agent surface line, where one is defined.
 
-Sources: s1 [EB pick 3, 5, 6], s3 [EB §3.3], s4 [A3 §1.3, §2.1 Poly Haven row], [AN §1.1], s5 [EB §2.1–2.6], [A3 §1.1–1.2], [FC2 #1–#9], s6 [BQ §2.5].
+  The receivers are hosted chats of every kind, Kanban card chats, and workers and reviewers through their execution packet. In a non-game folder (this repository) none does.
+- **s2:** *(unchanged)* The folder page shows the detected engine, version and signal with an Auto / On / Off override that is stored in .darkmechanicus/project.json and applies on the next chat start or claim.
+- **s3:** The pinned gamedev pack (v2.0.0) ships with the packaged app with its Apache-2.0 LICENSE and NOTICE and a THIRD_PARTY_NOTICES entry, and is reproducible with a sync script. From Sprint 2, Epic's MIT `unreal-mcp` skill ships the same way, pinned by commit and without its hook. Nothing is written into the person's repository to deliver either.
+- **s4:** On the GPU machine, in a Unity 6.3 and an Unreal 5.8 project, the skitarii-artis agent produces a rigged, animated character through Blender MCP:
+  - a Tripo base, or a person-approved CC0 base;
+  - a Rigify rig;
+  - a retargeted clip, cleaned with foot-lock.
+
+  It inspects a front / three-quarter / side render before export. The export passes the asset gate's validation and budget report, uses the engine preset and is imported through the official editor connection. Window-scoped engine captures are attached as evidence.
+- **s5:** Blender, uv, mcp-for-blender, Tripo CLI, the Unreal MCP plugins and the Unity CLI are installed, or detected (Unity CLI: detect only), and set up from the app after confirmation, as capabilities. Setup conditions:
+  - Tripo CLI: key in the secret store, per-chat cap through a default-deny proxy.
+  - Unreal MCP plugins: `ModelContextProtocol` + `AllToolsets`.
+  - Telemetry is opted out wherever the tool allows it.
+  - No setup writes outside the app-owned capability folder, per-chat files and the confirmed `.uproject` / `Packages/manifest.json` edits.
+- **s6:** Unchanged rev-3 text, with one sentence appended: "The supported builds are `unity build` (Unity CLI) and `RunUAT BuildCookRun` (Unreal)."
+
+Sources: s1 [EB pick 5–6], [CR EB5–EB6]; s3 [EB §3.3], [CR EB3a]; s4 [A3 §1.3, §2.1], [AN §1.1], [CR AS3, SHOULD 6, MUST 7]; s5 [EB §2.1–2.6], [A3 §1.1–1.2], [FC2 #1–#9], [CR MUST 1–8]; s6 [BQ §2.5], [CR MUST 12].
 
 ---
 
 ## (b) Per-ticket decisions for DM-636..DM-660
 
-Text marked "Replace" is the exact new text. "Append" adds bullets at the end of the named section.
+"Replace" means exact new text; "Append" means add bullets at the end of the named section. Each `testCases` block is keyed by ticket.
+
+### Tickets with no testCases
+- **Acceptance tickets:** DM-636, DM-637, DM-638.
+- **Investigations:** DM-645 and DM-654. Their decision record is the evidence.
+- **Docs only:** DM-644 and DM-660.
 
 ### DM-636 (Sprint 1 acceptance): AMEND
-- **Replace c1 with:** "Inspect the Windows Electron Builder artifact from `npm run package:win` (or the matching published artifact). The actual app resources must contain:
-  - `gamedev-skills/router/SKILL.md`, `skills/`, `LICENSE`, `NOTICE` and `SOURCE.json` naming v2.0.0 and its pinned commit;
-  - `gamedev-vendor-skills/unreal/unreal-mcp/SKILL.md` with its MIT LICENSE, and `SOURCE.json` naming the Epic repository and pinned commit;
-  - no `hooks/` folder from the Epic repository.
-
-  Record artifact identity and resource inventory. `npm run build` alone is compile-only evidence."
-- **Replace c2 with:** "`get_project` on these fixtures reports the engine, version and active:
+- **Replace c2 with:** "`get_project` reports the engine, version and active on three fixtures:
   - a UE 5.8 folder (`Game/Fixture.uproject` with EngineAssociation 5.8);
-  - a Unity folder (`Assets/` + `ProjectSettings/ProjectVersion.txt` 6000.3.x);
+  - a Unity folder (Assets/ + ProjectSettings/ProjectVersion.txt 6000.3.x);
   - a Godot folder (`project.godot` with a 4.x feature tag).
 
-  On this repository it reports no detection. `set_gamedev_skills` Off then Auto round-trips in project.json (command output in evidence)."
-- **Append c7:** "In the packaged app, a chat started in the UE fixture has the Epic `unreal-mcp` skill path and the 'Unreal MCP' agent-surface line in its `## Video game project` section; a Unity fixture chat has the Unity CLI surface line and no Unreal skill path (file excerpts in evidence)."
-- Sources: [EB pick 3, 6], NEW-1.
+  On this repository it reports no detection. set_gamedev_skills Off then Auto round-trips in project.json. Command output goes in evidence."
+- **Append c7:** "In the packaged app, a chat started in the UE fixture has the 'Unreal MCP' agent-surface line in its `## Video game project` section. A Godot fixture chat has the godot CLI line. File excerpts go in evidence."
+- Sources: [EB pick 5–6], [CR EB5–EB6].
 
 ### DM-639 (vendor pack): AMEND (small)
-- **Append to In scope:** "Make the sync script source-generic: `--source gamedev|unreal-vendor`. Each source has its own copy filter, destination folder and `SOURCE.json`. NEW-1 adds the second source. Refuse to run when the resolved commit differs from `--commit`."
-- Keep c1–c4. Reason: NEW-1 reuses the script; one convention only [EB pick 3 test 3].
-- Pin confirmed correct: v2.0.0 → `2ee85183666929223cc8b1bdb53da5e7d3fb4804`, still the latest release, 80 `SKILL.md` files (router + 79) [FC1 #1–#3], [EB pick 4].
+- **Append to In scope:** "Make the sync script source-generic: `--source gamedev|unreal-vendor`, each source with its own copy filter, destination and `SOURCE.json`. DM-649 adds the second source. The script refuses when the resolved commit differs from `--commit`."
+- The pin is confirmed correct and still the latest release: v2.0.0 → `2ee85183666929223cc8b1bdb53da5e7d3fb4804`, 80 `SKILL.md` files [FC1 #1–#3], [EB pick 4], [CR EB4].
 
 ```json
 {"DM-639": [
- {"startingCondition": "A fixture upstream tree containing router/, skills/, LICENSE, NOTICE, README.md, .github/ and docs/; fetch injected (no network).", "action": "Run scripts/sync-gamedev-skills.mjs --source gamedev --tag v2.0.0 --commit 2ee85183666929223cc8b1bdb53da5e7d3fb4804 against the fixture.", "expectedResult": "Destination holds exactly router/, skills/, LICENSE, NOTICE and SOURCE.json; SOURCE.json has repository, tag v2.0.0, that commit and syncedAt.", "verificationMethod": "vitest/node test scripts/sync-gamedev-skills.test.mjs."},
- {"startingCondition": "Injected fetch resolves tag v2.0.0 to a different commit than the one passed with --commit.", "action": "Run the sync script.", "expectedResult": "Exits non-zero naming both commits; destination folder unchanged.", "verificationMethod": "Sync script unit test asserting exit code and untouched fixture folder."},
- {"startingCondition": "gamedevPackRoot inputs: packaged (resourcesPath set) and development (appPath only); SOURCE.json missing in one case and malformed in another.", "action": "Call gamedevPackRoot and readPackSource.", "expectedResult": "Packaged → <resources>/gamedev-skills; development → <appPath>/resources/gamedev-skills; readPackSource returns null for missing and malformed files.", "verificationMethod": "Unit test gamedevPack.test.ts."},
- {"startingCondition": "Vendored folder resources/gamedev-skills/ committed with .py and .go files.", "action": "Run npm run lint and npx vitest run.", "expectedResult": "Neither tool scans or reports files under resources/gamedev-skills/.", "verificationMethod": "Command output in evidence shows no paths under the vendored folder."}
+ {"startingCondition": "Fixture upstream tree with router/, skills/, LICENSE, NOTICE, README.md, .github/ and docs/; fetch injected (no network).", "action": "Run scripts/sync-gamedev-skills.mjs --source gamedev --tag v2.0.0 --commit 2ee85183666929223cc8b1bdb53da5e7d3fb4804.", "expectedResult": "Destination holds exactly router/, skills/, LICENSE, NOTICE and SOURCE.json; SOURCE.json has repository, tag v2.0.0, that commit and syncedAt.", "verificationMethod": "Node/vitest test scripts/sync-gamedev-skills.test.mjs."},
+ {"startingCondition": "Injected fetch resolves tag v2.0.0 to a different commit than --commit.", "action": "Run the sync script.", "expectedResult": "Exits non-zero naming both commits; destination unchanged.", "verificationMethod": "Sync script unit test asserting exit code and untouched folder."},
+ {"startingCondition": "gamedevPackRoot inputs packaged (resourcesPath set) and development (appPath only); SOURCE.json missing in one case, malformed in another.", "action": "Call gamedevPackRoot and readPackSource.", "expectedResult": "Packaged → <resources>/gamedev-skills; development → <appPath>/resources/gamedev-skills; readPackSource returns null for missing and malformed.", "verificationMethod": "Unit test gamedevPack.test.ts."},
+ {"startingCondition": "resources/gamedev-skills/ committed, containing .py and .go files.", "action": "Run npm run lint and npx vitest run.", "expectedResult": "Neither scans or reports files under resources/gamedev-skills/.", "verificationMethod": "Command output in evidence."}
 ]}
 ```
 
-### DM-640 (detection, override, guidance text): AMEND (absorbs detection additions)
-- **Append to In scope item 1 (Detection):**
-  - "Additions beyond the upstream table: GameMaker `*.yyp` at the root (confidence `medium`); Babylon.js (`@babylonjs/core` or `babylonjs` dependency) and PlayCanvas (`playcanvas` dependency) at confidence `low`, like three.js.
-  - Each addition must be confirmed on a fixture taken from the vendor's own template or docs before merge; drop any signal that cannot be confirmed.
-  - Unreal `EngineAssociation` that is empty or not a dotted version (source builds) → version `null`, label 'Unreal (source build)'.
-  - Godot version from `config/features` (e.g. `PackedStringArray("4.7", …)`).
+### DM-640 (detection, override, guidance text): AMEND
+- **Append to In scope item 1 (Detection):** "Additions beyond the upstream table:
+  - GameMaker `*.yyp` at the root (confidence `medium`).
+  - Babylon.js (`@babylonjs/core` or `babylonjs`) and PlayCanvas (`playcanvas`) dependencies, confidence `low` like three.js.
+  - These signals are secondhand. Each must be confirmed on a fixture built from the vendor's own template or docs before merge; drop any signal that cannot be confirmed.
+  - Unreal `EngineAssociation` that is empty or not a dotted version (source builds): version `null`, label 'Unreal (source build)'.
+  - Godot version from `config/features`.
   - Add `qa-evidence` to the skipped folders."
 - **Append to In scope item 7 (Guidance text):**
   - "For the detected engine, add one **official agent surface** line from a static table in `src/core/gamedevGuidance.ts`:
-    - Unreal: 'Unreal MCP (editor plugin, HTTP `127.0.0.1:<port>/mcp`) and editor Python';
-    - Unity: 'Unity CLI (`unity command`, `unity eval`, `unity build`, `unity test`, `unity mcp`)';
-    - Godot: 'godot CLI (`--headless --import`, `--check-only --script`, `--export-release`, `--write-movie`), GDScript LSP/DAP';
-    - Bevy: 'Bevy Remote Protocol (`bevy_remote`, add `RemotePlugin`)';
+    - Unreal: 'Unreal MCP (editor plugin, HTTP on loopback) and editor Python';
+    - Unity: 'Unity CLI (`unity command`, `unity eval`, `unity build`, `unity test`)';
+    - Godot: 'godot CLI (`--headless --import`, `--headless --check-only --script`, `--export-release`, `--write-movie`), GDScript LSP/DAP';
+    - Bevy: 'Bevy Remote Protocol (`bevy_remote`; the game must add `RemotePlugin`)';
     - Defold: 'editor HTTP API (`/openapi.json`) and `bob`';
-    - Roblox: 'Roblox Studio built-in MCP server';
-    - GameMaker: '`gm-cli` (`compile`, `run`, `resourcetool mcp`)';
-    - others: none.
-  - The line is guidance only; it installs nothing.
-  - When a vendor skill is shipped for the engine (NEW-1), name its absolute path after the router."
-- **Append to Tests:** "Detection fixtures for `.yyp`, `@babylonjs/core`, `playcanvas`, an empty `EngineAssociation` and a Godot feature tag; guidance includes the surface line for Unreal, Unity and Godot and none for pygame."
-- Sources: [EB pick 5, pick 6, §3.9, §3.12, §3.13, §3.14, §3.8]. The GameMaker, Babylon and PlayCanvas signals are `secondhand` in [EB §4], so the confirm-or-drop rule applies.
+    - other engines: no line.
+  - When the router has no skills for a detected engine (GameMaker, Babylon.js, PlayCanvas), say 'detected; no pack skills for this engine' instead of sending the agent to the router.
+  - Guidance only; nothing is installed."
+- **Append to Tests:** "Fixtures for `.yyp`, `@babylonjs/core`, `playcanvas`, an empty `EngineAssociation` and a Godot feature tag. Guidance surface lines for Unreal, Unity and Godot; none for pygame; the no-pack-skills text for GameMaker."
+- Sources: [EB pick 5–6, §3.9, §3.12, §3.13, §4], [CR EB5, EB6, MUST 10].
 
 ```json
 {"DM-640": [
- {"startingCondition": "Fake FsAdapter fixtures: Unity project in UnityProject/ subfolder with ProjectVersion.txt m_EditorVersion 6000.3.2f1; Unreal Game/Fixture.uproject with EngineAssociation \"5.8\"; Godot project.godot with config/features PackedStringArray(\"4.7\"); a .csproj next to project.godot.", "action": "Call detectGameEngine on each root.", "expectedResult": "Unity 6000.3.2f1 (signal UnityProject/), Unreal 5.8, Godot 4.7 (Godot wins over .csproj); read log shows no reads under Library, Content, Assets, Intermediate, node_modules, reference_corpus or qa-evidence.", "verificationMethod": "Unit test src/core/repo/gameDetection.test.ts with a read-recording fake FS."},
- {"startingCondition": "Fixtures: package.json with only `three`; package.json with `@babylonjs/core`; root Game.yyp; .uproject with EngineAssociation \"{GUID}\"; only Assets/ without ProjectSettings.", "action": "Call detectGameEngine.", "expectedResult": "three.js and Babylon.js → confidence low; GameMaker → medium; Unreal → version null, label 'Unreal (source build)'; Assets/ alone → null.", "verificationMethod": "Unit test gameDetection.test.ts."},
- {"startingCondition": "Single-repository project and a folder-of-repositories project with two entries; caller role without project.gamedev capability in one case.", "action": "set_gamedev_skills on, off, then auto (with repo for the folder case); then get_project.", "expectedResult": "On/Off stored in project.json (per repository when repo given); Auto removes the key; unknown repo refused; unauthorised role refused; get_project shows setting, detected and active.", "verificationMethod": "Unit test src/core/commands/gamedevSkills.test.ts."},
- {"startingCondition": "gamedevGuidance inputs: (a) nothing active; (b) Unreal 5.8 active with vendor skill path; (c) Unity active; (d) pygame active.", "action": "Call gamedevGuidance.", "expectedResult": "(a) null; (b) names Unreal 5.8, router/SKILL.md path, unreal-mcp SKILL.md path, Unreal MCP surface line and the subordination sentence; (c) Unity CLI surface line, no Unreal path; (d) no surface line.", "verificationMethod": "Unit test src/core/gamedevGuidance.test.ts."}
+ {"startingCondition": "Fake FsAdapter fixtures: Unity in UnityProject/ with ProjectVersion.txt m_EditorVersion 6000.3.2f1; Unreal Game/Fixture.uproject EngineAssociation \"5.8\"; Godot project.godot with config/features PackedStringArray(\"4.7\") next to a .csproj.", "action": "Call detectGameEngine on each root.", "expectedResult": "Unity 6000.3.2f1 (signal UnityProject/), Unreal 5.8, Godot 4.7 (wins over .csproj); read log shows no reads under Library, Content, Assets, Intermediate, node_modules, reference_corpus or qa-evidence.", "verificationMethod": "Unit test gameDetection.test.ts with a read-recording fake FS."},
+ {"startingCondition": "Fixtures: package.json with only `three`; with `@babylonjs/core`; root Game.yyp; .uproject EngineAssociation \"{GUID}\"; Assets/ without ProjectSettings.", "action": "Call detectGameEngine.", "expectedResult": "three.js and Babylon.js → low; GameMaker → medium; Unreal → version null, label 'Unreal (source build)'; Assets/ alone → null.", "verificationMethod": "Unit test gameDetection.test.ts."},
+ {"startingCondition": "Single-repository project and a folder of two repositories; one caller role lacking the project.gamedev capability.", "action": "set_gamedev_skills on, off, then auto (with repo in the folder case); then get_project.", "expectedResult": "On/Off stored in project.json (per repository when repo given); Auto removes the key; unknown repo refused; unauthorised role refused; get_project shows setting, detected and active.", "verificationMethod": "Unit test gamedevSkills.test.ts."},
+ {"startingCondition": "gamedevGuidance inputs: nothing active; Unreal 5.8 active; Godot 4.7 active; GameMaker active.", "action": "Call gamedevGuidance.", "expectedResult": "null; Unreal names router path, Unreal MCP line and subordination sentence; Godot names the godot CLI line; GameMaker says 'detected; no pack skills for this engine'.", "verificationMethod": "Unit test gamedevGuidance.test.ts."}
 ]}
 ```
 
@@ -121,9 +192,9 @@ Text marked "Replace" is the exact new text. "Append" adds bullets at the end of
 
 ```json
 {"DM-641": [
- {"startingCondition": "terminalInstructions called with gamedev Markdown containing '## Video game project' and a router path, for each provider kind (claude, codex, cursor, omp, autonomous, custom).", "action": "Build the instructions text.", "expectedResult": "The section appears exactly once, after the collaboration policy and before task-specific guidance, for every provider kind.", "verificationMethod": "Unit test extending src/main/terminals/terminalFiles.test.ts."},
- {"startingCondition": "terminalSessions rig with a folder chat in a fixture Unity folder, a folder chat in a non-game folder, a project-less chat (reach set), and the Unity folder set Off.", "action": "Start each chat.", "expectedResult": "Only the Unity Auto chat's instructions file contains the section; the other three do not.", "verificationMethod": "Unit test terminalSessions.gamedev.test.ts asserting written file contents."},
- {"startingCondition": "Fixture Unity folder active, but gamedevPackRoot points to a missing folder.", "action": "Start a chat.", "expectedResult": "Chat starts; section omitted; exactly one warning logged.", "verificationMethod": "Unit test asserting launch success, file contents and log calls."}
+ {"startingCondition": "terminalInstructions called with gamedev Markdown ('## Video game project' + router path) for each provider kind (claude, codex, cursor, omp, autonomous, custom).", "action": "Build the instructions text.", "expectedResult": "Section appears exactly once, after the collaboration policy and before task-specific guidance, for every kind.", "verificationMethod": "Unit test extending terminalFiles.test.ts."},
+ {"startingCondition": "terminalSessions rig: folder chat in a fixture Unity folder; folder chat in a non-game folder; project-less chat (reach set); Unity folder set Off.", "action": "Start each chat.", "expectedResult": "Only the Unity Auto chat's instructions file has the section.", "verificationMethod": "Unit test terminalSessions.gamedev.test.ts asserting file contents."},
+ {"startingCondition": "Fixture Unity folder active; gamedevPackRoot points to a missing folder.", "action": "Start a chat.", "expectedResult": "Chat starts; section omitted; exactly one warning logged.", "verificationMethod": "Unit test asserting launch success, file contents and log calls."}
 ]}
 ```
 
@@ -131,261 +202,359 @@ Text marked "Replace" is the exact new text. "Append" adds bullets at the end of
 
 ```json
 {"DM-642": [
- {"startingCondition": "Fixture Unity project with a scratch epic and a ready ticket; gamedevPackRoot set.", "action": "claim_ticket through the command layer.", "expectedResult": "Packet has gamedev.instructions naming Unity and the router path; all pre-existing packet fields and hashes unchanged versus a non-gamedev baseline.", "verificationMethod": "Unit test extending src/core/commands/execution.test.ts."},
- {"startingCondition": "Same project set Off; a non-game project; a folder of repositories where only repo B is Unreal and the ticket targets repo B.", "action": "claim_ticket in each.", "expectedResult": "Off and non-game packets have no gamedev field; folder case names Unreal for repo B only.", "verificationMethod": "Unit test in execution.test.ts."},
- {"startingCondition": "Kanban card in a fixture Unreal folder.", "action": "Claim the card.", "expectedResult": "KanbanPacket carries gamedev.instructions naming Unreal.", "verificationMethod": "Unit test extending src/core/commands/kanban.test.ts."},
- {"startingCondition": "skills/orchestrator.md, worker.md and reviewer.md after the change; SKILLS_VERSION bumped.", "action": "Run src/mcp/skills.test.ts.", "expectedResult": "Tests find the phrases telling orchestrators to pass gamedev.instructions verbatim and workers/reviewers to follow it.", "verificationMethod": "vitest src/mcp/skills.test.ts."}
+ {"startingCondition": "Fixture Unity project with a scratch epic and a ready ticket; gamedevPackRoot set.", "action": "claim_ticket.", "expectedResult": "Packet has gamedev.instructions naming Unity and the router path; pre-existing packet fields and hashes equal a non-gamedev baseline.", "verificationMethod": "Unit test extending execution.test.ts."},
+ {"startingCondition": "Same project set Off; a non-game project; a folder of repositories where only repo B is Unreal and the ticket targets repo B.", "action": "claim_ticket in each.", "expectedResult": "Off and non-game packets have no gamedev; folder case names Unreal for repo B only.", "verificationMethod": "Unit test in execution.test.ts."},
+ {"startingCondition": "Kanban card in a fixture Unreal folder.", "action": "Claim the card.", "expectedResult": "KanbanPacket carries gamedev.instructions naming Unreal.", "verificationMethod": "Unit test extending kanban.test.ts."},
+ {"startingCondition": "orchestrator.md, worker.md, reviewer.md updated; SKILLS_VERSION bumped.", "action": "Run src/mcp/skills.test.ts.", "expectedResult": "Finds the phrases: orchestrator passes gamedev.instructions verbatim; workers and reviewers follow it.", "verificationMethod": "vitest src/mcp/skills.test.ts."}
 ]}
 ```
 
 ### DM-643 (folder card): AMEND (small)
-- **Append to In scope:** "Below the detection line, show the engine's official agent surface name from the DM-640 table (e.g. 'Agent surface: Unreal MCP'), and in an Unreal folder 'Epic unreal-mcp skill <commit7>'."
-- Source: [EB pick 6 'connection hint'].
+- **Append to In scope:** "Below the detection line, show the engine's official surface name from the DM-640 table, e.g. 'Agent surface: godot CLI'. The connection hint 'Connection available: Unreal MCP' or 'Connection available: Unity CLI' appears only for those two engines, because they are the only connections this epic sets up."
+- Sources: [EB pick 6], [CR EB6].
 
 ```json
 {"DM-643": [
- {"startingCondition": "fakeDm returns a project with Unity 6000.3.2f1 detected (Auto) and pack SOURCE v2.0.0.", "action": "Render GamedevCard.", "expectedResult": "Shows 'Video game: Unity 6000.3.2f1 (ProjectSettings/ProjectVersion.txt)', 'Agent surface: Unity CLI', 'gamedev skills v2.0.0' and Auto selected.", "verificationMethod": "Component test GamedevCard.test.tsx."},
- {"startingCondition": "Card rendered for the Unity project.", "action": "Click Off.", "expectedResult": "set_gamedev_skills called with setting off; card re-renders with Off selected.", "verificationMethod": "Component test with fakeDm spy."},
- {"startingCondition": "Folder of repositories: repo A three.js (low confidence), repo B nothing detected.", "action": "Render the card.", "expectedResult": "Lists both repositories; A shows the low-confidence hint 'three.js dependency; set Off if this is not a game'; B shows 'Not detected'.", "verificationMethod": "Component test."}
+ {"startingCondition": "fakeDm returns Unity 6000.3.2f1 detected (Auto), pack SOURCE v2.0.0.", "action": "Render GamedevCard.", "expectedResult": "Shows 'Video game: Unity 6000.3.2f1 (ProjectSettings/ProjectVersion.txt)', 'Connection available: Unity CLI', 'gamedev skills v2.0.0', Auto selected.", "verificationMethod": "Component test GamedevCard.test.tsx."},
+ {"startingCondition": "Card rendered for the Unity project.", "action": "Click Off.", "expectedResult": "set_gamedev_skills called with off; card re-renders with Off selected.", "verificationMethod": "Component test with fakeDm spy."},
+ {"startingCondition": "Folder of repositories: A three.js (low), B Godot 4.7, C nothing.", "action": "Render the card.", "expectedResult": "A shows the low-confidence hint; B shows 'Agent surface: godot CLI' and no 'Connection available'; C shows 'Not detected'.", "verificationMethod": "Component test."}
 ]}
 ```
 
 ### DM-644 (docs): AMEND (small)
-- **Append to In scope:** "Document the vendor-skill source (NEW-1), the per-engine agent-surface table (DM-640), and the refresh command for both sources."
+- **Append to In scope:** "Document the per-engine agent-surface table and the 'no pack skills' rule."
 - Docs only, so no testCases.
 
 ### DM-637 (Sprint 2 acceptance): AMEND
-- **Replace c1 with:** "docs/decisions/0007-skitarii-artis-toolchain.md exists with all eleven answers (DM-645), and its recommendations match what the sprint's tickets implemented (reviewer cross-check noted in evidence)."
-- **Replace c2 with:** "On the GPU machine, a Skitarii chat in the fresh UE project shows the Blender server and an HTTP Unreal MCP server (`http://127.0.0.1:<project port>/mcp`) in `/mcp list`, and a Skitarii chat in this repository shows neither. Neither project root contains a `.mcp.json` written by setup (captures and `git status` attached)."
-- **Replace c4 with:** "With Tripo enabled and a cap of 1, Artis generates one base mesh through the Tripo CLI proxy, logged in ArtStaging/provenance.json with task_id, model and credits. The second billable request is refused with the cap message and never reaches Tripo (evidence attached)."
-- **Replace c5 with:** "In the fresh UE 5.8 and Unity 6.3 projects, the editor connection is set up from the card after the shown project-file edit. For UE that means `ModelContextProtocol` + `AllToolsets` in the `.uproject` and the editor started with `-ModelContextProtocolStartServer -ModelContextProtocolPort=<port>`. For Unity it means a detected or installed Unity CLI ≥1.1.0 <2 and `com.unity.pipeline`. Artis imports an FBX into /Game/ArtStaging and Assets/ArtStaging respectively (engine screenshots attached)."
-- **Replace c6 with:** "End-to-end on the GPU machine: Artis builds a character from a Tripo base (or a person-approved CC0 base), Rigify-rigs it, and attaches front, three-quarter and side renders taken before export with mcp-for-blender's `look` tool. The export passes the asset gate, with the gate report attached."
-- **Replace c7 with:** "The same character plays a retargeted CMU BVH walk cycle as an in-place loop in both engines, with no visible popping at the loop seam. The cleanup report shows the foot-slide metric dropping after foot-lock. Engine captures are taken through the official connection (Unity `capture_game_view`/`capture_scene_view`, the Unreal method recorded in DM-645 Q10) and attached."
-- **Replace c8 with:** "Optional: if a learned auto-rig was accepted (DM-652), a non-humanoid sample rigged by it deforms correctly in a Blender render (render attached). Otherwise it is noted as not delivered."
+- **Replace c1 with:** "docs/decisions/0007-skitarii-artis-toolchain.md exists with answers to every question in DM-645, and its recommendations match what the sprint's tickets implemented (reviewer cross-check noted in evidence)."
+- **Replace c2 with:** "On the GPU machine, a Skitarii chat in the fresh UE project shows the Blender server and an HTTP Unreal MCP server (`http://127.0.0.1:<allocated port>/mcp`) in `/mcp list`. A Skitarii chat in this repository shows neither. No `.mcp.json` or Codex TOML appears in either project, and `git status` shows only the confirmed project-file edit. Captures go in evidence."
+- **Replace c4 with:** "With Tripo enabled and a cap of 1, Artis generates one base mesh through the default-deny proxy, logged in ArtStaging/provenance.json with task_id, model and credits. The second billable or unknown-tool request is refused with the cap message and never reaches Tripo. Evidence attached."
+- **Replace c5 with:** "In the fresh UE 5.8 and Unity 6.3 projects, the editor connection is set up from the card after the shown project-file edit:
+  - UE: `ModelContextProtocol` + `AllToolsets`, editor started by 'Open Unreal for agents' with the start/port flags;
+  - Unity: a detected Unity CLI ≥1.1.0, the person signed in, and `com.unity.pipeline`.
+
+  Artis imports an FBX into /Game/ArtStaging and Assets/ArtStaging respectively. Window-scoped engine captures are attached."
+- **Replace c6 with:** "End-to-end on the GPU machine:
+  - Artis builds a character from a Tripo base (or a person-approved CC0 base) and Rigify-rigs it.
+  - It attaches front, three-quarter and side renders, taken before export with mcp-for-blender's `look` tool.
+  - The export's asset-gate report is attached."
+- **Replace c7 with:** "The same character plays a retargeted CMU BVH walk cycle as an in-place loop in both engines, with no visible popping at the loop seam. The cleanup report shows a lower foot-slide metric after foot-lock. Window-scoped engine captures from NEW-2 are attached."
+- **Replace c8 with:** "Optional: if a learned auto-rig was accepted (DM-652), a non-humanoid sample rigged by it deforms correctly in a Blender render (render attached). Otherwise this is noted as not delivered."
+- **Append c10:** "The packaged extension contains the vendored Epic `unreal-mcp` skill (SOURCE.json with pinned commit, MIT LICENSE, no hook). A UE folder chat's guidance names its path."
+- **Append c11:** "Every installed capability's launch environment carries its telemetry opt-out, and the disclosure lists what each tool sends (descriptor test output in evidence)."
 - Keep c3 and c9.
-- Sources: [EB §2.1–2.4], [A3 §1.1–1.3], [AN §1.1], [BQ §2.4], [FC2 #1–#3, #9].
+- Sources: [EB §2.1–2.4], [A3 §1.1–1.3], [AN §1.1], [BQ §2.4], [FC2 #1–#3, #9], [CR MUST 1–8, EB3a].
 
 ### DM-645 (Artis toolchain investigation): AMEND
-Pure investigation, so no testCases. Its GO/NO-GO limits stay. **Raise the time limit to 210 minutes** for the extra questions.
+Investigation: no testCases; GO/NO-GO limits stay. **Replace** "Maximum 180 minutes of active investigation" **with** "Maximum 210 minutes of active investigation". The extra time covers Q10–Q12.
 - **Replace Q2 with:**
-  - "**mcp-for-blender.** Pin PyPI `mcp-for-blender` 2.3.4 (or a newer version, recorded).
-  - Confirm on Blender 5.2.x:
-    - `uvx mcp-for-blender install-addon` with `BLENDERMCP_ADDONS_DIR=<app-owned Blender user scripts/addons>` installs the addon without touching the person's Blender;
-    - the addon server auto-starts on port 9876 (or `BLENDER_PORT`);
-    - `DISABLE_TELEMETRY=true` in the server env disables telemetry;
-    - with no `BLENDERMCP_*_API_KEY` set and the Sketchfab/Hyper3D/Hunyuan/Meshy/World Labs toggles off, only Poly Haven remains;
-    - the `look` tool names and the `angles` multi-view mode work.
-  - Whether Windows Smart App Control blocks the `mcp-for-blender.exe` launcher, and whether `py -m blender_mcp` works as the fallback.
-  - Whether `BLENDER_MCP_SAFE_MODE=1` blocks the bpy helpers.
-  - **Also probe the Blender Lab official MCP** (extension `mcp`, GPL-3.0-or-later, Blender ≥5.1, default port 9876): whether it runs side by side on a second port, and whether its `*_for_cli` background tools suit headless checks. Record a port plan. Recommend keep/switch; any switch goes to the person."
-- **Replace Q3's first sentence with:** "**Blender install.** Portable zip URL and SHA-256 for **Blender 5.2.x** (5.2.5 windows-x64 zip and `.sha256` published 2026-11-24; record whether 5.2 is the LTS line)."
+  - "**mcp-for-blender.** Record the candidate pin `mcp-for-blender` 2.3.4 and pin what was actually run; 2.3.4 was published on 2026-11-28.
+  - On Blender 5.2.x, confirm:
+    - `uvx mcp-for-blender install-addon` with `BLENDERMCP_ADDONS_DIR` pointing at the app-owned Blender scripts folder installs the addon without touching the person's Blender;
+    - the addon server auto-starts on 9876 (or `BLENDER_PORT`);
+    - `DISABLE_TELEMETRY=true` stops telemetry;
+    - with no `BLENDERMCP_*_API_KEY` set and the Sketchfab, Hyper3D, Hunyuan, Meshy and World Labs toggles off, only Poly Haven remains;
+    - the `look` tool works, including `angles`.
+  - Record whether its Poly Haven calls send a unique User-Agent.
+  - Record whether Smart App Control blocks `mcp-for-blender.exe`, and whether `py -m blender_mcp` works as a fallback.
+  - Record whether `BLENDER_MCP_SAFE_MODE=1` blocks the bpy helpers.
+  - Optionally compare the Blender Lab official MCP (extension `mcp`, GPL-3.0-or-later, Blender ≥5.1). Its server is not on PyPI (git install), its entry point is also named `blender-mcp`, and its port 9876 is configurable in addon preferences. Ship one Blender MCP only."
+- **Replace the first sentence of Q3 with:** "**Blender install.** Portable zip URL and SHA-256 for **Blender 5.2.x** (5.2.5 windows-x64 zip and `.sha256` published 2026-11-24). Record whether 5.2 is the LTS line."
 - **Replace Q5 with:**
-  - "**Tripo CLI.** Pin npm `tripo-cli` (0.11.4 at research time; MIT; requires **Node ≥22.12.0**).
-  - Confirm:
-    - `tripo mcp` as the MCP server, with env `TRIPO_API_KEY`, `TRIPO_REGION=ov`, `TRIPO_HOME=<per-chat dir>`, `TRIPO_NO_UPDATE_CHECK=1`, `TRIPO_ANALYTICS_ENABLED=0`;
-    - which MCP tools are billable, and that `task_id` identifies a generation;
-    - that an app-owned stdio proxy counting billable `tools/call` can enforce the cap, reconciled with `GET /v3/account/usage/history`;
-    - model ids `P2-20260801` (props/characters, `quad=true`) and Rigging `v3.0-20260909` (the default rig model is older, so it must be requested explicitly).
-  - Record that `tripo-mcp` (PyPI 0.1.2, alpha, idle since 2025-04) is **not** used."
+  - "**Tripo CLI.** Pin npm `tripo-cli` (0.11.4 at research time; MIT). It requires **Node ≥22.12.0**: record which Node the Capabilities runner provides.
+  - Confirm `tripo mcp` (default 5-tool set) with env `TRIPO_API_KEY`, `TRIPO_REGION=ov`, `TRIPO_HOME=<per-chat dir>`, `TRIPO_NO_UPDATE_CHECK=1`, `TRIPO_ANALYTICS_ENABLED=0`.
+  - Record:
+    - which tools are read-only (the proxy allowlist);
+    - that `task_id` identifies a generation, reconciled with `GET /v3/account/usage/history`;
+    - model ids `P2-20260801` (with `quad=true`) and rig `v3.0-20260909` (the default rig model is older);
+    - whether rig or retopo needs `--toolset full` (26 tools).
+  - `tripo-mcp` (PyPI 0.1.2, alpha, idle since 2025-04) is not used."
 - **Replace Q6 with:**
-  - "**Unreal MCP (UE 5.8, Experimental).** Confirm that enabling plugins `ModelContextProtocol` **and** `AllToolsets` in the `.uproject` `Plugins` array exposes tools (Toolset Registry auto-enabled).
-  - Confirm that `-ModelContextProtocolStartServer -ModelContextProtocolPort=<N>` starts the server without changing the person's Editor Preferences.
-  - Confirm the transport: Streamable HTTP/SSE at `http://127.0.0.1:<N>/mcp`, no stdio.
-  - Confirm that OMP reaches it through an HTTP `mcpServer` overlay entry; tool search exposes `list_toolsets`, `describe_toolset` and `call_tool`.
-  - Whether `ModelContextProtocol.EnableAnalytics` can be turned off from the command line.
-  - FBX import into `/Game/ArtStaging` through it.
-  - Never run `GenerateClientConfig` (it writes `.mcp.json` into the project root)."
+  - "**Unreal MCP (UE 5.8, Experimental).** Confirm:
+    - enabling `ModelContextProtocol` **and** `AllToolsets` in the `.uproject` exposes tools;
+    - `-ModelContextProtocolStartServer -ModelContextProtocolPort=<N>` starts the server without touching Editor Preferences;
+    - Streamable HTTP/SSE at `http://127.0.0.1:<N>/mcp` is reachable from OMP through an HTTP overlay entry (tool search: `list_toolsets`, `describe_toolset`, `call_tool`).
+  - Find a non-repository way to disable `ModelContextProtocol.EnableAnalytics`, for example a launch-argument ini override (the override itself is an inference). Writing `DefaultEngine.ini` is a repository write and is not allowed.
+  - Record FBX import into `/Game/ArtStaging`.
+  - **Name the window-scoped capture method** (an MCP tool, or a console command such as `HighResShot`, which is an inference).
+  - Record behaviour when a server is already listening on port 8000; UE 5.9 auto-starts it.
+  - Never run `GenerateClientConfig`."
 - **Replace Q7 with:**
-  - "**Unity CLI 1.x.** Detect an existing Hub-installed `unity` first. Otherwise record a pinned install through `winget install Unity.CLI` (MSIX), with `SHA256SUMS.asc` verification when the script route is used. Pin `>=1.1.0 <2`.
-  - Record whether `unity auth login` (browser sign-in, person-only) is needed before `unity pipeline install`.
-  - Record what `unity pipeline install` writes to `Packages/manifest.json`, and whether it also installs the `unity-pipeline` agent skill into agent clients' skill folders. If so, record how to stop or confine that.
-  - Record the analytics opt-out env, and `UNITY_NO_AGENT_HINTS`.
-  - Record how an agent imports a model and makes a prefab from `Assets/ArtStaging/` with `unity command`/`unity eval`.
-  - Record whether `unity mcp --tools <list>` works as a stdio `mcpServer` overlay entry.
-  - Record `capture_game_view`/`capture_scene_view`, and how to stop the whole-desktop fallback capture from entering evidence."
+  - "**Unity CLI.** Detect only. Find an existing `unity` (Hub-installed), minimum 1.1.0. Confirm the command names with `unity --help`.
+  - Record whether `unity pipeline install` needs `unity auth login`, which is a person-only sign-in.
+  - Record what `unity pipeline install` writes to `Packages/manifest.json`. Record exactly which client skill folders it writes the `unity-pipeline` skill into, and whether that can be suppressed (this feeds D7).
+  - Record the analytics opt-out env and `UNITY_NO_AGENT_HINTS`.
+  - Record the `unity command`/`unity eval` steps that import a model and make a prefab from `Assets/ArtStaging/`.
+  - Record whether `unity mcp --tools capture_game_view,capture_scene_view` works as a stdio overlay entry, and whether its whole-desktop fallback can be disabled.
+  - Record the pinned `com.unity.pipeline` version."
 - **Replace Q8 with:**
-  - "**Learned auto-rig on WSL2.** Record WSL2 + CUDA availability and the GPU's VRAM.
-  - SkinTokens (MIT; needs at least 14 GB; Python ≥3.11, CUDA ≥12.1, flash-attn): one end-to-end run on a sample `.glb` if VRAM ≥14 GB.
-  - UniRig (MIT; needs at least 8 GB): the same run as fallback.
-  - Record weights size and the weight licence shown on Hugging Face.
-  - Record Tripo Rigging v3.0 (`rig_type`, `spec`) as a hosted non-humanoid alternative (credits, under the cap)."
-- **Replace Q9's text with:** "**Capability engine fit.** Read the completed Capabilities epic's descriptor type and installer, and list the exact additions needed for:
-  - archive downloads;
-  - `uv tool` packages;
-  - a **detect-only / winget** source (Unity CLI);
-  - an optional `mcpServer` spec with two forms: `{type:'stdio', command, args, env}` and `{type:'http', url, headers}`, with env and headers resolved from the secret store."
-- **Append Q10:** "**Engine capture and build entry points.** Record for UE 5.8 and Unity 6.3:
-  - an agent-driven editor/game-view screenshot command through the official connection;
-  - the supported packaged-build command (`unity build --target StandaloneWindows64 --output-path …`, `RunUAT BuildCookRun -project=… -platform=Win64 -configuration=Development -build -cook -pak -stage`);
-  - the pre-build hook location each engine supports, for DM-657 (Unity `IPreprocessBuildWithReport`, a UAT/BuildGraph pre-step; both are unverified)."
-- **Append Q11:** "**Licences of motion sources.** Confirm and record:
-  - CMU mocap allows commercial use;
-  - Mixamo Additional Terms §1 forbid using Mixamo content or output for AI/ML;
-  - the deny-list in AN §1.5 (SMPL/AMASS/LAFAN1/GVHMR/FlowHMR/HY-Motion/Kimodo-SMPLX).
+  - "**Learned auto-rig.** Record:
+    - WSL2 + CUDA availability and the GPU's VRAM (`nvidia-smi`);
+    - SkinTokens (MIT, at least 14 GB, Python ≥3.11, CUDA ≥12.1, flash-attn): one end-to-end run on a sample `.glb` if VRAM ≥14 GB;
+    - UniRig (MIT, at least 8 GB) as the fallback;
+    - weights size and licence;
+    - Tripo Rigging v3.0 (`rig_type`, `spec`) as the hosted alternative (credits, under the cap)."
+- **Replace Q9 text with:**
+  - "**Capability engine fit.** Read the completed Capabilities epic's descriptor type and installer.
+  - List the installer kinds this epic needs and flag any Capabilities lacks:
+    - npm (Tripo CLI, Node ≥22.12);
+    - archive with SHA-256 (Blender, AssetRipper, Ghidra);
+    - uv tool from PyPI (mcp-for-blender);
+    - **detect-only** (Unity CLI, existing Blender, engines);
+    - WSL2 environment (DM-652).
+  - Record kinds rejected for this epic: winget/MSIX, `irm | iex` scripts, Docker, uv-from-git.
+  - List the additions needed for an optional `mcpServer` union: `{transport:'stdio', command, args, env}` | `{transport:'http', url, headers}`, with values from the secret store."
+- **Append Q10:** "**Build entry points.** For DM-657, record the supported packaged-build commands:
+  - `unity build --target StandaloneWindows64 --output-path …`
+  - `RunUAT BuildCookRun -project=… -platform=Win64 -configuration=Development -build -cook -pak -stage`
 
-  These go into the runbook."
-- **Replace acceptance c1 with:** "docs/decisions/0007-skitarii-artis-toolchain.md answers all eleven questions with the command run and observed output, pins and checksums."
-- **Replace c4 with:** "The learned auto-rig on WSL2 is recorded as working (one rigged sample, VRAM noted) or not, with the failing step."
-- Sources: [FC1 #4–#10], [FC1-S 1–7], [FC2 #1–#12, #16], [EB §2.1–2.6, §3.1, §3.4], [A3 §1.1, §1.2, §1.5, §1.6, §2.1], [BQ §2.1–2.5], [AN §1.5].
+  Also record each engine's verified pre-build hook location. The candidates are Unity `IPreprocessBuildWithReport` and a UAT/BuildGraph pre-step; both are unverified."
+- **Append Q11:** "**Motion and asset licences for the runbook.**
+  - CMU mocap: allows commercial use.
+  - Mixamo Additional Terms §1: no AI/ML use.
+  - Deny-list: SMPL, AMASS, LAFAN1, GVHMR, FlowHMR, HY-Motion, Kimodo-SMPLX, Hunyuan3D 2.1 (territory clause, which reaches output)."
+- **Append Q12 (optional, 25-minute probe, no product follow-up in rev 4):** "**Kimodo.** Record:
+  - the install route on the GPU machine (native venv, WSL2 or Docker; C++ extension build needs);
+  - the pinned commit and model `Kimodo-SOMA-RP-v1.2`;
+  - peak VRAM with `TEXT_ENCODER_DEVICE=cpu`, plus wall time and RAM;
+  - the Hugging Face gate on Meta-Llama-3-8B-Instruct.
+
+  Only run it if the person has accepted Meta's licence (D6)."
+- **Replace acceptance c1 with:** "docs/decisions/0007-skitarii-artis-toolchain.md answers Q1–Q11 (and Q12 if run) with the command run and observed output, pins and checksums."
+- **Replace c4 with:** "The learned auto-rig on WSL2 is recorded as working (one rigged sample, with VRAM) or not working (with the failing step)."
+- Sources: [FC1 #4–#10, #16], [FC1-S 1–7], [FC2 #1–#13, #15–#16], [FC3], [EB §2.1–2.6, §3.1, §3.4], [A3 §1.1–1.6, §2.1], [BQ §2.1–2.5], [AN §1.2, §1.5], [CR EB1, EB2, AS1, AS2, AS5, AS6, AN2, MUST 1–5, 12, SHOULD 5, 7, COULD 1–2, §3.7].
 
 ### DM-646 (extension package, per-chat MCP): AMEND
-- **Replace the In-scope sentence** "Capability descriptors gain an optional `mcpServer` spec (command, args, env from the secret store) in the Capabilities engine." **with:** "Capability descriptors gain an optional `mcpServer` spec in one of two forms, `{ type: 'stdio', command, args, env }` or `{ type: 'http', url, headers }`. Env values and headers are resolved from the secret store. The URL may carry a per-project port (Unreal MCP). The overlay is the only place MCP config is written. Setup never runs an engine's or tool's own client-config generator, because those write into the repository (e.g. Unreal `GenerateClientConfig`)."
-- **Append to Tests:** "Overlay writer emits an HTTP entry for a URL-form spec and a stdio entry for a command-form spec. No header secret appears in clear text outside the private (0600) per-chat file."
-- Sources: [EB §2.2, §2.3], [CT §1b DM-646], [FC2 #3].
+- **Replace the In-scope sentence** "Capability descriptors gain an optional `mcpServer` spec (command, args, env from the secret store) in the Capabilities engine." **with:**
+  - "Capability descriptors gain an optional `mcpServer` union: `{ transport: 'stdio', command, args, env }` or `{ transport: 'http', url, headers }`.
+  - Env and header values resolve from the secret store.
+  - URLs may carry a per-project, per-editor-instance port.
+  - The per-chat overlay is the only place MCP configuration is written. Setup never runs a tool's own client-config generator (e.g. Unreal `GenerateClientConfig`)."
+- **Append to In scope (no-writes guard):** "Capability setup and launch write only to:
+  - the app-owned capability folder;
+  - the per-chat directory;
+  - the confirmed project-file edits.
+
+  A test snapshots the repository and a fake HOME before and after setup."
+- Sources: [EB §2.2–2.3], [CT §1b DM-646], [FC2 #3], [CR MUST 2, MUST 6, TC-H, TC-W].
 
 ```json
 {"DM-646": [
- {"startingCondition": "OMP chat in a fixture Unity folder (active) with an enabled capability whose mcpServer is stdio; a non-game folder chat with the same capability enabled.", "action": "Build terminalLaunchSpec argv and write the overlay for each.", "expectedResult": "Both argv include -e <resources>/skitarii/extension (package directory); only the game-folder chat gets the per-chat overlay -e with the stdio server; the non-game chat gets none.", "verificationMethod": "Unit test extending terminalLaunchSpec.test.ts."},
- {"startingCondition": "Enabled Unreal capability with mcpServer {type:'http', url:'http://127.0.0.1:8123/mcp'} in an active Unreal fixture folder.", "action": "Write the per-chat overlay.", "expectedResult": "Overlay contains an HTTP server entry with that URL; no .mcp.json exists in the fixture repository afterwards.", "verificationMethod": "Unit test on the overlay writer plus fixture directory listing."},
- {"startingCondition": "Capability with env/header secrets stored in the secret store.", "action": "Write the overlay.", "expectedResult": "Secrets referenced through env indirection, or written only into the per-chat file with mode 0600; no secret string found in any tracked file or the instructions file.", "verificationMethod": "Unit test asserting file mode and a grep over written files."},
- {"startingCondition": "Packaged and development layouts.", "action": "Call skitariiExtensionPath.", "expectedResult": "Returns the package directory (not index.ts) in both layouts.", "verificationMethod": "Unit test ompSkitariiExtension.test.ts."}
+ {"startingCondition": "OMP chat in an active Unity fixture folder with an enabled stdio capability; a non-game folder chat with the same capability.", "action": "Build terminalLaunchSpec argv and the overlay for each.", "expectedResult": "Both argv include -e <resources>/skitarii/extension (package directory); only the game-folder chat gets the overlay -e with the stdio server.", "verificationMethod": "Unit test extending terminalLaunchSpec.test.ts."},
+ {"startingCondition": "Two descriptors: stdio (`tripo mcp` via proxy) and http (http://127.0.0.1:8123/mcp, header from the secret store).", "action": "Write the OMP overlay for a game-folder chat.", "expectedResult": "Overlay holds both entries in OMP's schema; header value resolved but absent from every tracked file; non-game folder gets no overlay.", "verificationMethod": "Overlay-writer unit test plus grep of written files for the secret (critic TC-H)."},
+ {"startingCondition": "Fixture repo plus fake HOME; Unreal, Unity and Tripo capabilities enabled with stub binaries that record writes.", "action": "Run each setup and overlay build.", "expectedResult": "No file created or changed outside the capability folder, per-chat dir and confirmed .uproject/manifest.json edit; no .mcp.json; nothing under HOME/.claude, .codex, .tripo or .windows-mcp.", "verificationMethod": "Unit test snapshotting both trees before and after (critic TC-W)."},
+ {"startingCondition": "Packaged and development layouts.", "action": "Call skitariiExtensionPath.", "expectedResult": "Returns the package directory, not index.ts, in both.", "verificationMethod": "Unit test ompSkitariiExtension.test.ts."}
 ]}
 ```
 
 ### DM-647 (Blender, uv, mcp-for-blender): AMEND
 - **Replace the `mcp-for-blender` register bullet with:**
-  - "`mcp-for-blender` (uv tool, pin from the decision record, 2.3.4 at research time): installs the server; installs and enables the addon through `install-addon` with `BLENDERMCP_ADDONS_DIR` pointing into the chosen Blender's (app-owned or isolated) scripts folder; sets the addon server to start with Blender.
-  - Declares its stdio `mcpServer` spec with env `DISABLE_TELEMETRY=true`, and **never** passes any `BLENDERMCP_*_API_KEY`. Third-party generator and library toggles other than Poly Haven stay off, so DM-648's cap cannot be bypassed and the Sketchfab/Hyper3D non-goals hold.
-  - Fallback launcher `py -m blender_mcp` when Smart App Control blocks the `.exe`.
-  - Port plan from the decision record (9876 is also the Blender Lab MCP default)."
-- **Replace in the `blender` bullet** "offer the portable install only when none is found" **with** "offer the portable **Blender 5.2.x** install (pinned zip + SHA-256) only when no supported Blender (version per the decision record) is found."
-- **Append to In scope:** "Poly Haven API terms: requests carry a unique DM User-Agent where DM calls the API itself, and the folder card and `provenance.json` say assets came from Poly Haven." (Whether mcp-for-blender sets its own UA is unverified [FC1 #16]; DM-645 Q2 records it.)
-- Sources: [A3 §1.2, §2.1], [FC1 #4, #5, #16], [FC2 #9, #10, #12].
+  - "`mcp-for-blender` (uv tool, pinned per the decision record):
+    - Installs the server.
+    - Installs and enables the addon via `install-addon` with `BLENDERMCP_ADDONS_DIR` set to the chosen Blender's app-owned or isolated scripts folder.
+    - The addon server starts with Blender.
+    - Declares a stdio `mcpServer` with env `DISABLE_TELEMETRY=true`.
+  - **Never** passes any `BLENDERMCP_*_API_KEY`. Generator and library toggles other than Poly Haven stay off: this closes the DM-648 cap bypass and keeps the Sketchfab and Hyper3D non-goals.
+  - Fallback launcher: `py -m blender_mcp` when Smart App Control blocks the unsigned `.exe`.
+  - Exactly one Blender MCP per install."
+- **Replace** "offer the portable install only when none is found" **with** "offer the portable **Blender 5.2.x** install (pinned zip + SHA-256) only when no supported Blender is found".
+- **Append to In scope:**
+  - "**Telemetry policy for every descriptor registered by this epic.** Each descriptor declares its opt-out env or argument and a disclosure line saying what the tool sends:
+    - mcp-for-blender: `DISABLE_TELEMETRY`;
+    - Tripo CLI: `TRIPO_ANALYTICS_ENABLED=0`;
+    - Unity CLI: opt-out env;
+    - Unreal MCP: analytics override from DM-645 Q6.
+  - **Poly Haven API terms.** Requests carry a unique DM User-Agent, or the decision record shows the addon sends one. The card and `provenance.json` say assets came from Poly Haven."
+- Sources: [A3 §1.2, §2.1], [FC1 #4–#5, #16], [FC2 #9–#10, #12], [CR AS2, MUST 4, 8, 9, TC-T, D9].
 
 ```json
 {"DM-647": [
- {"startingCondition": "Archive descriptor for a fixture zip whose SHA-256 does not match the pin; second fixture zip containing an entry ../escape.txt and a symlink pointing outside.", "action": "Run the archive installer.", "expectedResult": "Checksum mismatch refused before extraction; escaping entry and symlink refused; nothing written outside the capability folder.", "verificationMethod": "Unit test on the archive installer."},
- {"startingCondition": "uv-tool descriptor for mcp-for-blender pinned to 2.3.4 with a stub uv.", "action": "Install.", "expectedResult": "Stub uv receives `tool install mcp-for-blender==2.3.4` with an isolated tool dir; mcpServer env has DISABLE_TELEMETRY=true and no BLENDERMCP_*_API_KEY variable.", "verificationMethod": "Registration unit test asserting argv and env."},
- {"startingCondition": "Probe finds an existing Blender 5.2 install.", "action": "Run the Blender capability setup.", "expectedResult": "No portable download offered; addon install command targets that Blender's scripts dir via BLENDERMCP_ADDONS_DIR.", "verificationMethod": "Registration unit test with mocked probe."},
- {"startingCondition": "Capabilities installed in an isolated test.", "action": "'Open Blender for Artis', then Stop.", "expectedResult": "Managed Blender starts with the addon socket listening on the planned port; Stop ends only the owned process.", "verificationMethod": "Managed-process test; native proof at sprint acceptance."}
+ {"startingCondition": "Archive descriptor for a fixture zip whose SHA-256 mismatches the pin; a second zip with ../escape.txt and a symlink pointing outside.", "action": "Run the archive installer.", "expectedResult": "Mismatch refused before extraction; escaping entry and symlink refused; nothing written outside the capability folder.", "verificationMethod": "Archive installer unit test."},
+ {"startingCondition": "uv-tool descriptor for mcp-for-blender pinned to the recorded version, stub uv.", "action": "Install and build the launch env.", "expectedResult": "Stub uv gets `tool install mcp-for-blender==<pin>` with an isolated tool dir; env has DISABLE_TELEMETRY=true and no BLENDERMCP_*_API_KEY.", "verificationMethod": "Registration unit test on argv and env."},
+ {"startingCondition": "Every descriptor registered by this epic (mcp-for-blender, tripo-cli, unity-cli, unreal-mcp).", "action": "Build each launch env/argv and disclosure.", "expectedResult": "Each sets its documented telemetry opt-out; each disclosure lists what is sent.", "verificationMethod": "Descriptor unit test (critic TC-T)."},
+ {"startingCondition": "Probe finds an existing Blender 5.2; isolated managed-process test.", "action": "Run setup, then 'Open Blender for Artis', then Stop.", "expectedResult": "No portable download offered; addon installed via BLENDERMCP_ADDONS_DIR; Blender starts with the socket listening; Stop ends only the owned process.", "verificationMethod": "Registration and managed-process tests; native proof at sprint acceptance."}
 ]}
 ```
 
 ### DM-648 (Tripo): AMEND (replace the MCP package)
 - **Retitle:** "Register Tripo CLI as a per-folder paid generation capability with a stored key and a per-chat cap enforced by an app-owned proxy"
 - **Replace In scope with:**
-  - "Register `tripo-cli` (npm, pinned; Node ≥22.12.0) in place of `tripo-mcp`. Its stdio `mcpServer` spec runs an **app-owned proxy** in front of `tripo mcp`. Env: `TRIPO_API_KEY` from the secret store, `TRIPO_REGION=ov`, `TRIPO_HOME=<per-chat dir>`, `TRIPO_NO_UPDATE_CHECK=1`, `TRIPO_ANALYTICS_ENABLED=0`.
+  - "Register `tripo-cli` (npm, pinned; Node ≥22.12.0) instead of `tripo-mcp`. Its stdio `mcpServer` runs an **app-owned MCP proxy** in front of `tripo mcp` (the default 5-tool set, unless the decision record shows rig or retopo needs `--toolset full`). Env: `TRIPO_API_KEY` from the secret store, `TRIPO_REGION=ov`, `TRIPO_HOME=<per-chat dir>`, `TRIPO_NO_UPDATE_CHECK=1`, `TRIPO_ANALYTICS_ENABLED=0`.
   - The capability is off until the person enables it for a folder and enters the key.
-  - The per-chat **generation cap** (default 5) counts billable `tools/call` requests in the proxy. At the cap the agent gets a readable refusal, and no request reaches Tripo. Non-billable tools (task status) pass uncounted.
-  - Generations record `task_id`, model id and credits in `ArtStaging/provenance.json`.
-  - The skill pins models `P2-20260801` (game props/characters, `quad=true`) and, for rigging, `v3.0-20260909`.
-  - Descriptor and UI use generic wording ('paid generation API: key, per-chat cap, credit disclosure'), so a sibling epic can register other providers without a second convention.
+  - The proxy is **default-deny**:
+    - read-only tools on the recorded allowlist pass uncounted;
+    - every other tool, including unknown ones, counts against the per-chat cap (default 5);
+    - path arguments outside `ArtStaging/` are refused;
+    - at the cap the agent gets a readable refusal and nothing reaches Tripo.
+  - Each generation records `task_id`, model id and credits in `ArtStaging/provenance.json`.
+  - The skill pins `P2-20260801` (`quad=true`) and, for rigging, `v3.0-20260909`.
+  - Generic naming ('paid generation API: key, per-chat cap, credit disclosure') so the sibling epic reuses it.
   - Disclosure: generations spend Tripo credits (shown in USD from 2026-12-01)."
-- **Replace c2 with:** "The proxy refuses the billable call after the cap with a message the agent can read, and the refused call never reaches the backend (test). Manual evidence: one real generation on the GPU machine."
-- Sources: [A3 §1.1, §1.4, §2.1], [FC1 #6], [FC2 #8, #21], [CT §1b DM-648].
+- **Delete** the rev-3 alternative "the per-chat MCP overlay passes the remaining budget". No server honours a budget field.
+- **Replace c2 with:** "The proxy refuses a billable or unknown tool after the cap with a readable message, and the refused call never reaches the backend (test). Manual evidence: one real generation on the GPU machine."
+- Sources: [A3 §1.1, §1.4, §2.1], [FC1 #6], [FC2 #8, #21], [CT §1b DM-648], [CR AS1, MUST 3, TC-P].
 
 ```json
 {"DM-648": [
- {"startingCondition": "Tripo capability enabled, cap = 1, proxy in front of a stub `tripo mcp` that records calls.", "action": "Agent calls a billable generation tool twice in one chat.", "expectedResult": "First call forwarded; second refused with a readable cap message; stub records exactly one call.", "verificationMethod": "Unit test on the proxy."},
- {"startingCondition": "Same, cap = 1, after one billable call.", "action": "Agent calls a non-billable tool (task status).", "expectedResult": "Forwarded; counter unchanged.", "verificationMethod": "Unit test on the proxy."},
- {"startingCondition": "Capability installed; fresh chat in the same folder after the previous chat hit its cap.", "action": "Agent calls a billable tool.", "expectedResult": "Forwarded (counter is per chat, starts at zero).", "verificationMethod": "Unit test."},
- {"startingCondition": "Key entered through the card; overlay written for a game-folder chat.", "action": "Scan the overlay, instructions file and repository.", "expectedResult": "Overlay env has TRIPO_ANALYTICS_ENABLED=0 and TRIPO_HOME under the per-chat dir; key read only via the secret store; key string absent from tracked files and the instructions file.", "verificationMethod": "Launch-spec test plus file grep."}
+ {"startingCondition": "Cap = 1; stub `tripo mcp` lists 5 tools plus one unknown tool; proxy in front.", "action": "Call the unknown tool, then a billable tool.", "expectedResult": "Unknown tool forwarded and counted; billable call refused with a readable cap message; stub records one call.", "verificationMethod": "Proxy unit test (critic TC-P)."},
+ {"startingCondition": "Cap = 1, nothing used yet.", "action": "Call an allowlisted read-only tool (task status), then a tool whose image path is outside ArtStaging/.", "expectedResult": "Read-only call forwarded uncounted; out-of-staging path refused before forwarding.", "verificationMethod": "Proxy unit test."},
+ {"startingCondition": "Previous chat in the folder hit its cap.", "action": "New chat calls a billable tool.", "expectedResult": "Forwarded (counter per chat starts at zero).", "verificationMethod": "Proxy unit test."},
+ {"startingCondition": "Key entered through the card; overlay written for a game-folder chat.", "action": "Scan overlay, instructions file and repository.", "expectedResult": "Env has TRIPO_ANALYTICS_ENABLED=0 and TRIPO_HOME under the per-chat dir; key resolved via the secret store; key absent from tracked files and the instructions file.", "verificationMethod": "Launch-spec test plus file grep."}
 ]}
 ```
 
-### DM-649 (official editor connections): AMEND
+### DM-649 (official editor connections + Epic skill): AMEND
+- **Retitle:** "Set up the official Unreal MCP and Unity CLI connections per project after confirmation, with Epic's unreal-mcp skill"
 - **Replace the first In-scope bullet with:**
-  - "Register two capabilities using the decision record's commands.
-  - **Unreal MCP (UE 5.8+, Experimental).** After the person confirms the exact edit, a per-project action adds **both** `ModelContextProtocol` and `AllToolsets` to the `.uproject` `Plugins` array. 'Open Unreal for agents' starts the editor with `-ModelContextProtocolStartServer -ModelContextProtocolPort=<per-project port>` and never writes Editor Preferences. The capability declares an HTTP `mcpServer` spec `http://127.0.0.1:<port>/mcp`. Setup never runs `GenerateClientConfig`.
-  - **Unity CLI.** Detect a Hub-installed `unity` first; otherwise install the pinned CLI (`>=1.1.0 <2`) through the detect-only/winget source from DM-645 Q9. `unity auth login` is a person-only step shown on the card. After confirmation, run `unity pipeline install` per project (`com.unity.pipeline` into `Packages/manifest.json`). Confine or disable its agent-skill side install as recorded in DM-645 Q7. Declare a stdio `mcpServer` spec `unity mcp --tools <allow-list>` with the analytics opt-out env. The skills prefer `unity command`/`unity eval` over MCP."
-- **Append to Tests:** "`.uproject` edit adds both plugins once; launch argv carries the start/port flags; no Editor Preference file and no `.mcp.json` are written; Unity CLI probe prefers an existing install."
-- **Replace c1 with:** "In a fresh UE 5.8 project the person confirms the shown edit (both plugins). An agent reaches the editor through the HTTP Unreal MCP entry (evidence: `list_toolsets` output and one editor query captured on the GPU machine)."
-- Sources: [EB §1 pick 1–2, §2.1–2.6, NEW ticket C], [FC1 #7, #8], [FC1-S 1–2], [FC2 #1–#7], [BQ §2.1–2.3].
+  - "**Unreal MCP (UE 5.8+, Experimental).**
+    - After the person confirms the exact edit, enable **both** `ModelContextProtocol` and `AllToolsets` in the `.uproject` `Plugins` array.
+    - A new managed-process action 'Open Unreal for agents' starts the editor with `-ModelContextProtocolStartServer -ModelContextProtocolPort=<allocated per project and instance>` and the non-repository analytics override recorded in DM-645 Q6. It never writes Editor Preferences.
+    - Handle an already-running server on the default port 8000 (UE 5.9 behaviour).
+    - Declare an HTTP `mcpServer` (`http://127.0.0.1:<port>/mcp`).
+    - Never run `GenerateClientConfig`.
+  - **Unity CLI.**
+    - Detect only: an existing `unity` ≥1.1.0, Hub-installed. When missing, the card says how to install it through Unity Hub. There is no app download.
+    - `unity auth login` is a person-only step shown on the card.
+    - After confirmation, run `unity pipeline install` per project (`com.unity.pipeline` into `Packages/manifest.json`). Handle its client-skill writes per D7 and DM-645 Q7.
+    - Declare a stdio `mcpServer` `unity mcp --tools capture_game_view,capture_scene_view` with the analytics opt-out env, for capture only. Actions use `unity command`/`unity eval`."
+- **Append to In scope:**
+  - "**Epic `unreal-mcp` skill.** Add source `unreal-vendor` to the DM-639 sync script:
+    - pin `EpicGames/unreal-engine-skills-for-claude-code-plugin` (MIT) by commit;
+    - copy only `skills/unreal-mcp/` plus LICENSE into `resources/gamedev-vendor-skills/unreal/`, with `SOURCE.json`;
+    - never copy the bash SessionStart hook or the plugin manifests.
+  - **A reviewer reads the skill's setup text.** A DM override note, placed before the skill path in guidance, supersedes any instruction to run `GenerateClientConfig`, edit Editor Preferences or use `--dangerously-skip-permissions`.
+  - Add an `extraResources` entry `gamedev-vendor-skills`.
+  - `gamedevGuidance` names the skill's path in Unreal folders and states Epic's warning that `execute_tool_script` runs arbitrary Python in the editor.
+  - Add an MIT section to THIRD_PARTY_NOTICES."
+- **Append to Tests:**
+  - both plugins added once;
+  - launch argv carries the start/port flags;
+  - no Editor Preference file and no `.mcp.json` are written;
+  - the Unity probe is detect-only;
+  - the vendor-skill sync filter and the guidance path.
+- **Replace c1 with:** "In a fresh UE 5.8 project the person confirms the shown edit (both plugins). An agent reaches the editor through the HTTP Unreal MCP entry. Evidence: `list_toolsets` output and one editor query captured on the GPU machine."
+- **Append c4:** "`resources/gamedev-vendor-skills/unreal/` holds exactly `unreal-mcp/`, LICENSE and SOURCE.json with the pinned commit and no hook. Unreal guidance names it; Unity guidance does not (tests)."
+- Sources: [EB §1 pick 1–3, §2.1–2.6, §3.3, NEW ticket C], [FC1 #7–#8], [FC1-S 1–2], [FC2 #1–#7], [BQ §2.1–2.3], [CR EB1, EB2, EB3a, MUST 1, 5].
 
 ```json
 {"DM-649": [
- {"startingCondition": ".uproject fixture without a Plugins array and one with unrelated plugins.", "action": "Apply the Unreal MCP setup, then Revert.", "expectedResult": "ModelContextProtocol and AllToolsets each added exactly once with Enabled true; other JSON unchanged; Revert restores the original bytes.", "verificationMethod": "Unit test on fixtures with byte comparison."},
- {"startingCondition": "Unreal capability enabled for a project with assigned port 8123.", "action": "Build the 'Open Unreal for agents' launch spec and the chat overlay.", "expectedResult": "Editor argv contains -ModelContextProtocolStartServer -ModelContextProtocolPort=8123; overlay has {type:'http', url:'http://127.0.0.1:8123/mcp'}; no Editor Preferences file and no .mcp.json written.", "verificationMethod": "Launch-spec and overlay unit tests with a fixture directory listing."},
- {"startingCondition": "Packages/manifest.json fixture; Unity CLI probe mocked as present at a Hub path.", "action": "Run Unity setup, then Revert.", "expectedResult": "No CLI download attempted; com.unity.pipeline added once; Revert restores the bytes; overlay entry runs `unity mcp --tools …`.", "verificationMethod": "Unit tests on fixtures plus mocked probe."},
- {"startingCondition": "GamedevCard for a Unity fixture and an Unreal fixture.", "action": "Render the connection section.", "expectedResult": "Unity folder offers only the Unity CLI action (with the sign-in note); Unreal folder offers only the Unreal MCP action.", "verificationMethod": "Component test."}
+ {"startingCondition": ".uproject fixtures: one without Plugins, one with unrelated plugins.", "action": "Apply the Unreal MCP setup, then Revert.", "expectedResult": "ModelContextProtocol and AllToolsets each added once (Enabled true); other JSON unchanged; Revert restores the original bytes.", "verificationMethod": "Unit test with byte comparison."},
+ {"startingCondition": "Unreal capability enabled; allocated port 8123; fixture HOME and repo.", "action": "Build the 'Open Unreal for agents' launch spec and the overlay.", "expectedResult": "argv has -ModelContextProtocolStartServer -ModelContextProtocolPort=8123; overlay {transport:'http', url:'http://127.0.0.1:8123/mcp'}; no Editor Preferences, DefaultEngine.ini or .mcp.json written.", "verificationMethod": "Launch-spec and overlay unit tests with tree snapshot."},
+ {"startingCondition": "Packages/manifest.json fixture; Unity CLI probe mocked present (1.1.0) in one case and absent in another.", "action": "Run Unity setup, then Revert.", "expectedResult": "Present: com.unity.pipeline added once, Revert restores bytes, overlay runs `unity mcp --tools capture_game_view,capture_scene_view`. Absent: card says install via Unity Hub; no download attempted.", "verificationMethod": "Unit tests with mocked probe asserting no network call."},
+ {"startingCondition": "Fixture of the Epic repo with skills/unreal-mcp/, skills/create-toolset/, hooks/, .claude-plugin/ and LICENSE.", "action": "Run sync --source unreal-vendor --commit <sha>, then gamedevGuidance for Unreal and Unity folders.", "expectedResult": "Only unreal-mcp/, LICENSE and SOURCE.json copied; Unreal guidance names the skill path, the override note and the execute_tool_script warning; Unity guidance names no vendor path.", "verificationMethod": "Sync script and gamedevGuidance unit tests."}
 ]}
 ```
 
 ### DM-650 (agent + modelling/rigging/sourcing skills): AMEND
 - **Append to `artis-blender-pipeline` scope:**
   - "Self-check uses mcp-for-blender's `look` tool (`angles` multi-view; `frames` for animation strips), falling back to a camera render.
-  - Engine-side capture after import uses the commands recorded in DM-645 Q10 (Unity `capture_game_view`/`capture_scene_view`; the Unreal method recorded), cropped to the editor window.
-  - Every export passes through `artis-asset-gate` (NEW-2) before import."
+  - Every export goes through `artis-asset-gate` (NEW-1) before import.
+  - Engine captures come from `artis-engine-capture` (NEW-2).
+  - Vision-model verdicts on renders are advisory, never the gate."
 - **Replace the `artis-asset-sourcing` bullet with:**
-  - "`skills/artis-asset-sourcing/SKILL.md`: Poly Haven (CC0; tell the user the asset came from Poly Haven) for props, textures and HDRIs; Tripo for characters and generated bases (respect the cap).
-  - When the person approves D3, add CC0 Kenney, ambientCG and Quaternius (CC0 kits only).
-  - Every imported or generated asset is logged to `ArtStaging/provenance.json`: source, URL or generation id, licence, date, and for generated assets `generator`, `model` and `weightsLicence`. This follows the pack's `create-game-assets/references/provenance.md`.
-  - Refuse output from models whose weight or service licence is non-commercial or territory-restricted (e.g. Hunyuan3D 2.1, CC-BY-NC weights)."
-- Sources: [A3 §1.2, §1.3, §2.1, §3.5], [CT §1b DM-650, §2a 2], [FC1 #16], [FC2 #9, #15], [BQ §2.4].
+  - "`skills/artis-asset-sourcing/SKILL.md`:
+    - **Poly Haven** (CC0) for props, textures and HDRIs. Tell the user the asset came from Poly Haven.
+    - **Tripo** for characters and generated bases, within the cap.
+    - **If the person approves D3:** ambientCG (CC0, API; check its terms for User-Agent and attribution duties) and person-supplied Kenney or Quaternius downloads. The agent fetches neither; record each Quaternius kit's licence, CC0 or QAL.
+  - **One licence policy.** Every imported or generated asset is logged to `ArtStaging/provenance.json` with `source`, URL or generation id, `licence`, date, and for generated assets `generator`, `model` and `weightsLicence`, following the pack's `create-game-assets/references/provenance.md`.
+  - The skill refuses sources on the runbook deny-list: non-commercial weights or terms, and territory-restricted licences such as Hunyuan3D 2.1."
+- **Append to the rigging skill:** "Optional note: for UE-skeleton targets, the UE IK Retargeter Python batch (`IKRetargetBatchOperation`) is reachable through the official connection. The bpy retarget stays the gate."
+- Sources: [A3 §1.2–1.3, §2.1, §3.5], [CT §1b DM-650, §2a 2], [AN §1 pick 5], [FC1 #16], [FC2 #9, #15], [CR AS2, AS8, CT10, AN5, AN-G, BQ19, SHOULD 4].
 
 ```json
 {"DM-650": [
- {"startingCondition": "Shipped agents/*.md and skills/*/SKILL.md in resources/skitarii/extension.", "action": "Run the frontmatter vitest.", "expectedResult": "Every file has name and description; names unique; every autoloadSkills entry (incl. artis-asset-gate) exists; scripts referenced by skills exist.", "verificationMethod": "vitest frontmatter test."},
- {"startingCondition": "Pure preset helper module.", "action": "Run python -m unittest on preset tables.", "expectedResult": "Unity preset: -Z forward, Y up, FBX units scale, leaf bones off; Unreal preset: X forward, Z up, centimetre scale per decision record, leaf bones off, smoothing faces.", "verificationMethod": "Python unittest output in evidence."},
- {"startingCondition": "Provenance helper given (a) a Poly Haven asset, (b) a Tripo generation, (c) a generated asset with weightsLicence CC-BY-NC-4.0.", "action": "Record each.", "expectedResult": "(a) licence CC0 and source Poly Haven; (b) task_id, model P2-20260801; (c) refused with a licence message, nothing recorded.", "verificationMethod": "Python unittest on the helper."},
+ {"startingCondition": "Shipped agents/*.md and skills/*/SKILL.md in resources/skitarii/extension.", "action": "Run the frontmatter vitest.", "expectedResult": "Every file has name and description; names unique; autoloadSkills (incl. artis-asset-gate, artis-engine-capture) exist; referenced scripts exist.", "verificationMethod": "vitest frontmatter test."},
+ {"startingCondition": "Pure preset helper module.", "action": "python -m unittest on preset tables.", "expectedResult": "Unity: -Z forward, Y up, FBX units scale, leaf bones off; Unreal: X forward, Z up, centimetre scale per decision record, leaf bones off, smoothing faces.", "verificationMethod": "Python unittest output in evidence."},
+ {"startingCondition": "Provenance helper given (a) a Poly Haven asset, (b) a Tripo generation, (c) an asset with weightsLicence CC-BY-NC-4.0, (d) a Hunyuan3D 2.1 output.", "action": "Record each.", "expectedResult": "(a) licence CC0, source Poly Haven; (b) task_id and model P2-20260801; (c) and (d) refused with a licence message, nothing recorded.", "verificationMethod": "Python unittest on the helper."},
  {"startingCondition": "Skitarii chat in a game folder on the GPU machine.", "action": "List task agents.", "expectedResult": "skitarii-artis listed with its autoloaded skills.", "verificationMethod": "Captured agent list in evidence."}
 ]}
 ```
 
 ### DM-651 (retarget + cleanup): AMEND
 - **Append to `artis-anim-cleanup` scope:**
-  - "**Foot contacts and foot-lock.** A foot or toe is in contact when its height is under a threshold and its horizontal speed is under a threshold, smoothed with a minimum run length (pure-Python helper). During each contact run, pin the IK target to the mean contact position and solve with the Rigify leg IK, blending in and out over 2–4 frames.
-  - When the source supplies contact labels, use them instead of detection.
-  - Report a foot-slide metric (mm per contact frame) before and after in the mapping report."
-- **Append to Context:** "Licence notes: CMU mocap is free for all uses including commercial products. Mixamo Additional Terms §1 forbid using Mixamo content or output to create, train, test or improve AI/ML systems; Mixamo clips are retarget input only."
-- **Append c4:** "Foot-lock reduces drift inside planted windows to ≤2 mm on a synthetic curve and lowers the foot-slide metric on the bundled CMU walk (unittest plus smoke)."
-- Sources: [AN §1.1, §2a 1, §1.5], [A3 §2.1 Mixamo row], [FC2 #16].
+  - "**Foot contacts and foot-lock.**
+    - A foot or toe is in contact when its height and its horizontal speed are both under thresholds, smoothed with a minimum run length. This is a pure-Python helper.
+    - During each contact run, pin the IK target to the mean contact position and solve with the Rigify leg IK, blending over 2–4 frames.
+    - When the source supplies contact labels, use them instead.
+  - Report the foot-slide metric (mm per contact frame) before and after, in the mapping report."
+- **Append to Context:** "Licences: CMU mocap is free for all uses, including commercial products. Mixamo Additional Terms §1 forbid using Mixamo content or output for AI/ML. Mixamo clips are retarget input only."
+- **Append c4:** "Foot-lock reduces drift inside planted windows to ≤2 mm on a synthetic curve, and lowers the foot-slide metric on the bundled CMU walk (unittest plus smoke)."
+- Sources: [AN §1.1, §1.5, §2a 1], [A3 §2.1], [FC2 #16], [CR AN1, SHOULD 1].
 
 ```json
 {"DM-651": [
- {"startingCondition": "Bone-name fixtures for Mixamo (mixamorig:Spine1), CMU BVH, Unreal mannequin (pelvis, spine_01) and Biped (Bip01_Spine1), plus one ambiguous and one unknown bone.", "action": "Run the pure bone matcher.", "expectedResult": "All required canonical bones mapped; ambiguous name resolved by hierarchy; unknown bone listed as unmapped.", "verificationMethod": "Python unittest (no bpy)."},
- {"startingCondition": "Synthetic rotation curves whose last 4 frames differ from frame 0; a curve with marked anticipation/impact keys.", "action": "Run loop-seam blend and decimation (error 0.001).", "expectedResult": "First and last frames match within tolerance; marked keys preserved after decimation.", "verificationMethod": "Python unittest."},
- {"startingCondition": "Synthetic foot curve with 3 cm drift inside a 20-frame planted window and a swing phase above thresholds.", "action": "Run contact detection and foot-lock math.", "expectedResult": "Window detected within ±1 frame; drift ≤2 mm after lock; no contact flagged in the swing phase.", "verificationMethod": "Python unittest."},
- {"startingCondition": "GPU machine; bundled tiny CMU BVH and a Rigify rig.", "action": "Run tests/smoke_retarget.py headless (blender --background --python).", "expectedResult": "Expected bone count and frame range, no NaN rotations, foot-slide metric reported lower after cleanup, in-place loop and root-motion variants written.", "verificationMethod": "Smoke output in evidence."}
+ {"startingCondition": "Bone-name fixtures: Mixamo (mixamorig:Spine1), CMU BVH, Unreal mannequin (pelvis, spine_01), Biped (Bip01_Spine1), one ambiguous and one unknown bone.", "action": "Run the pure bone matcher.", "expectedResult": "Required canonical bones mapped; ambiguous name resolved by hierarchy; unknown bone listed as unmapped.", "verificationMethod": "Python unittest (no bpy)."},
+ {"startingCondition": "Synthetic rotation curves whose last 4 frames differ from frame 0; a curve with marked anticipation/impact keys.", "action": "Run loop-seam blend and decimation (error 0.001).", "expectedResult": "First and last frames match within tolerance; marked keys preserved.", "verificationMethod": "Python unittest."},
+ {"startingCondition": "Synthetic foot curve with 3 cm drift in a 20-frame planted window plus a swing phase above thresholds.", "action": "Run contact detection and foot-lock math.", "expectedResult": "Window detected within ±1 frame; drift ≤2 mm after lock; no contact in the swing phase.", "verificationMethod": "Python unittest."},
+ {"startingCondition": "GPU machine; bundled tiny CMU BVH and a Rigify rig.", "action": "Run tests/smoke_retarget.py headless.", "expectedResult": "Expected bone count and frame range, no NaN rotations, lower foot-slide metric after cleanup, in-place and root-motion variants written.", "verificationMethod": "Smoke output in evidence."}
 ]}
 ```
 
 ### DM-652 (optional auto-rig): AMEND (subject to D4)
-- **Retitle:** "Register a learned auto-rig through WSL2 as an optional capability (SkinTokens, fallback UniRig)"
-- **Replace Context with:** "Optional by the person's decision. UniRig's upstream now names **SkinTokens** (MIT, needs at least 14 GB VRAM) as its successor; UniRig (MIT) needs at least 8 GB, and its full checkpoints are still 'planned'. Both need flash-attn/spconv-class builds, so they run in WSL2 on the GPU machine (WSL2 is an inference, not upstream-documented). Model choice follows DM-645 Q8 and the GPU's VRAM. Rigify stays the required path."
-- **Replace the wrapper name** `unirig-rig <in.glb> <out.fbx>` **with** `autorig <in.glb> <out.fbx>` (backend recorded in the capability).
-- Sources: [A3 §1.6, §3.2], [FC1 #9, #10], [FC1-S 3], [FC2 #11].
+- **Retitle:** "Register an optional learned or hosted auto-rig for non-humanoids (SkinTokens or UniRig through WSL2, or Tripo hosted rigging)"
+- **Replace Context with:**
+  - "Optional by the person's decision. Rigify stays the required path.
+  - UniRig's upstream names **SkinTokens** as its successor: MIT, needs at least 14 GB VRAM.
+  - UniRig itself is MIT and needs at least 8 GB. Its full checkpoints are still 'planned'.
+  - Both need flash-attn/spconv-class builds. WSL2 is the realistic Windows route, but that is an inference; upstream does not document it.
+  - Tripo Rigging v3.0 (`rig_type` for non-humanoids) needs no WSL2. It spends credits under the DM-648 cap, uploads the mesh, and emits a non-Rigify skeleton.
+  - The backend follows DM-645 Q8 and D4."
+- **Replace** `unirig-rig <in.glb> <out.fbx>` **with** `autorig <in.glb> <out.fbx>` (backend recorded in the capability).
+- Sources: [A3 §1.4, §1.6, §3.2], [FC1 #9–#10], [FC1-S 3], [FC2 #11], [CR AS6, D3].
 
 ```json
 {"DM-652": [
- {"startingCondition": "Windows paths with spaces and non-ASCII characters (C:\\Users\\Ana Ö\\in.glb).", "action": "Run the autorig wrapper's path converter and argument builder.", "expectedResult": "Produces correct /mnt/c/... paths, safely quoted for wsl.exe.", "verificationMethod": "Unit test."},
- {"startingCondition": "Probe with WSL2 absent (mocked), and with WSL2 present but nvidia-smi reporting 12 GB.", "action": "Run the capability probe with backend SkinTokens.", "expectedResult": "First: 'unavailable: WSL2 not found' without error. Second: SkinTokens reported unsupported (<14 GB) and UniRig offered if configured.", "verificationMethod": "Unit test with mocked commands."},
- {"startingCondition": "GPU machine, capability set up per decision record.", "action": "autorig a sample non-humanoid .glb and import into Blender.", "expectedResult": "Skeleton and weights present; deformation render looks correct.", "verificationMethod": "Render attached as evidence."}
+ {"startingCondition": "Windows paths with spaces and non-ASCII characters (C:\\Users\\Ana Ö\\in.glb).", "action": "Run the autorig path converter and argument builder.", "expectedResult": "Correct /mnt/c/... paths, safely quoted for wsl.exe.", "verificationMethod": "Unit test."},
+ {"startingCondition": "Probe: WSL2 absent (mocked); WSL2 present with nvidia-smi reporting 12 GB and backend SkinTokens.", "action": "Run the capability probe.", "expectedResult": "First: 'unavailable: WSL2 not found' without error. Second: SkinTokens unsupported (<14 GB); UniRig or Tripo hosted offered as configured.", "verificationMethod": "Unit test with mocked commands."},
+ {"startingCondition": "GPU machine, capability set up per decision record.", "action": "autorig a sample non-humanoid .glb and import into Blender.", "expectedResult": "Skeleton and weights present; deformation render correct.", "verificationMethod": "Render attached."}
 ]}
 ```
 
 ### DM-653 (routing + runbook): AMEND (small)
-- **Append to runbook scope:** "Telemetry switches set by DM (mcp-for-blender, Tripo CLI, Unity CLI, Unreal MCP analytics); the Unity sign-in step; the Unreal per-project port; the motion and asset licence deny-list (AN §1.5, A3 §2.1, Hunyuan3D territory clause); the Blender MCP port plan."
-- Sources: [AN §1.5], [A3 §1.2], [EB §3.1, §3.4], [FC2 #15, #16].
+- **Append to runbook scope:**
+  - "The no-writes rule and its exceptions.
+  - Telemetry opt-outs per tool.
+  - The Unity sign-in step.
+  - Unreal 'Open Unreal for agents' and port allocation.
+  - Unauthenticated loopback control planes: Unreal MCP (`execute_tool_script`), the Blender socket and Unity Pipeline HTTP. Start them on demand, stop them with the managed process.
+  - The licence policy and deny-list (CMU OK; Mixamo no AI/ML; SMPL, AMASS, LAFAN1, GVHMR, FlowHMR, HY-Motion, Hunyuan3D 2.1).
+  - Vision-model review is advisory."
+- Sources: [AN §1.5], [A3 §1.2], [EB §3.1, §3.4], [FC2 #15–#16], [CR §5.5, SHOULD 4, BQ19].
 
 ```json
 {"DM-653": [
- {"startingCondition": "skills/orchestrator.md and skills/planner.md with the new routing text; SKILLS_VERSION bumped.", "action": "Run src/mcp/skills.test.ts.", "expectedResult": "Tests find: in OMP, tickets with skill 3d-art spawn skitarii-artis with the packet incl. gamedev; in other hosts, Artis is OMP-only; planner tags 3D tickets 3d-art and asks for turnaround screenshots.", "verificationMethod": "vitest src/mcp/skills.test.ts."},
- {"startingCondition": "OMP orchestrator run on a scratch epic with one 3d-art ticket (GPU machine).", "action": "Let the orchestrator dispatch.", "expectedResult": "It spawns the skitarii-artis task agent for that ticket.", "verificationMethod": "Transcript excerpt in evidence (DM-637 c9)."}
+ {"startingCondition": "orchestrator.md and planner.md with the routing text; SKILLS_VERSION bumped.", "action": "Run src/mcp/skills.test.ts.", "expectedResult": "Finds: in OMP, 3d-art tickets spawn skitarii-artis with the packet incl. gamedev; other hosts say Artis is OMP-only; planner tags 3D tickets 3d-art and asks for turnaround screenshots.", "verificationMethod": "vitest src/mcp/skills.test.ts."},
+ {"startingCondition": "OMP orchestrator run on a scratch epic with one 3d-art ticket (GPU machine).", "action": "Let the orchestrator dispatch.", "expectedResult": "It spawns skitarii-artis for that ticket.", "verificationMethod": "Transcript excerpt in evidence (DM-637 c9)."}
 ]}
 ```
 
 ### DM-638 (Sprint 3 acceptance): AMEND (small)
-- **Replace c2 with:** "On the GPU machine REA and AssetRipper install from the app. AssetRipper's headless local server starts bound to 127.0.0.1. A Skitarii chat in the game folder lists REA tools (captures attached)."
-- **Append to c4:** "Supported builds are `unity build` and `RunUAT BuildCookRun`, as recorded in DM-645 Q10 and DM-654."
-- Sources: [FC1 #12], [BQ §2.5].
+- **Replace c2 with:** "On the GPU machine REA and AssetRipper install from the app. AssetRipper's headless local server starts bound to 127.0.0.1. A Skitarii chat in the game folder lists REA tools. Captures attached."
+- **Append to c4:** "The supported builds are `unity build` and `RunUAT BuildCookRun`, at the hook locations recorded in DM-645 Q10 and DM-654."
+- Sources: [FC1 #12], [BQ §2.5], [CR MUST 11–12].
 
 ### DM-654 (harvest investigation): AMEND
 Investigation, so no testCases.
-- **Replace Q2 with:** "**AssetRipper**: pin the release (2.0.0, 2026-08-24, at research time; GPL-3.0). Its headless mode is a local web/API server with MCP tools and no browser, not a one-shot CLI (issue #2400 is open). Record how to launch it bound to 127.0.0.1, then load a Unity title's `*_Data` folder and export AnimationClips and Avatars through its HTTP API or MCP tools, plus the output layout."
-- **Append to Q1:** "Record which native backend works on Windows (Ghidra, IDA or Kuna; Hopper is not a Windows option), and decline REA's offer to install Hopper. Do not use REA's GitHub star count as a quality signal."
-- **Append to Q3:** "Pin CUE4Parse by commit (Apache-2.0, no release checked)."
-- Sources: [FC1 #11, #12, #14].
+- **Replace Q2 with:** "**AssetRipper.** Pin the release (2.0.0, 2026-08-24, at research time; GPL-3.0). Its headless mode is a local web/API server that exposes MCP tools and opens no browser. It is not a one-shot CLI: issue #2400 asks for one and is still open. Record:
+  - how to launch it bound to 127.0.0.1;
+  - how to load a Unity title's `*_Data` folder and export AnimationClips and Avatars through its HTTP API or MCP tools;
+  - the output layout."
+- **Append to Q1:** "Record which native backend works on Windows (Ghidra, IDA or Kuna). Decline REA's offer to install Hopper. REA's GitHub star count is not a quality signal."
+- **Append to Q3:** "Pin CUE4Parse by commit (Apache-2.0)."
+- **Append Q5:** "Confirm the quarantine hook locations from DM-645 Q10 on the isolated fixtures."
+- Sources: [FC1 #11, #12, #14], [CR MUST 11].
 
 ### DM-655 (REA + AssetRipper capabilities): AMEND
-- **Replace the `assetripper` bullet with:** "`assetripper` (archive source, pinned release) is registered as a **managed process**: the headless local server bound to 127.0.0.1, with its HTTP/MCP endpoint declared as an HTTP `mcpServer` spec when the decision record shows MCP works, otherwise driven by a small app-owned script over HTTP. GPL-3.0: downloaded from upstream on the person's confirmation and run as a separate process; never redistributed or linked. The disclosure says so."
-- Sources: [FC1 #12, FC1-S 4].
+- **Replace the `assetripper` bullet with:** "`assetripper` (archive source, pinned release) is a **managed process**: the headless local server, bound to 127.0.0.1.
+  - If the decision record shows MCP works, its endpoint is declared as an HTTP `mcpServer`. Otherwise a small app-owned script drives it over HTTP.
+  - GPL-3.0: it is downloaded from upstream on confirmation and run as a separate process, never redistributed or linked. The disclosure says so."
+- Sources: [FC1 #12], [FC1-S 4], [CR MUST 11].
 
 ```json
 {"DM-655": [
- {"startingCondition": "Registration for rea (npm) pinned per decision record.", "action": "Build its descriptor and overlay entry.", "expectedResult": "Pinned npm version; stdio mcpServer spec present; Ghidra/Java dependency pinned with checksum; Hopper install not offered on Windows.", "verificationMethod": "Registration unit test."},
- {"startingCondition": "Registration for assetripper pinned to the recorded release.", "action": "Build the managed-process launch spec.", "expectedResult": "Archive source with SHA-256; launch args select headless mode bound to 127.0.0.1; disclosure text says upstream download, GPL-3.0, not redistributed.", "verificationMethod": "Registration unit test."},
- {"startingCondition": "GPU machine, game folder, both capabilities enabled.", "action": "Start a Skitarii chat and run /mcp list.", "expectedResult": "REA tools listed; AssetRipper server reachable on loopback only.", "verificationMethod": "Captures in evidence."}
+ {"startingCondition": "rea registration (npm) pinned per decision record.", "action": "Build its descriptor and overlay entry.", "expectedResult": "Pinned npm version; stdio mcpServer; Ghidra/Java pinned with checksum; Hopper install not offered on Windows.", "verificationMethod": "Registration unit test."},
+ {"startingCondition": "assetripper registration pinned to the recorded release.", "action": "Build the managed-process launch spec.", "expectedResult": "Archive with SHA-256; headless mode bound to 127.0.0.1; disclosure says upstream download, GPL-3.0, not redistributed.", "verificationMethod": "Registration unit test."},
+ {"startingCondition": "GPU machine, game folder, both enabled.", "action": "Start a Skitarii chat; /mcp list.", "expectedResult": "REA tools listed; AssetRipper reachable on loopback only.", "verificationMethod": "Captures in evidence."}
 ]}
 ```
 
@@ -395,34 +564,37 @@ Investigation, so no testCases.
 
 ```json
 {"DM-656": [
- {"startingCondition": "ue-anim-extract with argument sets: `list <dir>`, `list <dir> --aes-key-file k.txt`, `export <dir> a b --out o --format psa`, and an invalid `--format fbx`.", "action": "Parse arguments.", "expectedResult": "First three parse to the expected options; invalid format rejected with usage and non-zero exit.", "verificationMethod": "dotnet test."},
- {"startingCondition": "Stub provider exposing one USkeleton and two UAnimSequence entries.", "action": "Run list.", "expectedResult": "JSON array with skeleton and sequence paths in the documented shape.", "verificationMethod": "dotnet test."},
- {"startingCondition": "Person's owned UE title installed on the GPU machine (key file supplied by the person if needed).", "action": "list then export one sequence as glTF or psa into reference_corpus/.", "expectedResult": "Clip file written; no key discovery attempted.", "verificationMethod": "Command output and file listing in evidence."}
+ {"startingCondition": "Argument sets: `list <dir>`, `list <dir> --aes-key-file k.txt`, `export <dir> a b --out o --format psa`, invalid `--format fbx`.", "action": "Parse arguments.", "expectedResult": "First three parse to the expected options; invalid format rejected with usage and non-zero exit.", "verificationMethod": "dotnet test."},
+ {"startingCondition": "Stub provider with one USkeleton and two UAnimSequence entries.", "action": "Run list.", "expectedResult": "JSON array of skeleton and sequence paths in the documented shape.", "verificationMethod": "dotnet test."},
+ {"startingCondition": "Person's owned UE title on the GPU machine (key file supplied by the person if needed).", "action": "list, then export one sequence into reference_corpus/.", "expectedResult": "glTF or psa clip written; no key discovery attempted.", "verificationMethod": "Command output and file listing in evidence."}
 ]}
 ```
 
 ### DM-657 (corpus quarantine): AMEND
-- **Replace the first sentence of "Supported game-build enforcement" with:** "Use the same corpus checker before packaging in the supported builds: Unity 6.3 `unity build --target StandaloneWindows64 --output-path …` (or `--profile`) and UE 5.8 `RunUAT BuildCookRun -project=… -platform=Win64 -configuration=Development -build -cook -pak -stage`. Use the hook locations verified in DM-645 Q10 and DM-654 (candidates `IPreprocessBuildWithReport` and a UAT/BuildGraph pre-step, unverified)."
+- **Replace the first sentence of "Supported game-build enforcement" with:** "Use the same corpus checker before packaging in the supported builds, at the hook locations verified in DM-645 Q10 and DM-654 (candidates `IPreprocessBuildWithReport` and a UAT/BuildGraph pre-step, both unverified):
+  - Unity 6.3: `unity build --target StandaloneWindows64 --output-path …` (or `--profile`);
+  - UE 5.8: `RunUAT BuildCookRun -project=… -platform=Win64 -configuration=Development -build -cook -pak -stage`."
 - **Append to In scope:** "Add `qa-evidence/` to the default skip list of `check`."
-- Source: [BQ §2.5, §1 rank 1–2].
+- Sources: [BQ §1 rank 1–2, §2.5], [CR BQ1, BQ2, MUST 12].
 
 ```json
 {"DM-657": [
- {"startingCondition": "Fixture repo with .gitignore lacking reference_corpus/.", "action": "Run corpus.mjs init twice.", "expectedResult": "reference_corpus/ created; exactly one reference_corpus/ line in .gitignore.", "verificationMethod": "vitest."},
- {"startingCondition": "Manifest with one original and one derived entry; derived file copied to Assets/Anim/x.fbx; clean fixture otherwise.", "action": "Run corpus.mjs check on the contaminated and clean trees.", "expectedResult": "Contaminated: non-zero exit naming Assets/Anim/x.fbx; clean: exit 0.", "verificationMethod": "vitest."},
- {"startingCondition": "Artis export step with a contaminated Content/ tree.", "action": "Run the export helper.", "expectedResult": "Stops before writing, naming the path.", "verificationMethod": "Unit test on the helper's check call."},
- {"startingCondition": "Isolated Unity 6.3 and UE 5.8 fixtures on the GPU machine.", "action": "Run unity build and RunUAT BuildCookRun clean, contaminated, then after removal.", "expectedResult": "Clean builds succeed; contaminated builds fail before packaging naming the path; removal restores success.", "verificationMethod": "Native build logs and exit codes in evidence."}
+ {"startingCondition": "Fixture repo whose .gitignore lacks reference_corpus/.", "action": "Run corpus.mjs init twice.", "expectedResult": "reference_corpus/ created; exactly one reference_corpus/ line in .gitignore.", "verificationMethod": "vitest."},
+ {"startingCondition": "Manifest with an original and a derived entry; derived file copied to Assets/Anim/x.fbx; otherwise clean fixture.", "action": "Run corpus.mjs check on contaminated and clean trees.", "expectedResult": "Contaminated: non-zero exit naming Assets/Anim/x.fbx; clean: exit 0.", "verificationMethod": "vitest."},
+ {"startingCondition": "Artis export helper with a contaminated Content/ tree.", "action": "Run the export step.", "expectedResult": "Stops before writing, naming the path.", "verificationMethod": "Unit test on the helper's check call."},
+ {"startingCondition": "Isolated Unity 6.3 and UE 5.8 fixtures on the GPU machine.", "action": "Run unity build and RunUAT BuildCookRun clean, contaminated, then after removal.", "expectedResult": "Clean succeeds; contaminated fails before packaging naming the path; removal restores success.", "verificationMethod": "Native build logs and exit codes in evidence."}
 ]}
 ```
 
 ### DM-658 (harvest skill): AMEND (small)
 - **Replace** "AssetRipper for Unity" **with** "AssetRipper for Unity (driven through its local headless server's HTTP/MCP API per the decision record)".
-- Source: [FC1 #12].
+- **Append:** "For UE-harvested clips on UE-skeleton targets, the UE IK Retargeter Python path is an optional alternative through the official connection. `artis-rig-retarget` remains the default."
+- Sources: [FC1 #12], [CR AN5].
 
 ```json
 {"DM-658": [
- {"startingCondition": "artis-anim-harvest SKILL.md and its scripts added.", "action": "Run the frontmatter vitest.", "expectedResult": "New skill parsed; every referenced script exists.", "verificationMethod": "vitest frontmatter test."},
- {"startingCondition": "GPU machine; person's owned Unity and Unreal titles.", "action": "Follow the skill to extract one clip each and retarget onto a Rigify rig.", "expectedResult": "Two clips in reference_corpus/ with manifest entries (corpus.mjs record) and a retargeted turnaround render.", "verificationMethod": "Manifest excerpt and renders in evidence."}
+ {"startingCondition": "artis-anim-harvest SKILL.md and scripts added.", "action": "Run the frontmatter vitest.", "expectedResult": "New skill parsed; every referenced script exists.", "verificationMethod": "vitest frontmatter test."},
+ {"startingCondition": "GPU machine; person's owned Unity and Unreal titles.", "action": "Follow the skill to extract one clip each and retarget onto a Rigify rig.", "expectedResult": "Two clips in reference_corpus/ with manifest entries and a retargeted turnaround render.", "verificationMethod": "Manifest excerpt and renders in evidence."}
 ]}
 ```
 
@@ -430,99 +602,75 @@ Investigation, so no testCases.
 
 ```json
 {"DM-659": [
- {"startingCondition": "Complete example move JSON with valid wind-up/active/recovery ranges, transitions and foot-lock intervals.", "action": "Validate against frame-data.schema.json via validate.mjs.", "expectedResult": "Valid; exit 0.", "verificationMethod": "vitest."},
- {"startingCondition": "Example with overlapping active and recovery ranges; another with a negative frame.", "action": "Run validate.mjs.", "expectedResult": "Each rejected with a message naming the field; non-zero exit.", "verificationMethod": "vitest asserting exit codes and messages."},
+ {"startingCondition": "Complete example move JSON with valid wind-up/active/recovery, transitions and foot-lock intervals.", "action": "Run validate.mjs against frame-data.schema.json.", "expectedResult": "Valid; exit 0.", "verificationMethod": "vitest."},
+ {"startingCondition": "Example with overlapping active/recovery ranges; another with a negative frame.", "action": "Run validate.mjs.", "expectedResult": "Each rejected naming the field; non-zero exit.", "verificationMethod": "vitest asserting exit codes and messages."},
  {"startingCondition": "GPU machine; person's owned game.", "action": "Artis writes reference_corpus/timing/<move>.json for a chosen attack.", "expectedResult": "Validates; every value cites an address or asset path.", "verificationMethod": "File and validator output in evidence."}
 ]}
 ```
 
-### DM-660 (harvest runbook): KEEP. Docs only, so no testCases.
-- **Append to In scope:** "AssetRipper runs as a local headless server, not a CLI."
-
-### Tickets with no testCases
-DM-636, DM-637 and DM-638 are acceptance tickets. DM-645 and DM-654 are investigations (decision record). DM-644 and DM-660 are docs only.
+### DM-660 (harvest runbook): KEEP (docs only, no testCases)
+- **Append to In scope:** "State that AssetRipper runs as a local headless server, not a CLI. Link the DM-653 licence policy."
 
 ---
 
-## (c) New tickets
+## (c) New tickets (Sprint 2 only; two tickets)
 
-### NEW-1 (Sprint 1, not optional): Ship Epic's official `unreal-mcp` skill next to the gamedev pack
-- **Context:** The third-party pack teaches engine code, not how to drive the official bridges. Epic publishes the `unreal-mcp` skill under MIT (`EpicGames/unreal-engine-skills-for-claude-code-plugin`; 2,042 stars; last commit 2026-10-23; in Anthropic's official plugin marketplace). It teaches Unreal MCP's tool-search contract and setup [EB pick 3, §3.3]. Unity's own skills use the Unity Companion License, which is not OSI, so they are **not** vendored here (D2) [EB §3.6].
+### NEW-1 (Sprint 2, not optional): Validate and budget-check every Artis export before engine import (asset gate)
+- **Context:** Rev 3 states export invariants but never machine-checks the asset itself. Two pinned tools close that gap [A3 §1.3, §3.3]:
+  - Khronos glTF-Validator: Apache-2.0, `2.0.0-dev.3.10`, a prerelease, so pin it by SHA-256. Khronos may also publish an npm build; that is an inference to check, and it would avoid the archive kind.
+  - glTF Transform CLI: `@gltf-transform/cli` 4.5.1, MIT.
+
+  Engines import **FBX**. The gate validates the **GLB twin** exported from the same Blender scene, so it is a proxy check, and the acceptance text says so. LOD generation is dropped: gltfpack LODs are GLB and never reach the FBX import, and Unreal uses Nanite instead [CR AS3].
 - **In scope:**
-  - Add source `unreal-vendor` to `scripts/sync-gamedev-skills.mjs` (DM-639). Pin the Epic repository by commit, copy only `skills/unreal-mcp/` plus `LICENSE` into `resources/gamedev-vendor-skills/unreal/`, and write `SOURCE.json`.
-  - Never copy the bash SessionStart hook or plugin manifests.
-  - `extraResources` entry `gamedev-vendor-skills`.
-  - `gamedevPackRoot` companion resolver `vendorSkillsRoot`.
-  - `gamedevGuidance` names `…/unreal/unreal-mcp/SKILL.md` for Unreal folders.
-  - THIRD_PARTY_NOTICES MIT section.
-  - The guidance adds Epic's own warning that `execute_tool_script` runs arbitrary Python in the editor.
-- **Out of scope:** Unity vendor skills (D2); setting up Unreal MCP (DM-649); the Claude plugin hook.
-- **Source locations:** `scripts/sync-gamedev-skills.mjs`, `package.json` `build.extraResources`, `src/main/gamedev/gamedevPack.ts` (or its `src/shared/` home), `src/core/gamedevGuidance.ts`, `THIRD_PARTY_NOTICES.md`.
-- **Tests:** the sync script's source filter and commit refusal; the resolver; the guidance naming the path.
+  - Register `gltf-transform` (npm) and `gltf_validator` (archive + SHA-256, or npm if one exists) as capabilities.
+  - Add skill `artis-asset-gate` to the Skitarii extension. Every GLB twin of an export, and every received GLB (Tripo, Poly Haven), goes through:
+    1. the validator: fail on errors; the report is saved next to the asset;
+    2. `gltf-transform inspect --format json`: triangle, texture, material, skin and animation counts recorded in `provenance.json`;
+    3. a per-engine budget report: triangles, texture size and bone count against defaults in the skill. Over budget is a warning that the reviewer sees, not a block.
+  - For UE 5.8 targets, add an import note enabling Nanite for static and skeletal meshes.
+- **Out of scope:** LOD generation, texture compression, FBX validation (no open validator found), paid tools.
+- **Source locations:**
+  - `resources/skitarii/extension/skills/` (the DM-646 package);
+  - the capability engine (Capabilities epic, located as in DM-647);
+  - `artis-blender-pipeline/SKILL.md`.
+- **Tests:** below.
 - **Acceptance:**
-  - c1: `resources/gamedev-vendor-skills/unreal/` holds exactly `unreal-mcp/`, LICENSE and SOURCE.json with the pinned commit, and no hook.
-  - c2: Unreal folder guidance names the skill path; Unity folder guidance does not.
-  - c3: THIRD_PARTY_NOTICES carries the MIT text.
+  - c1: An invalid GLB is stopped with the validator's error code, and nothing reaches ArtStaging (test).
+  - c2: A valid fixture's inspect counts and budget report land in provenance (test).
+  - c3: An Unreal target gets the Nanite note (test).
+  - c4: On the GPU machine, the DM-637 character's gate report is attached, stating that the GLB twin was validated.
 
 ```json
 {"NEW-1": [
- {"startingCondition": "Fixture of the Epic repo tree with skills/unreal-mcp/, skills/create-toolset/, hooks/session-start.sh, .claude-plugin/ and LICENSE; injected fetch.", "action": "Run sync --source unreal-vendor --commit <sha>.", "expectedResult": "Destination holds unreal-mcp/, LICENSE and SOURCE.json (repository, commit) only; no hooks/ or plugin manifest.", "verificationMethod": "Sync script unit test."},
- {"startingCondition": "Injected fetch returns a different commit than --commit.", "action": "Run sync --source unreal-vendor.", "expectedResult": "Refuses with non-zero exit; destination unchanged.", "verificationMethod": "Sync script unit test."},
- {"startingCondition": "gamedevGuidance inputs: Unreal 5.8 active and Unity active, vendorSkillsRoot set.", "action": "Build guidance.", "expectedResult": "Unreal text names <root>/unreal/unreal-mcp/SKILL.md and the execute_tool_script warning; Unity text names no vendor path.", "verificationMethod": "Unit test gamedevGuidance.test.ts."},
- {"startingCondition": "Packaged Windows artifact of the sprint.", "action": "Inventory resources/gamedev-vendor-skills.", "expectedResult": "SKILL.md, LICENSE and SOURCE.json with the pinned commit present; no hook file.", "verificationMethod": "Artifact inventory at Sprint 1 acceptance (DM-636 c1)."}
+ {"startingCondition": "Bundled invalid GLB fixture (bad accessor); pinned gltf_validator.", "action": "Run the asset gate.", "expectedResult": "Fails naming the validator error code; report saved; nothing copied to ArtStaging.", "verificationMethod": "Integration test with the pinned validator."},
+ {"startingCondition": "Valid 120k-triangle GLB fixture; Unity target; triangle budget 30k.", "action": "Run the asset gate.", "expectedResult": "Passes validation; provenance gets inspect counts (120k triangles) and an over-budget warning; asset still copied.", "verificationMethod": "Test reading provenance.json and the inspect JSON."},
+ {"startingCondition": "Same fixture; Unreal 5.8 target.", "action": "Run the asset gate.", "expectedResult": "Import instructions set Nanite on; no LOD files produced.", "verificationMethod": "Test on generated import instructions and output listing."},
+ {"startingCondition": "Any gated asset.", "action": "Validate provenance.json.", "expectedResult": "Entry has validator version, report path, triangle and texture counts and 'validated: GLB twin'.", "verificationMethod": "JSON schema test."}
 ]}
 ```
 
-### NEW-2 (Sprint 2, not optional): Validate, budget-check and LOD every Artis export before engine import (asset gate)
-- **Context:** Rev 3 has export invariants but no machine check on the asset itself. Mature MIT/Apache CLIs exist [A3 §1.3, §3.3]:
-  - Khronos glTF-Validator (Apache-2.0, `2.0.0-dev.3.10`, a prerelease, so pin by SHA-256);
-  - glTF Transform CLI (`@gltf-transform/cli` 4.5.1, MIT);
-  - gltfpack (meshoptimizer v1.3, MIT).
-- **In scope:**
-  - Register `gltf-transform` and `gltfpack` (npm) and `gltf_validator` (archive + SHA-256) as capabilities.
-  - Skill `artis-asset-gate` in the Skitarii extension. Every GLB that Artis exports or receives (including Tripo and Poly Haven) runs the validator (fail on errors, report saved next to the asset), then `gltf-transform inspect --format json`, which records triangle, texture, material, skin and animation counts into `provenance.json`. A per-engine budget check follows (triangles, texture size, bone count; defaults in the skill).
-  - LOD chain for Unity, Godot and web targets via `gltfpack -si <ratio>`.
-  - For UE 5.8, skip geometry LODs and add an import note enabling Nanite (static and skeletal) [A3 §3.3 Nanite row].
-  - FBX for engines is exported from Blender, but its GLB twin is what gets validated (no open FBX validator was found).
-- **Out of scope:** texture compression for non-web targets; paid tools (Simplygon, QuadRemesher).
-- **Source locations:** `resources/skitarii/extension/skills/` (DM-646 package); the capability engine (Capabilities epic, located as in DM-647); `artis-blender-pipeline/SKILL.md`.
-- **Tests:** below.
+### NEW-2 (Sprint 2, not optional): Window-scoped engine and Blender capture for evidence
+- **Context:** DM-637 c5 and c7 require engine screenshots or captures, and no ticket produces them [BQ §2.4], [CR MUST 7, BQ3]. Evidence leaves the machine through `add_attachment` and PRs. Unity's `capture_game_view` falls back to "an OS-level screenshot of the entire desktop" when the Editor's main thread does not respond. That fallback would publish the person's screen, so every capture must be window-scoped and engine-native.
+- **In scope:** skill `artis-engine-capture` plus a small app-owned wrapper script, using these sources:
+  - Blender: `look` (mcp-for-blender).
+  - Unity: `capture_game_view` / `capture_scene_view` through the `unity mcp --tools` entry from DM-649. When the decision record shows the desktop fallback cannot be disabled, the wrapper rejects any capture whose result is not the Editor window: the main thread did not answer, or the image dimensions do not match the Editor view.
+  - Unreal: the window-scoped method named in DM-645 Q6.
+
+  Captures are saved under `ArtStaging/captures/<run>/` with a small `manifest.json` (source, tool, timestamp, window), and the skill attaches them as evidence. No OS-wide capture tools: no Windows-MCP, ffmpeg gdigrab/ddagrab or desktop screenshots.
+- **Dispatch gate:** not before DM-645 Q6 names the Unreal capture method [CR §3.7].
+- **Out of scope:** packaged-build launch, input replay, video, visual diff (Game QA sibling).
+- **Source locations:** `resources/skitarii/extension/skills/`; the DM-649 Unity overlay entry; `docs/decisions/0007-skitarii-artis-toolchain.md`.
 - **Acceptance:**
-  - c1: An invalid GLB is stopped with the validator's error code and nothing reaches ArtStaging (test).
-  - c2: A 120k-triangle fixture for a Unity target yields LOD0..2, each valid and with LOD0 within budget (test).
-  - c3: An Unreal target yields no geometry LODs and a Nanite import note (test).
-  - c4: On the GPU machine, the DM-637 character's gate report is attached.
+  - c1: A main-thread-unresponsive Unity capture fails with a readable error, and no image is written (test).
+  - c2: The manifest lists source and window for every capture (test).
+  - c3: On the GPU machine, the Unity and Unreal captures attached for DM-637 c5/c7 show only the editor window (reviewer-inspected).
 
 ```json
 {"NEW-2": [
- {"startingCondition": "Bundled invalid GLB fixture (bad accessor) and pinned gltf_validator.", "action": "Run the asset gate.", "expectedResult": "Gate fails naming the validator error code; report saved; nothing copied to ArtStaging.", "verificationMethod": "Integration test with the pinned validator."},
- {"startingCondition": "Valid 120k-triangle GLB fixture; Unity target; triangle budget 30k.", "action": "Run the asset gate.", "expectedResult": "LOD0..LOD2 written; LOD0 ≤30k triangles per `gltf-transform inspect --format json`; each LOD validates.", "verificationMethod": "Test reading the inspect JSON."},
- {"startingCondition": "Same fixture; Unreal 5.8 target.", "action": "Run the asset gate.", "expectedResult": "No geometry LODs; import instructions set Nanite on.", "verificationMethod": "Test on generated import instructions."},
- {"startingCondition": "Any gated asset.", "action": "Inspect provenance.json.", "expectedResult": "Entry has validator version, report path, triangle and texture counts.", "verificationMethod": "JSON schema test."}
-]}
-```
-
-### NEW-3 (Sprint 2, optional; only if D5 = yes): Optional text/constraint-to-motion source (NVIDIA Kimodo) feeding retarget and cleanup
-- **Context:** Kimodo has Apache-2.0 code and SOMA models under the NVIDIA Open Model License ("commercially usable"; NVIDIA claims no ownership of outputs). Its `kimodo_gen … --bvh` writes BVH and NPZ with `foot_contacts`. It needs about 17 GB VRAM fully on GPU, or `TEXT_ENCODER_DEVICE=cpu` on smaller cards. Its text encoder needs the **gated Meta-Llama-3-8B-Instruct**, which means the person accepts Meta's licence and supplies an HF token. Upstream is Linux-first; on Windows, Docker or WSL2 [AN §1.2, §3], [FC2 #13].
-- **In scope:**
-  - DM-645 gains an optional probe: install route, pinned commit, model `Kimodo-SOMA-RP-v1.2`, and peak VRAM with the CPU encoder.
-  - `kimodo` capability (uv tool from a pinned commit, or Docker per probe). The HF token is stored like the Tripo key. Model cache is app-owned.
-  - Model allowlist: SOMA models only; `Kimodo-SMPLX-RP-v1` (NVIDIA R&D licence) is refused.
-  - Skill `artis-motion-gen`: prompt → BVH → SOMA names added to the DM-651 bone dictionary → retarget → cleanup using `foot_contacts`.
-  - Provenance records `generated: {model, version, seed, prompt, constraints}`.
-  - Output constrained by `reference_corpus/` clips is corpus-derived and stays quarantined (DM-657).
-- **Out of scope:** training; GEM-X/video-to-motion (deferred); MotionBricks/ARDY.
-- **Acceptance:**
-  - c1: On the GPU machine, a 4 s walk is generated with the CPU encoder, retargeted and cleaned, and a render is attached.
-  - c2: The SMPLX model is refused (test).
-  - c3: SOMA joint names map in the bone matcher (test).
-
-```json
-{"NEW-3": [
- {"startingCondition": "Capability installed on the GPU machine, TEXT_ENCODER_DEVICE=cpu, HF token stored.", "action": "kimodo_gen \"A person walks forward.\" --duration 4 --seed 7 --bvh --bvh_standard_tpose --output <dir>/walk.", "expectedResult": "Exit 0; BVH and NPZ written; peak VRAM recorded and below the card's capacity.", "verificationMethod": "Command log plus nvidia-smi sample in evidence."},
- {"startingCondition": "SOMA 77-joint BVH name fixture.", "action": "Run the pure bone matcher.", "expectedResult": "Every required canonical bone mapped; none ambiguous.", "verificationMethod": "Python unittest."},
- {"startingCondition": "Skill config requesting Kimodo-SMPLX-RP-v1.", "action": "Run the skill preflight.", "expectedResult": "Refused with a licence message naming the NVIDIA R&D model licence.", "verificationMethod": "Python unittest on the allowlist."},
- {"startingCondition": "Generation whose constraints JSON cites a reference_corpus/ clip.", "action": "Record provenance.", "expectedResult": "Output recorded as corpus-derived in manifest.json; corpus.mjs check fails if it is copied under Assets/.", "verificationMethod": "vitest on corpus.mjs with the derived entry."}
+ {"startingCondition": "Unity capture backend stubbed to report 'main thread unresponsive' (desktop fallback path).", "action": "Call the capture wrapper.", "expectedResult": "Fails with a readable error; no image written or attached.", "verificationMethod": "Unit test on the wrapper (critic TC-C)."},
+ {"startingCondition": "Stub Unity backend returning an image whose size differs from the reported Editor view size.", "action": "Call the capture wrapper.", "expectedResult": "Rejected as not window-scoped; nothing written.", "verificationMethod": "Unit test."},
+ {"startingCondition": "Stub Blender look and Unity capture both succeeding.", "action": "Capture a run.", "expectedResult": "PNGs under ArtStaging/captures/<run>/ and manifest.json listing source, tool, timestamp and window for each.", "verificationMethod": "Unit test on files and manifest."},
+ {"startingCondition": "GPU machine; fresh UE 5.8 and Unity 6.3 projects with the imported character.", "action": "Artis captures the editor views via the skill.", "expectedResult": "Images show only the editor or game view window.", "verificationMethod": "Attached PNGs, independently reviewed."}
 ]}
 ```
 
@@ -530,92 +678,142 @@ DM-636, DM-637 and DM-638 are acceptance tickets. DM-645 and DM-654 are investig
 
 ## (d) Sprint changes
 
-- **Sprint 1.** Goal: replace with "Every agent started in a Unity, Unreal or Godot folder is told the engine, its official agent surface, and reads the pinned gamedev skills router (plus Epic's unreal-mcp skill in Unreal folders); the folder page shows detection and the override." Tickets 7 → 8 (add NEW-1). Entry unchanged ([]). Human checkpoint text: append "In the Unreal fixture, the chat also names Epic's unreal-mcp skill." [EB pick 3, 5, 6]
-- **Sprint 2.** Goal: replace "through Blender MCP and the official editor connection" with "through Blender MCP, an asset gate and the official editor connection (Unreal MCP over HTTP, Unity CLI)". Tickets 10 → 11 (add NEW-2), or 12 when D5 adds NEW-3 (optional). Entry: append n3 "The person has a Unity account for `unity auth login` and has accepted any Hugging Face licence gates for optional models they want." Human checkpoint text: append "Check the asset-gate report and that no `.mcp.json` appeared in the project." [EB §2.4], [A3 §1.3]
-- **Sprint 3.** Goal unchanged. Tickets unchanged (8). Entry unchanged.
-- **No new sprint in this epic.** A Game QA increment is offered as D6, with its spec in the deferred list.
+- **Sprint 1:**
+  - **Goal:** replace with "Every agent started in a Unity, Unreal or Godot folder is told the engine and its official agent surface and reads the pinned gamedev skills router; the folder page shows detection and the override."
+  - **Tickets:** 7, unchanged.
+  - **Entry:** [], unchanged.
+  - **Human checkpoint:** append "In a Godot fixture the chat names the godot CLI surface." [EB pick 5–6], [CR EB5]
+- **Sprint 2:**
+  - **Goal:** replace with "In a Unity or Unreal folder on the GPU machine, the skitarii-artis agent builds, rigs, animates, self-checks, validates and imports a model through Blender MCP and the official editor connection (Unreal MCP over HTTP with Epic's skill; Unity CLI), with window-scoped captures as evidence and the toolchain installed or detected from the app."
+  - **Tickets:** 10 → 12 (NEW-1, NEW-2).
+  - **Entry:** append n3: "The person has Unity Hub with Unity CLI ≥1.1.0 and a Unity account for `unity auth login`."
+  - **Human checkpoint:** append "Check the asset-gate report, that captures show only the editor window, and that no `.mcp.json` appeared in the project." [EB §2.4], [CR EB2a, MUST 6–7]
+  - **Agent rollout evidence:** append "Inventory `gamedev-vendor-skills/unreal` in the packaged app."
+- **Sprint 3:** unchanged (8 tickets).
+- **No new sprint.** Game QA becomes a sibling epic (Magos decision; [CR §4a]).
 
 ---
 
 ## (e) Rationale additions
 
 ### Selected approach (append)
-- **Vendor skills next to the third-party pack.** Epic's own `unreal-mcp` skill is the operating manual for the connection this epic adopts, and it is MIT. Only the skill folder is vendored; the bash hook and plugin manifest are not [EB §3.3].
-- **One `mcpServer` spec with stdio and HTTP forms.** Unreal MCP is HTTP-only and editor-hosted [FC2 #3]. Hosted generators (sibling epic) are remote HTTP too [CT §1b].
-- **App-owned proxy for paid-generation caps.** The CLI and MCP have no per-session budget. The proxy is the only enforceable point and works for stdio and remote servers alike [A3 §1.1], [CT §1b].
-- **Detect before install** for tools the person may already have through vendor installers (Unity CLI via Hub, Blender) [EB §2.6], [BQ §2.3].
+- **Vendor skills with the connection they teach.** Epic's `unreal-mcp` skill (MIT) ships in Sprint 2 alongside DM-649, so it never teaches a tool the agent cannot reach. Only the skill folder is vendored, and a DM override note supersedes any setup step that writes into the repository [EB §3.3], [CR EB3a].
+- **One `mcpServer` union (stdio | http).** Unreal MCP is HTTP-only and runs inside the editor [FC2 #3]. Remote generators in the sibling epic need the same field [CT §1b], [CR MUST 2].
+- **Default-deny app-owned proxy for paid caps.** No MCP server honours a budget field, and a tool-level allowlist closes the bypasses (unknown tools, generator keys inside mcp-for-blender) [A3 §1.1–1.2], [CR MUST 3, §5.3].
+- **Detect before install, and detect only where vendors install.** The Unity CLI comes with Unity Hub. Blender: detect an existing install first [EB §2.6], [BQ §2.3], [CR EB2].
+- **Window-scoped, engine-native capture only**, because evidence is published [BQ §2.4], [CR MUST 7].
 
 ### Risks (append)
-- **Telemetry defaults:** mcp-for-blender (anonymous usage, may train AI models), Tripo CLI analytics, Unity CLI first-install and usage analytics, Unreal MCP `EnableAnalytics`. DM sets the documented opt-outs and lists them in the runbook [A3 §1.2, §3.1], [EB §3.1, §3.4], [BQ §3.1], [FC2 #9].
-- **Unauthenticated local servers that execute code:**
-  - Unreal MCP (`execute_tool_script`, no auth, loopback);
-  - Blender socket 9876 (no auth);
-  - Unity Pipeline local HTTP.
+- **Telemetry on by default** in mcp-for-blender (its README says the data may be used to train AI models), Tripo CLI, Unity CLI and Unreal MCP (`EnableAnalytics`). DM sets opt-outs and discloses them [A3 §1.2, §3.1], [EB §3.1, §3.4], [FC2 #9], [CR MUST 8].
+- **Unauthenticated loopback control planes that execute code:** Unreal MCP (`execute_tool_script`), the Blender socket on 9876, the Unity Pipeline local HTTP. Start them on demand and stop them with the managed process [EB §3.1], [A3 §1.2], [CR §5.5].
+- **Writes by vendor setup commands:** Unreal `GenerateClientConfig` writes `.mcp.json` and a Codex TOML; Unity `pipeline install` writes client skill folders. DM never runs the former. The latter goes to D7, and the TC-W test guards both [EB §2.3–2.4], [CR MUST 6].
+- **Desktop leak in evidence:** the Unity capture fallback is whole-desktop. NEW-2 rejects it [BQ §2.4].
+- **Experimental and preview churn.** Unreal MCP is Experimental in 5.8. UE 5.9 (Preview 2) auto-starts the server but still needs `AllToolsets` (UE-412135). Keep the 5.8 pin [EB §2.8], [BQ §2.7], [CR §3.14].
+- **Fresh pins:** mcp-for-blender 2.3.4 was published on the research day, and Unity CLI 1.1.0 three days earlier. DM-645 pins what it ran [CR §5.10].
+- **Generated-asset licences.** Hunyuan3D 2.1 excludes the EU, UK and South Korea, and the exclusion reaches output. The provenance licence policy refuses it [FC2 #15].
+- **Credits in acceptance.** A character base effectively means Tripo, because Poly Haven has no rig-ready characters (an inference). Sprint 2 acceptance therefore spends credits unless the person supplies a CC0 base (D3) [A3 §2.1], [CR SHOULD 6].
 
-  All stay bound to loopback, and the runbook states it [EB §3.1], [A3 §1.2].
-- **Repository writes by vendor tooling:** Unreal `GenerateClientConfig` writes `.mcp.json`, and `unity pipeline install` may install agent skills into client folders. DM never runs the former and confines the latter (DM-645 Q7) [EB §2.3–2.4].
-- **Unity whole-desktop fallback screenshot** can leak other windows into evidence. Crop to the editor window or disable the fallback [BQ §2.4].
-- **Experimental and preview churn:** Unreal MCP is Experimental in 5.8. UE 5.9 (Preview 2) enables it by default, still needs `AllToolsets` (UE-412135), and adds toolsets. Keep the 5.8 pin [EB §2.8], [BQ §2.7], [FC1 #7].
-- **Generated-asset licences:** model weights and services can be non-commercial or territory-restricted. Hunyuan3D 2.1 excludes the EU, UK and South Korea, and the exclusion also applies to output [FC2 #15]. Provenance records `weightsLicence` and refuses such sources.
-- **Port clash:** Blender Lab MCP and mcp-for-blender both default to 9876 [FC2 #10].
+### Evidence-inspected and Risks text fixes (replace)
+- "UniRig (MIT) needs a CUDA GPU over 8 GB" → "UniRig (MIT) needs a CUDA GPU with at least 8 GB; its successor SkinTokens needs at least 14 GB" [FC1 #10], [FC2 #11].
+- "Unity deprecated its in-Editor MCP in favour of the Unity CLI + Pipeline package" → "Unity deprecated the in-Editor MCP of `com.unity.ai.assistant`; the Unity CLI (GA 1.1.0, 2026-11-25) replaces it and keeps an MCP mode (`unity mcp`)" [FC1 #8], [FC2 #4].
+- "Unity CLI is new" → "Unity CLI is GA (1.x compatible)" [BQ §2.1].
+- "`tripo-mcp` (MIT, official, API key, credits)" → "`tripo-cli` (npm, MIT, official CLI with `tripo mcp`, API key, credits)" [A3 §2.1], [FC2 #8].
+- "AssetRipper is GPL-3.0 with a headless mode" → "AssetRipper is GPL-3.0; its headless mode is a local web/MCP server, not a CLI" [FC1 #12].
+- "Unreal 5.8 ships an experimental Unreal MCP plugin" → "Unreal 5.8 ships the experimental Unreal MCP plugin (`ModelContextProtocol`, needs `AllToolsets`, HTTP only)" [FC1 #7], [FC2 #1–#3].
 
 ### Non-goals (amend)
-- **Replace** "Third-party Unity MCP plugins (openclaw), Sketchfab, Hyper3D, Rokoko." **with** "Third-party Unity MCP plugins (e.g. `CoplayDev/unity-mcp`, `IvanMurzak/Unity-MCP`), Sketchfab, Hyper3D, Meshy, Hunyuan3D, Rokoko, and mcp-for-blender's built-in third-party generators." ("openclaw" could not be found [EB §2.7]; the rest per [A3 §1.2, §3.1].)
-- **Append:** "Audio, 2D, narrative and localization tooling (sibling epic 'Game content toolchain'). Writing `.mcp.json` or agent client config into the person's repository through vendor generators."
+- **Replace** "Third-party Unity MCP plugins (openclaw), Sketchfab, Hyper3D, Rokoko." **with** "Third-party Unity MCP plugins (e.g. `CoplayDev/unity-mcp`, `IvanMurzak/Unity-MCP`), Sketchfab, Hyper3D, Meshy, Hunyuan3D, Rokoko, and mcp-for-blender's built-in third-party generators." Sources: [EB §2.7], [A3 §1.2], [CR EB8].
+- **Replace** the first non-goal **with** "Writing skills, agents or MCP config into the person's repository or into user-global agent-client config. Capability setup writes only to the app-owned capability folder, per-chat files, the confirmed editor-connection project edits and the `reference_corpus/` gitignore line." [CR MUST 6]
+- **Append:**
+  - "Audio, 2D, narrative, localization and lip-sync tooling (sibling 'Game content toolchain' epic)."
+  - "Build/test/playtest automation, packaged-build capture and visual diff (sibling 'Game QA' epic)."
+  - "Capabilities for engines other than Unreal and Unity."
 
-### Rejected alternatives (append, with licence reasons)
-- `tripo-mcp`: alpha, idle since 2025-04, needs the Tripo Blender add-on [FC1 #6], [A3 §2.1].
-- Hunyuan3D 2.1 / Hunyuan3D-Part local weights: territory licence that also covers output [FC2 #15], [A3 §3.1].
-- Stable Fast 3D / SPAR3D: Stability Community License revenue cap; stale [A3 §3.1].
-- HY-Motion 1.0: EU/UK/KR exclusion, 24–26 GB VRAM [AN §3].
-- GVHMR (non-commercial code), FlowHMR (non-commercial weights), WHAM/4D-Humans/MDM/MoMask (SMPL or HumanML3D non-commercial), AMASS, LAFAN1 (CC BY-NC-ND) [AN §1.5].
-- MusicGen/AudioGen, F5-TTS, XTTS-v2: non-commercial weights; recorded for the sibling epic [CT §1a].
+### Rejected alternatives (append, with reasons)
+- `tripo-mcp`: alpha, idle since 2025-04, needs the GUI-installed Tripo Blender add-on [FC1 #6], [A3 §2.1].
+- Windows-MCP: all tools on by default (PowerShell, FileSystem, Registry), and an unanswered consent countdown hands over the desktop. Telemetry goes to PostHog. Screenshots are desktop-wide [CR BQ4], [FC3].
+- Sentry as a playtest capability: cloud upload of crash data. `sentry-mcp` is FSL-1.1 [CR BQ8].
+- AltTester: GPL SDK inside the game, paid CLI [CR BQ13].
+- DeepMotion: uploads the person's video [CR AN8].
+- Licence rejections:
+  - Hunyuan3D 2.1 / Part: territory clause reaching output [FC2 #15].
+  - Stable Fast 3D / SPAR3D: revenue cap [A3 §3.1].
+  - HY-Motion: territory clause, 24–26 GB VRAM.
+  - GVHMR: non-commercial code.
+  - FlowHMR: non-commercial weights.
+  - WHAM, 4D-Humans, MDM, MoMask: SMPL or HumanML3D non-commercial.
+  - AMASS: non-commercial.
+  - LAFAN1: CC BY-NC-ND [AN §1.5].
+  - MusicGen/AudioGen, F5-TTS, XTTS-v2: non-commercial weights [CT §1a].
+  - TexturePacker: free tier non-commercial [CT §1a].
 - Phaser Game Agent MCP: paid cloud [EB §3.17].
-- AltTester (GPL SDK, paid CLI) and GameDriver (commercial) for playtest [BQ §3.15–3.16].
-- Horde [BQ §3.20].
-- TexturePacker (free tier non-commercial) and EmberGen (GUI-only) [CT §1a].
-- Unity's own skills: not vendored without a licence decision (D2) [EB §3.6].
+- Community live MCPs `godot-ai` (telemetry, global config writes) and `bevy_brp_mcp` (cargo install, game code change) [CR EB7].
+- Unity's own skills (Companion License, not OSI) are not vendored [CR EB3b].
+- Video-to-motion spike: no viable candidate on 12–16 GB that is not cloud [CR §4b].
 
 ---
 
 ## (f) Decisions for the person
 
-| # | Question | Options | Recommendation | Evidence |
-|---|---|---|---|---|
-| D1 | Extend "official connections only" (decided for Unreal and Unity) to other engines? | (a) Sprint 1 guidance text naming each engine's official surface, installing nothing; (b) also register Roblox Studio MCP and GameMaker `gm-cli` MCP as capabilities in an optional Sprint 2 ticket; (c) nothing | **(a) now** (already in DM-640, no install). Defer (b) to a follow-up epic once a non-Unity/Unreal project exists. | [EB pick 5, §3.8–3.15] |
-| D2 | Vendor Unity's official skills (Unity Companion License, "for Unity-dependent projects", not OSI) into every app install? | (i) vendor `Unity-Technologies/skills` at a pin after accepting the licence; (ii) do not vendor; let the confirmed Unity CLI setup install Unity's skill (DM-645 Q7 confines where) | **(ii)**. It avoids redistributing non-OSI text to every user, and Unity's pipeline install already delivers `unity-pipeline`. | [EB §3.6, §2.4] |
-| D3 | Widen "Asset sources: Poly Haven and Tripo" to CC0 Kenney, ambientCG and Quaternius (CC0 kits only)? | yes / no | **Yes**. Zero cost, no key, CC0. Poly Haven has few rig-ready characters [INFERENCE], so CC0 character kits reduce Tripo spend. | [A3 §2.2, §3.5], [CT §1b] |
-| D4 | Optional auto-rig: keep UniRig or switch to SkinTokens (UniRig's upstream successor)? Also allow Tripo hosted rigging for non-humanoids? | (a) UniRig only (rev 3); (b) SkinTokens if VRAM ≥14 GB, else UniRig; (c) (b) plus Tripo Rigging v3.0 under the cap | **(b)**. Record (c) as available but off by default (credits). | [A3 §1.4, §1.6], [FC2 #11] |
-| D5 | Add the optional Kimodo text/constraint-to-motion ticket (NEW-3)? It needs acceptance of Meta's Llama 3 licence and an HF token. | yes (optional ticket) / defer | **Yes, as optional**. It is the only commercially usable generated-motion source found and serves the person's "learn from concrete examples" motivation without training. Defer if they decline the Llama gate. | [AN §1.2, §2a 3], [FC2 #13] |
-| D6 | Game QA (build, test, run and capture evidence for any engine): where? | (a) Sprint 4 of this epic; (b) a separate epic depending on this epic's Sprint 1 and Capabilities; (c) insert before Artis, which reorders the confirmed 3-sprint plan | **(b)**. It keeps this epic coherent. The minimum Artis needs (capture commands, build entry points) is already folded into DM-645 Q10, DM-650 and DM-657. | [BQ §1 NEW-S, §2.4–2.5] |
-| D7 | Facial and lip-sync (Rhubarb CLI for any engine, MetaHuman audio-driven animation for Unreal): Artis scope or sibling? | (a) optional Sprint 2 ticket here; (b) sibling content epic (with voice/TTS); (c) defer | **(b)**. It needs voice audio, which the sibling epic produces. | [AN §1.3], [FC2 #14] |
-| D8 | Blender MCP: if the DM-645 probe shows the Blender Lab official MCP (GPL-3.0, Blender ≥5.1) works better, switch from mcp-for-blender ("Artis is MCP first: mcp-for-blender")? | keep / switch / run both on separate ports | **Keep mcp-for-blender** (`look`, Poly Haven, larger toolset). Use Blender Lab only as a second, headless-check server if the probe shows value. | [A3 §1.5], [FC2 #10] |
+Critic IDs are in brackets.
 
-No confirmed decision is reversed by this proposal without one of the rows above.
+| # | Confirmed decision touched | Options | Recommendation | Evidence |
+|---|---|---|---|---|
+| D1 [CR D1] | "One epic, three sprints" | (a) Game QA as a sibling epic; (b) Sprint 4 here; (c) a new sprint before Artis | **(a)** (the Magos chose this structure). Only NEW-2 and the DM-657 build commands stay here. | [BQ §1 NEW-S], [CR §4a] |
+| D2 [CR D4] | "Pack source: vendored pinned release" (extended to vendor skills) | (a) Epic MIT `unreal-mcp` only, in Sprint 2; (b) also Unity's skills under the Companion License; (c) neither | **(a)** | [EB §3.3, §3.6] |
+| D3 [CR D2] | "Asset sources: Poly Haven and Tripo" | (a) add ambientCG (CC0, API); (b) also person-supplied Kenney/Quaternius downloads; (c) unchanged | **(a)+(b)**: zero cost, no key, cuts Tripo spend in acceptance. Record each Quaternius kit's licence. | [A3 §3.5], [CT §1b], [CR AS8] |
+| D4 [CR D3] | "UniRig optional through WSL2" | (a) UniRig; (b) SkinTokens (≥14 GB); (c) Tripo hosted rigging (credits, mesh upload, non-Rigify); (d) drop DM-652 | **Probe first.** If WSL2 and VRAM pass: (b), else (a). Use (c) as the fallback when local fails. *The critic prefers (c) as the default; see Disagreements.* Rigify stays required. | [A3 §1.4, §1.6], [FC2 #11] |
+| D5 [CR D5] | "Engine connections: official only (Unreal MCP + Unity CLI)" | (a) extend to other engines' own surfaces as capabilities in a follow-up epic; (b) text hints only (Sprint 1); (c) unchanged | **(b) now, (a) later.** | [EB pick 5], [CR EB5] |
+| D6 [CR D8] | Kimodo (generation, not training on the corpus) | (a) DM-645 Q12 probe only; (b) optional ticket gated on the probe; (c) none | **(a)**, then (b) in a later revision if GO. Requires the person to accept Meta's Llama 3 licence and provide an HF token. | [AN §1.2], [FC2 #13], [CR AN2] |
+| D7 [CR D6] | "Nothing written to deliver skills" | If `unity pipeline install` cannot skip its client-skill install: (a) accept with disclosure, and `unity skill uninstall` on Revert; (b) isolated HOME/profile (may break auth, an inference); (c) skip the Pipeline (loses `unity command`) | **(a)**, only after DM-645 Q7 lists the exact folders written. | [EB §2.4], [CR EB2c] |
+| D8 [CR D7] | Artis scope (body animation) | (a) lip-sync/facial (Rhubarb, MetaHuman audio) in the sibling content epic's voice sprint; (b) a ticket here | **(a)**: Tripo and Rigify bases have no viseme shape keys. | [AN §1.3], [CR AN3] |
+| D9 [CR D9] | Capability consent model | Telemetry opt-out by default for every tool vs vendor defaults | **Opt-out by default**, with disclosure. | [CR MUST 8] |
+| D10 [CR D10] | "Artis is MCP first with mcp-for-blender" | Switch to the Blender Lab MCP if the DM-645 comparison favours it | **Keep mcp-for-blender.** Ship one Blender MCP. | [A3 §1.5], [FC2 #10], [CR AS5] |
+
+No confirmed decision is reversed by this proposal except through a row above.
 
 ---
 
-## (g) Sibling epic outline: "Game content toolchain: audio, 2D, narrative and localization"
+## (g) Sibling epic outlines
 
-- **Outcome:** in a detected game folder, agents can produce and check non-3D content with pinned, licence-vetted tools. Every generated file is recorded in provenance, including its service or model weight licence.
-- **Dependencies:** Capabilities epic; this epic's Sprint 1 (detection, guidance), DM-646 (`mcpServer` stdio/HTTP) and DM-648 (paid-generation proxy convention). Before sizing Sprint A, check whether the vendored pack v2.0.0 already covers audio, 2D and narrative skills [CT §4 last lead].
-- **Sprint A (any machine): deterministic content CLIs and skills** [CT §1c N1, N2, N5]:
-  - capabilities: `inkjs` (npm; `inkjs-compiler`; MIT, 2.4.0 [FC2 #19]), `jsfxr` (npm, Unlicense), `ysc` 3.3.0 (MIT [FC2 #18]), Tiled (GPL app, maps are the person's), LDtk schema 1.5.3, gettext and translate-toolkit;
-  - a **detect-only** Aseprite capability (EULA forbids redistribution [FC2 #20]);
-  - skills: `sprite-pipeline`, `level-data`, `narrative-compile`, `sfx-procedural`, `localization`.
-  - Deliverable: an agent compiles and checks ink/Yarn, exports Aseprite sheets, validates level JSON and merges PO files, all in fixtures.
-- **Sprint B (person's API keys): paid generation APIs** [CT §1c N3]:
-  - ElevenLabs SFX/TTS (official MIT MCP; **free plan is non-commercial and needs attribution**, so a plan acknowledgement is required);
-  - PixelLab or Retro Diffusion (remote HTTP MCP);
-  - all through the DM-648 proxy and cap convention; `ELEVENLABS_MCP_BASE_PATH` set to staging.
-- **Sprint C (GPU machine): local generators with a weight-licence allowlist** [CT §1c N4]:
-  - ACE-Step 1.5 base model (MIT code and weights, <4 GB; **XL needs ≥12 GB, ≥20 GB recommended** [FC2 #17]);
-  - Kokoro-82M (Apache-2.0; espeak-ng fallback is GPL-3.0+, kept as a separate process and never vendored);
-  - Stable Audio Open (Community License: registration and under US$1M revenue);
-  - optional ComfyUI;
-  - the allowlist refuses CC-BY-NC/CPML weights (MusicGen/AudioGen, F5-TTS, XTTS-v2).
-- **Candidate from D7:** facial and lip-sync (Rhubarb v1.14.0, MIT [FC2 #14]; MetaHuman audio-driven animation through Unreal's official connection).
-- **Deferred there:** FMOD/Wwise authoring connections, Material Maker graph authoring, UE PCG (belongs with Unreal MCP), Chatterbox voice cloning (archived upstream; needs a consent policy).
+### G1. "Game content toolchain: audio, 2D, narrative and localization" (outline only)
+- **Outcome:** in a detected game folder, agents produce and check non-3D content with pinned, licence-vetted tools. Every generated file is recorded in provenance with its service or weight licence, following this epic's DM-650 licence policy.
+- **Dependencies:**
+  - the Capabilities epic, plus a **detect-only** installer kind (cross-epic ask);
+  - this epic's Sprint 1 (detection), DM-646 (`mcpServer` union) and DM-648 (paid-generation proxy).
+
+  It must reuse these, not invent new ones [CR §4c]. Before sizing, check whether pack v2.0.0 already has audio, 2D and narrative skills [CT §4].
+- **Sprint A (deliverable; any machine):** deterministic CLIs and skills [CT §1c N1, N2, N5], [CR CT1–CT4, CT9, CT13]. Capabilities:
+
+  | Tool | Licence / source | Notes |
+  |---|---|---|
+  | `inkjs` (`inkjs-compiler`) | MIT, 2.4.0 [FC2 #19] | |
+  | `jsfxr` | Unlicense | |
+  | Yarn Spinner `ysc` | MIT | Pin from the YarnSpinner-Console repo; 3.3.0 was read from core [FC2 #18] |
+  | Tiled | GPL app; maps are the person's | |
+  | LDtk JSON schema | 1.5.3 | |
+  | gettext + translate-toolkit | | |
+  | Aseprite | Detect-only | EULA forbids redistribution [FC2 #20] |
+
+  Skills: `sprite-pipeline`, `level-data`, `narrative-compile`, `sfx-procedural`, `localization`.
+- **Sprint B (person's API keys):** ElevenLabs SFX/TTS (official MIT MCP; the free plan is non-commercial and needs attribution, so a plan acknowledgement is required; `ELEVENLABS_MCP_BASE_PATH` points to staging). Plus **one** of PixelLab or Retro Diffusion (remote HTTP MCP), behind the HTTP-flavoured DM-648 proxy [CR CT7–CT8].
+- **Sprint C (GPU machine):**
+  - ACE-Step 1.5, **base model only** (MIT; under 4 GB; XL needs ≥12 GB [FC2 #17]);
+  - Kokoro-82M placeholder voice (Apache-2.0; espeak-ng is GPL-3.0+, kept as a separate process and never put into game content);
+  - one shared ComfyUI for 2D, audio and 3D (GPL; comfy-mcp is AGPL or commercial) with a per-model allowlist [CR CT5, CT6, CT11, AS7];
+  - lip-sync per D8 (Rhubarb v1.14.0, MIT [FC2 #14]).
+- **WATCH there:** Stable Audio Open (revenue attestation), Material Maker, FMOD/Wwise, Crowdin, UE PCG (already reachable through Unreal MCP) [CR CT12–CT16].
+
+### G2. "Game QA: build, test and capture" (outline only; Magos decision)
+- **Outcome:** in a detected Unity, Unreal or Godot folder, any agent can build the game, run its tests, launch the packaged build, and attach a normalized pass/fail summary plus window-scoped screenshots and a short clip.
+- **Entry:** this epic's Sprint 1 approved; Capabilities complete; GPU machine. It reuses NEW-2's window-scoped capture rule.
+- **Sprint A tickets:**
+  1. Investigation: Unity `unity build` / `unity test` (NUnit XML); UE `BuildCookRun`, Gauntlet `UE.BootTest`, Automation `-ReportExportPath`; Godot `--export-release`, gdUnit4 (`godot-gdunit-labs/gdUnit4`) and GUT JUnit XML; Bevy `CI_TESTING_CONFIG` [BQ §3.2, §3.5–3.7], [FC3].
+  2. `game-qa` skill with parsers into `qa-evidence/<run>/summary.json`.
+  3. Run-and-capture harness: engine-native capture first; any OS capture limited to a single window.
+- **Later:** pixelmatch baselines; perf artifacts (Unreal Insights `-trace`, Unity profiler log).
+- **Rejected there too:** Windows-MCP, Sentry (cloud).
+- **WATCH:** RenderDoc [CR BQ4–BQ10].
 
 ---
 
@@ -623,13 +821,15 @@ No confirmed decision is reversed by this proposal without one of the rows above
 
 | Item | Why deferred | Revisit when | Source |
 |---|---|---|---|
-| Game QA increment (build/test adapters with normalized `summary.json`, run-and-capture harness with Windows-MCP + ffmpeg gdigrab, pixelmatch baselines, optional Sentry/Unreal Insights/RenderDoc) | D6 (b): its own epic | After this epic's Sprint 1 and Capabilities | [BQ §1 NEW-S1..S5] |
-| Other-engine capability registrations (Roblox Studio MCP, GameMaker gm-cli MCP, PlayCanvas editor MCP, Godot community `godot-ai`, `bevy_brp_mcp`) | D1 (a) now | A non-Unity/Unreal project appears | [EB pick 5, 7, §3.8–3.15] |
-| Video-to-motion spike (GEM-X: model card lists A100 80 GB; MetaHuman Markerless, Experimental; DeepMotion API) | VRAM unproven on 12–16 GB; cloud upload | Consumer-GPU numbers or a person request | [AN §1.4] |
-| MotionBricks, ARDY (gated Llama), Audio2Face-3D (UE plugin ≤5.6), Cascadeur, Move API, FreeMoCap | Not scriptable enough, wrong UE version, or rig needs | Engine plugins catch up | [AN §1 table] |
-| Local 3D generation (ComfyUI native TRELLIS.2/Pixal3D) | Reference repo needs ≥24 GB on Linux; int8 VRAM, Pixal3D and DINOv3 licences unverified | Licences and VRAM verified | [A3 §1.7] |
-| Meshy API (rigging templates incl. Rigify), StableGen, Instant Meshes | Paid plan, GPL GUI add-on, dormant | Second provider needed | [A3 §3.1–3.4] |
-| UE 5.9 (Unreal MCP on by default, more toolsets) | Preview only | 5.9 GA: drop the plugin-enable step but keep `AllToolsets` | [EB §2.8], [BQ §2.7] |
-| UE IK Retargeter Python batch as an Unreal-side cross-check of the bpy retarget | Useful but adds a second retarget path | After Sprint 2 if bpy retarget quality falls short | [AN §1 pick 5] |
-| Unity Build Server licence for agents/containers | Only for build boxes | DM runs Unity headless off the person's machine | [BQ §2.8] |
-| Coding-Solo/godot-mcp, Babylon MCP servers, O3DE MCP | Idle, narrow or low adoption | — | [EB §3.11, §3.16, §3.18] |
+| Kimodo implementation ticket (`artis-motion-gen`, SOMA allowlist, quarantine of corpus-constrained output) | Probe only (D6); Docker/C++ build; gated Llama; low-VRAM claim unverified | DM-645 Q12 is GO and the person accepts the Llama gate | [AN §1.2], [FC2 #13], [CR AN2] |
+| Other-engine capabilities (Roblox Studio MCP, GameMaker `gm-cli` MCP, PlayCanvas editor MCP) | D5 (b) | A non-Unity/Unreal project appears | [EB §3.8, §3.14, §3.15], [CR EB5] |
+| Community live MCPs `godot-ai`, `bevy_brp_mcp` | Telemetry, global config writes, game code change | Official equivalents absent and the person asks | [EB §3.10, §3.12], [CR EB7] |
+| Video-to-motion: GEM-X (A100 80 GB listed), MetaHuman Markerless (Experimental) | VRAM, terms | Consumer-GPU numbers published | [AN §1.4], [CR AN6–AN7] |
+| MotionBricks, ARDY, Audio2Face-3D (UE ≤5.6), Cascadeur, Move API, FreeMoCap | Not scriptable, wrong UE version, or rig needs | Engine plugins catch up | [AN §1], [CR AN9–14] |
+| Local 3D generation (ComfyUI TRELLIS.2 / Pixal3D) | ≥24 GB reference; licences unchecked | Sibling C allowlist covers it | [A3 §1.7], [CR AS7] |
+| Meshy API, StableGen, Instant Meshes | Paid plan / GPL GUI / dormant | A second provider is needed | [A3 §3.1–3.4], [CR AS9–AS13] |
+| Unity official skills / `unity-agent-plugin` | Companion License | Relicensed or the person accepts it | [EB §3.6], [CR EB3b] |
+| Blender Lab official MCP as a shipped server | One Blender MCP; git install; name/port clash | mcp-for-blender fails DM-645 | [A3 §1.5], [CR AS5] |
+| UE 5.9 (Unreal MCP auto-start, more toolsets) | Preview only | 5.9 GA: drop the plugin-enable step but keep `AllToolsets` | [EB §2.8], [BQ §2.7] |
+| Babylon MCP servers, O3DE MCP, Coding-Solo/godot-mcp, Phaser agent | Narrow, idle or paid | — | [EB §3.11, §3.16–3.18] |
+| Unity Build Server licence for agents/containers | Build boxes only | DM runs Unity headless off the person's machine | [BQ §2.8] |
