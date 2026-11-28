@@ -1747,7 +1747,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
       "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T20:17:49.294Z",
+      "updatedAt": "2026-11-28T20:26:07.980Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1760,23 +1760,182 @@
     },
     {
       "createdAt": "2026-11-28T20:04:34.025Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:27:40.781Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml workflow_dispatch with ref (exact SHA every job checks out) and base (Fireguard grades base...head) inputs; dispatch adds a deadcode job; typecheck/build steps named. Real dispatched run https://github.com/davgor/DarkMechanicus/actions/runs/46185851606 on 45503a47: lint, typecheck, test, coverage, deadcode, build, fireguard all passed (352 s)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/verifyCi.mjs: exit 2 before dispatch on dirty/untracked/detached/default-branch/unpushed heads (real refusals shown for untracked file and unpushed branch), dispatches, gh run watch, prints run URL, head SHA, wall time, each DoD check by exact name + fireguard, merged coverage; exit 1 on any failure. scripts/verifyCi.test.mjs 15 tests incl. a fixture of real gh run view --json output; passes on integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/project-guide.md documents verify:ci; worker oxlint and npm run typecheck clean; skills/knowledge tests 166 passed on integration ba5b3b83."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skills/worker.md makes PR CI or verify:ci the default for full gates, local runs limited to targeted tests and coverage:changed; acceptance-round guidance dispatches to CI by default (size-limit tests pass)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "ba5b3b83b51984bfe4ee325618ec825aeb1d5b8d",
+          "verification": "merged work/dm-987 (ba5b3b83, clean); verifyCi + skills + builtin tests 166 passed; workflow diff reviewed; CI on draft PR #115 re-runs on push"
+        },
+        "notes": "Tests were written in the same commit as the script, not committed failing first (worker disclosed). Discoveries: checkout step annotation git exit 128 (pre-existing); Node 20 runtime deprecation of actions v4.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run scripts/verifyCi.test.mjs: 15 tests (dirty/untracked, unpushed, ahead/behind, detached, default branch refusals with no gh workflow run call; dispatch args; report lines; exit 1 on failed check, wrong head, missing/below coverage; real run-view fixture parse; CLI exit 2 via subprocess)",
+            "name": "verifyCi tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/mcp/skills.test.ts src/core/knowledge: 239 tests passed together with verifyCi tests (incl. new 'full gates in CI' test and acceptance.claimed knowledge budget)",
+            "name": "skills tests",
+            "status": "passed"
+          },
+          {
+            "detail": "changed-file npx oxlint scripts/verifyCi.mjs scripts/verifyCi.test.mjs src/mcp/skills.test.ts exit 0; whole-tree lint passed in dispatched run 46185851606",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "local npm run typecheck passed (on 15a182e3); typecheck step passed in run 46185851606",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "dispatched run 46185851606 test aggregate (all Vitest shards) passed on 45503a47",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46185851606 merged coverage: statements 97.72%, branches 95.36%, functions 97.26%, lines 98.49% (thresholds 97/95/96/97)",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "deadcode job in dispatched run 46185851606",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "build step in dispatched run 46185851606",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "local FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard on 15a182e3: grade A (100), graded src/mcp/skills.test.ts, no changed modules, flake 100/100, no survivors; CI fireguard job passed in run 46185851606 against base sprint/retro-run-fixes-s1",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run verify:ci -- --base sprint/retro-run-fixes-s1 exit 0, https://github.com/davgor/DarkMechanicus/actions/runs/46185851606, head 45503a47, wall 352 s (earlier run 46185176015: 386 s)",
+            "name": "verify:ci real run",
+            "status": "passed"
+          },
+          {
+            "detail": "untracked file in worktree: 'verify:ci refused: the working tree has uncommitted changes ... ?? scratch-dirty.txt' exit 2; local-only scratch branch: 'scratch/dm-987-unpushed is not on origin; push it first' exit 2; nothing dispatched",
+            "name": "verify:ci refusals (real)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml workflow_dispatch with ref (exact SHA every job checks out) and base (Fireguard grades base...head) inputs; dispatch adds a deadcode job; typecheck/build steps named. Real dispatched run https://github.com/davgor/DarkMechanicus/actions/runs/46185851606 on 45503a47: lint, typecheck, test, coverage, deadcode, build, fireguard all passed (352 s)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/verifyCi.mjs: exit 2 before dispatch on dirty/untracked/detached/default-branch/unpushed heads (real refusals shown for untracked file and unpushed branch), dispatches, gh run watch, prints run URL, head SHA, wall time, each DoD check by exact name + fireguard, merged coverage; exit 1 on any failure. scripts/verifyCi.test.mjs 15 tests incl. a fixture of real gh run view --json output; passes on integration."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/project-guide.md documents verify:ci; worker oxlint and npm run typecheck clean; skills/knowledge tests 166 passed on integration ba5b3b83."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skills/worker.md makes PR CI or verify:ci the default for full gates, local runs limited to targeted tests and coverage:changed; acceptance-round guidance dispatches to CI by default (size-limit tests pass)."
+          }
+        ],
+        "notes": "Tests were written alongside the implementation in the same commit rather than committed failing first. scripts/*.mjs are outside Fireguard's graded scope, so Fireguard graded only src/mcp/skills.test.ts. verify:ci refuses the default branch because a dispatched CI Checks success on main would also trigger deploy.yml (workflow_run on CI Checks, branches [main]); deploy.yml was not changed. Full local suite/coverage not run on the shared host (covered by the dispatched runs). Integration: branch starts at a04700cb; origin/sprint/retro-run-fixes-s1 moved to 0c59c890 meanwhile.\n\nDiscoveries:\n- title: Investigate the 'git failed with exit code 128' annotation on every CI Checks job\n  reason: Each job (e.g. coverage in PR run 46179624671 and dispatched run 46185176015) carries an annotation \"The process '...git' failed with exit code 128\" from actions/checkout, already present before this ticket; it adds noise to gh run watch output and may hide a real checkout problem.\n  ticket: DM-987\n- title: Move CI actions off the deprecated Node 20 runtime\n  reason: Every job annotates 'Node.js 20 is deprecated ... actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, actions/cache@v4' (runs 46185176015, 46185851606).\n  ticket: DM-987"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hw4v39jfsvpw9v8k9pq30m",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "verify:ci script",
+            "location": "scripts/verifyCi.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real verify:ci dispatched run on final head 45503a47",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46185851606",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Real verify:ci dispatched run on 15a182e3",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46185176015",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Fixture: real gh run view --json of run 46185176015",
+            "location": "scripts/verifyCi.run-view.fixture.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-987",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "scripts/verifyCi.mjs",
+          "scripts/verifyCi.test.mjs",
+          "scripts/verifyCi.run-view.fixture.json",
+          "package.json",
+          "docs/project-guide.md",
+          "skills/worker.md",
+          "skills/knowledge/orchestrator/acceptance-round.md",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "1ad937d674cfd4407077a357297005d0f4049b0b",
+          "15a182e39fdc885947904dac727226851f855084",
+          "45503a4744b703113c8d3b04b6efb27654c61246"
+        ],
+        "summary": "CI Checks (pr-checks.yml) gains workflow_dispatch with inputs ref (commit SHA every job checks out; default the dispatched branch head) and base (branch Fireguard grades against, default main; fireguard-scope pins origin/<base> via env, and Fireguard diffs base...HEAD). Every checkout uses ref: ${{ inputs.ref }} (empty on push/PR = unchanged behaviour). The build job's steps are named typecheck and build; a deadcode job runs on dispatch only (PRs/main keep deadcode.yml); the Fireguard runner budget reserves 4 other jobs on dispatch (3 otherwise). GitHub accepted the dispatch from the work branch before the trigger exists on main (pr-checks.yml is already registered on main), so no main change was needed for the demo. New scripts/verifyCi.mjs (npm run verify:ci [-- --base <branch>]): refuses dirty/untracked tree, detached HEAD, the default branch and HEAD != origin branch head (exit 2, before any dispatch); runs gh workflow run pr-checks.yml --ref <branch> -f ref=<HEAD> -f base=<base>, takes the run URL gh >= 2.87 prints, gh run watch, then gh run view --json url,headSha,jobs and prints run URL, head SHA, wall time, lint/typecheck/test/coverage/deadcode/build/fireguard by exact name and the merged coverage (coverage-summary artifact evaluated with coverageSummary.mjs against vitest.config.ts thresholds); exit 0 only when every check passed on that head and coverage meets thresholds, else 1. Real runs: https://github.com/davgor/DarkMechanicus/actions/runs/46185176015 (head 15a182e3, 386 s) and https://github.com/davgor/DarkMechanicus/actions/runs/46185851606 (final head 45503a47, 352 s wall, host CPU 1.6 s user), all 7 checks passed, merged coverage statements 97.72 / branches 95.36 / functions 97.26 / lines 98.49. Guidance: skills/worker.md Verify adds 'Full gates run in PR CI or by workflow dispatch for the pushed head (npm run verify:ci), not on the shared host; locally run only targeted tests and changed-file coverage' and the acceptance-node line now dispatches to CI by default; orchestrator fact acceptance-round step 1 says the same (worded to stay inside the acceptance.claimed knowledge budget test). Docs in docs/project-guide.md CI section. Branch is based on a04700cb; origin/sprint/retro-run-fixes-s1 has since moved (0c59c890), so integration needs a merge."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:26:36.253Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9e0e4f29d8abe4c8f8ff2764eb0ca8d112112d9f3ea5b94d0ffbaeed49eef80b",
       "ticketId": "tk_01m89yg8njaje21p1c4p1v8jvm",
-      "updatedAt": "2026-11-28T20:20:08.007Z",
+      "updatedAt": "2026-11-28T20:27:40.781Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1805,12 +1964,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0e7b988394ea6a5cee9b1fc835f3a5fffe370248ad3d24b0376b73328ddb3129",
       "ticketId": "tk_01m8agc334gs0zt5c4rpsxm97w",
-      "updatedAt": "2026-11-28T20:20:49.163Z",
+      "updatedAt": "2026-11-28T20:26:04.918Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-999",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:27:11.932Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hxe95wpxswty7zdjhkdhsa",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6c850c3014094fd6bddd554ad8aa2af9164c8ce7d4a692ef89b69df1877d74cd",
+      "ticketId": "tk_01m8agc334yh8bgcdxeds3h4tv",
+      "updatedAt": "2026-11-28T20:27:11.932Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1000",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
