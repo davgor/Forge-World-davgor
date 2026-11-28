@@ -29149,28 +29149,197 @@
     },
     {
       "createdAt": "2026-11-28T00:51:19.545Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T01:07:43.465Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserIpc.test.ts registration: exactly the 15 panel channels once each through guardIpc; strict schemas and chatFolder check refuse malformed/unknown/untracked before any handler; untrusted senders refused; browser views have no preload and are not trusted frames (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Stop/Take control/Hand back apply ownership effects synchronously before the first await (detach debugger, stop loading), tested in browserIpc.test.ts and through the real wiring."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preload maps each BrowserApi method to its channel and onEvent drops invalid pushes (preload/index.test.ts); FakeBrowser assigned in FakeDm/FakeBackend; typecheck exit 0."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Back/Forward/Reload check the target entry with host.frameAllowed; after removeSite they raise the origin card via host.navigate(...,'person') and never move; allowed targets move normally (real host + site store)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "1ab12a1e5eb5559e7511731eb00419560f80288b",
+          "verification": "On sprint/agent-gui-s4 at 1ab12a1e: src/main/browser, src/preload, bootstrap, renderer test fakes — 14 files 513 passed/1 skipped; typecheck exit 0; lint exit 0; deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested ffd5c569; integrated as 1ab12a1e. Inquisitor security ACCEPT. NormalizedTarget unexported; BrowserApi now consumed; deadcode clean. P3 carried to DM-871: setEnabled pushes no BrowserState (panel must re-read or main refresh); browser:capture bridged but unregistered until the camera ticket.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 44 tests passed at ffd5c569 (browserIpc 20, plus wiring and preload)",
+            "name": "npx vitest run src/main/browser/browserIpc.test.ts src/main/browser/browserWiring.test.ts src/preload/index.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "3 files, 263 tests passed (export-only changes)",
+            "name": "npx vitest run src/main/browser/browserHost.test.ts src/main/browser/browserOwnership.test.ts src/main/browser/originPolicy.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (node, web, integration-ui, preview, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (BrowserApi now consumed by preload/api.ts; NormalizedTarget unexported)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserIpc.test.ts registration: exactly the 15 panel channels once each through guardIpc; strict schemas and chatFolder check refuse malformed/unknown/untracked before any handler; untrusted senders refused; browser views have no preload and are not trusted frames (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Stop/Take control/Hand back apply ownership effects synchronously before the first await (detach debugger, stop loading), tested in browserIpc.test.ts and through the real wiring."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preload maps each BrowserApi method to its channel and onEvent drops invalid pushes (preload/index.test.ts); FakeBrowser assigned in FakeDm/FakeBackend; typecheck exit 0."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Back/Forward/Reload check the target entry with host.frameAllowed; after removeSite they raise the origin card via host.navigate(...,'person') and never move; allowed targets move normally (real host + site store)."
+          }
+        ],
+        "notes": "Tested revision ffd5c569 on work2/dm-870 (base origin/sprint/agent-gui-s4 0e35db7c). No visible UI change (bridge, IPC and fakes only), so no screenshots. browser:capture is bridged in preload but not registered in main (camera ticket); the preload test expects it unregistered. R19-1 uses host.frameAllowed (DM-869) rather than duplicating policy; frameAllowed treats unknown contents as allowed, so the handler re-checks after the await that the same agent tab is still there and the active index unchanged before moving.\n\nDiscoveries:\n- title: Push browser state to every chat when the in-app browser is switched on or off\n  reason: browser:setEnabled only persists the switch (BrowserSettings.setEnabled); BrowserState.enabled reaches the panel only on the next host push or state read, because the host has no all-chats refresh. A panel showing the disabled state would need to re-read state after toggling (src/main/browser/browserIpc.ts controlHandlers.setEnabled).\n  ticket: DM-870"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8ft56bsxeasm76pj2ma0are",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browserIpc.ts",
+            "location": "src/main/browser/browserIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserIpc.test.ts",
+            "location": "src/main/browser/browserIpc.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "fakeBrowser.ts",
+            "location": "src/renderer/src/__mocks__/fakeBrowser.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-870",
+        "changedFiles": [
+          "src/main/browser/browserHost.ts",
+          "src/main/browser/browserIpc.test.ts",
+          "src/main/browser/browserIpc.ts",
+          "src/main/browser/browserOwnership.ts",
+          "src/main/browser/browserWiring.test.ts",
+          "src/main/browser/browserWiring.ts",
+          "src/main/browser/originPolicy.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeBrowser.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "ffd5c5697cdafc5b4691e83c543aeefdf1a27217"
+        ],
+        "summary": "New src/main/browser/browserIpc.ts: createBrowserIpcHandlers + registerBrowserIpc register exactly the 15 panel channels (BROWSER_CHANNELS minus capture and event), each validated by the strict browserApi schemas and the chatFolder registry check (unauthorized for untracked folders), answered as CommandResult via answer(). stopAgent/takeControl/handBack call BrowserOwnership and apply its effects synchronously on the chat's agent tab (detach_debugger -> driver.detach(), stop_loading -> webContents.stop()) then host.refresh. back/forward/reload (R19-1): read navigationHistory entry at active-1/+1 (or current for reload), check it with the host's existing site check host.frameAllowed(contents.id, url) (always list read fresh + tab once set, normalizeTarget+decideNavigation inside); not allowed -> host.navigate(ref, entryUrl, 'person') which raises the origin card, and goBack/goForward/reload are never called; the move is also skipped if the tab closed or moved meanwhile. Person navigate/openSignIn held for the card answer ok; other refusals answer their code. decideOrigin: stale -> stale_prompt; an 'always' failing at sites.add (e.g. capacity_exceeded at the 200 cap) surfaces that error to the IPC caller (P3 from DM-865). sites/removeSite -> SiteStore; setEnabled -> BrowserSettings.setEnabled. createBrowserPush validates BrowserState and sends only to BrowserWindows on browser:event (sendToWindows). browserWiring: WiredView contents now also satisfy PanelContents; new deps.registry; BrowserWiring.registerIpc(ipc) builds the handlers with the wiring's own driverFor/contentsFor. bootstrap: createChatBrowser receives the guarded ipc and registers the channels; push uses createBrowserPush. DmApi gains browser: BrowserApi; preload adds the browser bridge (one invoke per channel incl. capture, onEvent drops invalid pushes). New FakeBrowser (emit, callsOf, settable current/siteList/captureResult/failures) assigned in FakeDm and FakeBackend. Exported NavigateResult (browserHost) and BrowserOwnershipEffect (browserOwnership) types for the IPC; NormalizedTarget unexported (no consumer). Note: setEnabled persists the switch but pushes no state (no chat ref); the panel re-reads state."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T01:04:29.588Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:20564aa1c642a24c938a5cb6c36686c129d5b3e048420d88413519c40de3538e",
       "ticketId": "tk_01m7x2qsm3fwzahxg507bsabaz",
-      "updatedAt": "2026-11-28T00:52:45.617Z",
+      "updatedAt": "2026-11-28T01:07:43.465Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-870",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T01:08:40.518Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fv4yy6gj3rs1zrtzbzyc71",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7a4d6266063831fa16dc92b93a22d227fd5512b860e512ecb8ea1651f57bb6bd",
+      "ticketId": "tk_01m7x2qsm3p6133xyfk53x6bvv",
+      "updatedAt": "2026-11-28T01:08:40.518Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-871",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -31704,6 +31873,37 @@
       "number": 30,
       "recordedBy": "dm CLI",
       "row": 7,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at 1ab12a1e",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at 1ab12a1e",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "14 files 513 passed/1 skipped at 1ab12a1e (browser, preload, bootstrap, renderer fakes). Row ticket DM-870 integrated.",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: No new dead exports found at 1ab12a1e",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "1ab12a1e5eb5559e7511731eb00419560f80288b",
+      "createdAt": "2026-11-28T01:08:08.279Z",
+      "id": "rk_01m8fv3zeqvjxkpmtwpfn00kwj",
+      "number": 31,
+      "recordedBy": "dm CLI",
+      "row": 8,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
