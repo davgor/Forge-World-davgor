@@ -31858,8 +31858,36 @@
     },
     {
       "createdAt": "2026-11-28T17:16:02.399Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T17:24:38.645Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PR #109 merge 0c6ae052 on origin/main (merge-base exit 0); first release after it v0.92.0 = 7a31fb5c with Setup, blockmap, Portable and latest.yml; CI 46120480821 and Deploy 46120823970 passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Installed header/registry/exe/asar 0.93.0; PID 3520 started 2026-11-28T17:00:17Z with --updated after both publishes; Magos chat chat_5c20535d and session 01a21b3e kept across v0.89→v0.92→v0.93 with both pre-restart item ids present. Deviation: the automatic resume turn after the v0.93.0 restart failed ('No API key found for anthropic', OMP OAuth preflight refresh failed) and the Magos resumed when the person wrote."
+          },
+          {
+            "criterionId": "c3",
+            "met": false,
+            "note": "The Magos is a real Skitarii GUI chat (surface gui, agent omp), but its native dm_call returned descriptor_missing: GUI OMP chats are never given a DM client descriptor (only terminalSessions writes dm-client/<generation>.json). browser_status through the dm CLI with the same grant and DM_BROWSER_PIPE returned a status reply, which proves the grant/pipe path but not dm_call. Corrective ticket added to Sprint 5 (revision 22)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s5",
+          "commit": "a0290846193ec851ac20a924926cffec424b2f9a",
+          "verification": "Docs-only evidence record integrated on sprint/agent-gui-s5 at a0290846; rubric.docs.test.ts 14/14. Orchestrator re-checked: PR #109 merge 0c6ae052 ancestor of origin/main; releases v0.92.0 (7a31fb5c) and v0.93.0 (28fd9e7c) published; installed exe 0.93.0.0 (PID 3520 started 17:00:17Z); restart message present; browser_status reply via the chat's own grant recorded in dm1040-browser-status.txt."
+        },
+        "notes": "Accepted with c3 unmet by orchestrator decision: the defect (GUI Skitarii chats lack the DM client descriptor, so native dm_* tools including recover_tooling and browser_* fail) is planned as a Sprint 5 corrective that repeats the Magos browser_status through dm_call. Discoveries: restart resume turn fails when OMP OAuth preflight refresh fails; markdown tables render as raw text in the GUI transcript.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -31939,17 +31967,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Report checks 2a-4f: M=0c6ae052 (PR #109) is-ancestor origin/main exit 0; first release v0.92.0 (7a31fb5c) on M..origin/main, published 07:28:17Z with Windows Setup exe, blockmap, Portable exe, latest.yml."
+            "note": "PR #109 merge 0c6ae052 on origin/main (merge-base exit 0); first release after it v0.92.0 = 7a31fb5c with Setup, blockmap, Portable and latest.yml; CI 46120480821 and Deploy 46120823970 passed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Report checks 5b-5f and check 6: header v0.93.0 (attachment dm1040-header.png), registry 0.93.0, exe 0.93.0.0, PID 3520 started 17:00:17.072Z after publish; same chatId chat_5c20535d… and sessionId 01a21b3e-… live (OMP pid 17032 --resume). Deviation recorded: v0.93.0 auto-resume turn errored (No API key found for anthropic) and the Magos continued on the person’s next message."
+            "note": "Installed header/registry/exe/asar 0.93.0; PID 3520 started 2026-11-28T17:00:17Z with --updated after both publishes; Magos chat chat_5c20535d and session 01a21b3e kept across v0.89→v0.92→v0.93 with both pre-restart item ids present. Deviation: the automatic resume turn after the v0.93.0 restart failed ('No API key found for anthropic', OMP OAuth preflight refresh failed) and the Magos resumed when the person wrote."
           },
           {
             "criterionId": "c3",
             "met": false,
-            "note": "Report check 9: Magos is a real Skitarii GUI chat (surface gui, agent omp, role orchestrator, index line 18), but its own dm_call tool (toolu_01VkJxgArXnCKq5RL4ob8VRy, 17:14:27Z) returned descriptor_missing. A dm CLI call from the same chat with its grant + DM_BROWSER_PIPE (toolu_01AiYBQYkw5HrFrR667u4Efy) returned {enabled:true,owner:none,tab:null} — a status reply, but not via dm_call as c3 requires."
+            "note": "The Magos is a real Skitarii GUI chat (surface gui, agent omp), but its native dm_call returned descriptor_missing: GUI OMP chats are never given a DM client descriptor (only terminalSessions writes dm-client/<generation>.json). browser_status through the dm CLI with the same grant and DM_BROWSER_PIPE returned a status reply, which proves the grant/pipe path but not dm_call. Corrective ticket added to Sprint 5 (revision 22)."
           }
         ],
         "notes": "Read-only: nothing installed, restarted or rerun. The one write is the report section on work2/dm-1040 (pushed). Structured delivery gate: plan rev 21 has no sprint delivery key, so n/a (read from the Magos's saved get_plan output plan21.json, 17:13Z). Visible issue in the window capture: an assistant Markdown table in the Magos transcript renders as raw pipe text.\n\nDiscoveries:\n- title: Resumed GUI OMP chats lack the DM client descriptor, so native dm_call fails\n  reason: In installed v0.93.0 the resumed Magos's dm_call returned descriptor_missing ('This chat was not started with a DM client descriptor'). GUI launch (src/main/agentChat/agentChatLaunch.ts:47) only passes dmClient when paths.omp.dmClient is set; [INFERENCE] the GUI/resume path does not write it. Blocks c3-style proofs and any native dm_call from GUI chats.\n  ticket: DM-1040\n- title: Restart resume turn fails on OMP OAuth preflight refresh error\n  reason: After the v0.92.0->v0.93.0 restart the resume turn produced 'No API key found for anthropic' (transcript line 647954; omp.2026-11-28.17032.log 'OAuth preflight refresh failed'), so the Magos did not resume on its own; it needed a person message 2.5 min later.\n  ticket: DM-1040\n- title: Markdown tables in GUI chat transcript render as raw pipes\n  reason: dm1040-window.png shows the Magos's condition table as '| Condition | Status | |---|---| ...' inline text in installed v0.93.0.\n  ticket: DM-1040"
@@ -31979,12 +32007,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8gnmpvpyfspwhmsv19yqzvv",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T17:23:26.224Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5974f2a236cd6766c2d597b15e3eb6cfaec929bea38ff65689be2476b6795cca",
       "ticketId": "tk_01m8dcdtn32q4sqaqceretk165",
-      "updatedAt": "2026-11-28T17:23:26.224Z",
+      "updatedAt": "2026-11-28T17:24:38.645Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
