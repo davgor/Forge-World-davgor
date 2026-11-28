@@ -1,0 +1,52 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Behavioral regression proves the diagnosed tooling failure is repaired."
+    },
+    {
+      "id": "c2",
+      "text": "Required verification and independent review pass; repair is integrated under existing protections."
+    },
+    {
+      "id": "c3",
+      "text": "Report deployed runtime availability or the remaining caller blocker without human-only outcome approval."
+    }
+  ],
+  "body": "Tooling incident 60acbf72dbf4766ab0a072c7e4c65504\nOrigin chat chat_5c20535d-0320-4e28-8410-04e775097d19; project C:\\Users\\davgo\\OneDrive\\Documents\\Github\\Forge-World-davgor\\DarkMechanicus; run rn_01m8dkxc4sq5042d6k76q2r5x3; card (none); runtime 0.89.0.\nCaller recover_tooling:60acbf72dbf4766ab0a072c7e4c65504:caller; repair recover_tooling:60acbf72dbf4766ab0a072c7e4c65504:repair.\nSanitized diagnostic:\n{\n  \"command\": \"reconcile_attempt\",\n  \"code\": \"increment_not_recordable\",\n  \"message\": \"An acceptance-node attempt whose lease expired before submission can only be resubmitted through reconcile_attempt (resolution 'resubmit'), whose schema has no increment/increments. After accept_attempt, get_checkpoint keeps increment_merged=false ('No sprint increment named yet: submit DM-768 with increment { branch, commit }'); submit_attempt refuses with expired_claim and the accepted ticket cannot be claimed again, so the checkpoint can never become approvable.\",\n  \"reproduction\": \"1) Claim a sprint acceptance node. 2) Let its lease expire before submit_attempt. 3) submit_attempt with increment -> expired_claim. 4) reconcile_attempt {resolution:'resubmit', outputs, evidence} -> submitted (no increment field). 5) accept_attempt -> ok. 6) get_checkpoint -> increment_merged false. Same reconcileAttempt schema on origin/main.\",\n  \"expected\": \"reconcile_attempt resubmit on an acceptance node accepts increment/increments and stores the verified increment verdict like submit_attempt, or an orchestrator path exists to name the increment for the standing accepted attempt.\",\n  \"arguments\": {\n    \"runId\": \"rn_01m8dkxc4sq5042d6k76q2r5x3\",\n    \"ticketKey\": \"DM-768\",\n    \"attemptId\": \"at_01m8g4aevggs5mxey2sq1prfag\",\n    \"incrementBranch\": \"epic-agent-gui-chat\",\n    \"incrementCommit\": \"e2755827b12877d108e5ae8bf4d59af7f0f11ca6\",\n    \"installedVersion\": \"0.89.0\"\n  }\n}\n\nDelegate fix and independent review; prove regression, required gates and integration. Preserve human-only outcome and checkpoint approvals. Report deployed runtime availability, never source merge alone.",
+  "createdAt": "2026-11-28T07:44:09.981Z",
+  "createdBy": {
+    "label": "Desktop",
+    "role": "desktop"
+  },
+  "expectedArtifacts": [
+    "Regression tests, implementation, verification and independent review evidence"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8ghs43md6pfy5vf9pt70ngn",
+  "key": "DM-1108",
+  "priority": "normal",
+  "references": [],
+  "size": null,
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8ghs43md6pfy5vf9pt70ngn",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 6,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Repair tooling failure: reconcile_attempt",
+  "updatedAt": "2026-11-28T07:44:09.981Z"
+}
