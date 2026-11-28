@@ -1368,23 +1368,173 @@
     },
     {
       "createdAt": "2026-11-28T19:22:53.251Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:21:20.104Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/desktop/learningRecoveryProbe.ts read-only probe wired into bootstrap startLearningApprovals; bootstrap.test.ts: 3 set-up folders + 1 unset, only the pending one opens a workspace (fails on old bootstrap); unreadable cases fall back to opening. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "retireLearning/replaceLearning emit kanban.learning_retired/replaced (ids only), routed to every window via existing kanban.* routing (learnings.test.ts, eventRouting.test.ts). LearningDetail.tsx shows full sha256 evidence hashes (LearningsPanel.detail.test.tsx). Orchestrator inspected screenshots im_01m8htkbk64dj2zs46m3kzmfyx (1280x900) and im_01m8htkr0e0xe92g87a435ad6h (760x1000): each evidence item shows its sha256 hash on its own line, wrapping at narrow width, no overlap. Rendered from a local preview of the real LearningsPanel with fixtures (in-app browser was origin_blocked)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningTransition.test.ts real-Git regressions: submodule dirt hidden by diff.ignoreSubmodules/submodule.<name>.ignore refused (--ignore-submodules=none), path rebound between locked writes refused, rebound before prepared-ref cleanup refused; all fail on old code. 80 targeted tests + test:contracts 894 pass on integration 34e68218; npm run typecheck clean; worker Fireguard on its diff A (11/11 killed)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "34e682182da35fded77d47c835386a0beadb6041",
+          "verification": "merged work/dm-983 (34e68218); 6 targeted test files 80 passed, test:contracts 894 passed, npm run typecheck clean (Node 24.22.3)"
+        },
+        "notes": "CI on draft PR #115 will re-run the full suite on this head.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 91212,
+            "height": 900,
+            "id": "im_01m8htkbk64dj2zs46m3kzmfyx",
+            "label": "DM-983 Learnings detail evidence hashes 1280x900 (rev 162ecaea)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4365d06f31e03885e3151003aa7bf8be3178cfaad83929cf7d7c2495835055a0",
+            "width": 1280
+          },
+          {
+            "bytes": 95206,
+            "height": 1000,
+            "id": "im_01m8htkr0e0xe92g87a435ad6h",
+            "label": "DM-983 Learnings detail evidence hashes 760x1000 (rev 162ecaea)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1b9306d87914ab686e82740df7e14e34f5c4b26b9a58620c0a077cbdb6803728",
+            "width": 760
+          }
+        ],
+        "checks": [
+          {
+            "detail": "src/main/desktop/bootstrap.test.ts 'recovers learning approvals at startup only in the set-up folder with one pending...' passes. It covers 3 initialized folders plus 1 uninitialized, with a pending integration seeded in one: exactly 1 owner opens, for that folder's path, and the only project work it posts is pendingLearningApprovals. On the base bootstrap.ts it fails (2 owners).",
+            "name": "bootstrap test",
+            "status": "passed"
+          },
+          {
+            "detail": "Targeted run: npx vitest run src/main/git/learning* src/main/kanban/approveLearningCard* src/main/desktop/bootstrap.test.ts src/main/desktop/learningApprovalIpc.test.ts src/core/services/learnings* src/renderer/src/learnings src/renderer/src/app/eventRouting.test.ts: 15 files, 166 tests passed. Later: learnings + eventRouting 45/45 after the lint split; learningRecoveryProbe.test.ts 4/4. The 3 new real-Git tests fail on the base learningTransition.ts/learningApply.ts. Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 894 tests passed (new workspace event kinds).",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on every changed file: clean. Whole-tree lint left to the acceptance node.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0 (node, web, integration-ui, preview, fireguard).",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard on head df6447ab: grade A (98). AST pass; flake 100/100 with 0 failures; mutation 100% (11/11 changed-line mutants killed). The first run, on 82a724ee, graded F at 73%: 3 survivors in learningRecoveryProbe.ts return values. Unit tests in learningRecoveryProbe.test.ts kill them; I confirmed each by manual mutation before this run.",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/desktop/learningRecoveryProbe.ts read-only probe wired into bootstrap startLearningApprovals; bootstrap.test.ts: 3 set-up folders + 1 unset, only the pending one opens a workspace (fails on old bootstrap); unreadable cases fall back to opening. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "retireLearning/replaceLearning emit kanban.learning_retired/replaced (ids only), routed to every window via existing kanban.* routing (learnings.test.ts, eventRouting.test.ts). LearningDetail.tsx shows full sha256 evidence hashes (LearningsPanel.detail.test.tsx). Orchestrator inspected screenshots im_01m8htkbk64dj2zs46m3kzmfyx (1280x900) and im_01m8htkr0e0xe92g87a435ad6h (760x1000): each evidence item shows its sha256 hash on its own line, wrapping at narrow width, no overlap. Rendered from a local preview of the real LearningsPanel with fixtures (in-app browser was origin_blocked)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "learningTransition.test.ts real-Git regressions: submodule dirt hidden by diff.ignoreSubmodules/submodule.<name>.ignore refused (--ignore-submodules=none), path rebound between locked writes refused, rebound before prepared-ref cleanup refused; all fail on old code. 80 targeted tests + test:contracts 894 pass on integration 34e68218; npm run typecheck clean; worker Fireguard on its diff A (11/11 killed)."
+          }
+        ],
+        "notes": "Branch work/dm-983 (pushed), started at sprint tip 6d2c964f; origin/sprint/retro-run-fixes-s1 has since moved to a36e2131 (DM-981), and git merge-tree shows the branch merges cleanly. Tested head is df6447ab.\nDesign choices: (1) The startup pre-check is a read-only SQLite query against the canonical root the pool would open: storage mode, layout, and the Forge-bound root via boundForgeRoot/realpath. It checks local/machine.json plus learning_integrations for open states owned by this machine. No database or no machine record answers false. Any doubt answers true, so the workspace's own pendingLearningApprovals decides; that covers a malformed record, an unreadable database, a missing table or column, and a missing path. (2) There is no learning-specific event route today. The Learnings refresh token is kanbanToken + folderToken (useShell), so retire and replace emit kanban.learning_retired and kanban.learning_replaced. These carry ids only: learningId, cardId, replacementId. Every window's feed already routes kanban.* events, so no renderer routing change was needed. The board token bumps too, the same as for the card approval that publishes learnings, but the count token does not. (3) removeOwned checks identity only when the prepared ref still holds newHead. A recovery after a partial earlier cleanup (ref deleted, identity file removed) therefore still succeeds, while a rebound path holding the ref is refused with foreign_repository. The ref transaction commit after the worktree writes is not re-verified, because it is bound to the already-open gitDir rather than the path. Only the update-index, read-tree and refresh writes in ownedWrite are.\nScreenshots: preview of the real LearningsPanel/LearningDetail with FakeDm and LearningStore fixtures (temporary vite page, not committed), captured with the Playwright headless_shell at 1280x900 and 760x1000. In-app browser_navigate to localhost:5983 returned origin_blocked (the person has not allowed the site), and I did not retry. Both images show each evidence item with its full sha256 hash on its own wrapped line.\nLocal env: node v24.22.3 from ~/.local/dm-node, TMPDIR realpath'd."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hsrgy3tekxtcf7yhg48v0a",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Learning recovery probe",
+            "location": "src/main/desktop/learningRecoveryProbe.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-983",
+        "changedFiles": [
+          "docs/architecture.md",
+          "src/core/services/learnings.test.ts",
+          "src/core/services/learnings.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/learningRecoveryProbe.test.ts",
+          "src/main/desktop/learningRecoveryProbe.ts",
+          "src/main/git/learningApply.ts",
+          "src/main/git/learningTransition.test.ts",
+          "src/main/git/learningTransition.ts",
+          "src/renderer/src/app/eventRouting.test.ts",
+          "src/renderer/src/learnings/LearningDetail.tsx",
+          "src/renderer/src/learnings/LearningsPanel.detail.test.tsx",
+          "src/renderer/src/learnings/learnings.css"
+        ],
+        "commits": [
+          "2ac3f27d32915d1033aeceafbd4a1c4dbc031a9c",
+          "a9a2d56cc1aa416c6723788b44e6d5755e08a7ae",
+          "162ecaea28ff1b87e0ae0e9b814a4aeab7f422e4",
+          "82a724eefbbc71905a7bb8034e00e0ee0a9fdc3a",
+          "df6447abc0acbf0e235ee41e7b8b348e4a890b6c"
+        ],
+        "summary": "Four fixes landed on work/dm-983. (1) Desktop startup recovery runs a read-only per-folder DB probe (src/main/desktop/learningRecoveryProbe.ts) and opens a workspace only for set-up folders with an open learning integration owned by this machine. (2) retireLearning/replaceLearning append kanban.learning_retired / kanban.learning_replaced workspace events. Every window routes these to the Learnings refresh token, the same kanban token that card approvals already bump. (3) LearningDetail shows each evidence item's content hash. (4) DM-954 native notes: classify reads pass --ignore-submodules=none; ownedWrite re-verifies live identity before every held worktree write; removeOwned verifies identity before deleting the prepared ref. Docs updated in docs/architecture.md."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:18:58.156Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7d0c4042a29ea024393ff24ae2e95f078fb322c7a1259ddd38a4dca826c32fa0",
       "ticketId": "tk_01m89yevhemq4c1m0151fdax31",
-      "updatedAt": "2026-11-28T20:04:51.616Z",
+      "updatedAt": "2026-11-28T20:21:20.104Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1597,7 +1747,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
       "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T20:04:13.284Z",
+      "updatedAt": "2026-11-28T20:17:49.294Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1626,12 +1776,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9e0e4f29d8abe4c8f8ff2764eb0ca8d112112d9f3ea5b94d0ffbaeed49eef80b",
       "ticketId": "tk_01m89yg8njaje21p1c4p1v8jvm",
-      "updatedAt": "2026-11-28T20:06:45.141Z",
+      "updatedAt": "2026-11-28T20:20:08.007Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-987",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:19:23.676Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hwzzwvavcj8n6n4s1getrh",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0e7b988394ea6a5cee9b1fc835f3a5fffe370248ad3d24b0376b73328ddb3129",
+      "ticketId": "tk_01m8agc334gs0zt5c4rpsxm97w",
+      "updatedAt": "2026-11-28T20:20:49.163Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-999",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
@@ -1651,6 +1830,34 @@
   "pauseReason": null,
   "reports": [],
   "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+  "rowChecks": [
+    {
+      "checks": [
+        {
+          "detail": "https://github.com/davgor/DarkMechanicus/actions/runs/46184919712 on draft PR #115, 45 checks pass incl. coverage and fireguard",
+          "name": "CI Checks (lint, typecheck, sharded test+merged coverage, Fireguard, build)",
+          "status": "passed"
+        },
+        {
+          "detail": "https://github.com/davgor/DarkMechanicus/actions/runs/46184919778",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "covered by CI test shards; locally 894 passed at 0a911938",
+          "name": "test:contracts",
+          "status": "passed"
+        }
+      ],
+      "commit": "0c59c8907038eecbefb9ea7ed9280b9052f88f9b",
+      "createdAt": "2026-11-28T20:18:11.223Z",
+      "id": "rk_01m8hwxs4qmpxdkqytkjz6ekn0",
+      "number": 1,
+      "recordedBy": "dm CLI",
+      "row": 2,
+      "sprintId": "sp_01m89yevg88c0mqnae4rq99vd9"
+    }
+  ],
   "runId": "rn_01m8hq60d0r5hsjgpetnfg8w4w",
   "skillVersion": "1.21.0",
   "startedAt": "2026-11-28T18:38:06.201Z",
