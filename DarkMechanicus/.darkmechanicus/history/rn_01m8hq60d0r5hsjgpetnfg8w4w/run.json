@@ -69,8 +69,17 @@
     },
     {
       "createdAt": "2026-11-28T18:39:47.146Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T19:25:20.569Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Orchestrator review: c1/c2/c3/c5 evidence reviewed and accepted as stated (byte-identical #110 replay report, cults replay same survivors, merge refuses missing/duplicate/extra shards, local test:fireguard 15.93 s -> 9.54 s, large PR 1747 s -> ~767 s unqueued). Rejected only for c4. Draft PRs #111 and #113 closed and cults replay branches deleted by the orchestrator; #112 and its replay branches kept for the re-measurement. The Fireguard F on PR #111 comes from DM-975/DM-976 modules and is handled by the orchestrator separately; do not fix it in this ticket.",
+        "outcome": "rejected",
+        "reasons": [
+          "c4 unmet (worker reported honestly): the typical-PR Fireguard critical path measured 320 s in run 46180200415, not about 2 minutes. That run started 8 s after the work/dm-986 run 46180187053 (and alongside DM-981 PR #114), so most of its 185 s queue was self-inflicted by concurrent evidence runs: re-measure the #110 replay (PR #112, kept open) in a single quiet run after checking `gh run list --status in_progress --status queued` shows no other runs, and report queue time and grading time separately.",
+          "Bring the quiet-run critical path to about 2 minutes (worker estimate today ~145 s: 15 s scope + 100 s longest shard incl. 13 s setup + 26 s merge). Attack fixed overhead causally (per-shard setup/install, scope job, merge job) and/or make the plan account for the concurrent-runner budget of the whole workflow (Vitest app shards + Fireguard shards + other jobs) so Fireguard shards are not queued behind Vitest shards; keep scope identical (c1) and disjoint/deterministic shards (c5).",
+          "Keep everything else already verified: c1, c2, c3, c5 evidence stands; merge your branch with origin/sprint/retro-run-fixes-s1 again before submitting (DM-981 changed test-shards and added a coverage job in pr-checks.yml; DM-978/977 also landed)."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -207,12 +216,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-28T19:23:23.262Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T19:23:23.262Z",
+      "updatedAt": "2026-11-28T19:25:20.569Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -1238,8 +1247,17 @@
     },
     {
       "createdAt": "2026-11-28T19:11:07.634Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T19:25:36.727Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Orchestrator review: the fix shape (option a, no auto-commit/reset/stash/ignore) and refusal tests are good; only the realistic card-2-after-approval sequence is missing.",
+        "outcome": "rejected",
+        "reasons": [
+          "c1 is met only for the case where both learning cards were reviewed before the first approval. Your own discovery shows the realistic sequence fails: sprint learning cards are generated at each checkpoint advance, so card 2 is normally created and submitted after card 1 was approved, and its own card.json and event files (written by this machine, untracked) then block its approval. The sprint deployment verification and exit criterion x3 (\"Two consecutive repo-mode learning approvals succeed without manual commits\") need that sequence to work.",
+          "Extend the option (a) allowance to cover this machine's own, current, untracked Kanban record files of the card being approved (and of already-published learning cards), with the same fail-closed rules: exact match to what this machine last wrote, untracked, no prepared-tree collision; staged, modified, foreign, hand-edited and unrelated paths still refuse. Add the failing test first: card 1 approved, then card 2 created+submitted, then approved -> both Done, no manual commit.",
+          "Merge origin/sprint/retro-run-fixes-s1 into your branch before submitting and run test:contracts plus the learning targeted tests again; also run `FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard` on your committed changes and kill any surviving mutants in code you changed (the sprint PR must pass Fireguard)."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -1332,12 +1350,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-11-28T19:24:08.613Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
       "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T19:24:08.613Z",
+      "updatedAt": "2026-11-28T19:25:36.727Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -1366,12 +1384,70 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7d0c4042a29ea024393ff24ae2e95f078fb322c7a1259ddd38a4dca826c32fa0",
       "ticketId": "tk_01m89yevhemq4c1m0151fdax31",
-      "updatedAt": "2026-11-28T19:23:17.580Z",
+      "updatedAt": "2026-11-28T19:25:56.564Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-983",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:25:48.191Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8hsxvrzyjd6282wnz5smaz3",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
+      "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
+      "updatedAt": "2026-11-28T19:26:12.559Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-986",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:25:52.876Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8hsy0bc1e2r73re1v8sxxwe",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
+      "ticketId": "tk_01m89yevheap3045estsn4qtfk",
+      "updatedAt": "2026-11-28T19:26:25.089Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-982",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
