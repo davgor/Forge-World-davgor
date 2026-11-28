@@ -30126,21 +30126,199 @@
       "createdAt": "2026-11-28T02:18:58.245Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 95545,
+            "height": 768,
+            "id": "im_01m8g0ewnh9mp4n4hs47myy8kb",
+            "label": "DM-873 browser-camera-1024 (feacbda9, preview harness)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "454ec3e22a5fdcce3da39f5526e9159ffa7bcf2e8c19b4c99d440dc3dddf5d09",
+            "width": 1024
+          },
+          {
+            "bytes": 111281,
+            "height": 900,
+            "id": "im_01m8g0fr4vwscypnqppf9gd6r6",
+            "label": "DM-873 browser-camera-1440 (feacbda9, preview harness)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "36f294c4b29e2e3dc69347f1f939cd7993e035ebcd68c93440fd3b7c73ecf6be",
+            "width": 1440
+          },
+          {
+            "bytes": 139185,
+            "height": 768,
+            "id": "im_01m8g0ggvpgtw4v0tv02gd9zkw",
+            "label": "DM-873 browser-camera-terminal-1024 (feacbda9, preview harness)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9138ae745ab1e077659550f3c3201737cd5a2d390d907400605b99ecf69a153e",
+            "width": 1024
+          },
+          {
+            "bytes": 188805,
+            "height": 900,
+            "id": "im_01m8g0ha9kbgv0h3vz40kasd60",
+            "label": "DM-873 browser-camera-terminal-1440 (feacbda9, preview harness)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "39a4f8a82ec8edb4fc61fe94c94e2cd9d86703944085865a8c698a64208a93ed",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "part of a 9-file targeted run at c9f57ec7: 187/187 passed; includes 5 new camera tests (stores one PNG for the chat, no_tab with no tab/sign-in only, view_hidden with sign-in over agent tab, hidden view, empty/failed capture, hidden during read)",
+            "name": "npx vitest run src/main/browser/browserIpc.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "same run; 9 new camera tests (popover/thumbnail/view hidden, refused capture, disabled states, Add via context, full message, no composer, evidence to bound ticket, evidence to epic + refusal, folder chat chip through AgentChat)",
+            "name": "npx vitest run src/renderer/src/browser/BrowserPanel.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "same run; 3 new tests: Add to message chip in the selected GUI chat composer through EpicAgentPanel, evidence ticketId tk_201, terminal chat Add disabled + evidence",
+            "name": "npx vitest run src/renderer/src/epic/EpicAgentPanel.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "src/preload/index.test.ts, src/main/browser/browserWiring.test.ts, src/renderer/src/browser/SitesPopover.test.tsx, src/renderer/src/agentChat/AgentChat.test.tsx, src/renderer/src/agentChat/useChatImages.test.tsx, src/renderer/src/components/Icon.test.tsx: same 9-file run, 187/187 passed",
+            "name": "npx vitest run <other touched test files>",
+            "status": "passed"
+          },
+          {
+            "detail": "95/95 at feacbda9",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 78 states, exit 0; camera states validated (thumbLoaded, buttons, notes, inPanel, page note)",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (node, web, integration-ui, preview, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at feacbda9",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (exports changed: ChatImagesHandle, StageImage, BrowserEpicContext, BrowserCamera, usePopoverDismiss)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/browser/browserIpc.test.ts 'browser panel camera: the stored capture and no_tab' and 'hidden views and failed captures' (real host + real createChatImages): one PNG stored for chat_1 (read back equal, unreadable from chat_2), no_tab with no tab and with only a Sign-in tab, view_hidden with a Sign-in tab over the agent tab (neither capturePage called). Registration test now expects browser:capture; preload test no longer treats it as unregistered."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/renderer/src/browser/BrowserPanel.test.tsx 'BrowserPanel camera Add to message' (addStaged called with the image; outside an epic only Add shows), 'camera Attach as evidence' (attachEvidence with ticketId of the driving Acolyte's ticket, or the epic), and 'camera in a folder chat' (chip appears in AgentChat's composer). Screenshots im_01m8g0ewnh9mp4n4hs47myy8kb / im_01m8g0fr4vwscypnqppf9gd6r6."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/renderer/src/epic/EpicAgentPanel.test.tsx 'EpicAgentPanel: the Browser camera (DM-873 c3, R19-1)': rail camera -> Add to message -> chip in the Magos chat's composer 'Attached images' with chatImageUrl(attachmentKey, chat_orch, id); terminal chat: Add disabled with reason (screens im_01m8g0ggvpgtw4v0tv02gd9zkw / im_01m8g0ha9kbgv0h3vz40kasd60)."
+          }
+        ],
+        "notes": "Tested revision feacbda9 (renderer/main code at c9f57ec7; feacbda9 only adds harness states). Visual: preview/epic-agent harness via scripts/capture-agent-chat.mjs, epic Agent tab with the Browser rail tab, browser-agent scenario, popover open; viewports 1024x768 and 1440x900; GUI chat (Add + Attach, 'Evidence goes to the epic.') and terminal chat (Add greyed with reason). Findings: popover stays inside the panel, thumbnail loads, page area hidden with note; the btn-primary style on Add to message is not visually distinct inside .rr .bp (.rr .bp .btn reset) — cosmetic. Decision: no temp dm-browser-shot copy for the person's capture (only the agent pipe needs a file for the CLI); attachEvidence stages from the chat image store. Limit: the evidence target uses the badge's verified 'Role:KEY'; with the person or nobody driving, it goes to the epic. The real capturePage/visibility on a live window was not exercised (no live Electron view in this run).\nDiscoveries:\n- title: Primary button style is lost inside the Browser panel\n  reason: .rr .bp .btn (src/renderer/src/browser/browserPanel.css:96) resets colour and border for every panel .btn, so the camera popover's Add to message renders like a ghost button (browser-camera-1024/1440 screenshots).\n  ticket: DM-873"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fz5nt54qq4rzn8w78jpvza",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browser:capture handler",
+            "location": "src/main/browser/browserIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Browser camera popover",
+            "location": "src/renderer/src/browser/BrowserCamera.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "BrowserPanel toolbar camera",
+            "location": "src/renderer/src/browser/BrowserPanel.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Camera screenshots (capture harness, feacbda9)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm873-shots",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-873",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/browser/browserIpc.test.ts",
+          "src/main/browser/browserIpc.ts",
+          "src/main/browser/browserWiring.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/ChatAgentsRail.tsx",
+          "src/renderer/src/agentChat/useChatImages.ts",
+          "src/renderer/src/browser/BrowserCamera.tsx",
+          "src/renderer/src/browser/BrowserPanel.test.tsx",
+          "src/renderer/src/browser/BrowserPanel.tsx",
+          "src/renderer/src/browser/SitesPopover.tsx",
+          "src/renderer/src/browser/browserPanel.css",
+          "src/renderer/src/browser/usePopoverDismiss.ts",
+          "src/renderer/src/components/Icon.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.tsx"
+        ],
+        "commits": [
+          "31b28d07550b2f5b666d8552979cd78ec2276c2f",
+          "c9f57ec76e2cbd09b4767a585329baba8ac2e2be",
+          "feacbda9d4e1ad00440629c78d0818240bd42476"
+        ],
+        "summary": "Main: browser:capture is registered in registerBrowserIpc (same guardIpc registrar, strict browserChatSchema, chatFolder check). captureAgentTab: no agent tab -> no_tab; the agent tab must be the shown one (host.isShown, DM-869) before and after the read, else view_hidden — a Sign-in tab open over it makes isShown false, so the private tab is never captured; whenReady with a 20 s OP_DEADLINE_MS signal (timeout); webContents.capturePage() (not the debugger, so Take control is untouched); empty/failed -> navigation_failed; PNG -> chatImages.put(ref) -> {image}. No temp dm-browser-shot copy is written: the camera's capture only goes to the chat image store, and attachEvidence reads it from there, so DM-869's browserShots stays the only temp scheme. Renderer: camera button in the Browser toolbar (BrowserCamera.tsx) opens a popover with the dm-chat-image thumbnail; the panel hides the native view while it is open (like Sites). Add to message -> ChatImagesContext.addStaged; Attach as evidence (only with BrowserEpicContext, i.e. epics) -> agentChat.attachEvidence with ticketId of the driving agent's verified 'Role:KEY' badge when it maps to a saved ticket, else the epic; toast confirms. R19-1: AgentChat gains shareImages(handle|null); useChatImages.addStaged is now stable; EpicAgentPanel keeps the selected GUI chat's handle in state and provides ChatImagesContext + BrowserEpicContext around the RightRail (same store as the composer, no second store). Terminal epic chats / thread views have no composer: Add to message is disabled with a visible reason; evidence still works. Folder chats get the handle from AgentChat's own provider (rail toggle). browserRailTab now takes {folder, folderKey, chatId, siteCard} for the thumbnail address; popover dismiss hook shared with Sites (usePopoverDismiss.ts). Harness: browser-camera and browser-camera-terminal at 1024/1440 added to preview/epic-agent/agent.tsx (browserState + cameraObservations) and scripts/capture-agent-chat.mjs (STATES 78, OVERALL_LIMIT_MS = 78*15s+15s = 1_185_000, cameraCheck)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T02:43:38.963Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:14a6d83371a813bac2cfd570d7dbab14cf336dc89514caf40893e4889ad0e543",
       "ticketId": "tk_01m7x2qsm380day7pkvj66qdty",
-      "updatedAt": "2026-11-28T02:20:16.259Z",
+      "updatedAt": "2026-11-28T02:43:38.963Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
