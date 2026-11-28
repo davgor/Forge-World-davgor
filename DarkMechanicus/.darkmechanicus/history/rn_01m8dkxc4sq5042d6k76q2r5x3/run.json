@@ -32025,8 +32025,36 @@
     },
     {
       "createdAt": "2026-11-28T17:32:59.122Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T18:03:13.046Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "terminalFiles.writeLaunchDmClient is the one shared descriptor rule (world-mail / full / recovery-only / none) used by terminal (terminalSessions.ts:1284) and GUI (agentChatSessions.ts:832-847); GUI mints the generation before files, writes the descriptor before spawn and binds the grant with the same generation (:928-939); identical bytes tested (terminalFiles.test.ts:378-426); restart-resumed GUI Magos gets it (restartResume.wiring.test.ts:253-278). Inquisitor verified."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Descriptor written 0600 in the 0700 dm-client folder with only runtime/folder/env names/recoveryAddress (no grant token, no browser pipe; asserted); DM-868 routing exercised on the GUI-written descriptor: browser_status gets only DM_BROWSER_PIPE, name_chat only DM_DESKTOP_PIPE (skitariiDmClient.test.ts:539-575)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Descriptor removed on stop, exit, failed start and cancelled write; next launch clears stale generations; mail delivered exactly once to a GUI omp chat with a mailbox (agentChatMail.test.ts: one peer delivery across 6 watcher ticks and wakes, one board turn)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s5",
+          "commit": "201f9c921e16f3902e943c0aa3c949fda2651d05",
+          "verification": "On sprint/agent-gui-s5 at 201f9c92: the five touched test files plus src/main/terminals and agentChatMail — 56 files 1048 passed/21 skipped; typecheck exit 0; lint exit 0; deadcode clean. Worker's build + browser e2e passed once, zero retries."
+        },
+        "notes": "Tested 89a35ba4; integrated as 201f9c92. Inquisitor security ACCEPT. Confirmed with the worker: the shared rule keeps the terminal behaviour exactly (project-less chat with reach → recovery-only). Pre-existing gap noted: GUI chats on a tracked Forge World root get a single-folder grant + full descriptor where terminal gets world-mail (grant-scope gap, not this ticket). Live proof (native dm_call browser_status in the resumed Magos) follows the S5 release and the person's update restart (DM-1044/DM-1071).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -32126,17 +32154,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "All four named files pass (agentChatSessions 160, agentChatLaunch 23, terminalSessions 34 unchanged, terminalFiles 32). agentChatSessions.test.ts \"omp GUI launch: its DM client descriptor (DM-1118)\" and \"...across the launch lifecycle\": full/recovery-only/none/project-less/Claude cases, env path = dmClientDescriptorPath(userData, chatId, bound generation), parse ok with recoveryAddress, no token in file, mail guidance; new generation and old file gone after stop+start, removed on exit, on stop and on failed start, kept across live setModel. Wake/restart-resume go through the same runStart (restart covered in restartResume.wiring). terminalFiles.test.ts \"writeLaunchDmClient\" proves byte-identical output to the terminal writers."
+            "note": "terminalFiles.writeLaunchDmClient is the one shared descriptor rule (world-mail / full / recovery-only / none) used by terminal (terminalSessions.ts:1284) and GUI (agentChatSessions.ts:832-847); GUI mints the generation before files, writes the descriptor before spawn and binds the grant with the same generation (:928-939); identical bytes tested (terminalFiles.test.ts:378-426); restart-resumed GUI Magos gets it (restartResume.wiring.test.ts:253-278). Inquisitor verified."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "skitariiDmClient.test.ts \"native route isolation over a descriptor the GUI launch wrote (DM-1118)\": real GUI launch env via agentChatRig; browser_status child gets DM_BROWSER_PIPE only, name_chat DM_DESKTOP_PIPE only, mail identity call neither (64 passed). restartResume.wiring.test.ts new test: resumed omp GUI Magos has DM_SKITARII_CLIENT_DESCRIPTOR = its generation file, present and parseable (19 passed)."
+            "note": "Descriptor written 0600 in the 0700 dm-client folder with only runtime/folder/env names/recoveryAddress (no grant token, no browser pipe; asserted); DM-868 routing exercised on the GUI-written descriptor: browser_status gets only DM_BROWSER_PIPE, name_chat only DM_DESKTOP_PIPE (skitariiDmClient.test.ts:539-575)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Built app e2e browser-drive,browser-skitarii,quit passed with zero retries; browser-skitarii verdict detail.native shows the descriptor path under agents/omp/<chatId>/dm-client/<generation>.json and the fake omp native browser_status reply through createDmClient (no load limit). Screenshot im_01m8hmnr2mezf6mqpxmscy61q8."
+            "note": "Descriptor removed on stop, exit, failed start and cancelled write; next launch clears stale generations; mail delivered exactly once to a GUI omp chat with a mailbox (agentChatMail.test.ts: one peer delivery across 6 watcher ticks and wakes, one board turn)."
           }
         ],
         "notes": "Ticket adjustment (reported to orchestrator): the ticket test list says \"a project-less chat with reach gets the world-mail descriptor\", but the terminal rule (kept unchanged so terminalSessions.test passes) gives world-mail only to a tracked chat with reach (Forge World); a project-less chat (folder null) with reach gets the recovery-only descriptor when DM_DESKTOP_PIPE is set. The GUI now follows the same rule; tests assert that, and terminalFiles.test covers the world-mail branch. Exactly-once mail: proven by agentChatMail.test.ts without a code fix. Descriptor vs terminal secrets: same writers, no grant, only recoveryAddress (asserted in tests). No visible UI change; e2e screenshot attached for context. Live proof needs a release and the person's update restart (not attempted).\nDiscoveries:\n- title: GUI launches ignore Forge World reach and forge resolver scope\n  reason: agentChatSessions.runStart computes reach only for project-less chats (reachTargets when chat.folder is null) and never passes forgeResolver/forgeScope like terminalSessions.launchReach does, so a Forge World chat on the GUI surface never gets the world-mail descriptor or world reach the terminal gives it.\n  ticket: DM-1118\n- title: GUI launches do not store the issued mailbox endpointId on the chat record\n  reason: terminalSessions.recordLaunch stores endpointId, agentChatSessions.runStart stores only grantIds and sessionId; publishBoard (agentContextDelivery.ts) throws when chat.endpointId is undefined, so a GUI chat whose record lacks it cannot get outbox bodies. Not changed here (out of scope).\n  ticket: DM-1118"
@@ -32199,12 +32227,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T17:54:59.355Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1691d5b08ce95c9cb05b3743c10082db63a08e34e4df950b7ff032762a3a3503",
       "ticketId": "tk_01m8hkcm5w2eehcahj2bh18vqn",
-      "updatedAt": "2026-11-28T17:54:59.355Z",
+      "updatedAt": "2026-11-28T18:03:13.046Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
