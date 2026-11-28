@@ -32750,8 +32750,36 @@
     },
     {
       "createdAt": "2026-11-28T19:12:52.771Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T20:02:07.279Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/desktop-control.md: OMP computer use via the per-chat --config overlay, header toggle with one native per-chat enable, control-active signature, one owner per desktop (named mutex Local\\DarkMechanicus.DesktopControl decided by WaitOne(0), probe heartbeat every 250 ms with a 1500 ms silence limit, owner.json informational), restarts always come back with control off (incl. Techmarine resume), never_arbitrate desktop predicate, human-only controls lock enforced in main (IPC guard, runCommand refusal, native confirmations, plus startOrchestrator/startPlanner/saving create/quitAndInstall and a channel inventory test), person-voice writes to other chats refused, overlay-lost and hook-lost fail closed, kill paths with bounds; every claim cited or UNPROVEN."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/reports/desktop-control-s6-proposal.md: 18 dispatch-sized tickets with testCases, sprint goal/entry (release and no-release)/exit/deploymentVerification (1,992 chars), acceptance node c1-c18 one per ticket, windows.test.ts update, placement edits for before/after Antics, placement-neutral closeout amending criteria by saved+adopted revision (never reported unmet), NO-GO line, live smoke gating the 150 ms real-omp kill and a crash check with a foreground guard while the person's DM isn't lock-aware, UNPROVEN-to-test map, GO-time choices for the person."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "§1 maps each of the person's decisions (Skitarii only, whole desktop, no Hello, per-chat enable, exact border note, physical ESC kill, injected ESC passes, no verifiers/allowlists, human-only lock, never_arbitrate) to the section that keeps it; reviewer confirmed rule 4 keeps ESC, header Stop, chat Stop and the owner chat's composer usable."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s5",
+          "commit": "e8130246328dd044581b54bfb6e83a5bd5395a8c",
+          "verification": "On sprint/agent-gui-s5 at e8130246 (docs only): rubric.docs 14/14. Independent cross-check (DM-1044 c4) by InquisitorDM1043 over three rounds: REJECT (2 P1, 4 P2, 5 P3) → REJECT (1 P2, 2 P3) → REJECT (1 P2, 2 P3) → all applied in 845ef9cd."
+        },
+        "notes": "Tested 13e7b38b..845ef9cd; integrated as e8130246. GO-time choices for the person at the S5 checkpoint: add '— press Esc to stop' to the note; lock approval Allow incl. the controlling chat's own (recommended yes); refuse text typed into other chats (recommended); content protection off (recommended; the S5 ESC step runs unprotected). Discovery: intent §11 numbers never-arbitrated prompts with stale sprint numbers.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "checks": [
           {
@@ -32789,17 +32817,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/design/desktop-control.md covers each required item:\n- backend with rejected alternatives: §2\n- wiring choice and rejected dm desktop_* broker: §3.1-3.2\n- single ownership: §4\n- per-session enable via the --config overlay: §3.1, citing ompSession.ts:70-106 and B:96-118\n- active signal and UI: §3.1 step 4 and §5.1-5.4\n- human-only-controls lock: §5.6, every locked control by component and IPC handler, enforced at three main-side choke points\n- never_arbitrate predicate: §5.5\n- every kill path including hook death and heartbeat/ping loss, each with its bound: §6.2\n- UIPI/fullscreen/secure-desktop limits: §7\n- unattended verification strategy: §9\nFactual claims cite B:/O: or path:line, or are marked UNPROVEN or [INFERENCE]; the collected list is §10."
+            "note": "docs/design/desktop-control.md: OMP computer use via the per-chat --config overlay, header toggle with one native per-chat enable, control-active signature, one owner per desktop (named mutex Local\\DarkMechanicus.DesktopControl decided by WaitOne(0), probe heartbeat every 250 ms with a 1500 ms silence limit, owner.json informational), restarts always come back with control off (incl. Techmarine resume), never_arbitrate desktop predicate, human-only controls lock enforced in main (IPC guard, runCommand refusal, native confirmations, plus startOrchestrator/startPlanner/saving create/quitAndInstall and a channel inventory test), person-voice writes to other chats refused, overlay-lost and hook-lost fail closed, kill paths with bounds; every claim cited or UNPROVEN."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "docs/reports/desktop-control-s6-proposal.md gives:\n- sprint fields: goal, entry n1-n5 including the no-release case, exit x1-x12, deploymentVerification, checkpoint mode human\n- the acceptance node dc-acceptance, with c1-c14 each covering one ticket\n- 14 tickets, each with verified paths, Tests, criteria, testCases and dependencies, including dc-lock-main/dc-lock-ui (controls lock) and dc-never-arbitrate\n- the windows.test.ts update in dc-overlay\n- placement-neutral redraft edits and the final-sprint closeout"
+            "note": "docs/reports/desktop-control-s6-proposal.md: 18 dispatch-sized tickets with testCases, sprint goal/entry (release and no-release)/exit/deploymentVerification (1,992 chars), acceptance node c1-c18 one per ticket, windows.test.ts update, placement edits for before/after Antics, placement-neutral closeout amending criteria by saved+adopted revision (never reported unmet), NO-GO line, live smoke gating the 150 ms real-omp kill and a crash check with a foreground guard while the person's DM isn't lock-aware, UNPROVEN-to-test map, GO-time choices for the person."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Design §1 maps each of the person's decisions to the section that keeps it:\n- Skitarii only: §3.3\n- whole desktop, display: all: §2/§3.1\n- no Hello, one native confirmation: §3.1\n- per-chat enable, Off by default, never resumed on: §3.4\n- red border with the note: §5.1; the note uses the person's exact words, and the spike's hint is an open question\n- physical-ESC kill and injected ESC passing through: §6.1\n- arbiter never decides desktop prompts: §5.5\n- human-only controls locked while active: §5.6\nNo consent verifier, allowlist or approval broker is added (§3.2, §5.6)."
+            "note": "§1 maps each of the person's decisions (Skitarii only, whole desktop, no Hello, per-chat enable, exact border note, physical ESC kill, injected ESC passes, no verifiers/allowlists, human-only lock, never_arbitrate) to the section that keeps it; reviewer confirmed rule 4 keeps ESC, header Stop, chat Stop and the owner chat's composer usable."
           }
         ],
         "notes": "Open questions for the orchestrator / person (also in the proposal's last section):\n1. The spike's note was \"A Skitarii agent is controlling the desktop — press Esc to stop\". The design uses the person's exact words and keeps the hint only with approval.\n2. The person's lock list omits Allow on the docked approval card (agentChat:answer, agentChatIpc.ts:244). The recommendation is to lock approving answers while control is active; it is carried as optional dc-lock-main c4.\n\nOther facts for the reviewer:\n- The ticket cited ompSession.ts:75. At df11d4fb the overlay path is built at :70-76 and the overlay is written at :104; the design cites those lines.\n- No separate checkpoint kick-back command exists at df11d4fb. The redraft and approve rows cover it, and runCommand's human-only-capability rule covers any later one.\n- The S5 sprint goal now expects a release (DM-1118 changed src/). The proposal's entry criteria and dc-delivery handle both the release and the no-release case.\n- Still UNPROVEN, each with a build-sprint test or a retirement:\n  - the physical ESC press;\n  - RDP visibility of the protected overlay;\n  - the TEMP route for omp-computer-*.png;\n  - resume with the default overlay reporting disabled;\n  - the product's tree-kill timing;\n  - the DM crash chain;\n  - multi-monitor;\n  - elevated windows and exclusive fullscreen (documented limits).\n\nDiscoveries:\n- title: Make desktop-control ownership machine-wide across Dark Mechanicus instances\n  reason: The design's single owner (docs/design/desktop-control.md §4) is per DM process. A second DM instance with an isolated profile could enable control at the same time, and OMP's OS-wide InputBusy lock (B:178-179) would then make the two contend. No probe covered two instances.\n  ticket: DM-1043\n- title: Fix stale sprint numbers in epic intent §11's never-arbitrated list\n  reason: Plan revision 22 intent §11 lists 'browser site approvals (S3); desktop-control prompts (S4)', but the browser shipped in S4 and desktop control is S5 plus the build sprint. Seen in the saved plan's epic intent.\n  ticket: DM-1043"
@@ -32836,12 +32864,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T19:36:38.662Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b5f65df13b9818ad400e5270c249c1d297850d5caf16a4648167be63a8204f8",
       "ticketId": "tk_01m8dcdtn3q8a0ftffphxbxwp4",
-      "updatedAt": "2026-11-28T19:36:38.662Z",
+      "updatedAt": "2026-11-28T20:02:07.279Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
