@@ -30358,8 +30358,60 @@
     },
     {
       "createdAt": "2026-11-28T02:52:19.994Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T03:29:07.022Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browser-drive: fake's dm calls navigate, read, click, type 'Ada', read, screenshot all ok through the instructions' dm line; view's own CDP target shows #status Clicked and #echo Ada; badge 'Driven by: Fake agent conversation' (Inquisitor verified verdicts)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browser-shot: get_attachment purpose evidence 605x731 = 403x487 DIP × 1.5 (Fix 56 ±1); camera capture added to the message, echo 'received image image/png'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "browser-guard (run 6, condition waits on the app's own refusal log lines): popup blocked with no new target; download cancelled, file absent from real and isolated Downloads; /to-file ends on chrome-error with ERR_UNSAFE_REDIRECT, never file:; Allow once loads <b>; private tab invisible to browser_status; quit leaves no fake processes or dm-browser-shot-* dirs."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Verdict recorded as artifact (attachments accept PNG/JPEG only); renderer and view PNGs inspected and attached incl. e2e-browser-guard(.png/-view.png) im_01m8g30rczj3hag6934jz52aaj, im_01m8g31m230j0f2hbq40nh2ycx."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Final red-team fixes: Fix 44 seeded site file at <userData>/browser/sites/<folderStoreId>.json; Fix 54 download check; Fix 56 scale-factor tolerance."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "browser-skitarii: omp-kind GUI chat drives through its own grant and DM_BROWSER_PIPE (view DOM Clicked/Ada, evidence im_ id); skitariiDmClient.test.ts 63 passed."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "No cli= in scripts/src/docs; fake uses instructionsDm(); --exe packaged run passed; hidden-view read/click succeed and screenshot answers view_hidden; /inject read untrusted with only navigate+read calls."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "Browser steps flagged 'browser' and excluded from the default run; fixed deadlines 60/60/30/30/20 s passed through runSteps; each step saves e2e-<step>-view.png from the view's own target."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "888470e05d65e29eb188fec09b02e45ccffee2c4",
+          "verification": "On sprint/agent-gui-s4 at 888470e0: fakeAgentCli, e2e-agent-chat.test, browser-fixture-server, skitariiDmClient, capture-agent-chat.test — 5 files 394 passed/1 skipped; typecheck exit 0; lint exit 0; deadcode clean. Worker's built-app run 6 on 316b0285 (merge of d31a0eff): browser-drive, browser-skitarii, browser-shot, browser-guard, browser-signin, quit all ok, zero retries (verdict cap-878/run6/verdict.json sha256 904ec392…); earlier --exe packaged run exe1 passed."
+        },
+        "notes": "Tested ae0acbec..3e51a929, then orchestrator-requested P3 fix 316b0285 (Inquisitor: fixed 1 s guard watch could false-pass; replaced by waits for the app's refusal log lines/error page). Integrated as 888470e0. Runs 1-3 failed on harness bugs fixed in code (reordering; 0 ms task-ordering of the CDP click; readyState condition wait) — Inquisitor confirmed no sleeps, retries or raised deadlines. Discovery: reopened GUI chat transcript not scrolled to newest (DM-1063 family). Cosmetic: agent tab label clipped in sign-in PNG.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -30519,42 +30571,42 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "run5 verdict browser-drive ok (6494 ms, zero retries). The fake made navigate, read, click, type, read and screenshot calls through the instructions dm line, all Done. The view CDP target at <a>/ shows #status Clicked and #echo Ada. Images e2e-browser-drive.png (im_01m8g2c9mvqw6tt8qsyk7eannm) and e2e-browser-drive-view.png (im_01m8g2d1h1a41mbjttxxzt9r2k)."
+            "note": "browser-drive: fake's dm calls navigate, read, click, type 'Ada', read, screenshot all ok through the instructions' dm line; view's own CDP target shows #status Clicked and #echo Ada; badge 'Driven by: Fake agent conversation' (Inquisitor verified verdicts)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "run5 browser-shot ok. get_attachment(reader) on im_01m8g23... (run5 id in verdict) reports purpose evidence, image/png, 605x731, which equals round(403x487 DIP x 1.5) (+-1). Camera, Add to message (1 chip), send [tool]: the reply starts \"received image image/png 17652 7f86cec3b7a4\". Images e2e-browser-shot.png (im_01m8g2jnewe4wp32b9whqdpcte) and e2e-browser-shot-view.png (im_01m8g2kezk5get6dkygx7wrpsa)."
+            "note": "browser-shot: get_attachment purpose evidence 605x731 = 403x487 DIP × 1.5 (Fix 56 ±1); camera capture added to the message, echo 'received image image/png'."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "run5 browser-guard ok:\n- to-file: URLs seen were <a>/to-file and chrome-error://chromewebdata/, never file:, and no new target.\n- new-window: no new CDP target, and the app logged \"browser popup blocked\".\n- download: /download was requested, the app logged \"browser download cancelled <a>\", and dm-e2e-<uuid>.bin is absent from the real Downloads, the isolated Downloads and the isolated root.\n- The beacon case is unit-covered (originPolicy.test.ts decideSubresource denies; browserSession.test.ts:304).\nbrowser-signin ok: browser_status shows only the agent tab <b>/, with no /inject and no title. quit ok: fakes 13560 and the omp fake exited, and no dm-browser-shot-* directory is left in %TEMP%. Images e2e-browser-guard.png (im_01m8g2h35m5wpyg1exq9m49gs8), e2e-browser-guard-view.png (im_01m8g2hwhtmgb9eek9v50kwrha), e2e-browser-signin.png (im_01m8g2es9yp661hagm33h0k42h) and e2e-browser-signin-view.png (im_01m8g2gbse1crq19h2ep2jqz34)."
+            "note": "browser-guard (run 6, condition waits on the app's own refusal log lines): popup blocked with no new target; download cancelled, file absent from real and isolated Downloads; /to-file ends on chrome-error with ERR_UNSAFE_REDIRECT, never file:; Allow once loads <b>; private tab invisible to browser_status; quit leaves no fake processes or dm-browser-shot-* dirs."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "add_attachment accepts PNG/JPEG only, so the verdict JSON is an artifact (cap-878/verdict.json, sha256 e9c1a2f9...). e2e-browser-drive.png (im_01m8g2c9mvqw6tt8qsyk7eannm) and e2e-browser-signin.png (im_01m8g2es9yp661hagm33h0k42h) were opened and inspected. drive: the rail is on Browser, the badge reads \"Driven by: Fake agent conversation\", there are 6 Done Bash cards, and the native view area is blank as expected in a renderer capture. signin: the Private tab label is shown, camera/back/forward are disabled, and the address shows /inject."
+            "note": "Verdict recorded as artifact (attachments accept PNG/JPEG only); renderer and view PNGs inspected and attached incl. e2e-browser-guard(.png/-view.png) im_01m8g30rczj3hag6934jz52aaj, im_01m8g31m230j0f2hbq40nh2ycx."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "Fix 44: the site file is named by folderStoreId and seeded pre-launch; the siteFile unit test checks it against the TS folderStoreId and win32 case-insensitivity. Fix 54: the download has a unique name, the cancel log line is asserted, and Downloads listings are taken before and after. Fix 56: the size check is DIP x scale +-1, with both values recorded in the verdict; host scaling is 150%, so 100% is UNTESTED and display settings were not changed."
+            "note": "Final red-team fixes: Fix 44 seeded site file at <userData>/browser/sites/<folderStoreId>.json; Fix 54 download check; Fix 56 scale-factor tolerance."
           },
           {
             "criterionId": "c6",
             "met": true,
-            "note": "run5 browser-skitarii ok (4035 ms, zero retries). The chat has agent omp on the gui surface, with one live omp fake (pid in verdict). The six ops are Done, the text read has Clicked and Ada, the screenshot is im_ evidence, and the view DOM shows Clicked and Ada. npx vitest run src/main/terminals/skitariiDmClient.test.ts: 63 passed (output in checks). Images e2e-browser-skitarii.png (im_01m8g2fhht5et38s474svhxy8p) and e2e-browser-skitarii-view.png (im_01m8g2dxb1ph2br75eqe3wc1cj)."
+            "note": "browser-skitarii: omp-kind GUI chat drives through its own grant and DM_BROWSER_PIPE (view DOM Clicked/Ada, evidence im_ id); skitariiDmClient.test.ts 63 passed."
           },
           {
             "criterionId": "c7",
             "met": true,
-            "note": "No cli= remains in the fake, the harness, the prompts or the docs; every browser step uses instructionsDm(). browser-drive asserts:\n- type {ref, text:\"Ada\"};\n- the /inject read is untrusted:true, with only navigate and read made;\n- with the rail on Agents, the read and click are ok and the screenshot is view_hidden.\nThe same steps passed with --exe on the packaged win-unpacked build (exe1 verdict). fakeAgentCli.test.ts and e2e-agent-chat.test.mjs pass (230 passed together with the fixture test)."
+            "note": "No cli= in scripts/src/docs; fake uses instructionsDm(); --exe packaged run passed; hidden-view read/click succeed and screenshot answers view_hidden; /inject read untrusted with only navigate+read calls."
           },
           {
             "criterionId": "c8",
             "met": true,
-            "note": "STEPS browser flag plus deadlineMs 60/60/30/30/20 s, passed by runSteps; the default run excludes them. The unit test \"runs the browser steps only when named ... fixed deadlines\" covers this. Each step saved e2e-<step>-view.png from the view target. All 10 renderer and view PNGs were inspected and attached: im_01m8g2c9mvqw6tt8qsyk7eannm, im_01m8g2d1h1a41mbjttxxzt9r2k, im_01m8g2dxb1ph2br75eqe3wc1cj, im_01m8g2es9yp661hagm33h0k42h, im_01m8g2fhht5et38s474svhxy8p, im_01m8g2gbse1crq19h2ep2jqz34, im_01m8g2h35m5wpyg1exq9m49gs8, im_01m8g2hwhtmgb9eek9v50kwrha, im_01m8g2jnewe4wp32b9whqdpcte, im_01m8g2kezk5get6dkygx7wrpsa."
+            "note": "Browser steps flagged 'browser' and excluded from the default run; fixed deadlines 60/60/30/30/20 s passed through runSteps; each step saves e2e-<step>-view.png from the view's own target."
           }
         ],
         "notes": "- Runs 1-3 failed: 3 runs of browser-guard failed on harness defects (click order; lost evaluate reply after a navigating click; capture before the swapped-in page committed). Each was fixed in code; no deadline was raised and no retry was added. Run 4 and run 5 passed.\n- The renderer captures never contain the native view (R19-7), which is why the -view.png files exist.\n- In later steps the transcript is not scrolled to the newest turn after the chat is re-shown from the sidebar. The renderer PNGs show earlier turns, but the reply checks come from the stored transcript.\n- The packaged --exe run (exe1) passed too: the fake's dm calls went through the packaged app's own dm line.\n- Tooling note: the omp commit helper wrote CRLF blobs under core.autocrlf=true. Those commits were redone with git add (i/lf) before pushing, and only ae0acbec and 3e51a929 are on origin.\n- record_attempt_metrics was not called: this host cannot measure the worker's tokens and active time. Left to the orchestrator's session read.\n\nDiscoveries:\n- title: Re-shown GUI chat keeps an old transcript scroll position\n  reason: In the run5 e2e-browser-shot.png and e2e-browser-signin.png, the drive chat was re-opened from the sidebar (showChat) after newer turns, and its transcript shows earlier turns ([browser-read], [tool]) instead of the newest reply. A person returning to a chat may not see the latest message. Observed only in the screenshots; the cause was not investigated.\n  ticket: DM-878"
@@ -30633,12 +30685,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T03:21:05.528Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9377154c42286265f72e8f72caa9c5679c95ece2a2b5c3276ac3810971900a2b",
       "ticketId": "tk_01m7x2qsm3m5y5thtavwpnyxw4",
-      "updatedAt": "2026-11-28T03:21:05.528Z",
+      "updatedAt": "2026-11-28T03:29:07.022Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -30979,6 +31031,35 @@
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1039",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T03:30:00.529Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8g37r6hnf7w3bkrvzcmttc5",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0c8a56c625b6bad1b209354828bd3da7a8f511ea2e863d0208670c41981f7a42",
+      "ticketId": "tk_01m7x2qsm3qg9rekcemjcmd1rq",
+      "updatedAt": "2026-11-28T03:30:53.260Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-879",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -33636,6 +33717,42 @@
       "number": 34,
       "recordedBy": "dm CLI",
       "row": 11,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at 888470e0",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at 888470e0",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "At 888470e0: e2e/fake/fixture/skitarii/capture tests 5 files 394 passed/1 skipped; DM-1039 doc set 242/242 at 999a507f; capture 81 states failures [] at d31a0eff. Row tickets DM-1039 (999a507f), DM-1038 (d31a0eff), DM-878 (888470e0) integrated.",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "DM-878 run 6 on 316b0285 (sprint d31a0eff merged): browser-drive, browser-skitarii, browser-shot, browser-guard, browser-signin, quit ok, zero retries.",
+          "name": "built-app e2e",
+          "status": "passed"
+        },
+        {
+          "detail": "No new dead exports found at 888470e0",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "888470e05d65e29eb188fec09b02e45ccffee2c4",
+      "createdAt": "2026-11-28T03:29:33.907Z",
+      "id": "rk_01m8g36y6kmtn41v8sceq0dbz7",
+      "number": 35,
+      "recordedBy": "dm CLI",
+      "row": 12,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
