@@ -2407,7 +2407,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5f778728d2d1ffa655e6531799942d7073cb1269d7e9533643c9bd4cb691b3d4",
       "ticketId": "tk_01m8agc334xnk4qkv6vkbxckpk",
-      "updatedAt": "2026-11-28T20:56:27.233Z",
+      "updatedAt": "2026-11-28T20:59:09.984Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -2420,8 +2420,36 @@
     },
     {
       "createdAt": "2026-11-28T20:41:02.032Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T21:00:33.530Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "OptionalBadge (fork icon + \"Optional\", accessible name \"Optional ticket\") on graph card (bottom-edge tag), ticket list title cell, ticket panel meta line; sprint header counts (\"1 optional\") in graph sprint label and list heading. Orchestrator inspected attached screenshots: card close-up im_01m8hz2xgxh5qpxce4m8s6bsx6, graph sprint label im_01m8hz39qp3bv3efcdc4jy8eyd, list im_01m8hz3jb6ejxfwryyaf6vb8hx, panel header im_01m8hz48cta9yxvdn82ar1s019 (plus im_01m8hz2nd3yqtsba12w5k3vf0h, im_01m8hz3y5hc95sb3nx3xxk8z1z): marker legible, only DM-202 marked, no clipping of state label or panel buttons (1440x900, preview of real components with fixtures; in-app browser origin_blocked)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "planner.md and graph-planner.md steer optional tickets to alternative routes (skills.test.ts wording test); new relation alternative_to and validator warning bare_optional_ticket with a corrective message (graph.test.ts bare vs alternative-path). Warnings never block Save."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On integration merge: changed test files 456 passed, test:contracts 897 passed, npm run typecheck clean; worker changed-file oxlint clean and Fireguard A (18/18)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "cf49f051dd6a15a2878bc45700b7247677f7f674",
+          "verification": "merged work/dm-998; 456 targeted tests, test:contracts 897, npm run typecheck clean (Node 24.22.3)"
+        },
+        "notes": "Discoveries: Linear export drops alternative_to; ticket panel header wraps the key at 1440px with side panel (pre-existing).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -2541,17 +2569,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Actual surfaces: a temporary, uncommitted Vite preview rendering the real EpicWorkspace over the renderer FakeBackend (savedPlan with DM-202 optional and small), captured with Playwright headless Chromium at 1440x900 and inspected. Graph card: dm998-1-graph-1440 + dm998-1b-graph-card-zoom (OPTIONAL tag with fork icon on the bottom edge, state label whole). Sprint header: dm998-2-sprint-header-graph ('1 optional' under Sprint 2 only) and the Sprint 2 heading in dm998-3-list-1440. Ticket list: dm998-3-list-1440 (only DM-202 row marked). Ticket panel: dm998-4-ticket-panel-1440 + dm998-4b-ticket-panel-head (badge opens the meta line; actions stay visible). Page errors: none. DOM counts: 1 card badge, 1 list badge, 1 panel badge, sprint counts '1 optional'. Component tests listed under checks."
+            "note": "OptionalBadge (fork icon + \"Optional\", accessible name \"Optional ticket\") on graph card (bottom-edge tag), ticket list title cell, ticket panel meta line; sprint header counts (\"1 optional\") in graph sprint label and list heading. Orchestrator inspected attached screenshots: card close-up im_01m8hz2xgxh5qpxce4m8s6bsx6, graph sprint label im_01m8hz39qp3bv3efcdc4jy8eyd, list im_01m8hz3jb6ejxfwryyaf6vb8hx, panel header im_01m8hz48cta9yxvdn82ar1s019 (plus im_01m8hz2nd3yqtsba12w5k3vf0h, im_01m8hz3y5hc95sb3nx3xxk8z1z): marker legible, only DM-202 marked, no clipping of state label or panel buttons (1440x900, preview of real components with fixtures; in-app browser origin_blocked)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "skills/planner.md (ticket fields: optional only for alternative routes, add_relation kind alternative_to, optional work to retro/Kanban, bare_optional_ticket) and skills/graph-planner.md (relations + warnings list); asserted by src/mcp/skills.test.ts 'optional tickets as alternative routes'. Validator: src/core/plan/graph.ts bareOptionalWarnings, tests in src/core/plan/graph.test.ts."
+            "note": "planner.md and graph-planner.md steer optional tickets to alternative routes (skills.test.ts wording test); new relation alternative_to and validator warning bare_optional_ticket with a corrective message (graph.test.ts bare vs alternative-path). Warnings never block Save."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Component and validator tests, test:contracts, changed-file oxlint and npm run typecheck all passed (see checks)."
+            "note": "On integration merge: changed test files 456 passed, test:contracts 897 passed, npm run typecheck clean; worker changed-file oxlint clean and Fireguard A (18/18)."
           }
         ],
         "notes": "Tested revision 471320b1 (work/dm-998, based on sprint tip eb9a0ebb, pushed). The in-app browser was not used; screenshots come from the preview harness described in c1 (temporary page deleted, not committed). Existing plans with optional tickets now get a bare_optional_ticket warning until they add an alternative_to relation; warnings never block Save. Process note: two early edits (sprintLabel.ts and its test) were written with a python string replace instead of the edit tool; content was checked by tests and lint.\n\nDiscoveries:\n- title: Export alternative_to relations to Linear\n  reason: src/core/transfer/linearPacket.ts relationTargets only reads related_to and duplicate_of, so an alternative_to relation is silently left out of a Linear transfer (no related link, no description note).\n  ticket: DM-998\n- title: Ticket panel head row overflows at 1440px with the agent rail\n  reason: In the preview at 1440x900 the panel's key wraps to two lines ('DM-' / '202') and the close (×) button sits at the panel's clipped right edge even for a required ticket (no optional badge); .tp-head-row in src/renderer/src/ticket/ticket.css does not wrap.\n  ticket: DM-998"
@@ -2622,12 +2650,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T20:58:58.379Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5c3b815fb05b837e7faeb122593b0db0a10b847c11d8c4a5a4e014f9e97e76d7",
       "ticketId": "tk_01m8agc31tgs533ge93abtkbf3",
-      "updatedAt": "2026-11-28T20:58:58.379Z",
+      "updatedAt": "2026-11-28T21:00:33.530Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -2656,7 +2684,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
       "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
-      "updatedAt": "2026-11-28T20:57:44.194Z",
+      "updatedAt": "2026-11-28T21:00:22.860Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
