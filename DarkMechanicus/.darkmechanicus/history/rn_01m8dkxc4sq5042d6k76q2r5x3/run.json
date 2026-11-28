@@ -28690,8 +28690,36 @@
     },
     {
       "createdAt": "2026-11-27T23:31:16.910Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T00:16:52.106Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PendingPromptCard/useAgentChat tests: every question visible in one card, defaults pre-ticked, checkbox/label toggles, radios, Other text, one Submit sending {promptId, fields} with every field once (untouched text omitted to keep defaultText), Submit disabled until required fields are answered, disabled while sending, kept on failure, reset on a new prompt; optional groups (new `required` flag set by main per source) may be sent empty; old prompts unchanged (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "question-form-1024 (im_01m8fpvc6p2pswmx3h2qn3f9yt) and -1440 (im_01m8fpw7p7avg02vhxbxfv6wzj) inspected by worker and Inquisitor: one glass card with all three questions, defaults ticked, '3 of 3 answered' and Submit in view, transcript ≥ 96 px; at 1024 the fields scroll inside the card (ticket allows), at 1440 no scroll."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "e2e polish-multiquestion on the built app with the OMP fake replaying the recorded ask: one Submit, the fake echoes every response (Done selecting, EU, note) and the stored answer keeps the untouched database default; polish-multiselect rewritten for Claude's two-question form; each run once, zero retries (evidence im_01m8fpx6tkb0g4t9xg3nv5paej, im_01m8fpy2x50r81wytjjtyekdde, im_01m8fpyy2mgv5nx2j6yyjhabym)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "40ebe6d880d8ba1cf232dfb3a814ebf70a7a1e7e",
+          "verification": "On sprint/agent-gui-s4 at 40ebe6d8: 9 touched test files 640 passed/1 pre-existing skip; capture script 55 states, failures []; typecheck exit 0; lint exit 0."
+        },
+        "notes": "Tested 15b210b5..a4a988f3 + orchestrator-requested optional-group fix (8ddc73dc, tip 69770bf3: contract `required` flag; optional checkbox groups may submit empty; main refuses empty required fields). Inquisitor ACCEPT. Recorded: the 1024 capture check was reworded after two failing runs (US default scrolled below the fold) to the ticket's scroll-inside-card rule with a positive fields-scroll assertion; e2e untick-then-retick keeps the fixed-replay fake in sync. P3: a one-question Claude ask still shows 'Question 1 of 1'.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -28801,17 +28829,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "PendingPromptCard.test.tsx (31 tests) + useAgentChat.test.tsx pass: all-visible fieldsets with legends, defaults checked (A,C / EU), toggling by checkbox and by label, radios, Other text (radio Other and multi Other), one Submit sending every field incl. defaults and untouched defaultText, Submit disabled until answered, busy disables all, error keeps every selection/text and resends the same fields, drafts reset only on a new prompt id, one-question form heading, non-form prompts unchanged. Space toggling is not simulable in jsdom (no user-event); it is verified on the real surface in the e2e step (Space unchecked Postgres)."
+            "note": "PendingPromptCard/useAgentChat tests: every question visible in one card, defaults pre-ticked, checkbox/label toggles, radios, Other text, one Submit sending {promptId, fields} with every field once (untouched text omitted to keep defaultText), Submit disabled until required fields are answered, disabled while sending, kept on failure, reset on a new prompt; optional groups (new `required` flag set by main per source) may be sent empty; old prompts unchanged (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Attached question-form-1024.png (im_01m8fpvc6p2pswmx3h2qn3f9yt) and question-form-1440.png (im_01m8fpw7p7avg02vhxbxfv6wzj), inspected: one glass-strong card \"Answer 3 questions\", legends Which databases?/Which region?/Anything else?, SQLite+Postgres checked, US selected, one enabled Submit \"3 of 3 answered\", transcript >= 96 px. At 1440 every question is in view without scrolling; at 1024x768 the docked card has ~190 px, so the fields scroll inside the card (first question and its defaults in view, Submit in view) as the ticket rule for tall forms requires; the observation check states this explicitly."
+            "note": "question-form-1024 (im_01m8fpvc6p2pswmx3h2qn3f9yt) and -1440 (im_01m8fpw7p7avg02vhxbxfv6wzj) inspected by worker and Inquisitor: one glass card with all three questions, defaults ticked, '3 of 3 answered' and Submit in view, transcript ≥ 96 px; at 1024 the fields scroll inside the card (ticket allows), at 1440 no scroll."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "verdict polish-multiquestion ok, run once, zero retries; screenshots e2e-polish-multiquestion-defaults.png (im_01m8fpx6tkb0g4t9xg3nv5paej) and e2e-polish-multiquestion.png (im_01m8fpy2x50r81wytjjtyekdde). Verdict detail: one echoed reply \"answers: [...]\" carrying every response the fake received [✔ Done selecting, EU, note] and the stored answer summary \"Which databases?: SQLite, Postgres\\nWhich region?: EU\\nAnything else?: note\" including the untouched databases default. Note: OMP takes one extension_ui_response per request it asks (DM-1069 protocol), so the fake echoes those three in one reply frame; the person clicked Submit once. polish-multiselect (Claude form, e2e-polish-multiselect.png im_01m8fpyy2mgv5nx2j6yyjhabym) also passes."
+            "note": "e2e polish-multiquestion on the built app with the OMP fake replaying the recorded ask: one Submit, the fake echoes every response (Done selecting, EU, note) and the stored answer keeps the untouched database default; polish-multiselect rewritten for Claude's two-question form; each run once, zero retries (evidence im_01m8fpx6tkb0g4t9xg3nv5paej, im_01m8fpy2x50r81wytjjtyekdde, im_01m8fpyy2mgv5nx2j6yyjhabym)."
           }
         ],
         "notes": "Adjustment to report: the e2e \"toggles one checkbox\" in polish-multiquestion is Space to uncheck Postgres, then a click on its label to re-check it, so the databases group reaches the CLI at its default. Reason: the fake replays the recorded ask_multi_q requests one by one (select, select, input) and cannot answer a changed checkbox group with extra toggle rounds, so the group must end at its default; the radio change (EU) and the typed text are real changes. Also polish-multiquestion is a skitarii (omp-fake) step that starts its own folder chat, because [ask-multi-q] exists only for the omp fake and the polish-* chat runs the claude fake. Capture overall bound OVERALL_LIMIT_MS rose 810 s -> 840 s only by the existing formula (states*15 s + 15 s) for the two new states; no test timeout was raised. Metrics: not reported by the worker (host session files are read by the orchestrator)."
@@ -28874,12 +28902,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-27T23:56:34.976Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:57df4b854b229ba118a8de2fa5c307b345fdd520e79a4aa06ed8b5518e76e9f8",
       "ticketId": "tk_01m8fgjarb5ewxzhptgtdve8e5",
-      "updatedAt": "2026-11-27T23:56:34.976Z",
+      "updatedAt": "2026-11-28T00:16:52.106Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -30498,7 +30526,7 @@
       "submittedBy": "dm CLI"
     }
   ],
-  "revisionId": "rv_01m8fgw61hggfm0v05prfr5wzt",
+  "revisionId": "rv_01m8fpszrjr4s0yg03hkrpt943",
   "rowChecks": [
     {
       "checks": [
@@ -31140,11 +31168,42 @@
       "recordedBy": "dm CLI",
       "row": 5,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 40ebe6d8",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint exit 0 at 40ebe6d8",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "At 40ebe6d8: src/main/browser, src/shared/browser, src/core/desktop, src/mcp, Skitarii extension, controlPipe — 36 files 1087/1087; agent-chat set 9 files 640 passed/1 pre-existing skip; capture 55 states failures []. Row tickets integrated: DM-874 47f78797, DM-860 b5d281b9, DM-861 926835a0, DM-1070 40ebe6d8",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "Whole-tree check left to the S4 acceptance gate (worker guidance: whole-tree checks belong to the acceptance node). Ran at 40ebe6d8 for visibility: 6 unused exports, all awaiting consumers in later rows — BrowserDriver, BrowserChatRef, AgentTab, BrowserHost (DM-869 control server), NormalizedTarget (DM-869/870), BrowserApi (DM-871 renderer). Must be zero at the gate.",
+          "name": "deadcode",
+          "status": "skipped"
+        }
+      ],
+      "commit": "40ebe6d880d8ba1cf232dfb3a814ebf70a7a1e7e",
+      "createdAt": "2026-11-28T00:20:10.040Z",
+      "id": "rk_01m8frc4nr675m3p8z2kaxk6xe",
+      "number": 22,
+      "recordedBy": "dm CLI",
+      "row": 3,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
   "runId": "rn_01m8dkxc4sq5042d6k76q2r5x3",
   "skillVersion": "1.17.0",
   "startedAt": "2026-11-27T04:24:24.680Z",
   "state": "running",
-  "updatedAt": "2026-11-27T22:24:26.066Z"
+  "updatedAt": "2026-11-28T00:17:26.550Z"
 }
