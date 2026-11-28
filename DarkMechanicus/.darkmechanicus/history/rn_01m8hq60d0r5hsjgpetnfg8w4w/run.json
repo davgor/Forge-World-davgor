@@ -2231,23 +2231,154 @@
     },
     {
       "createdAt": "2026-11-28T20:27:11.932Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T20:46:39.426Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/test/scratchHandles.ts registry (trackChild/trackHandle by folder); releaseScratch closes handles and throws naming a registered child still running; settleScratch awaits/kills and names leaks; src/test/scratchLeaks.ts afterAll fails a file that leaks a registered child, by name. scratchHandles.test.ts (held folder released before removal, leaked child named, clean removal does not wait) passed on Windows Node v24.22.3 in CI run 46187334526 (job 141110132616) and locally."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "removeScratch, workspaceHarness and gitRepo use it; vitest.config.ts adds the setup file; testTimeout 15000 and rmSync maxRetries 20/retryDelay 100 unchanged; no skips."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On integration (DM-1000 merged): src/test + agentMail + approveLearningCard + learningTransition 98 passed; worker oxlint on 7 files and npm run typecheck clean; CI lint/deadcode/fireguard passed on its run. Its CI test job was red only from DM-983 Windows test (fixed in cbe134d0 before this merge)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "5105321ab8bd460c6f8ca46d80986169fd464ed0",
+          "verification": "merged work/dm-1000 after the DM-983 Windows fix; 98 targeted tests passed (Node 24.22.3); full Windows CI follows on draft PR #115"
+        },
+        "notes": "Worker used pkill earlier and killed other workers Fireguard wrappers (it informed them); shared-host etiquette rule now given to all workers and encoded by DM-984.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Ran src/test/scratchHandles.test.ts (10 tests) and gitRepo.test.ts: 26/26 passed locally on Node 24.22.3. scratchHandles.test.ts also passed on Windows (windows-2025, node v24.22.3) in CI run 46187334526, job 141110132616.",
+            "name": "scratchHandles helper tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Locally, 14 targeted files passed (145 tests): src/test/*, agentMail, approveLearningCard, learningOperationRecord, workspace, incrementMerged and forgeService. CI run 46187334526: 14 of 15 Windows app shards passed with the scratchLeaks setup file active in every file. Shard 13 failed only on src/main/git/learningTransition.test.ts (DM-983), where renameSync returned EPERM. This is unrelated to this change: the same test failed the same way on the sprint branch's PR #115 runs 46185941363 (34e68218) and 46186505575 (ba5b3b83), both without this change. The CI test job is red because of that.",
+            "name": "test",
+            "status": "failed"
+          },
+          {
+            "detail": "The CI coverage job stopped at its gate because SHARD_RESULT=failure, caused by the DM-983 shard failure above; it did not run.",
+            "name": "coverage",
+            "status": "failed"
+          },
+          {
+            "detail": "Ran npx oxlint on the 7 changed files with exit 0. The CI lint job also passed.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck passed with all five tsconfigs clean.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Local run with FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 graded A (score 100). Gate 1 AST passed; Gate 2 Flake ran 100/100 with no failures. There were no changed production modules to mutate, since all changes are test helpers. The CI fireguard check passed, with all 20 shards green.",
+            "name": "fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "CI deadcode job passed in run 46187334526.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "CI build job passed in run 46187334526.",
+            "name": "build",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/test/scratchHandles.ts registry (trackChild/trackHandle by folder); releaseScratch closes handles and throws naming a registered child still running; settleScratch awaits/kills and names leaks; src/test/scratchLeaks.ts afterAll fails a file that leaks a registered child, by name. scratchHandles.test.ts (held folder released before removal, leaked child named, clean removal does not wait) passed on Windows Node v24.22.3 in CI run 46187334526 (job 141110132616) and locally."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "removeScratch, workspaceHarness and gitRepo use it; vitest.config.ts adds the setup file; testTimeout 15000 and rmSync maxRetries 20/retryDelay 100 unchanged; no skips."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "On integration (DM-1000 merged): src/test + agentMail + approveLearningCard + learningTransition 98 passed; worker oxlint on 7 files and npm run typecheck clean; CI lint/deadcode/fireguard passed on its run. Its CI test job was red only from DM-983 Windows test (fixed in cbe134d0 before this merge)."
+          }
+        ],
+        "notes": "Design: a registered child is awaited when the test has stopped it (killed but still exiting). A child still running at cleanup that the test never stopped is a leak: it is killed and named at once. A synchronous removal cannot wait, so it throws for an exiting child and tells the test to await settleScratch. Existing per-test child tracking in agentMail.test.ts and forgeService.test.ts was left unchanged, outside this ticket's helper scope. Incident: while restarting my own Fireguard I ran a global pkill of fireguard/bin/fireguard.mjs. It also killed the npm wrappers of the DM-982 and DM-999 Fireguard runs, whose main.ts processes kept running as orphans. I messaged both agents.\nDiscoveries:\n- title: Fix learningTransition rebound test EPERM on Windows CI\n  reason: In src/main/git/learningTransition.test.ts, the test 'refuses the next held write once the path is rebound after the first' fails on Windows with EPERM from renameSync in rebind(). It failed in sprint PR #115 runs 46185941363 and 46186505575 and in run 46187334526. Something, probably a git process, still holds the repository folder when it is renamed.\n  ticket: DM-983\n- title: verify:ci reports every check as missing when the run is not yet visible\n  reason: scripts/verifyCi.mjs dispatched run 46187334526 and then immediately got HTTP 404 from 'failed to get run'. It printed every check as failed (missing) and exited 1, although the run existed and completed. It needs to wait until the run is readable.\n  ticket: DM-987\n- title: Move agentMail and forgeService child tracking onto scratchHandles\n  reason: src/core/commands/agentMail.test.ts (own/stopOwnedChildren) and src/main/desktop/forgeService.test.ts each keep their own child-tracking code that trackChild and settleScratch now cover.\n  ticket: DM-1000"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hxe95wpxswty7zdjhkdhsa",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Scratch holder registry",
+            "location": "src/test/scratchHandles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Helper tests",
+            "location": "src/test/scratchHandles.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Per-file leak check (vitest setup)",
+            "location": "src/test/scratchLeaks.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI Checks run on work/dm-1000 (Windows, Node 24.22.3)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46187334526",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-1000",
+        "changedFiles": [
+          "src/test/scratchHandles.ts",
+          "src/test/scratchHandles.test.ts",
+          "src/test/scratchLeaks.ts",
+          "src/test/removeScratch.ts",
+          "src/test/workspaceHarness.ts",
+          "src/test/gitRepo.ts",
+          "vitest.config.ts"
+        ],
+        "commits": [
+          "ba5a4900d814ebaff28585ac1f53fa6233ba6ece",
+          "a01f18a0432dae1ee231fffa4fa7c51e13810551"
+        ],
+        "summary": "Added src/test/scratchHandles.ts, a registry of spawned test children (trackChild) and open handles such as workspaces and databases (trackHandle), keyed by folder. Removing a scratch folder now releases what is registered inside it first. releaseScratch is synchronous: it closes the handles and throws at once, naming any registered child still running in the folder (the child is killed) or still exiting. settleScratch is asynchronous: it closes the handles, awaits stopped children, and kills, awaits and names leaked ones. A new vitest setup file, src/test/scratchLeaks.ts, runs settleAllScratch in afterAll, so a test file that ends with a registered child still running fails and names it. The shared helpers use it: removeScratch (and so tempRepo, gitScratch and every caller of removeScratch), workspaceHarness (each opened workspace is registered on its repository root and home directory, and cleanup releases each folder before rmSync), and gitRepo's caller-root cleanup. A workspace opened on a real repository is therefore closed when that repository is removed, whichever cleanup runs first. No timeout, retry count or skip was raised; removeScratch keeps its existing retries for holders nobody registered. The work branch also merges the sprint tip, ba5b3b83, which brings in verify:ci."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T20:43:54.905Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6c850c3014094fd6bddd554ad8aa2af9164c8ce7d4a692ef89b69df1877d74cd",
       "ticketId": "tk_01m8agc334yh8bgcdxeds3h4tv",
-      "updatedAt": "2026-11-28T20:41:18.824Z",
+      "updatedAt": "2026-11-28T20:46:39.426Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -2276,7 +2407,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5f778728d2d1ffa655e6531799942d7073cb1269d7e9533643c9bd4cb691b3d4",
       "ticketId": "tk_01m8agc334xnk4qkv6vkbxckpk",
-      "updatedAt": "2026-11-28T20:41:40.751Z",
+      "updatedAt": "2026-11-28T20:43:56.601Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -2305,12 +2436,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5c3b815fb05b837e7faeb122593b0db0a10b847c11d8c4a5a4e014f9e97e76d7",
       "ticketId": "tk_01m8agc31tgs533ge93abtkbf3",
-      "updatedAt": "2026-11-28T20:42:26.752Z",
+      "updatedAt": "2026-11-28T20:44:37.762Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-998",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T20:45:09.968Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hyf5yg72hbp2gwfc8vj94f",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
+      "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
+      "updatedAt": "2026-11-28T20:45:45.604Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-984",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
