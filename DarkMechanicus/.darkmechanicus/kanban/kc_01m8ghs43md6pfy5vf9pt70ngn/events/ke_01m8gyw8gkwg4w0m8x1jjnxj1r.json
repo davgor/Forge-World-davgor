@@ -1,0 +1,103 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8gsd8hesbgq0wq3cpfw3m7h",
+  "cardId": "kc_01m8ghs43md6pfy5vf9pt70ngn",
+  "createdAt": "2026-11-28T11:33:04.147Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8gyw8gkwg4w0m8x1jjnxj1r",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "once on e9446396 (worker); PR #110 CI 40/40 passed",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "src/integration/incrementMerged.test.ts (real git fixtures): lease expired → reconcile resubmit with increment → accept → increment_merged met; accepted without increment → name_sprint_increment → met; failed name then corrected → met; passing name → conflict. 10 of 21 tests fail on the old code (reviewer)."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Full DoD passed once on e9446396 (storageMigration timeout fixed at its cause, not rerun); independent reviews ACCEPT (InquisitorDM1108 on ea6414f2 and on the delta); PR #110 CI 40/40, squash-merged to protected main e961301c."
+        },
+        {
+          "criterionId": "c3",
+          "met": false,
+          "note": "Deployed runtime availability pending: Deploy of e961301c and the person's update + Restart now are required before the orchestrator calls name_sprint_increment on DM-768 (at_01m8g4aevggs5mxey2sq1prfag). Will be reported on the incident once verified."
+        }
+      ],
+      "notes": "Original repair chat (chat_925750d8) died at the v0.92.0 restart and never resumed; the caller (Magos) launched and claimed the card with the person's instruction to finish it. Discoveries: other tests still spawn `node --import tsx` per case (workspace.storageMigration.safety.test.ts:159, agentMail.test.ts) — same timeout risk; repair chat restart persistence is planned as S6 DM-1112.",
+      "standardsRevision": 6
+    },
+    "number": 2,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #110",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/110",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/dm-1108-reconcile-increment",
+      "changedFiles": [
+        "src/core/services/attempts.ts",
+        "src/core/commands/execution.ts",
+        "src/core/commandSchemas.ts",
+        "src/core/commands/capabilities.ts",
+        "src/core/services/checkpoints.ts",
+        "src/mcp/tools/execution.ts",
+        "src/shared/domain/api.ts",
+        "src/core/repo/portable.ts",
+        "src/core/workspace.storageMigration.test.ts",
+        "src/integration/incrementMerged.test.ts",
+        "skills/knowledge/orchestrator/increment-recovery.md",
+        "docs/architecture.md",
+        "docs/product-plan.md",
+        "docs/runbooks/mcp-setup.md"
+      ],
+      "commits": [
+        "ea6414f2894b35ed0516490d9318167155bc570d",
+        "9517ea9d",
+        "e94463962302cfb1104782282b3aae3471c4b8e3",
+        "e961301c3b5e565295681ffbfc3f132d5340c6c2"
+      ],
+      "summary": "reconcile_attempt (resubmit) now accepts increment/increments verified like submit_attempt; new name_sprint_increment (attempt.review) names the increment for an acceptance node's standing attempt that has none, replacing only a failed verdict. Gate detail names the recovery path. Also fixed the storageMigration test timeouts (child bundled once with esbuild). Merged to main as PR #110 (e961301c)."
+    }
+  }
+}
