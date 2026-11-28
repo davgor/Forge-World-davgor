@@ -32245,8 +32245,36 @@
     },
     {
       "createdAt": "2026-11-28T17:33:31.804Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T18:07:19.045Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-control-backend.md: OMP built-in computer use GO (fixture clicks=2, text 'hello', Escape; screenshot, click/type, AX snapshot, injected ESC, latency 0.05-0.2 s/step); agent-desktop v1.3.1 NO-GO (UIA snapshot of the Electron fixture timed out in every run; coordinate input worked); UIA helper not needed (UNPROVEN). Four fixture-only screenshots attached (im_01m8hmmbv7zykd5gwhap9kemds, im_01m8hmn8z5v1crhmat94sfytfa, im_01m8hmp3h1hep3sz4k4y9j4gcq, im_01m8hmq010vrryhvvywpmexq1m), hashes match the committed PNGs (Inquisitor)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Backend: computer.enabled true + display all in the per-chat --config overlay; control-active signature distinguished against an off run: /computer status command_output 'enabled · prelude: active' vs 'disabled · prelude: inactive' and the get_state systemPrompt marker; actions appear only as eval calls; redacted RPC transcript committed (split-delta home path fixed in 4d2b3be6)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Observation clock 17:40:13Z-17:52:52Z (12m39s of 90); global OMP config hash 400ac657… unchanged (re-verified by the reviewer); agent-desktop asset SHA-256 matched the GitHub API digest before execution; --max-time 12m / --max-cost 4; every key press preceded by a foreground check, coordinate clicks inside the fixture rect; downloads and temp screenshots deleted; UNPROVEN items listed (physical ESC, held control, multi-monitor, non-Chromium windows)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s5",
+          "commit": "d06128a2ea3de193f1b1bf92deff86205ca96083",
+          "verification": "On sprint/agent-gui-s5 at d06128a2: docs + scripts/spike/desktop only (no src/); lint exit 0; rubric.docs 14/14; node --check on every spike script. Probe evidence reviewed (not re-run: it acts on the person's desktop)."
+        },
+        "notes": "Tested 5115288f + review fixes 4d2b3be6 (split-delta redaction, headless-ESC foreground guard, report wording); integrated as d06128a2. Inquisitor ACCEPT. Hand-off to DM-1042/1043: injected keys arrive isTrusted, so the physical-ESC kill must read LLKHF_INJECTED; OMP leaves omp-computer-*.png in %TEMP% (build sprint must clean or relocate); tools.approval computer.control for held control UNPROVEN.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
       "evidence": {
         "attachments": [
           {
@@ -32346,17 +32374,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/desktop-control-backend.md has a candidate x observation table with commands, output excerpts and latencies: A GO, B NO-GO, C not needed (not run because A is GO; diagnostic UIA read only), Blender N/A. Screenshot, click/type, UI snapshot, injected ESC and latency are recorded for A and B. Attachments im_01m8hmmbv7zykd5gwhap9kemds (A after), im_01m8hmn8z5v1crhmat94sfytfa / im_01m8hmp3h1hep3sz4k4y9j4gcq (B before/after), im_01m8hmq010vrryhvvywpmexq1m (B whole-desktop crop)."
+            "note": "docs/reports/desktop-control-backend.md: OMP built-in computer use GO (fixture clicks=2, text 'hello', Escape; screenshot, click/type, AX snapshot, injected ESC, latency 0.05-0.2 s/step); agent-desktop v1.3.1 NO-GO (UIA snapshot of the Electron fixture timed out in every run; coordinate input worked); UIA helper not needed (UNPROVEN). Four fixture-only screenshots attached (im_01m8hmmbv7zykd5gwhap9kemds, im_01m8hmn8z5v1crhmat94sfytfa, im_01m8hmp3h1hep3sz4k4y9j4gcq, im_01m8hmq010vrryhvvywpmexq1m), hashes match the committed PNGs (Inquisitor)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Report section A and Recommendation: backend = OMP built-in computer use. Toggle = computer.enabled: true (display: all) in the per-chat --config overlay written by writeOmpFiles. RPC signature = /computer status command_output starting \"Computer use: enabled · prelude: active\" plus get_state.data.systemPrompt containing \"The `computer` eval prelude is enabled.\", negative-controlled; actions are eval-only. The redacted rpc-ui transcript of the driven fixture is committed at docs/reports/desktop-control-backend/omp-computer-use.rpc.redacted.jsonl."
+            "note": "Backend: computer.enabled true + display all in the per-chat --config overlay; control-active signature distinguished against an off run: /computer status command_output 'enabled · prelude: active' vs 'disabled · prelude: inactive' and the get_state systemPrompt marker; actions appear only as eval calls; redacted RPC transcript committed (split-delta home path fixed in 4d2b3be6)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Time box section: start 17:40:13Z, end 17:52:52Z (12m39s). config.yml sha256 400ac657...cc37 before and after (the global-scope JSON hash also matches). Row 8: the A pixel click (154,192) lies in the window frame and at desktop ~1024,701 inside the fixture 860,509 844x514; the B click 1025,701 is inside; every key press was preceded by a foreground check matching the fixture HWND/PID. All attached PNGs are fixture-window only. UNPROVEN items listed: physical ESC, the Unidentified keydown, computer.control grant, agent-desktop on non-Chromium windows, multi-monitor, C input/hook."
+            "note": "Observation clock 17:40:13Z-17:52:52Z (12m39s of 90); global OMP config hash 400ac657… unchanged (re-verified by the reviewer); agent-desktop asset SHA-256 matched the GitHub API digest before execution; --max-time 12m / --max-cost 4; every key press preceded by a foreground check, coordinate clicks inside the fixture rect; downloads and temp screenshots deleted; UNPROVEN items listed (physical ESC, held control, multi-monitor, non-Chromium windows)."
           }
         ],
         "notes": "Prep (download, hashes, harnesses, fixture smoke test, omp --help/docs reads) ran 17:33Z-17:40Z before the clock. The desktop was drawn at 17:37:29Z and at 17:40:13Z (nonBlack 3080/3080), so no RDP intervention was needed. Physical ESC was not attempted (the person does it at the S5 checkpoint). After the probe runs, two functions in omp-computer-probe.mjs and omp-transcript.mjs were split to satisfy the oxlint complexity rule. The change is behaviour-preserving and the scripts were not re-run after it (node --check passed). OMP model spend was about $0.08 per A run. agent-desktop download root, fixture temp roots, OMP temp screenshots and every full-desktop PNG were deleted; ~/.agent-desktop was never created. Notepad was not used as a second B target because Windows 11 Notepad restores the person’s earlier tabs.\n\nDiscoveries:\n- title: Clean up or relocate OMP computer-use screenshots that stay in %TEMP%\n  reason: Each OMP computer screenshot, including whole-desktop ones showing the person’s windows, is written to %TEMP%\\\\omp-computer-*.png and left there (two files per probe run; the harness deleted them). The S6 build needs a cleanup, or a DM-owned location, for chats with computer.enabled.\n  ticket: DM-1041\n- title: Decide whether S6 total control needs tools.approval computer.control: allow\n  reason: Every action in the probe ran through per-call takeover without held control. computer.control.acquire answers no-ui headless unless tools.approval[\"computer.control\"] is allow, and that was not exercised.\n  ticket: DM-1041\n- title: The ESC kill switch must use LLKHF_INJECTED, not app-level key events\n  reason: In the fixture, every injected key from both backends arrived with isTrusted true, so s5-overlay-esc (DM-1042/1044) has to read the flag in a low-level keyboard hook to tell physical from injected ESC.\n  ticket: DM-1041"
@@ -32427,17 +32455,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T17:58:23.403Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c1e143f14ec355fa4a092168b66481d931b062636c14f225c75d2169429bb285",
       "ticketId": "tk_01m8dcdtn35b991fs68j5w5m6n",
-      "updatedAt": "2026-11-28T17:58:23.403Z",
+      "updatedAt": "2026-11-28T18:07:19.045Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1041",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T18:07:47.070Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hnf0byp03a571t0418wt94",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:11155b677d4b7018cab05d7b6cbecdc7fd1e1a3e6c83d0c8c7fb51e70c0f6377",
+      "ticketId": "tk_01m8dcdtn3ntrrfp4sszt12j2s",
+      "updatedAt": "2026-11-28T18:07:47.070Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1042",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
