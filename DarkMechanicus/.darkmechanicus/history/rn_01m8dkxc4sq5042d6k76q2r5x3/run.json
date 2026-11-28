@@ -28920,8 +28920,60 @@
     },
     {
       "createdAt": "2026-11-28T00:24:07.657Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T00:49:55.334Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserWiring.test.ts over the real pipe and client: orchestrator/worker grants get browser_status; planner and revoked grants get unauthorized with nothing dispatched (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browserDispatch.test.ts: every op but status refused browser_disabled while off; stopped/paused_by_person pass through; status never reports or creates the Sign-in tab, no ownership transition."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Screenshot copies in mkdtemp(dm-browser-shot-) 0700/0600 (POSIX mode test skipped on Windows; copy sits in per-user %LOCALAPPDATA%\\Temp), 10-minute sweep incl. earlier runs, dispose removes copies; quit closes pipe, views, copies."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 46 (lazy window lookup, no_tab, views move to next window), Fix 47 (status), Fix 52 (chatStore.deleteChat → host.disposeChat) tested."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Real planner grant refused by the real verifyChatGrant even when authorize admits it; spy shows the browser.drive check ran; no view created. verifyAuthority/verifyChatGrant widened to Capability."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "onBeforeRequest frame gate cancels main/sub-frame loads to unlisted or just-removed origins (covers back/forward/reload), fails closed on unreadable/corrupt lists; backgroundThrottling:false; hidden-view screenshot → view_hidden before and after capture."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "browser_read fitted to 61,440 UTF-8 bytes at code-point cuts with truncated:true (Cyrillic/CJK/astral/quote pages tested); owner labels from bound attempts' ticket keys; failed pipe start never blocks chat launch."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "Every agent op runs in one scope (pipe cancel, ownership lease, 20 s deadline) guarding whenReady; never-painting and hidden views time out, release the slot, click nothing; chat deletion and quit close views."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "0e35db7c6c3f0afd986b34f8005514913de14285",
+          "verification": "On sprint/agent-gui-s4 at 0e35db7c: src/main/browser, core browser command, src/mcp, chatGrants, chatStore, bootstrap, naming, workspaceOperations, controlPipe, core/desktop, Skitarii extension — 45 files 1337 passed/1 skipped; typecheck exit 0; lint exit 0; deadcode lists only NormalizedTarget and BrowserApi (consumers DM-870/871)."
+        },
+        "notes": "Tested 244d5521..0a4519af; integrated as 0e35db7c. Inquisitor security ACCEPT. Deviations accepted: screenshot reply follows the DM-867 contract ({image,url,path}, dm-browser-shot-*); no browserReady await (R19-6); host gained agentPendingOrigin/frameAllowed/closeViews. P3 carried: per-frame site-list read (cache), non-agent contents fall through to session rules, Windows temp ACL sentence for docs. Renderer browser:* IPC wiring belongs to DM-870.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "checks": [
           {
@@ -28964,42 +29016,42 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "browserWiring.test.ts 'browser pipe authority': real pipe + createBrowserClient + real createChatGrants in a real desktop workspace; orchestrator and worker status round-trip; planner and revoked grants unauthorized."
+            "note": "browserWiring.test.ts over the real pipe and client: orchestrator/worker grants get browser_status; planner and revoked grants get unauthorized with nothing dispatched (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "browserDispatch.test.ts 'gates' (browser_disabled for all 6 agent ops, stopped/paused_by_person pass through, no_tab) and 'status (Fix 47)'; browserWiring.test.ts 'never reports the Sign-in tab in status'; host agentPendingOrigin test in browserHost.test.ts."
+            "note": "browserDispatch.test.ts: every op but status refused browser_disabled while off; stopped/paused_by_person pass through; status never reports or creates the Sign-in tab, no ownership transition."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "browserShots.test.ts (sweep at 10 min incl. leftovers, dispose removes all); browserDispatch.test.ts 0600/0700 test (it.skipIf win32: ran as skipped on this Windows host, so POSIX mode is unverified here); browserWiring.test.ts 'browser disposal' (dispose closes pipe -> desktop_unavailable, views closed). bootstrap chatQuit includes browser.dispose (exercised by bootstrap.test.ts teardown, not asserted)."
+            "note": "Screenshot copies in mkdtemp(dm-browser-shot-) 0700/0600 (POSIX mode test skipped on Windows; copy sits in per-user %LOCALAPPDATA%\\Temp), 10-minute sweep incl. earlier runs, dispose removes copies; quit closes pipe, views, copies."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 46: browserWiring.test.ts 'builds the host with no window...' (no_tab, attaches to first window, window close closes views, next window gets new view). Fix 47: browserDispatch.test.ts status tests. Fix 52: chatStore.test.ts 'deleting a chat closes its browser' + wiring disposeChat test; the requires additions are plan edits (not a worker's)."
+            "note": "Fix 46 (lazy window lookup, no_tab, views move to next window), Fix 47 (status), Fix 52 (chatStore.deleteChat → host.disposeChat) tested."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "browserWiring.test.ts 'refuses a real planner grant through the real verifyChatGrant even when authorize lets it in' (authorizeNaming as role-blind authorize; spy shows workspace.call('verifyChatGrant', grantId, hash, 'browser.drive'); unauthorized, no view created, owner stays none). verifyChatGrant/verifyAuthority widened to Capability."
+            "note": "Real planner grant refused by the real verifyChatGrant even when authorize admits it; spy shows the browser.drive check ran; no view created. verifyAuthority/verifyChatGrant widened to Capability."
           },
           {
             "criterionId": "c6",
             "met": true,
-            "note": "browserSession.test.ts 'frame gate (R19-3)' + prefs test (backgroundThrottling:false); browserHost.test.ts 'frame decisions' (always/once/removeSite/Sign-in); browserWiring.test.ts frame gate through the hardened session incl. after sites.remove; browserDispatch.test.ts view_hidden."
+            "note": "onBeforeRequest frame gate cancels main/sub-frame loads to unlisted or just-removed origins (covers back/forward/reload), fails closed on unreadable/corrupt lists; backgroundThrottling:false; hidden-view screenshot → view_hidden before and after capture."
           },
           {
             "criterionId": "c7",
             "met": true,
-            "note": "browserDispatch.test.ts 'browser_read fits its reply' (48,000-char Cyrillic, CJK, astral, quotes/newlines tree -> <=61,440 bytes, truncated:true) and 'owner labels' (Acolyte:DM-442 bound, chat-name fallback, Magos, You); chatGrants.test.ts 'launches a chat without the pipe when the browser pipe failed to start'."
+            "note": "browser_read fitted to 61,440 UTF-8 bytes at code-point cuts with truncated:true (Cyrillic/CJK/astral/quote pages tested); owner labels from bound attempts' ticket keys; failed pipe start never blocks chat launch."
           },
           {
             "criterionId": "c8",
             "met": true,
-            "note": "browserDispatch.test.ts 'deadline (R19-7)': never-painting click and hidden throttled read fail with timeout at 20 s (fake clock), slot released (lease end once), driver not called; stop aborts a waiting op at once. Chat deletion/quit: chatStore.test.ts + browserWiring.test.ts disposal."
+            "note": "Every agent op runs in one scope (pipe cancel, ownership lease, 20 s deadline) guarding whenReady; never-painting and hidden views time out, release the slot, click nothing; chat deletion and quit close views."
           }
         ],
         "notes": "Tested revision 0a4519af (branch work2/dm-869, based on origin/sprint/agent-gui-s4 40ebe6d8, unchanged at submit). Deviations: ticket body's screenshot reply {path,width,height,url} and <tmpdir>/dm-browser-shots/<uuid>.png superseded by the DM-867 contract and s4-notes ({image,url,path}, mkdtemp dm-browser-shot-*); browserReady dep not added (R19-6 forbids awaiting it; address() is undefined until the pipe listens). Added host methods agentPendingOrigin, frameAllowed, closeViews and HostContents.id. frameAllowed reads the site list from disk per frame request (fresh after removeSite). Limits: POSIX 0600/0700 test is skipIf(win32) and did not execute on this host. No visible UI change, so no screenshots. Discoveries:\n- title: Wire browser:* renderer IPC to the DM-869 wiring (setEnabled, sites, ownership effects)\n  reason: startBrowser returns host/ownership/settings/sites but no IPC handler consumes them yet; ownership stop/takeControl effects (detach_debugger, stop_loading) are not applied anywhere and BrowserApi is still dead (deadcode). The IPC ticket must call settings.setEnabled + host.refresh and apply the effects via the driver.\n  ticket: DM-869\n- title: Remove or consume originPolicy NormalizedTarget export\n  reason: npm run deadcode still lists src/main/browser/originPolicy.ts NormalizedTarget after DM-869; no DM-869 code needs it, so its consuming ticket must use it or it should be unexported before the DM-768 gate.\n  ticket: DM-869"
@@ -29079,17 +29131,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8fpszrjr4s0yg03hkrpt943",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T00:45:12.474Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5c56299c47a8211ea035f30614409af8ae9bfa47845e1cb240a795689923fad2",
       "ticketId": "tk_01m7x2qsm3stmvfq2s4a95zynv",
-      "updatedAt": "2026-11-28T00:45:12.474Z",
+      "updatedAt": "2026-11-28T00:49:55.334Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-869",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T00:51:19.545Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8ft56bsxeasm76pj2ma0are",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:20564aa1c642a24c938a5cb6c36686c129d5b3e048420d88413519c40de3538e",
+      "ticketId": "tk_01m7x2qsm3fwzahxg507bsabaz",
+      "updatedAt": "2026-11-28T00:52:45.617Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-870",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -30703,7 +30784,7 @@
       "submittedBy": "dm CLI"
     }
   ],
-  "revisionId": "rv_01m8fpszrjr4s0yg03hkrpt943",
+  "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
   "rowChecks": [
     {
       "checks": [
@@ -31593,11 +31674,42 @@
       "recordedBy": "dm CLI",
       "row": 6,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at 0e35db7c",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at 0e35db7c",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "45 files 1337 passed/1 skipped at 0e35db7c (browser, mcp, grants, chatStore, bootstrap, control pipe, core/desktop, Skitarii extension). Row ticket DM-869 integrated.",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode at 0e35db7c lists NormalizedTarget (consumer DM-870 or unexport) and BrowserApi (DM-870/871 renderer); DM-869 consumed BrowserDriver/BrowserChatRef/AgentTab/BrowserHost. Plain deadcode must be zero at DM-768.",
+          "name": "deadcode pending-consumer audit",
+          "status": "passed"
+        }
+      ],
+      "commit": "0e35db7c6c3f0afd986b34f8005514913de14285",
+      "createdAt": "2026-11-28T00:50:20.890Z",
+      "id": "rk_01m8ft3d2t588q46njwsr8bnc7",
+      "number": 30,
+      "recordedBy": "dm CLI",
+      "row": 7,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
   "runId": "rn_01m8dkxc4sq5042d6k76q2r5x3",
   "skillVersion": "1.17.0",
   "startedAt": "2026-11-27T04:24:24.680Z",
   "state": "running",
-  "updatedAt": "2026-11-28T00:17:26.550Z"
+  "updatedAt": "2026-11-28T00:50:47.902Z"
 }
