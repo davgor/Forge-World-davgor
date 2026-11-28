@@ -32752,21 +32752,96 @@
       "createdAt": "2026-11-28T19:12:52.771Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "1 file, 14 tests passed at 13e7b38b and again at tip 4352b88d. This is the only test that reads docs; no test reads docs/design or docs/reports.",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension exit 0 at 13e7b38b. The change is docs-only, so lint covers no changed file.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "Docs-only change; no TypeScript file changed.",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "No exports changed.",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          },
+          {
+            "detail": "A read-only reviewer subagent (Inquisitor:DM-1043) found no wrong citation lines and 8 claim-level overstatements. All 8 were fixed in 4352b88d; the review was not rerun after the fixes.",
+            "name": "Independent cross-check against probe evidence",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/desktop-control.md covers each required item:\n- backend with rejected alternatives: §2\n- wiring choice and rejected dm desktop_* broker: §3.1-3.2\n- single ownership: §4\n- per-session enable via the --config overlay: §3.1, citing ompSession.ts:70-106 and B:96-118\n- active signal and UI: §3.1 step 4 and §5.1-5.4\n- human-only-controls lock: §5.6, every locked control by component and IPC handler, enforced at three main-side choke points\n- never_arbitrate predicate: §5.5\n- every kill path including hook death and heartbeat/ping loss, each with its bound: §6.2\n- UIPI/fullscreen/secure-desktop limits: §7\n- unattended verification strategy: §9\nFactual claims cite B:/O: or path:line, or are marked UNPROVEN or [INFERENCE]; the collected list is §10."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/reports/desktop-control-s6-proposal.md gives:\n- sprint fields: goal, entry n1-n5 including the no-release case, exit x1-x12, deploymentVerification, checkpoint mode human\n- the acceptance node dc-acceptance, with c1-c14 each covering one ticket\n- 14 tickets, each with verified paths, Tests, criteria, testCases and dependencies, including dc-lock-main/dc-lock-ui (controls lock) and dc-never-arbitrate\n- the windows.test.ts update in dc-overlay\n- placement-neutral redraft edits and the final-sprint closeout"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Design §1 maps each of the person's decisions to the section that keeps it:\n- Skitarii only: §3.3\n- whole desktop, display: all: §2/§3.1\n- no Hello, one native confirmation: §3.1\n- per-chat enable, Off by default, never resumed on: §3.4\n- red border with the note: §5.1; the note uses the person's exact words, and the spike's hint is an open question\n- physical-ESC kill and injected ESC passing through: §6.1\n- arbiter never decides desktop prompts: §5.5\n- human-only controls locked while active: §5.6\nNo consent verifier, allowlist or approval broker is added (§3.2, §5.6)."
+          }
+        ],
+        "notes": "Open questions for the orchestrator / person (also in the proposal's last section):\n1. The spike's note was \"A Skitarii agent is controlling the desktop — press Esc to stop\". The design uses the person's exact words and keeps the hint only with approval.\n2. The person's lock list omits Allow on the docked approval card (agentChat:answer, agentChatIpc.ts:244). The recommendation is to lock approving answers while control is active; it is carried as optional dc-lock-main c4.\n\nOther facts for the reviewer:\n- The ticket cited ompSession.ts:75. At df11d4fb the overlay path is built at :70-76 and the overlay is written at :104; the design cites those lines.\n- No separate checkpoint kick-back command exists at df11d4fb. The redraft and approve rows cover it, and runCommand's human-only-capability rule covers any later one.\n- The S5 sprint goal now expects a release (DM-1118 changed src/). The proposal's entry criteria and dc-delivery handle both the release and the no-release case.\n- Still UNPROVEN, each with a build-sprint test or a retirement:\n  - the physical ESC press;\n  - RDP visibility of the protected overlay;\n  - the TEMP route for omp-computer-*.png;\n  - resume with the default overlay reporting disabled;\n  - the product's tree-kill timing;\n  - the DM crash chain;\n  - multi-monitor;\n  - elevated windows and exclusive fullscreen (documented limits).\n\nDiscoveries:\n- title: Make desktop-control ownership machine-wide across Dark Mechanicus instances\n  reason: The design's single owner (docs/design/desktop-control.md §4) is per DM process. A second DM instance with an isolated profile could enable control at the same time, and OMP's OS-wide InputBusy lock (B:178-179) would then make the two contend. No probe covered two instances.\n  ticket: DM-1043\n- title: Fix stale sprint numbers in epic intent §11's never-arbitrated list\n  reason: Plan revision 22 intent §11 lists 'browser site approvals (S3); desktop-control prompts (S4)', but the browser shipped in S4 and desktop control is S5 plus the build sprint. Seen in the saved plan's epic intent.\n  ticket: DM-1043"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hs66h3xmf558a7hv4xsf9e",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Desktop-control design",
+            "location": "docs/design/desktop-control.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Proposed desktop-control build sprint",
+            "location": "docs/reports/desktop-control-s6-proposal.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1043",
+        "changedFiles": [
+          "docs/design/desktop-control.md",
+          "docs/reports/desktop-control-s6-proposal.md"
+        ],
+        "commits": [
+          "4352b88d1de0ddf4834db8659587d5c7122ef8b0"
+        ],
+        "summary": "Wrote the two DM-1043 docs from the S5 probe evidence (docs only; no src/ or scripts/ change). Branch work2/dm-1043 from origin/sprint/agent-gui-s5 df11d4fb; tip 4352b88d.\n\ndocs/design/desktop-control.md (590 lines). Citations use B:n (desktop-control-backend.md) and O:n (desktop-control-overlay.md) line keys plus repo path:line at df11d4fb. Sections:\n- §1 the person's decisions table.\n- §2 backend: OMP computer use GO; agent-desktop NO-GO and UIA helper not built, with reasons.\n- §3 wiring: a main-owned header toggle that relaunches the chat's same session with computer.enabled/display: all in its per-chat --config overlay (ompSession.ts:70-106), confirmed by /computer status and get_state. The rejected alternative is a dm desktop_* broker, because DM only needs to observe RPC frames. Eligibility is OMP GUI chats only. Control is held only in main memory, so the lazy, restart, model-switch and revision-21 Techmarine boot resumes all come back Off.\n- §4 single owner.\n- §5 active signal and UI: an in-process overlay with content protection; the windows.test.ts change; header badge and Stop; tree-row lock; a desktop_control notification for fail-closed ends; the never_arbitrate predicate through registerNeverArbitrate/registeredExclusion (arbitrationRules.ts:95-101,150-159) beside browserToolApproval; the human-only-controls lock enforced in main at three choke points (guardIpc locked channels, runCommand refusing every HUMAN_ONLY_CAPABILITIES command, native confirmations refusing), with a table of every locked control by component and IPC handler; screenshots routed through a DM-owned TEMP into the S3 chat-image path.\n- §6 the hook and every kill path with its bound. The product tree-kill route is marked UNPROVEN.\n- §7 UIPI, fullscreen and secure-desktop limits.\n- §8 relies on the DM-1118 descriptor.\n- §9 unattended verification.\n- §10 risks and the UNPROVEN list.\n\ndocs/reports/desktop-control-s6-proposal.md (777 lines). A placement-neutral build sprint with redraft edits for the before-Antics and after-Antics placements. It gives the goal (1,261 chars), entry criteria n1-n5 (including the no-release case via scripts/release-paths.mjs:12-25 and deploy.yml:49), exit criteria x1-x12, deploymentVerification (1,884 chars, one physical-ESC person step), a human checkpoint, and an acceptance node whose c1-c14 each cover one ticket. c14 carries the final-sprint epicOutcome closeout.\nThere are 14 dispatch-sized tickets: dc-delivery, dc-live-facts, dc-launch, dc-owner, dc-overlay, dc-hook, dc-kill, dc-lock-main, dc-lock-ui, dc-never-arbitrate, dc-ui, dc-screens, dc-e2e, dc-docs. Each has verified source paths (new files marked), Tests, 2-4 criteria, testCases and dependencies. dc-overlay updates windows.test.ts deliberately.\nAn UNPROVEN-to-settling-test table and two open questions for the person close the file: the note's \"press Esc to stop\" hint, and locking Allow on agentChat:answer.\n\nA read-only Inquisitor subagent cross-checked every B:/O: citation and 101 code citations. It found no wrong line, and 8 claims that overstated their evidence; all 8 were fixed in 4352b88d."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T19:36:38.662Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b5f65df13b9818ad400e5270c249c1d297850d5caf16a4648167be63a8204f8",
       "ticketId": "tk_01m8dcdtn3q8a0ftffphxbxwp4",
-      "updatedAt": "2026-11-28T19:13:48.214Z",
+      "updatedAt": "2026-11-28T19:36:38.662Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
