@@ -29601,8 +29601,40 @@
     },
     {
       "createdAt": "2026-11-28T01:09:07.457Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T01:39:05.922Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserHost emits site/site_cleared on every pending-prompt change; wireAgentChats.sitePrompt sends browser_site ('<chat> wants a site', origin body, key site:<promptId>) for agent/page asks, never for the person's own ask (Magos decision, tested); site item in attention(folder) and agentChat:attention push incl. chats without a live process."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Never-arbitrate predicate on ArbitrationInput registered in wireAgentChats and removed on dispose; Bash commands are de-quoted/de-escaped then matched /\\bcall\\s+(?:--\\s+)?browser(?:_|[A-Z])/; tests cover snake, camelCase, quoted, escaped, empty-quote split, ^, --, backtick, MCP names; negatives reach the runner (fix after Inquisitor P2 reject)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Site items shown:true, arbitration off, threadId/callsign null, masked origin title; needsYou.test and EpicAgentPanel.test count it; screenshot im_01m8fw2aq8yrcgkvxb69638hn9 shows '4 needs you' with the Magos site badge."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "browser_site in NOTIFICATION_EVENTS/schema/defaults with checkbox 'A site needs your approval' (jsdom test, screenshot im_01m8fw36r564vqbq5pbjjrs8ca); no schema preprocessing; a stored Sprint 1 value keeps its two always-ask entries and gains browser_site on."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "908115acdadc6b27e3e4fa263c5a4e690a4cc5a1",
+          "verification": "On sprint/agent-gui-s4 at 908115ac: agentChatWiring, src/main/browser, renderer epic, appSettings, NotificationSettings, arbitrationRules, capture-agent-chat.test, shared agents — 68 files 1705 passed/1 skipped; typecheck exit 0; lint exit 0; deadcode clean."
+        },
+        "notes": "Tested 506b27b9 then fixes 910a14db (person asks don't notify) and f021a2d7 (broadened never-arbitrate match after Inquisitor REJECT P2); integrated f021a2d7 as 908115ac. Residual documented: a command name built at run time (dm call $X) is not recognised; the origin gate still applies. Discovery: browser_site notification has no Browser-tab landing target.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -29672,22 +29704,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "browserHost.test.ts \"createBrowserHost site prompt events (DM-897)\" (raise/replace/decide/sign-in close/closeViews/disposeChat emit site/site_cleared); agentChatWiring.test.ts \"a pending browser origin (DM-897 c1)\" (notifier gets browser_site \"Docs worker wants a site\", body origin, key site:p-1; attention(folder) and the agentChat attention push carry the site item; cleared on site_cleared), \"through the real notifier\" (dedupe by key, gated by events.browser_site), \"of a live GUI chat\" (joins the prompt queue in one push)."
+            "note": "browserHost emits site/site_cleared on every pending-prompt change; wireAgentChats.sitePrompt sends browser_site ('<chat> wants a site', origin body, key site:<promptId>) for agent/page asks, never for the person's own ask (Magos decision, tested); site item in attention(folder) and agentChat:attention push incl. chats without a live process."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChatWiring.test.ts \"browser tool approvals never reach the arbiter (DM-897 c2, R19-1)\": Bash `dm call browser_navigate --args-file nav.json`, `node dm.mjs call  browser_click`, mcp__darkmechanicus__browser_navigate and bare browser_screenshot gates are escalated with the never_arbitrate text and runner.start is never called; Bash `echo tests` (and `echo browser_navigate`) still go to deciding and the runner starts. Predicate registered via registerNeverArbitrate on ArbitrationInput in wireAgentChats; a second test shows it is removed on dispose."
+            "note": "Never-arbitrate predicate on ArbitrationInput registered in wireAgentChats and removed on dispose; Bash commands are de-quoted/de-escaped then matched /\\bcall\\s+(?:--\\s+)?browser(?:_|[A-Z])/; tests cover snake, camelCase, quoted, escaped, empty-quote split, ^, --, backtick, MCP names; negatives reach the runner (fix after Inquisitor P2 reject)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Items built in AgentChatSessions.siteItems with threadId null, callsign null, arbitration off, shown true, title mask(origin).slice(0,200) (asserted in agentChatWiring.test.ts). Badge: needsYou.test.ts \"counts a browser site item on the chat row\" and EpicAgentPanel.test.tsx \"a pending browser site (DM-897 c3)\" (Magos needs you dot, header 1 needs you). Visual: attachment im_01m8fw2aq8yrcgkvxb69638hn9 (preview agent-needs-you, 1280x800: Magos row/tab pink dot, header 4 needs you)."
+            "note": "Site items shown:true, arbitration off, threadId/callsign null, masked origin title; needsYou.test and EpicAgentPanel.test count it; screenshot im_01m8fw2aq8yrcgkvxb69638hn9 shows '4 needs you' with the Magos site badge."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "notificationSettings.ts adds browser_site to NOTIFICATION_EVENTS, the strict schema and defaults (no preprocessing). NotificationSettings.test.tsx \"browser_site event (DM-897 c4)\" (jsdom: checkbox \"A site needs your approval\" renders the stored value and saves the full object); appSettings.test.ts \"the browser_site event (DM-897 c4)\": stored Sprint 1 value (arbitration off, alwaysAsk [bash:rm, git.push], no browser_site) loads with both kept and events.browser_site === true. Visual: attachment im_01m8fw36r564vqbq5pbjjrs8ca (settings-notifications, checkbox shown)."
+            "note": "browser_site in NOTIFICATION_EVENTS/schema/defaults with checkbox 'A site needs your approval' (jsdom test, screenshot im_01m8fw36r564vqbq5pbjjrs8ca); no schema preprocessing; a stored Sprint 1 value keeps its two always-ask entries and gains browser_site on."
           }
         ],
         "notes": "Notification target lands on the chat (no promptId: NavigateTarget promptId is for chat prompts and is not used for landing). Site notifications fire for every requester including the person's own panel navigation; whenFocused=skip (default) suppresses them while the app is focused. On quit, host.dispose emits site_cleared for pending prompts, which pushes an empty attention list (harmless). The SitePromptEvent type lives in browserHost.ts and is imported type-only by agentChatSessions.ts/agentChatWiring.ts. Usage metrics not self-reported (host session files are read by the orchestrator)."
@@ -29759,12 +29791,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T01:25:53.494Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d2cfd334f1b72ab50b8b6b90d7aa4071c130f62caa25f15ba752b94ad6d13ffe",
       "ticketId": "tk_01m7x5tvgv52fbwtppr6qcn4rp",
-      "updatedAt": "2026-11-28T01:25:53.494Z",
+      "updatedAt": "2026-11-28T01:39:05.922Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
