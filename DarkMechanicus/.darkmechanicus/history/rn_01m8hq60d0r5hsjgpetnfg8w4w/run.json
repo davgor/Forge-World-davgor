@@ -85,7 +85,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T18:51:21.933Z",
+      "updatedAt": "2026-11-28T19:04:27.367Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -387,23 +387,170 @@
     },
     {
       "createdAt": "2026-11-28T18:44:07.919Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T19:05:41.663Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/cli/projectContention.concurrent.test.ts new test: three real CLI child processes heartbeat while another process holds BEGIN IMMEDIATE on the repo-mode db past each child busy timeout twice; all succeed and leases stay in the future. Written before the fix; it also passes on base because the #91 writer wait already covers transaction-start contention. The fix adds a lease-only CLI session (no prune/reconcile/flush) removing the open-time work that produced the incident refusal. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CLI returns error.code busy (stage open/command); skitariiMessaging.test.ts proves a busy refusal keeps its code while a success mentioning busy stays success; skills/worker.md: retry on error.code alone. No text-matching in repo."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "No timeout raised, no retry added; renewal runs after a committed command and never replays; idempotency keys unchanged; silent claim expires at 3601s (leaseRenewal.test.ts). 432 targeted tests pass on integration; npm run typecheck clean on integration; worker oxlint on changed files exit 0."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "claimRenewal.ts renews on any successful command carrying a live claim token (comments/attachments/kanban messages gained optional claimToken); default lease 3600s for plans and cards. leaseRenewal.test.ts: comment/attachment-only claim alive 10,200s; silent claim expires; card claims same. Existing saved plans keep their stored leaseSeconds (plan data, not migrated - orchestrator agrees)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "c46186649ac754c3bfa0ecaa3ec7010b05b409cf",
+          "verification": "merged work/dm-975 onto DM-976 (no conflicts); vitest leaseRenewal, projectContention.concurrent, attempts, kanban attempts, planningStandards, skitariiMessaging, skills, builtin, timing, diff tests: 432 passed; npm run typecheck clean"
+        },
+        "notes": "Heartbeat interval now lease/3 (1200s for new 3600s leases). This epic saved leaseSeconds 900, so this run keeps 900s leases.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Targeted: npx vitest run on every test file that mentions leases or 900, plus src/core/commands, src/core/services, src/mcp, src/cli/main.test.ts, src/cli/projectContention.concurrent.test.ts, src/main/terminals/skitariiMessaging.test.ts and src/core/workspace*.test.ts: 216 files, 5311 passed. 7 failed, all of which fail identically on the base commit with my changes stashed (agentMail.test.ts mail-poll-load x5, workspace.storageMigration.guards and .safety). Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "projectContention.concurrent.test.ts 'renews three live leases from concurrent CLI heartbeats while another process holds the repo-mode writer': 3 CLI child processes, writer held in another connection until each child has signalled writer-busy twice; all return ok/running with a lease in the future. No sleeps. Bounded by an 8 s failure guard and no existing timeout raised. Also passes on base.",
+            "name": "DM-975 multi-process heartbeats",
+            "status": "passed"
+          },
+          {
+            "detail": "leaseRenewal.test.ts 6/6. With renewal disabled (temporary env switch, reverted) the comment/attachment-renewal and card tests fail: 'expected 2690000 to be 3600000'.",
+            "name": "DM-975 controlled-clock lease tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all changed .ts files: exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/cli/projectContention.concurrent.test.ts new test: three real CLI child processes heartbeat while another process holds BEGIN IMMEDIATE on the repo-mode db past each child busy timeout twice; all succeed and leases stay in the future. Written before the fix; it also passes on base because the #91 writer wait already covers transaction-start contention. The fix adds a lease-only CLI session (no prune/reconcile/flush) removing the open-time work that produced the incident refusal. Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CLI returns error.code busy (stage open/command); skitariiMessaging.test.ts proves a busy refusal keeps its code while a success mentioning busy stays success; skills/worker.md: retry on error.code alone. No text-matching in repo."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "No timeout raised, no retry added; renewal runs after a committed command and never replays; idempotency keys unchanged; silent claim expires at 3601s (leaseRenewal.test.ts). 432 targeted tests pass on integration; npm run typecheck clean on integration; worker oxlint on changed files exit 0."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "claimRenewal.ts renews on any successful command carrying a live claim token (comments/attachments/kanban messages gained optional claimToken); default lease 3600s for plans and cards. leaseRenewal.test.ts: comment/attachment-only claim alive 10,200s; silent claim expires; card claims same. Existing saved plans keep their stored leaseSeconds (plan data, not migrated - orchestrator agrees)."
+          }
+        ],
+        "notes": "Limits: the default changes only new plans and cards. Saved plans store policies.leaseSeconds explicitly (900 from the old default), so existing epics keep 900 s until replanned or until the orchestrator passes leaseSeconds on claim; I did not migrate stored plans. heartbeatIntervalSeconds follows lease/3 and is now 1200 s for default claims. Comment and attachment calls renew only when the worker passes claimToken, so the worker guidance now says so. I did not reproduce the incident's 'busy while opening the command session' refusal; candidate causes not covered by the #91 wait are a SQLITE_BUSY from a statement outside BEGIN IMMEDIATE during the open-time reconcile, or an extended busy code. Both are removed from heartbeat opens by the lease-only path.\n\nDiscoveries:\n- title: Process-spawning workspace tests fail locally on Node 24.8 with 'does not provide an export named openWorkspace'\n  reason: src/core/commands/agentMail.test.ts (mail-poll-load project, 5 tests) and src/core/workspace.storageMigration.safety.test.ts fail identically on base 3f6c2d44 with my changes stashed. Their child processes import src/core/workspace.ts and die with 'SyntaxError: The requested module ... does not provide an export named openWorkspace'. These tests may need a different runtime or loader than local node 24.8, or they are broken on the sprint branch.\n  ticket: DM-975\n- title: storage switch cleanup edge test fails on base\n  reason: src/core/workspace.storageMigration.guards.test.ts 'unlinks a linked folder in the local records without touching what it points to' fails on base 3f6c2d44 too: expected { mode: 'db', cleanupPending: false } got a different object (cleanupPending true or extra key) on macOS.\n  ticket: DM-975\n- title: Existing saved plans keep the 900 s lease\n  reason: Plans persist policies.leaseSeconds, so the 3600 s default reaches only new plans. Raising leases for in-flight epics needs a plan policy edit or a migration decision.\n  ticket: DM-975"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hqhj3fxdt2h91wmdyqdzhr",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Lease renewal dispatcher",
+            "location": "src/core/services/claimRenewal.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Controlled-clock lease tests",
+            "location": "src/core/commands/leaseRenewal.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Multi-process heartbeat contention test",
+            "location": "src/cli/projectContention.concurrent.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-975",
+        "changedFiles": [
+          "docs/architecture.md",
+          "skills/worker.md",
+          "src/cli/main.ts",
+          "src/cli/projectContention.concurrent.test.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/leaseRenewal.test.ts",
+          "src/core/plan/diff.test.ts",
+          "src/core/plan/draftOps.test.ts",
+          "src/core/services/activity.test.ts",
+          "src/core/services/attempts.test.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/attemptsEdges.test.ts",
+          "src/core/services/attemptsIncrement.test.ts",
+          "src/core/services/claimRenewal.ts",
+          "src/core/services/kanban/attempts.test.ts",
+          "src/core/services/kanban/attempts.ts",
+          "src/core/services/kanban/ordinaryCardCompat.test.ts",
+          "src/core/services/timing.test.ts",
+          "src/core/workspace.ts",
+          "src/main/terminals/skitariiMessaging.test.ts",
+          "src/mcp/tools/attachments.ts",
+          "src/mcp/tools/comments.ts",
+          "src/mcp/tools/kanban.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/bundle.ts"
+        ],
+        "commits": [
+          "7f4352a091d88209f60871253dca23ecf563bc74"
+        ],
+        "summary": "Leases now survive contention and busy is detected by code. (1) Any successful command whose input carries a live claim token renews that plan or card lease by the length it holds (src/core/services/claimRenewal.ts, renewAttemptLease, renewCardLease, hooked in Workspace.afterCommand). add_comment, add_attachment and add_kanban_message gained an optional claimToken (schemas, api types, MCP tools); record_attempt_metrics already had one. Only the token proves the holder, because several workers may share one grant, so a silent holder still expires. (2) DEFAULT_POLICIES.leaseSeconds went from 900 to 3600, which also sets the Kanban default. heartbeatIntervalSeconds stays at lease/3, so it is now 1200. (3) The dm CLI opens heartbeat_attempt and heartbeat_kanban_card as a lease-only session (OpenWorkspaceOptions.leaseOnly): it skips the staged-image prune, the open-time reconcile and every flush, and it refuses any other command. Writer waits stay the existing bounded per-statement busy timeout plus the supervisor-notified wait from #91. No timeout was raised and no retry was added. (4) The busy envelope code was already present ({ok:false,error:{code:'busy'}}, tested in src/cli/main.test.ts) and dm_call already passed the code through. I added a dm_call test for a busy refusal versus a success whose body says 'busy', and one line in skills/worker.md: retry on error.code 'busy' only, and pass claimToken to comments and attachments. Reviewer note: the new three-heartbeat multi-process test was written before the fix and also passes on the base commit, because the #91 BEGIN IMMEDIATE wait already covers writer contention at the transaction start. I could not reproduce the exact 'busy while opening the command session' refusal from the incident, so the lease-only open path is preventive hardening that removes reconcile and flush work from heartbeat opens, not a demonstrated root-cause fix."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T19:03:19.723Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:17d06d78aecc5ee7d9898abb832de2862940f1bad43f7a5a515bdb8c939b5379",
       "ticketId": "tk_01m89yevhd78wmnxhtw0rfg4jg",
-      "updatedAt": "2026-11-28T18:53:10.441Z",
+      "updatedAt": "2026-11-28T19:05:41.663Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -416,12 +563,278 @@
     },
     {
       "createdAt": "2026-11-28T18:55:02.540Z",
+      "decidedAt": "2026-11-28T19:04:06.032Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "resources/skitarii/extension/projectStandards.ts: standing guidance in context, one-off notice only on first turn that sees a changed revision/prompt after a prior successful read; skitariiProjectStandards.test.ts sequence 4,4,5,5,edit,same -> 0,0,1,0,1,0 and 20 concurrent turns -> 1 notice (failed 6/8 before fix). Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "claimWorkflow (src/core/services/workflowPolicy.ts) moves creation-sourced pins to the current saved revision at claim; packet builders in attempts.ts and kanban/attempts.ts use it. planningStandards.test.ts: claim at rev 7 keeps 7, ticket and card claimed after saving rev 8 carry 8. Explicitly standardized items keep their own revision (orchestrator agrees: deliberate per-item decision)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Targeted tests (planningStandards, skitariiProjectStandards, attempts) 137 passed on integration merge; tsc node project clean; worker ran changed-file oxlint and npm run typecheck clean."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Busy/failed reads never notify; stale-window and \"could not read\" message removed; test with rev 6 then four refused reads shows unchanged rev-6 guidance and no notice; first read refused injects nothing."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "13c055e0780bd7646697cf6a39391653370f67fe",
+          "verification": "merged work/dm-976; vitest planningStandards + skitariiProjectStandards + attempts tests (137 passed) and tsc -p tsconfig.node.json on the merge commit"
+        },
+        "notes": "Worker discovery: skitariiDmClient.test.ts fails on unchanged base on macOS (/private/var vs /var temp path) - environment, recorded for retro.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Targeted: npx vitest run of skitariiProjectStandards, planningStandards, deliveryWorkflow, standardization, attempts*, kanban services, commands/kanban, commands/execution*: 17 files, 284 tests passed. The new extension tests failed 6/8 against the old projectStandards.ts and pass 8/8 with the change. The new core test failed before claimWorkflow. src/main/terminals/skitarii*.test.ts: 296/297 passed; the one failure (skitariiDmClient 'gets argv and stdin literally...', /private/var vs /var tmp path) also fails on the unmodified base (verified via git stash), so it is unrelated.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 6 changed TS files: no findings",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "resources/skitarii/extension/projectStandards.ts: standing guidance in context, one-off notice only on first turn that sees a changed revision/prompt after a prior successful read; skitariiProjectStandards.test.ts sequence 4,4,5,5,edit,same -> 0,0,1,0,1,0 and 20 concurrent turns -> 1 notice (failed 6/8 before fix). Passes on integration."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "claimWorkflow (src/core/services/workflowPolicy.ts) moves creation-sourced pins to the current saved revision at claim; packet builders in attempts.ts and kanban/attempts.ts use it. planningStandards.test.ts: claim at rev 7 keeps 7, ticket and card claimed after saving rev 8 carry 8. Explicitly standardized items keep their own revision (orchestrator agrees: deliberate per-item decision)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Targeted tests (planningStandards, skitariiProjectStandards, attempts) 137 passed on integration merge; tsc node project clean; worker ran changed-file oxlint and npm run typecheck clean."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Busy/failed reads never notify; stale-window and \"could not read\" message removed; test with rev 6 then four refused reads shows unchanged rev-6 guidance and no notice; first read refused injects nothing."
+          }
+        ],
+        "notes": "Design choice for the orchestrator: claimWorkflow re-pins only creation-sourced pins. Explicit Standardize decisions keep their revision because they record a deliberate per-item review, and items with no pin (legacy) stay unpinned so their acceptance gates do not change. This deliberately reverses the older behavior asserted in planningStandards.test.ts, where a card claimed after a save kept its creation revision. The change notice is transient: it appears in the context of the request that first sees the change, while the standing guidance always carries the current revision. Edits in attempts.ts (lines 44 and 460-461) and kanban/attempts.ts (lines 2 and 313) are one-line swaps, kept small for merging with DM-975.\nDiscoveries:\n- title: skitariiDmClient argv/cwd test fails on macOS because the tmp path resolves through /private\n  reason: src/main/terminals/skitariiDmClient.test.ts 'gets argv and stdin literally, the folder as cwd...' expects /var/folders/... but receives /private/var/folders/... on the sprint base without my change (verified with git stash). It is not in the orchestrator's known-failure list.\n  ticket: DM-976"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hr5hcc1rew12ym23ak16bg",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-976",
+        "changedFiles": [
+          "docs/architecture.md",
+          "resources/skitarii/extension/projectStandards.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/kanban/attempts.ts",
+          "src/core/services/planningStandards.test.ts",
+          "src/core/services/workflowPolicy.ts",
+          "src/main/terminals/skitariiProjectStandards.test.ts"
+        ],
+        "commits": [
+          "dcce5f6d2b41fd66475675a098096983d2193e5e"
+        ],
+        "summary": "Extension (resources/skitarii/extension/projectStandards.ts): the standing Delivery Standards guidance is placed ahead of the conversation on every request (it used to be appended as the newest message on every turn, so it read like a fresh notice each time). A separate one-time change notice (customType dm-project-delivery-standards-notice) follows the latest message only on the request that first sees different guidance (revision or prompt/requirements text) after an earlier successful read. Concurrent events share the read and yield one notice. A busy or failed get_project read never produces a notice: the UNREADABLE failure notice and STANDARDS_STALE_MS were removed, and the last successful read stays in effect until a later successful read differs. Core (src/core/services/workflowPolicy.ts claimWorkflow, called from the ticket/acceptance packet builder in attempts.ts and the card packet builder in kanban/attempts.ts, one-line localized edits): at claim time an item still on its creation pin (source 'creation') moves to the current saved revision and prompt, and the change is persisted. The packet and acceptance checks (itemWorkflow) therefore agree. An epic_state outbox write is enqueued for saved epics. An open claim keeps the revision its packet was issued with, and an explicitly standardized decision or an item with no pin is left unchanged. The existing planningStandards test that asserted a card claimed after revision 8 still carried 7 was rewritten to assert the new required behavior. docs/architecture.md was updated."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "accepted",
+      "submittedAt": "2026-11-28T19:02:56.179Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b2e41f6d04960088f22cc7a5ece018acdf86537e5c1654f3d362cf2be0f6596f",
+      "ticketId": "tk_01m89yevhex5wfxjy3xxzd4dga",
+      "updatedAt": "2026-11-28T19:04:06.032Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-976",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:03:20.878Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8hr5hcc1rew12ym23ak16bg",
+      "id": "at_01m8hrmr1emqbw7vaw71khsbaa",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:40564545fe45bfb9ab94e9ca2d6f91f9abb5e3f26f9924da9b5d059ea3f91181",
+      "ticketId": "tk_01m89yevhevs8e7d6jfnghge9t",
+      "updatedAt": "2026-11-28T19:06:27.285Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-981",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:04:10.061Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "9 files, 894 tests, 3.5s",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "I temporarily added read tool get_probe_unregistered in src/mcp/tools/discovery.ts. test:contracts then failed with 'Tool get_probe_unregistered does not name a command' (2 files failed). After I reverted it, all 9 passed.",
+            "name": "test:contracts unregistered tool",
+            "status": "passed"
+          },
+          {
+            "detail": "targeted: rowCheck, contractTests, mcp/skills, core/knowledge, knowledge tools, skillInstall all pass",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on changed scripts, exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "scripts/contractTests.mjs plus npm run test:contracts (4s). contractTests.test.mjs asserts that the six regression tests are listed and that every listed file exists. The unregistered-tool probe failed and named the tool."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "New sentence in the skills/worker.md Verify section. skills/knowledge/orchestrator/row-checks.md updated. rowCheck.mjs now runs test:contracts. The skills and knowledge tests pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "oxlint exit 0, typecheck exit 0"
+          }
+        ],
+        "notes": "The unregistered-tool failure comes from the tool-registration guard and the roles.test exact list. Both are in the set."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hrp82d0jp117we5gpgv7jk",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "contract test runner",
+            "location": "scripts/contractTests.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-977",
+        "changedFiles": [
+          "package.json",
+          "scripts/contractTests.mjs",
+          "scripts/contractTests.test.mjs",
+          "scripts/rowCheck.mjs",
+          "scripts/rowCheck.test.mjs",
+          "skills/knowledge/orchestrator/row-checks.md",
+          "skills/worker.md"
+        ],
+        "commits": [
+          "422d20fd19a99df226d0e39befc00be6f12f4b8a"
+        ],
+        "summary": "Added `npm run test:contracts` (scripts/contractTests.mjs). The CONTRACT_TESTS list in that file is the one place the inventory set is named: the six regression tests (roles, authz, skills, desktop ipc, scorecardWorldRecorder) plus capabilities, schemas, preload index and runs (RunView). It runs in about 4 s. The set is also the first check in `npm run check:row`. worker.md has one added sentence and the row-checks knowledge fact was updated. The existing hand-written lists were left as they are, because they are the contract being checked."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "submitted",
+      "submittedAt": "2026-11-28T19:07:06.303Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e660352c14580dd3397c7721548e85fc4a355852d153262f0adce6032cc079ad",
+      "ticketId": "tk_01m89yevhezkn0z0g240np93sf",
+      "updatedAt": "2026-11-28T19:07:06.303Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-977",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:07:24.024Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hrw5fr7rspn628f7b99xz4",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -430,14 +843,14 @@
       "state": "claimed",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:b2e41f6d04960088f22cc7a5ece018acdf86537e5c1654f3d362cf2be0f6596f",
-      "ticketId": "tk_01m89yevhex5wfxjy3xxzd4dga",
-      "updatedAt": "2026-11-28T18:55:02.540Z",
+      "ticketContentHash": "sha256:c5f27a178d931bb89e6cf36cd241a4a28be667d25413cf47838d691f88f8bb78",
+      "ticketId": "tk_01m89yevhe643fzn8c788e84w7",
+      "updatedAt": "2026-11-28T19:07:24.024Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
-        "effort": "medium",
+        "effort": "low",
         "hostId": "omp",
-        "label": "Acolyte:DM-976",
+        "label": "Acolyte:DM-978",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
