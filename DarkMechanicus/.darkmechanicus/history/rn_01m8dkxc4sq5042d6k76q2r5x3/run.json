@@ -28922,21 +28922,169 @@
       "createdAt": "2026-11-28T00:24:07.657Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "45 files, 1377 passed, 2 skipped (POSIX-only mode test skipped on win32) at 0a4519af67ae5054e5da2ab595ac5d5b59140edb content",
+            "name": "npx vitest run src/main/browser src/core/commands/browser.test.ts src/mcp src/main/agents/chatGrants.test.ts src/main/agents/chatStore.test.ts src/main/desktop/bootstrap.test.ts src/main/naming",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfig projects, exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 1; remaining: originPolicy.ts NormalizedTarget, browserApi.ts BrowserApi (x2) - not consumed by DM-869 (BrowserApi -> DM-870 preload/IPC; NormalizedTarget -> later browser ticket). BrowserDriver, BrowserChatRef, AgentTab, BrowserHost no longer listed.",
+            "name": "npm run deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserWiring.test.ts 'browser pipe authority': real pipe + createBrowserClient + real createChatGrants in a real desktop workspace; orchestrator and worker status round-trip; planner and revoked grants unauthorized."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "browserDispatch.test.ts 'gates' (browser_disabled for all 6 agent ops, stopped/paused_by_person pass through, no_tab) and 'status (Fix 47)'; browserWiring.test.ts 'never reports the Sign-in tab in status'; host agentPendingOrigin test in browserHost.test.ts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "browserShots.test.ts (sweep at 10 min incl. leftovers, dispose removes all); browserDispatch.test.ts 0600/0700 test (it.skipIf win32: ran as skipped on this Windows host, so POSIX mode is unverified here); browserWiring.test.ts 'browser disposal' (dispose closes pipe -> desktop_unavailable, views closed). bootstrap chatQuit includes browser.dispose (exercised by bootstrap.test.ts teardown, not asserted)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Fix 46: browserWiring.test.ts 'builds the host with no window...' (no_tab, attaches to first window, window close closes views, next window gets new view). Fix 47: browserDispatch.test.ts status tests. Fix 52: chatStore.test.ts 'deleting a chat closes its browser' + wiring disposeChat test; the requires additions are plan edits (not a worker's)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "browserWiring.test.ts 'refuses a real planner grant through the real verifyChatGrant even when authorize lets it in' (authorizeNaming as role-blind authorize; spy shows workspace.call('verifyChatGrant', grantId, hash, 'browser.drive'); unauthorized, no view created, owner stays none). verifyChatGrant/verifyAuthority widened to Capability."
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "browserSession.test.ts 'frame gate (R19-3)' + prefs test (backgroundThrottling:false); browserHost.test.ts 'frame decisions' (always/once/removeSite/Sign-in); browserWiring.test.ts frame gate through the hardened session incl. after sites.remove; browserDispatch.test.ts view_hidden."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "browserDispatch.test.ts 'browser_read fits its reply' (48,000-char Cyrillic, CJK, astral, quotes/newlines tree -> <=61,440 bytes, truncated:true) and 'owner labels' (Acolyte:DM-442 bound, chat-name fallback, Magos, You); chatGrants.test.ts 'launches a chat without the pipe when the browser pipe failed to start'."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "browserDispatch.test.ts 'deadline (R19-7)': never-painting click and hidden throttled read fail with timeout at 20 s (fake clock), slot released (lease end once), driver not called; stop aborts a waiting op at once. Chat deletion/quit: chatStore.test.ts + browserWiring.test.ts disposal."
+          }
+        ],
+        "notes": "Tested revision 0a4519af (branch work2/dm-869, based on origin/sprint/agent-gui-s4 40ebe6d8, unchanged at submit). Deviations: ticket body's screenshot reply {path,width,height,url} and <tmpdir>/dm-browser-shots/<uuid>.png superseded by the DM-867 contract and s4-notes ({image,url,path}, mkdtemp dm-browser-shot-*); browserReady dep not added (R19-6 forbids awaiting it; address() is undefined until the pipe listens). Added host methods agentPendingOrigin, frameAllowed, closeViews and HostContents.id. frameAllowed reads the site list from disk per frame request (fresh after removeSite). Limits: POSIX 0600/0700 test is skipIf(win32) and did not execute on this host. No visible UI change, so no screenshots. Discoveries:\n- title: Wire browser:* renderer IPC to the DM-869 wiring (setEnabled, sites, ownership effects)\n  reason: startBrowser returns host/ownership/settings/sites but no IPC handler consumes them yet; ownership stop/takeControl effects (detach_debugger, stop_loading) are not applied anywhere and BrowserApi is still dead (deadcode). The IPC ticket must call settings.setEnabled + host.refresh and apply the effects via the driver.\n  ticket: DM-869\n- title: Remove or consume originPolicy NormalizedTarget export\n  reason: npm run deadcode still lists src/main/browser/originPolicy.ts NormalizedTarget after DM-869; no DM-869 code needs it, so its consuming ticket must use it or it should be unexported before the DM-768 gate.\n  ticket: DM-869"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8frkcq9xxtm10q643gn815q",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "browserWiring.ts",
+            "location": "src/main/browser/browserWiring.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserDispatch.ts",
+            "location": "src/main/browser/browserDispatch.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserSettings.ts",
+            "location": "src/main/browser/browserSettings.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserShots.ts",
+            "location": "src/main/browser/browserShots.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserDispatch.test.ts",
+            "location": "src/main/browser/browserDispatch.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "browserWiring.test.ts",
+            "location": "src/main/browser/browserWiring.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-869",
+        "changedFiles": [
+          "src/main/agents/chatGrants.test.ts",
+          "src/main/agents/chatGrants.ts",
+          "src/main/agents/chatStore.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/browser/browserDispatch.test.ts",
+          "src/main/browser/browserDispatch.ts",
+          "src/main/browser/browserHost.test.ts",
+          "src/main/browser/browserHost.ts",
+          "src/main/browser/browserOwnership.ts",
+          "src/main/browser/browserSession.test.ts",
+          "src/main/browser/browserSession.ts",
+          "src/main/browser/browserSettings.test.ts",
+          "src/main/browser/browserSettings.ts",
+          "src/main/browser/browserShots.test.ts",
+          "src/main/browser/browserShots.ts",
+          "src/main/browser/browserWiring.test.ts",
+          "src/main/browser/browserWiring.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/naming/controlPipe.ts"
+        ],
+        "commits": [
+          "244d552173900e50d645611b2ad8c30028425932",
+          "0a4519af67ae5054e5da2ab595ac5d5b59140edb"
+        ],
+        "summary": "Browser pipe in main, dispatching agent ops to the chat's agent tab. New browserWiring.ts startBrowser (Electron-free; bootstrap passes WebContentsView and BrowserWindow.getAllWindows): settings, site store, ownership, host (createBrowserHost from DM-865), dispatcher, screenshot copies and a control server with BROWSER_SERVER_PROTOCOL (status in its own lane; verifyOperation = binding.verifyAuthority('browser.drive'), fail closed if absent) on dm-b-/dm-browser- prefixes. Main window resolved lazily at each attach/size/zoom (Fix 46): no window -> agent ops no_tab; the holding window's 'closed' calls new host.closeViews() and the next tab attaches to the next window. New browserDispatch.ts: browser_status skips the enabled gate and beginAgentOp, never creates a tab, reports agentPendingOrigin only (new host method; Sign-in prompt never shown) (Fix 47). Other ops: browser_disabled -> no_tab -> ownership.beginAgentOp (stopped/paused_by_person pass through) -> one scope (pipe cancel + lease + 20 s OP_DEADLINE_MS) -> AgentTab.whenReady(scope.signal) before every driver op and after navigate (R19-7); screenshot refuses view_hidden via host.isShown before and after capture, stores the PNG with chatImages.put and writes the 0600 copy in a 0700 mkdtemp(realpath(tmpdir),'dm-browser-shot-') (browserShots.ts; each write sweeps dm-browser-shot-* dirs >=10 min old, dispose removes all) returning {image,url,path}; browser_read cut at a code point so the JSON reply (with a 128-char requestId) is <=61,440 bytes, truncated:true (R19-5); replies masked. Owner badge: dispatcher records args.as + boundTicketKeys(ref) (ActivityBindings.threadsOf + arbiterContext.ticketKeyOfAttempt) and feeds host.ownerLabel (R19-2). chatGrants: HeldGrant.browser from grantedCapabilities(role); authorizeBrowser refuses grants lacking browser.drive synchronously; withGrant strips inherited DM_BROWSER_PIPE and sets it from deps.browserAddress() only for browser.drive roles, never awaited (R19-6; browserReady dep deliberately omitted since R19-6 forbids awaiting it). verifyAuthority (NamingControlBinding) and workspaceOperations.verifyChatGrant widened to Capability. R19-3: hardenBrowserSession takes frameAllowed(details); mainFrame/subFrame requests are cancelled unless host.frameAllowed(webContentsId,url) = decideNavigation(normalizeTarget(url), fresh always list + tab once set) === 'allow'; non-agent contents (Sign-in) keep today's rule. R19-4: BROWSER_WEB_PREFERENCES.backgroundThrottling=false. R19-8/Fix 52: chatStore deleteChat calls browser.disposeChat next to chatImages.deleteChat; quit disposal (chatQuit) disposes the browser (pipe close, host.dispose, shot copies). No visible UI change (main process only), so no screenshots. Docs (agent-browser.md GO list etc.) left to the docs ticket."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8fpszrjr4s0yg03hkrpt943",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T00:45:12.474Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5c56299c47a8211ea035f30614409af8ae9bfa47845e1cb240a795689923fad2",
       "ticketId": "tk_01m7x2qsm3stmvfq2s4a95zynv",
-      "updatedAt": "2026-11-28T00:25:25.831Z",
+      "updatedAt": "2026-11-28T00:45:12.474Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
