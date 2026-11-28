@@ -71,21 +71,148 @@
       "createdAt": "2026-11-28T18:39:47.146Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "targeted: fireguard suite 198 passed (merged head), ciShardPlan tests 7 passed; full npm test left to acceptance node",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck on merged head",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on changed scripts and new fireguard files: no findings; pre-existing fireguard rule findings unchanged in kind",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "PR #111 run 46180187053: F from sprint-branch modules (58% mutation), not DM-986 code; replay runs 46180200415 and 46178525828 passed with identical grades",
+            "name": "fireguard",
+            "status": "failed"
+          },
+          {
+            "detail": "run 46178522119 EBUSY flake caused by concurrent lane tests; fixed in 8f7ff7e3; later run 46180187053 test job passed",
+            "name": "CI test (Windows fireguard-unit)",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI build job passed on PR #111 runs)",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "No grader/threshold/scope code changed; every flake run and mutant still runs exactly once (partition/merge tests in fireguard/test/sharding.test.ts incl. union==unsharded, plan==executed mutants in fireguard/test/plan.test.ts). CI replays produced identical grades: #110 normalized report byte-identical (run 46180200415 vs 46139982809); cults identical counts/score/survivor set (46178525828 vs 46103701366)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Local npm run test:fireguard 15.93 s -> 9.54 s. CI large PR critical path 1747 s -> 930 s measured (queue-free ~767 s); typical PR queue-free 212 s -> ~145 s (measured wall 320 s inflated by 185 s runner queue). Causes listed in notes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "fireguard vitest suite 198/198 pass on merged head; scripts/ciShardPlan.test.mjs + src/test/ciShardPlan.test.ts 7/7; npm run typecheck OK; oxlint on changed scripts/new files clean (remaining oxlint findings in fireguard cli.ts/sharding.ts/sharding.test.ts are pre-existing complexity/length rules; fireguard is outside npm run lint)."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Shard count computed per PR by fireguard --plan from flake runs x graded test files + mutants with recorded per-unit timing, target 75 s grading/shard, cap 40 (fireguard/test/plan.test.ts; CI artifact fireguard-plan.json, PR #112 planned 20 shards). Typical PR (#110 replay, run 46180200415): shard job 100 s, queue-free critical path ~2.4 min, but measured wall 320 s due to runner queue; before 212 s (run 46139982809). Not demonstrated at ~2 min in an uncontended run."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Round-robin over one deterministic mutant order and global flake-run indices; tests: \"spreads the mutants of one module over every shard, disjoint and deterministic\", \"combines raw workloads ... into the unsharded verdict\", \"fails closed for missing, duplicate, mismatched...\" (missing/extra/duplicate/out-of-range shard) and \"fails closed for a mutant share that is missing, dropped or planned differently\". CI merges validated 12/20/34/40-shard plans."
+          }
+        ],
+        "notes": "Before/after timings (real runs):\nLOCAL npm run test:fireguard: before 15.93 s (lanes.test.ts 14.8 s serial) -> after 9.54 s (lanes.test.ts 9.0 s). Cause: the warm-lane tests each own a temp fixture and mostly wait on Vitest processes / hung-run timeouts; they now run concurrently (describe.concurrent).\nCI typical PR (#110, DM-1108 diff): before https://github.com/davgor/DarkMechanicus/actions/runs/46139982809 16 shards (history/bootstrap), max grading step 122 s, max shard job 146 s, critical path scope->aggregate 212 s (scope 8 + shard-plan 15 + shard 146 + aggregate 38). After, exact same graded diff replayed in draft PR #112: https://github.com/davgor/DarkMechanicus/actions/runs/46180200415 20 shards (plan: 9 test files x 100 runs, 11 mutants, est. 68 s), max grading step 81 s, max shard job 100 s, scope job 15 s, aggregate 26 s -> queue-free critical path ~145 s (~2.4 min, -30%); measured wall 320 s because shards waited up to 185 s for runners (my PR #111 run with 34 shards and other workers' CI ran at the same time). Earlier replay at 120 s target https://github.com/davgor/DarkMechanicus/actions/runs/46179646792: 12 shards, max grading 134 s, shard job 145 s.\nCI large PR (#99 cults sprint, 78 test files, 107 modules, 1703 mutants): before https://github.com/davgor/DarkMechanicus/actions/runs/46103701366 16 shards, max grading 1654 s (min 315 s: module-level partition imbalance), run->aggregate 1747 s. After, replay draft PR #113 https://github.com/davgor/DarkMechanicus/actions/runs/46178525828 (40 shards, pre-cache commit): max grading 688 s, max shard job 717 s, run->aggregate 930 s (-47%) including up to 323 s runner queue; queue-free ~767 s (-56%).\nCauses: (1) mutant-level round-robin partition replaces whole-module partition, removing the heavy-module long pole (16-shard imbalance 315..1654 s); (2) shard count sized per diff by fireguard --plan (up to 40) instead of history/bootstrap (16 cap); (3) Fireguard shards no longer wait for the history shard-plan job; (4) one cached node_modules restored by scope/shard/aggregate jobs instead of npm ci each (shard setup 24 s -> ~11 s, scope job 28 s -> 15 s, aggregate 38 s -> 14-26 s).\n\nIdentical grading: #110 replay https://github.com/davgor/DarkMechanicus/actions/runs/46180200415 fireguard-report normalized (grade, flake gate, mutation gate incl. survivors/moduleTests, AST pass/assertions, scope) is byte-identical (md5 5b3686dd...) to before https://github.com/davgor/DarkMechanicus/actions/runs/46139982809: A 93, flake 100/100 0 failures, mutation 9/11 score 82, same 2 survivors. Cults replay https://github.com/davgor/DarkMechanicus/actions/runs/46178525828 vs https://github.com/davgor/DarkMechanicus/actions/runs/46103701366: A 94, flake 100/100, mutation 1472 killed/231 survived/1703 total score 86, unchangedLineMutants 1780, same survivor set (only the order of two pairs of survivors on the same file:line differs). fireguard --plan locally on 5 historical PR diffs counted exactly the mutants those PRs executed (11, 5, 1044, 1703, 928).\n\nFailures observed (reported, not hidden): run 46178522119 test-shards (fireguard-unit) failed on Windows with EBUSY rmdir of a lane test fixture after I made lane tests concurrent; root cause: Windows refuses removing a dir while a process that ran in it has not fully exited; fixed by removing test temp dirs with removeTree (the same maxRetries removal production snapshots use). Subsequent PR #111 run 46180187053 test job passed on Windows (single observation). PR #111 run 46180187053 `fireguard` = F: the merged sprint branch's own modules (src/cli/main.ts, src/core/services/kanban/attempts.ts, src/core/workspace.ts, ...) scored 31/53 mutants (58% < 75%) - not DM-986 code; the 34-shard plan/merge itself worked.\nLimits: c4 \"about 2 minutes\" measured queue-free ~2.4 min for the typical PR; measured wall was 320 s due to runner contention. Large PRs stay above 2 min at the 40-shard cap (flake runs of 78 files ~3 per shard). Survivor order within the same file:line can differ from older merges (set identical). Heavy local check npm run test:fireguard ran once before and once after as authorized.\n\nDiscoveries:\n- title: Sprint branch retro-run-fixes-s1 fails Fireguard mutation gate (58%)\n  reason: PR #111 CI run 46180187053 graded the sprint diff vs main: 22 surviving mutants in src/cli/main.ts:231-255, src/core/services/kanban/attempts.ts:442-466, src/core/workspace.ts:422-449, src/core/services/attempts.ts:709-718, src/core/services/workflowPolicy.ts:52 (see fireguard-report artifact); the sprint acceptance gate will fail until tests kill them.\n  ticket: DM-986\n- title: Runner concurrency queues Fireguard shards when several PR runs overlap\n  reason: With 3 concurrent PR runs the account's runner limit queued fireguard shards 114-323 s (runs 46178525828, 46179646792, 46180200415), which outweighs the per-shard speedup; consider a workflow concurrency group or a lower shard cap under load.\n  ticket: DM-986\n- title: Recalibrate Fireguard SHARD_TIMING from new shard reports\n  reason: The fitted model under-predicts small-file flake runs' cost (#110 replay est. 68 s vs 81 s measured) and mutant cost is heavy-tailed (cults 40-shard spread 202-688 s); per-shard measured unit timing in the shard JSON would allow automatic recalibration.\n  ticket: DM-986"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hq9keawaa4jfmnc2zpb9mj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Evidence draft PR (work branch)",
+            "location": "https://github.com/davgor/DarkMechanicus/pull/111",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Replay of PR #110 diff (after run 46180200415)",
+            "location": "https://github.com/davgor/DarkMechanicus/pull/112",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Replay of PR #99 diff (after run 46178525828)",
+            "location": "https://github.com/davgor/DarkMechanicus/pull/113",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Fireguard plan module",
+            "location": "fireguard/src/plan.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-986",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "docs/project-guide.md",
+          "fireguard/README.md",
+          "fireguard/src/cli.ts",
+          "fireguard/src/gates/mutationGate.ts",
+          "fireguard/src/partition.ts",
+          "fireguard/src/plan.ts",
+          "fireguard/src/runFireguard.ts",
+          "fireguard/src/sharding.ts",
+          "fireguard/src/types.ts",
+          "fireguard/test/lanes.test.ts",
+          "fireguard/test/plan.test.ts",
+          "fireguard/test/sharding.test.ts",
+          "fireguard/test/support.ts",
+          "scripts/ciShardPlan.mjs",
+          "scripts/ciShardPlan.test.mjs",
+          "src/test/ciShardPlan.test.ts"
+        ],
+        "commits": [
+          "8f149cf9c3a71459782fc4b667f7d80a0811849d",
+          "8f7ff7e34b1d409be684966b86769b48d83901d2",
+          "f3e75c595738c5499fb471344f6472f5b5a0613a",
+          "ab3c824a38b5a78d262be33d960fea8c0d304a30",
+          "94b93145a0e2469a343650f8fb37555a9aeab6f0",
+          "ebeb426c844492ab28a6098371e2fda0fe0189d7"
+        ],
+        "summary": "Fireguard keeps identical scope/graders/thresholds; only the split changes.\n- New `fireguard --plan` (fireguard/src/plan.ts): counts this diff's flake runs, graded test files and mutants on changed lines (same scope/AST code path as a real run, no tests run) and picks the fewest shards whose longest is estimated within 75 s grading (cap 40, never more than the units to split, 1 for no work). Per-unit costs (13 s/shard, 1.16 s per test file per flake run, 2.66 s per mutant) are a least-squares fit to 68 recorded CI shard jobs of 5 PR runs (provenance in code).\n- Shards now run a round-robin share of ALL mutants in one deterministic order (was whole modules), so a heavy module spreads over every shard. Each shard reports `planned` mutants; mergeShards checks every share equals shardRunCount(planned), same modules/moduleTests/unchangedLineMutants, and refuses missing, duplicate, extra or out-of-range shards for the planned count. Shard partition helpers moved to fireguard/src/partition.ts (avoids a sharding<->mutationGate cycle).\n- CI: fireguard-scope pins base, restores cached node_modules, runs --plan, outputs the grading matrix/count and uploads fireguard-plan.json; fireguard-shards need only fireguard-scope (start alongside Vitest shards); aggregate validates against the planned count. shard-plan/ciShardPlan.mjs now sizes only Vitest suites (grading history, bootstrap, diff-file floor and the 'Record active Fireguard timing sample' step removed). Fireguard jobs restore one cached node_modules keyed on lockfile+postinstall scripts.\n- Local: lane tests run concurrently; test temp dirs removed with removeTree (maxRetries) like lane snapshots, after a Windows EBUSY in fireguard-unit on run 46178522119.\n- Merged origin/sprint/retro-run-fixes-s1 (94b93145): kept DM-980 --ast-only alongside --plan (--plan refuses --ast-only); fireguard tests (198) + typecheck green after merge.\n- Evidence draft PRs (never merge, please close): #111 (work/dm-986 -> main), #112 (work/dm-986-replay-1108 -> feature/dm-986-replay-1108-base), #113 (work/dm-986-replay-cults -> feature/dm-986-replay-cults-base). Throwaway remote branches to delete: feature/dm-986-replay-1108-base, work/dm-986-replay-1108, feature/dm-986-replay-cults-base, work/dm-986-replay-cults."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T19:23:23.262Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T19:11:37.620Z",
+      "updatedAt": "2026-11-28T19:23:23.262Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -697,23 +824,157 @@
     },
     {
       "createdAt": "2026-11-28T19:03:20.878Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T19:23:26.677Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml: app test shards run with --coverage and blob reporter (per-shard thresholds 0), upload coverage-blob-N; new coverage job (windows, needs all shards) runs vitest --merge-reports --coverage.enabled enforcing vitest.config.ts thresholds, publishes job summary + coverage-summary artifact. No unsharded coverage run. PR CI run https://github.com/davgor/DarkMechanicus/actions/runs/46179624671 (head e14ac0d0): success, coverage job success."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CI merged vs local npm run coverage on src/**: statements 97.72/97.74, branches 95.38/95.37, functions 97.27/97.27, lines 98.49/98.50 (within rounding; local differences from OS-specific branches and local env failures). Threshold miss: coverageSummary.test.mjs fixture at 94.9% branches exits 1 / BELOW; local 2-shard merge at 0% made vitest --merge-reports exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ciShardPlan tests written first (3 failures seen), coverageSummary/changedCoverage/ciShardPlan tests 30 passed on integration; worker oxlint and npm run typecheck clean; deadcode passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "a36e2131b114b57ac56f6ebe6d23303a6956a6f9",
+          "verification": "merged work/dm-981 (a36e2131); scripts ciShardPlan/coverageSummary/changedCoverage tests 30 passed; CI evidence run 46179624671 success on the ticket head"
+        },
+        "notes": "Evidence PR #114 closed. Worker ran full local npm run coverage twice (environment failures on macOS /var vs /private/var TMPDIR) - recorded as environment discovery; the first run was not a rerun for green (it produced no summary), the comparison used the second with TMPDIR realpath and reportOnFailure.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run scripts/ciShardPlan.test.mjs src/test/ciShardPlan.test.ts: written failing first (3 failed), then green; with coverageSummary + changedCoverage tests 30/30 passed",
+            "name": "shard-plan tests",
+            "status": "passed"
+          },
+          {
+            "detail": "scripts/coverageSummary.test.mjs 7 tests: below-threshold fixture (branches 94.9 < 95) -> pass=false, CLI exit 1, **BELOW** row; at-threshold -> exit 0; missing summary -> exit 2; thresholds read from vitest.config.ts",
+            "name": "coverageSummary tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 5 changed scripts: exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46179624671: shard-plan, 16 test-shards, test, coverage, fireguard, lint, build all success",
+            "name": "CI pr-checks (PR #114)",
+            "status": "passed"
+          },
+          {
+            "detail": "2 local shards of 3 script test files with the CI shard flags, then vitest --merge-reports --coverage.enabled: 0% coverage -> 'ERROR: Coverage for lines (0%) does not meet global threshold (97%)' x4, merge exit 1; coverageSummary exit 1",
+            "name": "local blob+merge threshold failure demo",
+            "status": "passed"
+          },
+          {
+            "detail": "local npm run coverage (full suite, run twice: first wrote no summary due to 105 env failures under default macOS TMPDIR; second with TMPDIR=realpath and --coverage.reportOnFailure): 12 env failures (agentMail x5, sourceCheckoutIpc x2, e2e-agent-chat writeShim x2, storageMigration x2, skitariiDmClient x1; base-state, not from this diff). Summary on src/** matches CI within rounding (see criterion c2). Full-suite gate left to the acceptance node.",
+            "name": "coverage",
+            "status": "failed"
+          },
+          {
+            "detail": "full npm test left to the acceptance node; CI shards all green",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; CI build job green on PR #114",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml: app test shards run with --coverage and blob reporter (per-shard thresholds 0), upload coverage-blob-N; new coverage job (windows, needs all shards) runs vitest --merge-reports --coverage.enabled enforcing vitest.config.ts thresholds, publishes job summary + coverage-summary artifact. No unsharded coverage run. PR CI run https://github.com/davgor/DarkMechanicus/actions/runs/46179624671 (head e14ac0d0): success, coverage job success."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CI merged vs local npm run coverage on src/**: statements 97.72/97.74, branches 95.38/95.37, functions 97.27/97.27, lines 98.49/98.50 (within rounding; local differences from OS-specific branches and local env failures). Threshold miss: coverageSummary.test.mjs fixture at 94.9% branches exits 1 / BELOW; local 2-shard merge at 0% made vitest --merge-reports exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ciShardPlan tests written first (3 failures seen), coverageSummary/changedCoverage/ciShardPlan tests 30 passed on integration; worker oxlint and npm run typecheck clean; deadcode passed."
+          }
+        ],
+        "notes": "Shard sizing in run 46179624671 picked 15 app shards from the legacy sample scaled x1.1; per-blob times 74-158 s. The JSON test inventory (test-shard-<n>) now also carries the coverage map since the json reporter embeds it with coverage on (~2.8 MB zipped per shard). Workflow edits limited to test-shards and the new coverage job; ciShardPlan.mjs edits are 3 localized hunks (constants, executionSeconds, one call site) for clean merge with DM-986. Orchestrator should close draft PR #114.\nDiscoveries:\n- title: Anchor vitest.config.ts coverage include so a checkout under a 'src' directory does not widen coverage\n  reason: vitest isIncluded uses picomatch with contains:true, so include 'src/**/*.{ts,tsx}' also matches /Users/<u>/src/<checkout>/resources/skitarii/extension/*.ts and scripts/spike/*.ts; local npm run coverage counted 20 extra files (statements total 64008 vs 61837 in CI), lowering local coverage vs CI.\n  ticket: DM-981\n- title: fakeAgentCli and e2e tests fail on macOS when TMPDIR is a /var symlink\n  reason: with default TMPDIR, local npm run coverage had 105 failures, ~88 in src/main/agentChat/fakeAgentCli.test.ts and scripts/e2e-agent-chat.test.mjs: expected cwd /var/folders/... vs received /private/var/folders/...; with TMPDIR=$(realpath $TMPDIR) only 12 remained.\n  ticket: DM-981"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hrmr1emqbw7vaw71khsbaa",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "merged coverage summary script",
+            "location": "scripts/coverageSummary.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "PR CI run with sharded blob coverage and merged summary",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46179624671",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Draft evidence PR #114 (do not merge)",
+            "location": "https://github.com/davgor/DarkMechanicus/pull/114",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-981",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "scripts/ciShardPlan.mjs",
+          "scripts/ciShardPlan.test.mjs",
+          "scripts/coverageSummary.mjs",
+          "scripts/coverageSummary.test.mjs",
+          "scripts/changedCoverage.mjs",
+          "docs/project-guide.md"
+        ],
+        "commits": [
+          "e14ac0d0e6bc20b53a494f25fd7088f9f6fc2c77"
+        ],
+        "summary": "App Vitest CI shards (vitest.config.ts) now run as the coverage run: step 'Run disjoint Vitest shard with coverage' adds --reporter blob, --coverage.enabled, text-summary only, per-shard thresholds 0 (one shard covers only part), and uploads coverage-blob-<n>. New job 'coverage' (windows-latest, same absolute paths as the blobs) requires plan+shards, downloads blobs, runs `vitest run --merge-reports .vitest-reports --coverage.enabled` (vitest enforces the vitest.config.ts thresholds 97/95/96/97 on the merged total), then scripts/coverageSummary.mjs writes the merged table to $GITHUB_STEP_SUMMARY (exit 1 if a metric is below its threshold, 2 on missing summary) and uploads artifact coverage-summary. No unsharded coverage pass. ciShardPlan.mjs: app shards timed from the coverage step as-is; legacy app samples from the old step are scaled x1.1 (rounded; local npm test 246-266 s vs npm run coverage 267-270 s); fireguard-unit unchanged. changedCoverage.mjs only exports loadVitestConfig (reused for thresholds). docs/project-guide.md CI section updated (new stable gate name `coverage`). Evidence PR (draft, do not merge): https://github.com/davgor/DarkMechanicus/pull/114, run https://github.com/davgor/DarkMechanicus/actions/runs/46179624671: 15 app shards + 1 fireguard-unit shard green, 15 coverage blobs (~4.2 MB each), coverage job green in 32 s merge; merged: statements 97.72% (60433/61837), branches 95.38% (40816/42793), functions 97.27% (18747/19272), lines 98.49% (51904/52699), all pass. PR base is main, so its diff includes the sprint branch's earlier commits."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T19:22:31.351Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:40564545fe45bfb9ab94e9ca2d6f91f9abb5e3f26f9924da9b5d059ea3f91181",
       "ticketId": "tk_01m89yevhevs8e7d6jfnghge9t",
-      "updatedAt": "2026-11-28T19:08:51.508Z",
+      "updatedAt": "2026-11-28T19:23:26.677Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -979,10 +1240,122 @@
       "createdAt": "2026-11-28T19:11:07.634Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Targeted: npx vitest run on approveLearningCard(.coordinator), learningOperationRecord, learningWorkflow, learningCheckout, learningApply, learningIntegration(.refusals), learningTransition and core/repo/portable.learning tests: 11 files, 101 tests passed on a88b979. Single run, no reruns.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "approveLearningCard.test.ts 'DM-982: consecutive approvals in repository storage mode': real coordinator, real Git, repo storage. Both cards reach Done, no new commit except the 2 integration merges, stash empty. Failing first: on base 0a911938 with the new test copied in, it failed because the second approval was refused ('is not clean: ...events/ke_...s.json, ...integrations/li_...r.json, ...').",
+            "name": "ticket test: two consecutive real repo-mode approvals",
+            "status": "passed"
+          },
+          {
+            "detail": "it.each in the same describe: unrelated untracked file, foreign learning record, hand-edited published record, staged published record. Each is refused with dirty_worktree naming only that path; epic head, index and status are unchanged (apart from the refused approval's own prepared record); the card stays ready_for_review.",
+            "name": "ticket test: unrelated untracked file still blocks",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 894 tests passed (shared type OwnedRecordAllowance changed).",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 8 changed files: exit 0.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, integration-ui, preview, fireguard) passed.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/main/kanban/approveLearningCard.test.ts, test 'approves two cards in a row to Done with no commit between them...': both lanes are done, 2 publications, rev-list count rises by exactly 2 (the integration merges), stash list is empty. Fails on base 0a911938 (verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "approveLearningCard.test.ts it.each 'still refuses the next approval beside %s' (unrelated, foreign record, hand-edited published record, staged published record); learningCheckout.test.ts 'DM-982: the record files of published approvals' (staged, foreign and unrelated refused; prepared-tree collision with a published record gives unsafe_path and changes nothing; unsafe published paths refused at mint); the existing DM-952 refusal and forged-allowance tests still pass. There is no reset, stash, ignore or commit in the code."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Targeted vitest 101/101, test:contracts 894/894, oxlint on the changed files exit 0, and npm run typecheck pass on a88b979."
+          }
+        ],
+        "notes": "Branch work/dm-982 (pushed), based on origin/sprint/retro-run-fixes-s1 at 0a911938. 'Completed operations' means state 'published' only. A conflicted or aborted operation's records are not kept, because the retry needs kickback, claim and submit card records committed anyway. The allowance covers published files only while they are untracked: if the person later modifies a tracked copy, it is refused as before. Cost grows linearly with the number of this machine's published operations: about 3 small file reads plus sync_state lookups each, once per approval and once per recovery. Git tree-collision checks run only for published files actually present as untracked.\n\nDiscoveries:\n- title: Second learning card submitted after a repo-mode approval still needs a manual commit before it can be approved\n  reason: In the scratch run (approve card 1, then link and submit card 2), card 2's own kanban card.json and events are untracked and refuse its approval. Only cards already reviewed before the first approval proceed without a commit. Repo-mode kanban records in general are never committed for the person.\n  ticket: DM-982"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hs2zvjhb6azf2vckx018q1",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-982",
+        "changedFiles": [
+          "src/core/services/learningApproval.ts",
+          "src/main/desktop/workspaceOperations.ts",
+          "src/main/git/learningCheckout.ts",
+          "src/main/git/learningCheckout.test.ts",
+          "src/main/kanban/learningOperationRecord.ts",
+          "src/main/kanban/learningOperationRecord.test.ts",
+          "src/main/kanban/approveLearningCard.test.ts",
+          "src/shared/git/learningIntegration.ts"
+        ],
+        "commits": [
+          "a88b97945d14cb4d5b3444c9d20b509c6abc107e"
+        ],
+        "summary": "Chose option (a). After a repo-mode publication the checkout held 3 untracked files from the first approval: the integration record, the published learning record and the card's 'approved' kanban event. The event file is outside the learnings folder, but without it the second approval still fails. New core service publishedLearningApprovalFiles (src/core/services/learningApproval.ts), exposed as workspace operation publishedLearningApprovalFiles, lists those files for integrations in state 'published' with owner_machine_id = this machine. A file is listed only if it reads as a contained owned record (readOwnedText: no links, size limits) and its tracked hash equals this machine's sync_state.exported_hash, so hand-edited, imported or foreign files are not listed. learningOperationRecord (repo mode and owned operations only) passes the list to mintOwnedRecordAllowance(checkout, path, published). OwnedRecordAllowance gains readonly published[]; each path is validated and frozen, and a forged or serialized copy is still refused. assertCleanCheckout keeps a published path only as a '??' (untracked) status entry and refuses any prepared tree that would own or replace it (unsafe_path, case-folded on win32). Every other staged, modified or untracked path still gives dirty_worktree. Nothing is committed, reset, stashed or ignored. Option (b) was rejected: repo mode has no record-commit path (Forge commits are only for Forge World), and auto-committing onto the person's epic branch is less safe. Reviewer note: as before (DM-952), a refused approval leaves its own prepared integration record untracked, and the tests assert this."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "submitted",
+      "submittedAt": "2026-11-28T19:24:08.613Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
+      "ticketId": "tk_01m89yevheap3045estsn4qtfk",
+      "updatedAt": "2026-11-28T19:24:08.613Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-982",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:22:53.251Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hsrgy3tekxtcf7yhg48v0a",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -991,14 +1364,14 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
-      "ticketId": "tk_01m89yevheap3045estsn4qtfk",
-      "updatedAt": "2026-11-28T19:11:41.476Z",
+      "ticketContentHash": "sha256:7d0c4042a29ea024393ff24ae2e95f078fb322c7a1259ddd38a4dca826c32fa0",
+      "ticketId": "tk_01m89yevhemq4c1m0151fdax31",
+      "updatedAt": "2026-11-28T19:23:17.580Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
-        "label": "Acolyte:DM-982",
+        "label": "Acolyte:DM-983",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
