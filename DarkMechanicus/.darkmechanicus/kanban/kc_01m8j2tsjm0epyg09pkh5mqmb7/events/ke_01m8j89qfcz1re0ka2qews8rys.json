@@ -1,0 +1,118 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8j2v8c7aq16mrxj5n5p1kma",
+  "cardId": "kc_01m8j2tsjm0epyg09pkh5mqmb7",
+  "createdAt": "2026-11-28T23:36:57.068Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8j89qfcz1re0ka2qews8rys",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "Local npm run lint passed in the worktree. CI lint passed on PRs #118 and #119 and on main 7e86daf9 (run 46201285829).",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run typecheck passed for #118 and #119. The CI build/typecheck steps passed.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "CI sharded suite: all 15 app test shards, the fireguard-unit shard and all 20 fireguard shards passed on the first run, on PR #118 (run 46197571527), PR #119, and main 7e86daf9 (run 46201285829). Main run 46198826626 on 1d502905 FAILED in shard 10/15 (a forgeProvisioning wall-clock bound and a forge-performance timeout). Their root cause was fixed in #119, not rerun. Local npm test on macOS fails 105 tests in 9 files, identically on unmodified main 28fd9e7c. Those are environmental (the /var to /private/var tmp symlink and others) and recorded as a discovery.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "The CI coverage job passed on PRs #118 and #119 and on main 7e86daf9. Local npm run coverage fails with the same 105 pre-existing macOS failures as on main.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run deadcode passed. The Dead Code Check workflow passed on #118, #119 and main 7e86daf9.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run build passed. CI build passed. Deploy run 46201750443 packaged mac and win and published v0.96.0.",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Regression tests: worldMessaging.test.ts uses an OMP-like opaque schema builder; dm_call with project validates and routes to the member, args are typed, and all 6 routed tools pass. The independent reviewer proved these fail on main 28fd9e7c with the exact incident message 'arguments.project: schema must be an object or boolean'. controlPipe.test.ts runs the real launcher with no DM_* variables, resolves the recorded address, and reaches a real pipe with the grant; with no token or a bad one it is refused as unauthorized; missing-address and dead-pipe messages differ. dmLauncher.test.ts checks the per-call re-read after the file is rewritten, that an explicit variable wins, and the hostile-path quoting."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "The independent reviewer (InquisitorDM1151Review, separate from the worker) approved #118 and #119 with no blocker, major or minor-blocking findings. PR CI was fully green on the first run, with no reruns. Squash-merged to main via the PRs: 1d502905 (#118) and 7e86daf9 (#119). Main CI 46201285829 passed on 7e86daf9. The main failure after #118 was root-caused and fixed in #119, not rerun."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Reported recover_tooling available with version 0.96.0 (server: waitingForRepair false, availableVersion 0.96.0). Deploy run 46201750443 succeeded; release v0.96.0 contains both commits (ancestors of tag e865b5f3). I inspected the downloaded arm64 dmg: version 0.96.0, app.asar contains the desktop-pipe lookup and the new message, and skitarii worldMessaging.ts contains the scoped fix. Remaining caller step: this machine still runs 0.93.0 (started 10:56). The person must install v0.96.0 and restart the desktop, and the Magos chat must be relaunched. Interim workaround sent: run dm cult commands via bash, not eval. No human outcome or checkpoint approval was taken."
+        }
+      ],
+      "notes": "Closeout: both PR branches deleted locally and on the remote; worktrees dm-1151 and dm-1151-ci removed; /tmp/dm1151 cleaned; the main checkout stays on main. Reviewer nits not acted on: Windows has no dm launcher (launcherDir is null on win32), so a Windows eval kernel without DM_* gets the new missing-address message; DM_BROWSER_PIPE is not filled the same way (intentional, browser grants only); the missing-address message says 'run dm from the chat's shell' even when the launcher ran but the desktop had not recorded an address.\n\nDiscoveries:\n- title: Local full unit suite fails on macOS\n  reason: 105 tests in 9 files fail on unmodified main 28fd9e7c on this Mac, 93 of them from the /var to /private/var tmp symlink. The rest: child processes unable to import openWorkspace under Node 24.8, Windows-path assertions, an __CF_USER_TEXT_ENCODING env leak in skitariiDmClient, and a storage-migration cleanupPending mismatch. CI on Ubuntu passes.\n  ticket: DM-1151\n- title: OMP eval kernels drop the chat's DM_* environment\n  reason: The incident's Python kernel had no DM_SESSION_TOKEN or DM_DESKTOP_PIPE (ps -E). dm from eval needs --token-file and now relies on the launcher's address file. The chat instructions could tell agents to prefer bash or dm_call for dm.\n  ticket: DM-1151\n- title: Windows chats have no dm launcher to resolve the pipe address\n  reason: launcherDir is null on win32 (agentChatLaunch.ts:45), so the DM-1151 address-file lookup does not apply to Windows eval subprocesses.\n  ticket: DM-1151\n- title: Wall-clock timing assertions in the unit suite\n  reason: Main run 46198826626 failed on a loaded Windows shard from performance.now() bounds. #119 fixed the five forge rename tests; other wall-clock bounds may remain elsewhere.\n  ticket: DM-1151",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #118 (fix)",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/118",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR #119 (CI timing root-cause fix)",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/119",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.96.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.96.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "main (merged from fix/dm-1151-cult-summon-dm-call and fix/dm-1151-ci-timing, both deleted)",
+      "changedFiles": [
+        "resources/skitarii/extension/messaging.ts",
+        "resources/skitarii/extension/worldMessaging.ts",
+        "src/core/desktop/controlClient.ts",
+        "src/core/desktop/controlClient.test.ts",
+        "src/core/commands/browser.test.ts",
+        "src/main/desktop/bootstrap.ts",
+        "src/main/naming/desktopPipeFile.ts",
+        "src/main/naming/controlPipe.test.ts",
+        "src/main/terminals/dmLauncher.ts",
+        "src/main/terminals/dmLauncher.test.ts",
+        "src/main/terminals/terminalFiles.ts",
+        "src/main/terminals/worldMessaging.test.ts",
+        "src/test/busyRename.ts",
+        "src/main/desktop/forgeProvisioning.test.ts",
+        "src/main/desktop/forgeCleanup.test.ts",
+        "src/main/desktop/forgeDirections.test.ts",
+        "src/core/repo/forgeBinding.test.ts",
+        "scripts/spike/forge-performance.test.mjs"
+      ],
+      "commits": [
+        "1d5029053f58dd99325c171872c42876af97d137",
+        "7e86daf9d3000a096c2d3a764dba77bdf7e5a349",
+        "e865b5f361da332e62d54a056c83ac86978ad27a"
+      ],
+      "summary": "Repaired tooling incident 3f0fdb5ef4085ef55574b7c12955ed69; released in v0.96.0. (A) Forge World dm_call and mail tools: worldMessaging.ts spread OMP's opaque Type.Object schemas as plain records, which dropped every routed tool's schema and left a builder function under `project`. OMP rejected that with 'project: schema must be an object or boolean', and args arrived as a string. mailTools now takes a scope that each tool builds into its own Type.Object. (B) cult_summon_acolyte and cult_status returned desktop_unavailable because the caller ran dm from OMP's eval Python kernel, whose environment has no DM_* variables. With no DM_DESKTOP_PIPE, the client fails without connecting; the pipe server was healthy. The desktop now records its live pipe address (address only, mode 0600) at userData/agents/desktop-pipe/address each time the pipe listens. The macOS dm launcher reads that file at call time when DM_DESKTOP_PIPE is unset, an explicit variable still wins, and the grant token is still required. A missing address now has its own desktop_unavailable message. Follow-up PR #119 fixed two wall-clock CI tests that failed on main after #118 on a loaded Windows shard. They now assert the pauses requested through busyRename instead of elapsed time, and the cold-import correctness test uses TEST_STORAGE. No timeout was raised and nothing was skipped."
+    }
+  }
+}
