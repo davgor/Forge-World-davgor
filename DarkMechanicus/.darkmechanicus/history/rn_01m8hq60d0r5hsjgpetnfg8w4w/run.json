@@ -85,7 +85,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T18:44:15.860Z",
+      "updatedAt": "2026-11-28T18:51:21.933Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -207,23 +207,174 @@
     },
     {
       "createdAt": "2026-11-28T18:41:48.934Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T18:55:30.204Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed scripts/changedCoverage.mjs: merge-base diff + untracked, vitest related with coverage limited to changed sources, per-file and aggregate metrics vs vitest.config.ts thresholds, untested changed file counts 0% and flagged. Worker run: 2 changed sources, 298/1100 test files, 2m47s; row-check run 24/1100 files 19.4s."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md Verify section requires tests-first, high coverage and reporting coverage:changed, explicitly not replacing the full gate; row-checks knowledge fact updated. skills.test.ts + builtin.test.ts pass in integration worktree (166 tests across 4 files)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "scripts/changedCoverage.test.mjs and rowCheck.test.mjs (fixture diff and fixture coverage summary) pass on integration; oxlint on changed scripts clean; worker ran npm run typecheck: passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "npm run check:row runs fireguard --ast-only (gate 1 only, refused with shard/merge/comment), deadcode and coverage:changed; worker scratch run with a TSX generic + unused export finished in 40.7s, deadcode flagged the export, AST gate graded the module. fireguard cli/runFireguard tests pass. Full gate unchanged."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "c8294d1a2de69e78ecea525b103f2396f5713d10",
+          "verification": "merged work/dm-980; npx vitest run scripts/changedCoverage.test.mjs scripts/rowCheck.test.mjs src/mcp/skills.test.ts src/core/knowledge/builtin.test.ts (166 passed) and fireguard cli/runFireguard tests (12 passed) on the merge commit"
+        },
+        "notes": "Worker discovery: 9 tests in 4 files fail locally on the unmodified sprint base (agentMail, workspace.storageMigration.guards/safety, sourceCheckoutIpc); orchestrator will investigate before acceptance. SKILLS_VERSION bump deferred to DM-984.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run scripts/changedCoverage.test.mjs scripts/rowCheck.test.mjs: 16 passed. Fixture diff + fixture istanbul summary: selection, per-file/aggregate metrics, threshold flagging, untested file, formatting.",
+            "name": "changedCoverage + rowCheck script tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/mcp/skills.test.ts src/core/knowledge/builtin.test.ts (with the script tests): 166 passed; includes 2 new DM-980 guidance tests, the 400-token fact cap and the 800-word kernel cap.",
+            "name": "skills tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run --config fireguard/vitest.config.ts: 25 files, 187 tests passed, including the new --ast-only runFireguard/CLI tests (real git repo, TSX generic test).",
+            "name": "test:fireguard",
+            "status": "passed"
+          },
+          {
+            "detail": "changed-file oxlint on scripts/changedCoverage*.mjs, scripts/rowCheck*.mjs and src/mcp/skills.test.ts: exit 0. Fireguard files are outside `npm run lint`; oxlint on them reports only pre-existing max-lines/complexity errors that the base revision also has.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (all 5 tsconfigs incl. fireguard) exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Two src files changed (fact.ts, McpCard.tsx) vs origin/sprint/retro-run-fixes-s1. The report printed correct per-file and aggregate metrics in 2m47s on a shared host: 298 of 1100 test files ran, since fact.ts is widely imported. The command exited 1 because 9 pre-existing related tests in 4 files failed. They fail identically without coverage on this revision (see notes).",
+            "name": "scenario: coverage:changed with two changed sources",
+            "status": "failed"
+          },
+          {
+            "detail": "Scratch commit on work/dm-980 added a TSX generic helper and an unused export to McpCard.tsx, plus a generic-TSX test. check:row --base work/dm-980 took 40.7s. fireguard:ast PASS in 1.1s (graded McpCard.test.tsx, changed module McpCard.tsx). deadcode FAILED in 20s with `McpCard.tsx:76 - unusedRowCheckProbe`, as intended. coverage:changed PASS in 19.4s (24 files, McpCard.tsx 100%). Exit 1 as designed. The scratch worktree has been removed.",
+            "name": "scenario: check:row on TSX change + unused export",
+            "status": "passed"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "full coverage gate left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "In the check:row scenario, deadcode ran on a HEAD containing both of this branch's commits plus the probe. It reported only the probe export, so this branch adds no dead exports.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed scripts/changedCoverage.mjs: merge-base diff + untracked, vitest related with coverage limited to changed sources, per-file and aggregate metrics vs vitest.config.ts thresholds, untested changed file counts 0% and flagged. Worker run: 2 changed sources, 298/1100 test files, 2m47s; row-check run 24/1100 files 19.4s."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md Verify section requires tests-first, high coverage and reporting coverage:changed, explicitly not replacing the full gate; row-checks knowledge fact updated. skills.test.ts + builtin.test.ts pass in integration worktree (166 tests across 4 files)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "scripts/changedCoverage.test.mjs and rowCheck.test.mjs (fixture diff and fixture coverage summary) pass on integration; oxlint on changed scripts clean; worker ran npm run typecheck: passed."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "npm run check:row runs fireguard --ast-only (gate 1 only, refused with shard/merge/comment), deadcode and coverage:changed; worker scratch run with a TSX generic + unused export finished in 40.7s, deadcode flagged the export, AST gate graded the module. fireguard cli/runFireguard tests pass. Full gate unchanged."
+          }
+        ],
+        "notes": "Effort: productive. Base for the work: origin/sprint/retro-run-fixes-s1 (28fd9e7c); branch pushed as origin/work/dm-980. SKILLS_VERSION (1.21.0) was not bumped because concurrent tickets also edit guides; the orchestrator may bump it at integration. Coverage time for `coverage:changed` depends on how widely the changed modules are imported, because `vitest related` follows imports transitively: a core module pulls in about a quarter of the suite. The thresholds are judged per file by the script, so vitest's own thresholds are zeroed for that run, and reportOnFailure keeps the report when a test fails. An --ast-only report still shows a letter grade, with a reason saying the flake and mutation gates did not run.\nDiscoveries:\n- title: Nine tests fail locally on macOS in agentMail, storageMigration and sourceCheckoutIpc on the sprint base\n  reason: On the unmodified 28fd9e7c source, `npx vitest run src/core/commands/agentMail.test.ts src/core/workspace.storageMigration.guards.test.ts src/core/workspace.storageMigration.safety.test.ts src/main/desktop/sourceCheckoutIpc.test.ts` gives 9 failed / 54 passed in a worktree under /Users/davidgorden/src/dm-wt. The agentMail children fail with 'does not provide an export named openWorkspace' when importing workspace.ts natively. storageMigration.guards gets cleanupPending true where it expects false. sourceCheckoutIpc fails with 'Path is a directory' at rmSync. Whether CI on Linux/Windows sees these is not verified. They make coverage:changed exit 1 for any change that touches widely imported core modules.\n  ticket: DM-980"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8hqdac65r8kdsft5eba24g1",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "changed-file coverage script",
+            "location": "scripts/changedCoverage.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "row-check script",
+            "location": "scripts/rowCheck.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-980",
+        "changedFiles": [
+          "package.json",
+          "scripts/changedCoverage.mjs",
+          "scripts/changedCoverage.test.mjs",
+          "scripts/rowCheck.mjs",
+          "scripts/rowCheck.test.mjs",
+          "fireguard/src/cli.ts",
+          "fireguard/src/runFireguard.ts",
+          "fireguard/src/types.ts",
+          "fireguard/test/cli.test.ts",
+          "fireguard/test/runFireguard.test.ts",
+          "fireguard/README.md",
+          "skills/worker.md",
+          "skills/knowledge/orchestrator/row-checks.md",
+          "src/mcp/skills.test.ts"
+        ],
+        "commits": [
+          "24427c8273aea1313cd1c3eee16381ccce6fd551",
+          "c155981fb3fd294c2aa49c2bed0ecc93db3b1ff9"
+        ],
+        "summary": "Added `npm run coverage:changed -- --base <ref> [--json-out path]` (scripts/changedCoverage.mjs): it selects source files changed since merge-base(ref, HEAD), counting committed, uncommitted and untracked changes, under the vitest.config.ts coverage include/exclude. It runs `vitest related` for those files plus any changed test files, with coverage limited to the changed sources, and prints statements/branches/functions/lines per file and in aggregate (covered/total). Anything below the vitest.config.ts thresholds, which it reads through vite loadConfigFromFile, is marked BELOW. A changed source that no related test loaded counts as 0% and is flagged. Exit codes: 0 pass, 1 below threshold or a related test failed, 2 tool error. Added `npm run check:row -- --base <ref> [--json-out path]` (scripts/rowCheck.mjs), which runs three checks in order: fireguard:ast (new `fireguard --ast-only`), deadcode, and coverage:changed. Every check runs even when an earlier one fails. It prints a pass/fail summary and can write JSON ready for record_row_check. Fireguard `--ast-only`: gate 1 only, with the same scope rules (fail-closed F still applies) and no lanes, flake runs or mutants. The report carries `astOnly: true`. The flag is refused with --shard, --merge-shards and --comment-pr. The full Fireguard run is unchanged. Guidance: skills/worker.md Verify now says to write tests first, aim for high coverage, and report coverage:changed without it replacing the full gate. The orchestrator.row-checks knowledge fact now runs check:row at each row check; the 800-word kernel skills/orchestrator.md is untouched. fireguard/README.md documents --ast-only. Both CLIs are documented in their file headers and are stable for DM-981 and DM-987."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T18:54:37.670Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6a8676e5b3817da6935c0e5868ff3b51a450d5b96ac0c054ad4aef30a8daddbf",
       "ticketId": "tk_01m89yevhee9sagrvmtc7teavm",
-      "updatedAt": "2026-11-28T18:43:19.195Z",
+      "updatedAt": "2026-11-28T18:55:30.204Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -252,12 +403,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:17d06d78aecc5ee7d9898abb832de2862940f1bad43f7a5a515bdb8c939b5379",
       "ticketId": "tk_01m89yevhd78wmnxhtw0rfg4jg",
-      "updatedAt": "2026-11-28T18:44:37.502Z",
+      "updatedAt": "2026-11-28T18:53:10.441Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-975",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T18:55:02.540Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hr5hcc1rew12ym23ak16bg",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b2e41f6d04960088f22cc7a5ece018acdf86537e5c1654f3d362cf2be0f6596f",
+      "ticketId": "tk_01m89yevhex5wfxjy3xxzd4dga",
+      "updatedAt": "2026-11-28T18:55:02.540Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-976",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
