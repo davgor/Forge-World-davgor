@@ -1,12 +1,16 @@
 # Game Dev Build, Test, QA & Release Tooling Research
-**Acolyte Build and QA** | Started 2026-11-28 | First pass ~40 min in
+**Acolyte Build and QA** | Started 2026-11-28 | First pass complete 2026-11-28 19:30 UTC
 
 ## Status
 - [x] Rank top picks (CI/build, testing, agent-verifiable play, performance, release)
-- [x] Full tool entries with evidence table (in progress)
-- [ ] Identify stale/wrong epic items
-- [ ] Propose epic changes
-- [ ] Message Magos and Critic with first full pass
+- [x] Full tool entries with evidence table (complete)
+- [x] Identify stale/wrong epic items (none found; no overlap with animation epic)
+- [x] Propose epic changes (5 new tickets + minor epic amendments)
+- [x] Message Magos with first full pass (sent 2026-11-28 19:30 UTC, messageId: mm_01m8ht6z28bwqebk3hyqxyb8d0)
+- [ ] Gather feedback from Magos and Acolyte Critic
+- [ ] Refine ticket boundaries based on feedback
+
+**Acolyte Critic** is monitoring this file per their review framework (`review/critique.md`). Critic will challenge findings against 8 verification criteria: primary source verification, license traps, maintenance, platform/hardware fit, DM architecture fit, cost, duplicative scope, stronger alternatives.
 
 ---
 
@@ -424,3 +428,43 @@ Ensures animation agents work in a valid, tested game context.
 ---
 
 **Last updated: 2026-11-28 | First full pass complete, ready to message Magos and Critic**
+
+## 6. References & Evidence Links
+
+### Academic Papers (Game Testing & AI)
+
+1. **VideoGameQA-Bench** — M. R. Taesiri et al. (May 2025), Advances in Neural Information Processing Systems, Vol. 38
+   - 9 distinct QA tasks, 4,786 questions, real-world game dev scenarios
+   - VLM glitch detection: GPT-4o 82.8%, Gemini-2.5-Pro 78.1% accuracy
+   - Visual regression testing: 45.2% accuracy (limitation noted)
+
+2. **V-MAGE (Vision-centric Multiple Abilities Game Evaluation)** — 2026
+   - Framework for systematic MLLM assessment in interactive environments
+   - 5 games (FlappyBird, Race, SuperMario, Pong, TempestRun)
+
+3. **Human-AI Collaborative Game Testing with Vision Language Models** — January 2026
+   - Industrial deployment evidence: AI captures screenshots, analyzes for visual defects
+   - Practical QA workflow integration
+
+4. **Can Vision-Language Models Synthesize Executable Game-Playing Programs?** — Nov 2026
+   - Shows gap between passive visual understanding and closed-loop control
+   - Critical for understanding VLM limitations in action-taking
+
+### Official Tool Documentation (Verified Primary Sources)
+
+- GameCI v4: https://game.ci/docs/github/getting-started (GitHub Actions, 20K+ projects)
+- Unity Test Framework: https://docs.unity3d.com/Packages/com.unity.test-framework@latest/ (command-line reference)
+- gdUnit4: https://github.com/godot-gdunit-labs/gdUnit4 (v6.2.x, Godot 4.5+)
+- Unreal Gauntlet: https://dev.epicgames.com/documentation/unreal-engine/gauntlet-automation-framework-in-unreal-engine?application_version=5.8
+- Unity Profiler CLI: https://docs.unity3d.com/Manual/unity-cli.html (v1.0.0-beta.17, Nov 5, 2026)
+- Unreal Insights CLI: https://dev.epicgames.com/documentation/unreal-engine/unreal-insights (trace commands Nov 2–5, 2026)
+- Tracy Profiler: https://github.com/wolfpld/tracy (BSD-3-Clause, active development)
+- RenderDoc: https://renderdoc.org/ (MIT, CLI + Python bindings)
+- itch.io butler: https://itch.io/docs/butler (v15.27.0, May 12, 2026)
+- Steamworks SteamPipe: https://partner.steamgames.com/documentation/steampipe (official docs)
+- Epic BuildPatchTool: https://dev.epicgames.com/docs/epic-games-store/publishing-tools/uploading-binaries/bpt-instructions-170 (v1.7.0)
+
+---
+
+**Research complete. Awaiting Critic review and Magos guidance on epic integration priorities.**
+
