@@ -1,0 +1,52 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Behavioral regression proves the diagnosed tooling failure is repaired."
+    },
+    {
+      "id": "c2",
+      "text": "Required verification and independent review pass; repair is integrated under existing protections."
+    },
+    {
+      "id": "c3",
+      "text": "Report deployed runtime availability or the remaining caller blocker without human-only outcome approval."
+    }
+  ],
+  "body": "Tooling incident 3f0fdb5ef4085ef55574b7c12955ed69\nOrigin chat chat_884bf8f9-e769-45f4-b5f8-7a408da7572d; project /Users/davidgorden/src/Forge-World-davgor; run (none); card (none); runtime 0.93.0.\nCaller recover_tooling:3f0fdb5ef4085ef55574b7c12955ed69:caller; repair recover_tooling:3f0fdb5ef4085ef55574b7c12955ed69:repair.\nSanitized diagnostic:\n{\n  \"command\": \"cult_summon_acolyte\",\n  \"code\": \"desktop_unavailable\",\n  \"message\": \"The desktop naming transport is unavailable. cult_status, cult_create_worker_type and cult_petition succeeded minutes earlier in the same Magos chat via the dm CLI; then every cult_summon_acolyte (with and without name) and subsequently cult_status return desktop_unavailable while get_capabilities still succeeds. Separately, the native dm_call tool rejects any call with a project argument: 'project: schema must be an object or boolean', and without project it says 'Choose project from: ...', so dm_call is unusable in this multi-project Forge World chat.\",\n  \"reproduction\": \"In Forge World Magos chat (orchestrator grant, DarkMechanicus): dm --repo <DarkMechanicus> --token-file <grant> call cult_summon_acolyte --args-file {slotId:'slot_1',mission:'...'} -> desktop_unavailable; call cult_status '{}' -> desktop_unavailable (retried 3x over 40s). Native dm_call {command:'cult_status',args:{},project:'DarkMechanicus'} -> schema validation error.\",\n  \"expected\": \"cult_summon_acolyte starts an acolyte for the roster slot; cult_status returns run status; dm_call accepts a project string selecting the member project.\",\n  \"arguments\": {\n    \"cliVersion\": \"0.93.0\",\n    \"schemaVersion\": 39,\n    \"project\": \"DarkMechanicus\",\n    \"slotId\": \"slot_1\"\n  }\n}\n\nDelegate fix and independent review; prove regression, required gates and integration. Preserve human-only outcome and checkpoint approvals. Report deployed runtime availability, never source merge alone.",
+  "createdAt": "2026-11-28T22:01:24.891Z",
+  "createdBy": {
+    "label": "Desktop",
+    "role": "desktop"
+  },
+  "expectedArtifacts": [
+    "Regression tests, implementation, verification and independent review evidence"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8j2tsjm0epyg09pkh5mqmb7",
+  "key": "DM-1151",
+  "priority": "normal",
+  "references": [],
+  "size": null,
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8j2tsjm0epyg09pkh5mqmb7",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Repair tooling failure: cult_summon_acolyte",
+  "updatedAt": "2026-11-28T22:01:24.891Z"
+}
