@@ -29334,7 +29334,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7a4d6266063831fa16dc92b93a22d227fd5512b860e512ecb8ea1651f57bb6bd",
       "ticketId": "tk_01m7x2qsm3p6133xyfk53x6bvv",
-      "updatedAt": "2026-11-28T01:10:38.213Z",
+      "updatedAt": "2026-11-28T01:24:01.603Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -29349,21 +29349,168 @@
       "createdAt": "2026-11-28T01:09:07.457Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 132619,
+            "height": 800,
+            "id": "im_01m8fw2aq8yrcgkvxb69638hn9",
+            "label": "DM-897 needs-you: Magos browser site badge (4 needs you), preview agent-needs-you @506b27b9, 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "85b59f6a2903b617764b6107ef883f0a71d58c84909998e3b0becd5611dfa1d9",
+            "width": 1280
+          },
+          {
+            "bytes": 47552,
+            "height": 800,
+            "id": "im_01m8fw36r564vqbq5pbjjrs8ca",
+            "label": "DM-897 settings: A site needs your approval checkbox, preview settings-notifications @506b27b9, 1280x800",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8fb1bb79e1c967656f6f6ec46c5ee90a0cb570e0c66588cc88690aa313d33a73",
+            "width": 1280
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Serial runs at 506b27b9 content: agentChatWiring.test.ts (37+ incl. 5 new DM-897), agentChatSessions.test.ts, browserWiring.test.ts, browserHost.test.ts (+3), appSettings.test.ts (+1), agentChat.test.ts, needsYou.test.ts (+1), EpicAgentPanel.test.tsx (+1), NotificationSettings.test.tsx (+1), bootstrap.test.ts, scripts/capture-agent-chat.test.mjs: all passed (last runs 3 files 122/122, 6 files 207/207, 3 files 199/199). One earlier run failed on my own wrong expectations (default chat title \"New chat\"; an existing test using browser_site as unknown key) and was fixed in code, not rerun to green.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsconfig projects, exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting describe blocks that exceeded max-lines-per-function (first run failed on 3 test describes I had grown)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 55 states, no failures; agent-needs-you observation: header \"4 needs you · 1 working · 1 done\", badgedRows 4; settings-notifications controls include \"A site needs your approval\"",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browserHost.test.ts \"createBrowserHost site prompt events (DM-897)\" (raise/replace/decide/sign-in close/closeViews/disposeChat emit site/site_cleared); agentChatWiring.test.ts \"a pending browser origin (DM-897 c1)\" (notifier gets browser_site \"Docs worker wants a site\", body origin, key site:p-1; attention(folder) and the agentChat attention push carry the site item; cleared on site_cleared), \"through the real notifier\" (dedupe by key, gated by events.browser_site), \"of a live GUI chat\" (joins the prompt queue in one push)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatWiring.test.ts \"browser tool approvals never reach the arbiter (DM-897 c2, R19-1)\": Bash `dm call browser_navigate --args-file nav.json`, `node dm.mjs call  browser_click`, mcp__darkmechanicus__browser_navigate and bare browser_screenshot gates are escalated with the never_arbitrate text and runner.start is never called; Bash `echo tests` (and `echo browser_navigate`) still go to deciding and the runner starts. Predicate registered via registerNeverArbitrate on ArbitrationInput in wireAgentChats; a second test shows it is removed on dispose."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Items built in AgentChatSessions.siteItems with threadId null, callsign null, arbitration off, shown true, title mask(origin).slice(0,200) (asserted in agentChatWiring.test.ts). Badge: needsYou.test.ts \"counts a browser site item on the chat row\" and EpicAgentPanel.test.tsx \"a pending browser site (DM-897 c3)\" (Magos needs you dot, header 1 needs you). Visual: attachment im_01m8fw2aq8yrcgkvxb69638hn9 (preview agent-needs-you, 1280x800: Magos row/tab pink dot, header 4 needs you)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "notificationSettings.ts adds browser_site to NOTIFICATION_EVENTS, the strict schema and defaults (no preprocessing). NotificationSettings.test.tsx \"browser_site event (DM-897 c4)\" (jsdom: checkbox \"A site needs your approval\" renders the stored value and saves the full object); appSettings.test.ts \"the browser_site event (DM-897 c4)\": stored Sprint 1 value (arbitration off, alwaysAsk [bash:rm, git.push], no browser_site) loads with both kept and events.browser_site === true. Visual: attachment im_01m8fw36r564vqbq5pbjjrs8ca (settings-notifications, checkbox shown)."
+          }
+        ],
+        "notes": "Notification target lands on the chat (no promptId: NavigateTarget promptId is for chat prompts and is not used for landing). Site notifications fire for every requester including the person's own panel navigation; whenFocused=skip (default) suppresses them while the app is focused. On quit, host.dispose emits site_cleared for pending prompts, which pushes an empty attention list (harmless). The SitePromptEvent type lives in browserHost.ts and is imported type-only by agentChatSessions.ts/agentChatWiring.ts. Usage metrics not self-reported (host session files are read by the orchestrator)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8fv5s81tzzvk72jkq7wpvsd",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Site prompt events (browser host)",
+            "location": "src/main/browser/browserHost.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Site attention items",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Wiring: browser_site notification + never-arbitrate predicate",
+            "location": "src/main/agentChat/agentChatWiring.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:85b59f6a2903b617764b6107ef883f0a71d58c84909998e3b0becd5611dfa1d9",
+            "label": "Screenshot: needs-you with Magos site badge",
+            "location": "attachment:im_01m8fw2aq8yrcgkvxb69638hn9",
+            "remoteOnly": true
+          },
+          {
+            "hash": "sha256:8fb1bb79e1c967656f6f6ec46c5ee90a0cb570e0c66588cc88690aa313d33a73",
+            "label": "Screenshot: notification settings with browser_site checkbox",
+            "location": "attachment:im_01m8fw36r564vqbq5pbjjrs8ca",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-897",
+        "changedFiles": [
+          "docs/architecture.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/browser/browserHost.test.ts",
+          "src/main/browser/browserHost.ts",
+          "src/main/browser/browserWiring.ts",
+          "src/main/desktop/appSettings.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/needsYou.test.ts",
+          "src/renderer/src/settings/NotificationSettings.test.tsx",
+          "src/renderer/src/settings/NotificationSettings.tsx",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/desktop/notificationSettings.ts"
+        ],
+        "commits": [
+          "506b27b9543c76500dc11531a75857b9503476d4"
+        ],
+        "summary": "browserHost now tells every pending-origin change through a new onSitePrompt dep (SitePromptEvent: {kind:\"site\", folder, chatId, promptId, origin, requestedBy} when raised/replaced, {kind:\"site_cleared\", folder, chatId} when decided, its Sign-in tab closes, closeViews, or disposeChat; a throwing listener is logged). browserWiring passes it through; bootstrap routes it lazily to the chat owners (AgentChatWiring.sitePrompt). The wiring notifies browser_site (title \"<chat title> wants a site\", body origin, key site:<promptId>, target the chat) for raised prompts and forwards every change to AgentChatSessions.siteChanged, which keeps each chat's site prompt and merges it into attention(folder) and the agentChat:attention push as an AttentionItem {kind:\"site\", shown:true, arbitration:\"off\", threadId:null, callsign:null, title: masked origin} (also for chats without a live GUI process). AttentionItem.kind is now approval|question|site. NOTIFICATION_EVENTS/schema/defaults gain browser_site (no schema preprocessing; lenientSettings fills it for stored Sprint 1 values) and NotificationSettings shows \"A site needs your approval\". wireAgentChats registers the R19-1 never-arbitrate predicate on ArbitrationInput (/^(mcp__darkmechanicus__)?browser_/ on tool name, or Bash with /\\bcall\\s+browser_/ in input.command) and removes it on dispose. Preview agent-needs-you state now includes a Magos site item (header 4 needs you, 4 badged rows; capture checks and their test updated). docs/architecture.md updated. Reviewer note: two existing appSettings tests used browser_site as the example of an UNKNOWN event key; they now use desktop_control. Based on origin/sprint/agent-gui-s4 1ab12a1e; merges cleanly with the current tip."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T01:25:53.494Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d2cfd334f1b72ab50b8b6b90d7aa4071c130f62caa25f15ba752b94ad6d13ffe",
       "ticketId": "tk_01m7x5tvgv52fbwtppr6qcn4rp",
-      "updatedAt": "2026-11-28T01:10:51.327Z",
+      "updatedAt": "2026-11-28T01:25:53.494Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
