@@ -1,0 +1,104 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8g7r0h70bmqa1kv4k7dadfc",
+  "cardId": "kc_01m8g7qgy8hy2ceg9htg666kf7",
+  "createdAt": "2026-11-28T05:27:55.768Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8g9znkr86bcah198165tpx9",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "Local npm run lint passed (0 errors). PR CI lint job passed on head 0bd11870.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run typecheck exited 0 on head 0bd11870 (all five tsconfig projects).",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI on 0bd11870: all app test shards, fireguard-unit and all fireguard shards passed (27/27 checks). Main CI Checks run 46111271824 on b9cd5cf6 passed. Locally the targeted tests (epics.test.ts, increments.test.ts, src/mcp) passed 820/820.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI has no coverage job. Local npm run coverage (macOS) exited 1: 16 tests in 7 files failed (sourceCheckoutIpc, agentMail mail-poll-load, e2e-agent-chat, workspace.storageMigration x3, skitariiDmClient), so the thresholds were not evaluated. These are pre-existing and independent of this change: the same 16 failures reproduce with src/core/services/epics.ts reverted to origin/main. Causes are environment-specific: Windows-style path expectations, an inherited __CF_USER_TEXT_ENCODING env var, and eval child module-export errors. None touch the changed files.",
+          "name": "coverage",
+          "status": "failed"
+        },
+        {
+          "detail": "Local: no new dead exports. PR CI and main deadcode checks passed.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job passed. The Deploy run 46111577655 built and published v0.91.0 assets (mac arm64/x64 dmg, Windows setup and portable).",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "epics.test.ts 'setEpicBranch during an active run': first bind succeeds for running and paused runs and get_epic shows it; a re-bind to a different branch gets active_run_exists; an identical retry is a no-op with the same revision. increments.test.ts: a branch bound mid-run shows up in the acceptance node's increment context (the Epic branch verdict input). These pass locally and in PR CI. The reviewer confirmed by reasoning that they fail on the old unconditional guard."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Independent reviewer (separate agent) approved PR #108 at a8b9517. Its P3 finding (an identical retry failed under the idempotent tool kind) was fixed in 0bd11870. 27/27 PR checks were green. Squash-merged under branch protections to main as b9cd5cf6, then main CI and Deploy passed. Caveat: the local coverage DoD check failed on 16 pre-existing, environment-specific tests unrelated to this change (see checks)."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Reported recover_tooling available version 0.91.0 with evidence. Tag v0.91.0 (436bc7be) contains b9cd5cf6, and origin/main = 436bc7be. The caller verified that its running host (old build) still refuses the call, which is expected. The remaining blocker is a person action: install 0.91.0 and restart the desktop. After that the caller binds epic/cults without cancelling the run. No human-only outcome or checkpoint approval was used."
+        }
+      ],
+      "merge": {
+        "branch": "fix/set-epic-branch-first-bind-active-run",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/46111271824",
+        "commit": "b9cd5cf697f4b33a38fa096d8f3e56f88ea6a84d",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/108"
+      },
+      "notes": "Merged revision on main: b9cd5cf697f4b33a38fa096d8f3e56f88ea6a84d, released as v0.91.0 at 436bc7bee94817a24158619c86d468e793ccf436. Closeout: pushed and remote verified (ls-remote main/tag = 436bc7be); worktree ../dm-repair-1107 removed; local branch deleted; temp logs removed. Remaining caller blocker: the desktop must be updated to 0.91.0 and restarted (person action); I can't verify the caller's live run from this chat.\nDiscoveries:\n- title: Folder-of-repositories runs cannot repair an unbound repository branch mid-run\n  reason: incrementVerify.ts:84 tells the caller to 'bind one with set_epic_branch' for a repository with no bound branch, but setEpicBranch only writes branch_json, not repository_branches_json. The only mid-run binder is adoptRevision -> bindRepositoryBranches. The reviewer found no normal path that reaches the state today, but the guidance points at a command that cannot fix it.\n  ticket: DM-1107\n- title: start_run on a detached checkout silently records no epic branch\n  reason: bindEpicBranch (runs.ts:281) returns without binding when no branch is passed and checkoutBranch is null (detached HEAD). The run starts and only fails later at the acceptance increment verdict. The fix makes this recoverable but does not surface it at start.\n  ticket: DM-1107\n- title: Local npm run coverage fails on macOS with 16 environment-specific tests, and CI has no coverage job\n  reason: Reproduced on origin/main code: sourceCheckoutIpc (backslash path expectations, 'Path is a directory'), skitariiDmClient (__CF_USER_TEXT_ENCODING env leak), storageMigration/agentMail/e2e-agent-chat (eval children 'does not provide an export named openWorkspace/nodeFs'). The coverage DoD gate cannot pass locally on this machine and is not enforced in CI.\n  ticket: DM-1107\n- title: get_capabilities server.version reports 0.0.0, so callers cannot confirm the runtime version\n  reason: The caller used get_capabilities to check whether 0.91.0 was loaded and saw 0.0.0. Recovery confirmation needs a reliable runtime version.\n  ticket: DM-1107",
+      "standardsRevision": 6
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #108",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/108",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.91.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.91.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/set-epic-branch-first-bind-active-run",
+      "changedFiles": [
+        "src/core/services/epics.ts",
+        "src/core/services/epics.test.ts",
+        "src/core/services/increments.test.ts",
+        "src/mcp/tools/authoring.ts"
+      ],
+      "commits": [
+        "a8b9517a8ac7564c3df654a06f0ac82098c41420",
+        "0bd118704bbb4dec5b4966b9a750fd22575b1c4b",
+        "b9cd5cf697f4b33a38fa096d8f3e56f88ea6a84d"
+      ],
+      "summary": "Fixed set_epic_branch refusing active_run_exists for an active run whose epic had no branch. setEpicBranch (src/core/services/epics.ts) now runs the active-run guard only when the epic already has a branch, so a first binding is allowed while the run is queued, running, paused or awaiting checkpoint. During an active run, repeating the identical binding is a no-op (contentHash compare; no revision bump, event or export), so a retry after a lost response is safe. Changing a bound branch during a run still fails with active_run_exists. The increment verdict reads the epic branch live, so after the bind the acceptance node's Epic branch check passes. I updated the MCP tool description. PR #108 was squash-merged to main as b9cd5cf6 and released as v0.91.0. I reported the incident 'available' at 0.91.0. The caller confirmed its host is still on the old build, and it is waiting for the person to install 0.91.0 and restart the desktop."
+    }
+  }
+}
