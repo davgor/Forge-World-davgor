@@ -31860,21 +31860,131 @@
       "createdAt": "2026-11-28T17:16:02.399Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 55279,
+            "height": 330,
+            "id": "im_01m8hjvwr57c8tz7spqvcs3e22",
+            "label": "DM-1040 installed v0.93.0 header (PID 3520, 17:19:59Z)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0735b553e202e9ab2388078ae1ef90dd697ff22fcdec0b285934be05841477c3",
+            "width": 1721
+          },
+          {
+            "bytes": 239153,
+            "height": 1033,
+            "id": "im_01m8hjwye2s9ctgd0zdp3bkt8m",
+            "label": "DM-1040 installed v0.93.0 window (PID 3520, 17:19:59Z)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9d5cb951302c3c760a7ee5f6542eef5ccc789a79318cef9a9661320de9b34393",
+            "width": 1721
+          }
+        ],
+        "checks": [
+          {
+            "detail": "docs-only change; no code touched",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs-only change; no code touched",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "ticket Tests: none (read-only verification); no test files touched",
+            "name": "npx vitest run (targeted)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          },
+          {
+            "detail": "git merge-base --is-ancestor 0c6ae052 origin/main exit 0; Fix 32: I^..I 2/2, B..I 190/190 identical; trees 261bc819 equal",
+            "name": "DM-881 step 1-3: M on origin/main (squash rule)",
+            "status": "passed"
+          },
+          {
+            "detail": "first chore: release on --ancestry-path M..origin/main = v0.92.0 7a31fb5c; Deploy 46120823970 success; release not draft, assets incl. DarkMechanicus-Setup-0.92.0.exe, latest.yml",
+            "name": "DM-881 step 4: release contains M",
+            "status": "passed"
+          },
+          {
+            "detail": "header v0.93.0 (dm1040-header.png), HKCU DisplayVersion 0.93.0, exe 0.93.0.0, PID 3520 start 17:00:17.072Z > publish 11:42:46Z",
+            "name": "DM-881 step 5: installed version",
+            "status": "passed"
+          },
+          {
+            "detail": "same chatId/sessionId, both pre-restart item ids present, restart messages at lines 610665/647953; deviation: v0.93.0 resume turn auth error",
+            "name": "DM-881 step 6: Magos continuity",
+            "status": "passed"
+          },
+          {
+            "detail": "approved seq 4466 17:11:59Z after restart msg 17:00:33Z; claimed seq 4474 17:16:02Z",
+            "name": "Fix 64 claim order",
+            "status": "passed"
+          },
+          {
+            "detail": "native dm_call -> descriptor_missing; dm CLI with chat grant -> status reply enabled:true",
+            "name": "Revision 19 browser_status via Magos dm_call",
+            "status": "failed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Report checks 2a-4f: M=0c6ae052 (PR #109) is-ancestor origin/main exit 0; first release v0.92.0 (7a31fb5c) on M..origin/main, published 07:28:17Z with Windows Setup exe, blockmap, Portable exe, latest.yml."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report checks 5b-5f and check 6: header v0.93.0 (attachment dm1040-header.png), registry 0.93.0, exe 0.93.0.0, PID 3520 started 17:00:17.072Z after publish; same chatId chat_5c20535d… and sessionId 01a21b3e-… live (OMP pid 17032 --resume). Deviation recorded: v0.93.0 auto-resume turn errored (No API key found for anthropic) and the Magos continued on the person’s next message."
+          },
+          {
+            "criterionId": "c3",
+            "met": false,
+            "note": "Report check 9: Magos is a real Skitarii GUI chat (surface gui, agent omp, role orchestrator, index line 18), but its own dm_call tool (toolu_01VkJxgArXnCKq5RL4ob8VRy, 17:14:27Z) returned descriptor_missing. A dm CLI call from the same chat with its grant + DM_BROWSER_PIPE (toolu_01AiYBQYkw5HrFrR667u4Efy) returned {enabled:true,owner:none,tab:null} — a status reply, but not via dm_call as c3 requires."
+          }
+        ],
+        "notes": "Read-only: nothing installed, restarted or rerun. The one write is the report section on work2/dm-1040 (pushed). Structured delivery gate: plan rev 21 has no sprint delivery key, so n/a (read from the Magos's saved get_plan output plan21.json, 17:13Z). Visible issue in the window capture: an assistant Markdown table in the Magos transcript renders as raw pipe text.\n\nDiscoveries:\n- title: Resumed GUI OMP chats lack the DM client descriptor, so native dm_call fails\n  reason: In installed v0.93.0 the resumed Magos's dm_call returned descriptor_missing ('This chat was not started with a DM client descriptor'). GUI launch (src/main/agentChat/agentChatLaunch.ts:47) only passes dmClient when paths.omp.dmClient is set; [INFERENCE] the GUI/resume path does not write it. Blocks c3-style proofs and any native dm_call from GUI chats.\n  ticket: DM-1040\n- title: Restart resume turn fails on OMP OAuth preflight refresh error\n  reason: After the v0.92.0->v0.93.0 restart the resume turn produced 'No API key found for anthropic' (transcript line 647954; omp.2026-11-28.17032.log 'OAuth preflight refresh failed'), so the Magos did not resume on its own; it needed a person message 2.5 min later.\n  ticket: DM-1040\n- title: Markdown tables in GUI chat transcript render as raw pipes\n  reason: dm1040-window.png shows the Magos's condition table as '| Condition | Status | |---|---| ...' inline text in installed v0.93.0.\n  ticket: DM-1040"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hjg8ezag56mdespztvw7jc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "S4→S5 delivery-check record",
+            "location": "docs/reports/agent-gui-chat-delivery.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1040",
+        "changedFiles": [
+          "docs/reports/agent-gui-chat-delivery.md"
+        ],
+        "commits": [
+          "dd229eff2fc450dcd96f9e4c7f45fb75833ddf5e"
+        ],
+        "summary": "Read-only S4->S5 delivery check, recorded as section 'S4 → S5 (2026-11-28)' in docs/reports/agent-gui-chat-delivery.md (DM-881 format, verdict JSON). Steps 1-4 hold: PR #109 squash M=0c6ae052 is on origin/main (is-ancestor exit 0; I=e2755827 tree == M tree, 190/190 paths identical); CI 46120480821 and Deploy 46120823970 succeeded; first release after M is v0.92.0 (7a31fb5c, parent M), published 07:28:17Z with Setup exe + latest.yml; installed app is v0.93.0 (header, HKCU DisplayVersion, exe ProductVersion 0.93.0.0, asar version, S4 browser code in asar), main PID 3520 started 2026-11-28T17:00:17.072Z --updated, after both publications; Magos chat_5c20535d… keeps sessionId 01a21b3e-… across v0.89->v0.92->v0.93, both pre-restart lastItemIds present, both fixed restart messages delivered, OMP pid 17032 --resume same session, live. Deviation: after v0.93.0 restart the auto-resume turn failed with 'No API key found for anthropic' (OAuth preflight refresh failure); the Magos continued on the person's message at 17:03:01Z. c3 NOT met: the Magos (surface gui, agent omp, role orchestrator) called browser_status via its native dm_call tool -> descriptor_missing; the same call via the dm CLI in the chat's own shell with its grant and DM_BROWSER_PIPE returned {enabled:true,owner:none} — a status reply, but not through dm_call as c3 requires. Only the one allowed write (report section) was made."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8gnmpvpyfspwhmsv19yqzvv",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T17:23:26.224Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5974f2a236cd6766c2d597b15e3eb6cfaec929bea38ff65689be2476b6795cca",
       "ticketId": "tk_01m8dcdtn32q4sqaqceretk165",
-      "updatedAt": "2026-11-28T17:17:10.674Z",
+      "updatedAt": "2026-11-28T17:23:26.224Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
