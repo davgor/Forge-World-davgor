@@ -30124,8 +30124,35 @@
     },
     {
       "createdAt": "2026-11-28T02:18:58.245Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T02:51:24.365Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "browser:capture registered in registerBrowserIpc (strict schema, chatFolder); captureAgentTab: no_tab, view_hidden unless isShown before and after (private tab never captured), whenReady within OP_DEADLINE_MS, capturePage (not the debugger), empty/failed → navigation_failed, PNG into chatImages under the normal limits → {image}; tests for each case (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Camera popover with thumbnail; Add to message → addStaged (full message keeps popover with reason; disabled with a visible reason for terminal chats/thread views); Attach as evidence only in epics → attachEvidence to the driving agent's bound ticket else the epic, shown before click; captures browser-camera(-terminal) 1024/1440 inspected."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "R19-1: AgentChat shares its own useChatImages addStaged (stable) via shareImages; EpicAgentPanel provides it as ChatImagesContext around the RightRail; EpicAgentPanel.test adds the capture as a chip to the selected GUI chat's own composer; no second staging store."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "67a2ee8cbaaa1e74b91eff5a3dc8863d42ce467b",
+          "verification": "On sprint/agent-gui-s4 at 67a2ee8c: src/main/browser, renderer browser/epic/components, preload, useChatImages, AgentChat, App*, capture-agent-chat.test — 96 files 1645 passed/1 skipped; capture 78 states failures []; typecheck exit 0; lint exit 0; deadcode clean."
+        },
+        "notes": "Tested feacbda9; integrated as 67a2ee8c. Inquisitor ACCEPT. No temp copy for camera captures (goes straight to the chat image store); DM-869's browserShots remains the only temp scheme. P3: a model in a chat bound to several tickets could steer its badge label among those bound tickets, which picks the evidence target; the person sees the target before clicking and main checks binding.",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -30235,17 +30262,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/main/browser/browserIpc.test.ts 'browser panel camera: the stored capture and no_tab' and 'hidden views and failed captures' (real host + real createChatImages): one PNG stored for chat_1 (read back equal, unreadable from chat_2), no_tab with no tab and with only a Sign-in tab, view_hidden with a Sign-in tab over the agent tab (neither capturePage called). Registration test now expects browser:capture; preload test no longer treats it as unregistered."
+            "note": "browser:capture registered in registerBrowserIpc (strict schema, chatFolder); captureAgentTab: no_tab, view_hidden unless isShown before and after (private tab never captured), whenReady within OP_DEADLINE_MS, capturePage (not the debugger), empty/failed → navigation_failed, PNG into chatImages under the normal limits → {image}; tests for each case (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/renderer/src/browser/BrowserPanel.test.tsx 'BrowserPanel camera Add to message' (addStaged called with the image; outside an epic only Add shows), 'camera Attach as evidence' (attachEvidence with ticketId of the driving Acolyte's ticket, or the epic), and 'camera in a folder chat' (chip appears in AgentChat's composer). Screenshots im_01m8g0ewnh9mp4n4hs47myy8kb / im_01m8g0fr4vwscypnqppf9gd6r6."
+            "note": "Camera popover with thumbnail; Add to message → addStaged (full message keeps popover with reason; disabled with a visible reason for terminal chats/thread views); Attach as evidence only in epics → attachEvidence to the driving agent's bound ticket else the epic, shown before click; captures browser-camera(-terminal) 1024/1440 inspected."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/renderer/src/epic/EpicAgentPanel.test.tsx 'EpicAgentPanel: the Browser camera (DM-873 c3, R19-1)': rail camera -> Add to message -> chip in the Magos chat's composer 'Attached images' with chatImageUrl(attachmentKey, chat_orch, id); terminal chat: Add disabled with reason (screens im_01m8g0ggvpgtw4v0tv02gd9zkw / im_01m8g0ha9kbgv0h3vz40kasd60)."
+            "note": "R19-1: AgentChat shares its own useChatImages addStaged (stable) via shareImages; EpicAgentPanel provides it as ChatImagesContext around the RightRail; EpicAgentPanel.test adds the capture as a chip to the selected GUI chat's own composer; no second staging store."
           }
         ],
         "notes": "Tested revision feacbda9 (renderer/main code at c9f57ec7; feacbda9 only adds harness states). Visual: preview/epic-agent harness via scripts/capture-agent-chat.mjs, epic Agent tab with the Browser rail tab, browser-agent scenario, popover open; viewports 1024x768 and 1440x900; GUI chat (Add + Attach, 'Evidence goes to the epic.') and terminal chat (Add greyed with reason). Findings: popover stays inside the panel, thumbnail loads, page area hidden with note; the btn-primary style on Add to message is not visually distinct inside .rr .bp (.rr .bp .btn reset) — cosmetic. Decision: no temp dm-browser-shot copy for the person's capture (only the agent pipe needs a file for the CLI); attachEvidence stages from the chat image store. Limit: the evidence target uses the badge's verified 'Role:KEY'; with the person or nobody driving, it goes to the epic. The real capturePage/visibility on a live window was not exercised (no live Electron view in this run).\nDiscoveries:\n- title: Primary button style is lost inside the Browser panel\n  reason: .rr .bp .btn (src/renderer/src/browser/browserPanel.css:96) resets colour and border for every panel .btn, so the camera popover's Add to message renders like a ghost button (browser-camera-1024/1440 screenshots).\n  ticket: DM-873"
@@ -30313,17 +30340,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T02:43:38.963Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:14a6d83371a813bac2cfd570d7dbab14cf336dc89514caf40893e4889ad0e543",
       "ticketId": "tk_01m7x2qsm380day7pkvj66qdty",
-      "updatedAt": "2026-11-28T02:43:38.963Z",
+      "updatedAt": "2026-11-28T02:51:24.365Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-873",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T02:52:19.994Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8g12rmte9zf61fsq205wrv2",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9377154c42286265f72e8f72caa9c5679c95ece2a2b5c3276ac3810971900a2b",
+      "ticketId": "tk_01m7x2qsm3m5y5thtavwpnyxw4",
+      "updatedAt": "2026-11-28T02:52:19.994Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-878",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -32950,6 +33006,37 @@
       "number": 33,
       "recordedBy": "dm CLI",
       "row": 10,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at 67a2ee8c",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at 67a2ee8c",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "96 files 1645 passed/1 skipped at 67a2ee8c; capture 78 states failures []. Row ticket DM-873 integrated.",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "No new dead exports found at 67a2ee8c",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "67a2ee8cbaaa1e74b91eff5a3dc8863d42ce467b",
+      "createdAt": "2026-11-28T02:51:49.674Z",
+      "id": "rk_01m8g11v19c6dsnm3sdstp3ty0",
+      "number": 34,
+      "recordedBy": "dm CLI",
+      "row": 11,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
