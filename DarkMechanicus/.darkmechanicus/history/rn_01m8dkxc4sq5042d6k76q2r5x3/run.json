@@ -32027,21 +32027,184 @@
       "createdAt": "2026-11-28T17:32:59.122Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 183661,
+            "height": 1152,
+            "id": "im_01m8hmnr2mezf6mqpxmscy61q8",
+            "label": "DM-1118 e2e browser-skitarii after [browser-native] (built app)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c4ace3684e698318493c733514839da6b1d05fe4d6424789cbe01cb88eeb6bd5",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "160 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "23 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/agentChat/agentChatLaunch.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "34 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/terminals/terminalSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "32 (3 skipped, POSIX-only permissions) passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/terminals/terminalFiles.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "64 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/terminals/skitariiDmClient.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "19 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/agentChat/restartResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "1 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/agentChat/agentChatMail.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "151 passed, 0 failed (final run on 89a35ba4 sources)",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "electron-vite build exit 0 (for the e2e)",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "verdict ok, zero retries; browser-skitarii 4635 ms; native browser_status {enabled:true, owner:agent, tab Fixture A} over agents/omp/<chatId>/dm-client/<generation>.json",
+            "name": "node scripts/e2e-agent-chat.mjs --steps browser-drive,browser-skitarii,quit",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "All four named files pass (agentChatSessions 160, agentChatLaunch 23, terminalSessions 34 unchanged, terminalFiles 32). agentChatSessions.test.ts \"omp GUI launch: its DM client descriptor (DM-1118)\" and \"...across the launch lifecycle\": full/recovery-only/none/project-less/Claude cases, env path = dmClientDescriptorPath(userData, chatId, bound generation), parse ok with recoveryAddress, no token in file, mail guidance; new generation and old file gone after stop+start, removed on exit, on stop and on failed start, kept across live setModel. Wake/restart-resume go through the same runStart (restart covered in restartResume.wiring). terminalFiles.test.ts \"writeLaunchDmClient\" proves byte-identical output to the terminal writers."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skitariiDmClient.test.ts \"native route isolation over a descriptor the GUI launch wrote (DM-1118)\": real GUI launch env via agentChatRig; browser_status child gets DM_BROWSER_PIPE only, name_chat DM_DESKTOP_PIPE only, mail identity call neither (64 passed). restartResume.wiring.test.ts new test: resumed omp GUI Magos has DM_SKITARII_CLIENT_DESCRIPTOR = its generation file, present and parseable (19 passed)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Built app e2e browser-drive,browser-skitarii,quit passed with zero retries; browser-skitarii verdict detail.native shows the descriptor path under agents/omp/<chatId>/dm-client/<generation>.json and the fake omp native browser_status reply through createDmClient (no load limit). Screenshot im_01m8hmnr2mezf6mqpxmscy61q8."
+          }
+        ],
+        "notes": "Ticket adjustment (reported to orchestrator): the ticket test list says \"a project-less chat with reach gets the world-mail descriptor\", but the terminal rule (kept unchanged so terminalSessions.test passes) gives world-mail only to a tracked chat with reach (Forge World); a project-less chat (folder null) with reach gets the recovery-only descriptor when DM_DESKTOP_PIPE is set. The GUI now follows the same rule; tests assert that, and terminalFiles.test covers the world-mail branch. Exactly-once mail: proven by agentChatMail.test.ts without a code fix. Descriptor vs terminal secrets: same writers, no grant, only recoveryAddress (asserted in tests). No visible UI change; e2e screenshot attached for context. Live proof needs a release and the person's update restart (not attempted).\nDiscoveries:\n- title: GUI launches ignore Forge World reach and forge resolver scope\n  reason: agentChatSessions.runStart computes reach only for project-less chats (reachTargets when chat.folder is null) and never passes forgeResolver/forgeScope like terminalSessions.launchReach does, so a Forge World chat on the GUI surface never gets the world-mail descriptor or world reach the terminal gives it.\n  ticket: DM-1118\n- title: GUI launches do not store the issued mailbox endpointId on the chat record\n  reason: terminalSessions.recordLaunch stores endpointId, agentChatSessions.runStart stores only grantIds and sessionId; publishBoard (agentContextDelivery.ts) throws when chat.endpointId is undefined, so a GUI chat whose record lacks it cannot get outbox bodies. Not changed here (out of scope).\n  ticket: DM-1118"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hkf9bj2dy7vh3xa27zxtk8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "shared descriptor rule",
+            "location": "src/main/terminals/terminalFiles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "GUI launch descriptor",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "exactly-once mail test",
+            "location": "src/main/agentChat/agentChatMail.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "e2e browser-skitarii native step",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "e2e verdict (browser-drive, browser-skitarii, quit)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dmorch/run-agentgui/cap-1118/verdict.json",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1118",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/agentChatMail.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/restartResume.wiring.test.ts",
+          "src/main/terminals/skitariiDmClient.test.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalSessions.ts"
+        ],
+        "commits": [
+          "89a35ba43fddf1d7d331c6b14a1b0354f58ad82a"
+        ],
+        "summary": "GUI omp launches now get the same generation-scoped DM client descriptor as terminal launches. The descriptor choice moved into one shared rule, writeLaunchDmClient (plus launchHasMailbox), in terminalFiles.ts: world-mail for a tracked chat with reach, the full client for a mailbox-bound grant (with cultRole), recovery-only with no mailbox but DM_DESKTOP_PIPE, otherwise none. terminalSessions.withDmClient and its mail guidance call it unchanged in behaviour (terminalSessions.test.ts passes untouched). In agentChatSessions.runStart the launch generation is minted before files/spawn, issue() keeps the grant endpointId, the descriptor is written after issue and before spawn into paths.omp.dmClient (so agentChatLaunch puts DM_SKITARII_CLIENT_DESCRIPTOR in the env via terminalEnv), bind() binds every grant with that same generation, and the file is removed in cleanupEntry (exit, stop, delete, untrack, dispose, failed or cancelled start; a write that lands after cancellation removes itself). GUI omp chats with a mailbox now get skitariiMail guidance. Grants and env are unchanged: the GUI env is built by the same terminalEnv (same DM_SESSION_TOKEN, DM_DESKTOP_PIPE, DM_BROWSER_PIPE), and the descriptor is produced by the same writers as the terminal, so it holds no grant (only recoveryAddress). DM-868 routing unchanged (extension untouched). Exactly-once mail: added agentChatMail.test.ts; it holds without a fix (GUI board messages are direct GUI turns recorded delivered without a body, so never enter the outbox; peer mail is delivered only by the extension watcher; desktop wakes of a running GUI chat send nothing). e2e: new fake [browser-native] scenario loads the extension dmClient.ts beside its -e extension (Electron 42 Node 24.19 with a resolve hook for extensionless sibling imports) and calls browser_status natively; it succeeded, so no load limit was needed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T17:54:59.355Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1691d5b08ce95c9cb05b3743c10082db63a08e34e4df950b7ff032762a3a3503",
       "ticketId": "tk_01m8hkcm5w2eehcahj2bh18vqn",
-      "updatedAt": "2026-11-28T17:35:29.976Z",
+      "updatedAt": "2026-11-28T17:54:59.355Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -32056,21 +32219,192 @@
       "createdAt": "2026-11-28T17:33:31.804Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 23791,
+            "height": 503,
+            "id": "im_01m8hmmbv7zykd5gwhap9kemds",
+            "label": "DM-1041 A: OMP computer use drove the fixture (clicks=2, text hello, Escape); desktop capture cropped to fixture",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "74a1de57d1581f139b2dfa4fefb6a8b8e2e8d76f0f569a1aa55aadaec1565a90",
+            "width": 824
+          },
+          {
+            "bytes": 22915,
+            "height": 503,
+            "id": "im_01m8hmn8z5v1crhmat94sfytfa",
+            "label": "DM-1041 B: agent-desktop window screenshot of the fixture before actions",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f1fa1d8153fd420ef609cf44a645513b1bf4ea3d1192aa613c03c69d41cfd0ca",
+            "width": 824
+          },
+          {
+            "bytes": 28801,
+            "height": 503,
+            "id": "im_01m8hmp3h1hep3sz4k4y9j4gcq",
+            "label": "DM-1041 B: agent-desktop window screenshot after headed click, typed hello and Escape",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1132761f54499cc9ef0dbcd96ff4ffc599f60ea4a76565bbda486a87c2bd91c0",
+            "width": 824
+          },
+          {
+            "bytes": 19073,
+            "height": 503,
+            "id": "im_01m8hmq010vrryhvvywpmexq1m",
+            "label": "DM-1041 B: agent-desktop whole-desktop screenshot cropped to the fixture window",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3cfccca607a5dfa83b1e8861507907b67b98759056a18e0a00211f3abc2fd888",
+            "width": 824
+          }
+        ],
+        "checks": [
+          {
+            "detail": "oxlint src scripts preview resources/skitarii/extension: exit 0 after splitting two functions for the complexity rule",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects exit 0; no TS files changed",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "no TypeScript exports changed; the deadcode check scans tsconfig.node/web only, and the new files are .mjs/.cjs spike scripts",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "the ticket lists no tests (bounded investigation); no test files touched",
+            "name": "npx vitest run <touched tests>",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "runs a1 and a2: prompt_result completed and settled; fixture read back text=hello, clicks=2, Escape; command_output shows computer use enabled; redacted transcript committed",
+            "name": "Probe: omp-computer-probe.mjs (test case 1)",
+            "status": "passed"
+          },
+          {
+            "detail": "b9: per-command latency recorded; snapshot TIMEOUT recorded as the NO-GO finding; headed click and type read back clicks=1, hello",
+            "name": "Probe: agent-desktop-probe.mjs (test case 2)",
+            "status": "passed"
+          },
+          {
+            "detail": "computer.enabled off gives Computer use: disabled and no system-prompt section; --on gives enabled and the section is present",
+            "name": "Probe: omp-computer-off.mjs negative control",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-control-backend.md has a candidate x observation table with commands, output excerpts and latencies: A GO, B NO-GO, C not needed (not run because A is GO; diagnostic UIA read only), Blender N/A. Screenshot, click/type, UI snapshot, injected ESC and latency are recorded for A and B. Attachments im_01m8hmmbv7zykd5gwhap9kemds (A after), im_01m8hmn8z5v1crhmat94sfytfa / im_01m8hmp3h1hep3sz4k4y9j4gcq (B before/after), im_01m8hmq010vrryhvvywpmexq1m (B whole-desktop crop)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report section A and Recommendation: backend = OMP built-in computer use. Toggle = computer.enabled: true (display: all) in the per-chat --config overlay written by writeOmpFiles. RPC signature = /computer status command_output starting \"Computer use: enabled · prelude: active\" plus get_state.data.systemPrompt containing \"The `computer` eval prelude is enabled.\", negative-controlled; actions are eval-only. The redacted rpc-ui transcript of the driven fixture is committed at docs/reports/desktop-control-backend/omp-computer-use.rpc.redacted.jsonl."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Time box section: start 17:40:13Z, end 17:52:52Z (12m39s). config.yml sha256 400ac657...cc37 before and after (the global-scope JSON hash also matches). Row 8: the A pixel click (154,192) lies in the window frame and at desktop ~1024,701 inside the fixture 860,509 844x514; the B click 1025,701 is inside; every key press was preceded by a foreground check matching the fixture HWND/PID. All attached PNGs are fixture-window only. UNPROVEN items listed: physical ESC, the Unidentified keydown, computer.control grant, agent-desktop on non-Chromium windows, multi-monitor, C input/hook."
+          }
+        ],
+        "notes": "Prep (download, hashes, harnesses, fixture smoke test, omp --help/docs reads) ran 17:33Z-17:40Z before the clock. The desktop was drawn at 17:37:29Z and at 17:40:13Z (nonBlack 3080/3080), so no RDP intervention was needed. Physical ESC was not attempted (the person does it at the S5 checkpoint). After the probe runs, two functions in omp-computer-probe.mjs and omp-transcript.mjs were split to satisfy the oxlint complexity rule. The change is behaviour-preserving and the scripts were not re-run after it (node --check passed). OMP model spend was about $0.08 per A run. agent-desktop download root, fixture temp roots, OMP temp screenshots and every full-desktop PNG were deleted; ~/.agent-desktop was never created. Notepad was not used as a second B target because Windows 11 Notepad restores the person’s earlier tabs.\n\nDiscoveries:\n- title: Clean up or relocate OMP computer-use screenshots that stay in %TEMP%\n  reason: Each OMP computer screenshot, including whole-desktop ones showing the person’s windows, is written to %TEMP%\\\\omp-computer-*.png and left there (two files per probe run; the harness deleted them). The S6 build needs a cleanup, or a DM-owned location, for chats with computer.enabled.\n  ticket: DM-1041\n- title: Decide whether S6 total control needs tools.approval computer.control: allow\n  reason: Every action in the probe ran through per-call takeover without held control. computer.control.acquire answers no-ui headless unless tools.approval[\"computer.control\"] is allow, and that was not exercised.\n  ticket: DM-1041\n- title: The ESC kill switch must use LLKHF_INJECTED, not app-level key events\n  reason: In the fixture, every injected key from both backends arrived with isTrusted true, so s5-overlay-esc (DM-1042/1044) has to read the flag in a low-level keyboard hook to tell physical from injected ESC.\n  ticket: DM-1041"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hkg98wycdb56s7trphnb5y",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Decision report",
+            "location": "docs/reports/desktop-control-backend.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Redacted rpc-ui transcript of the driven fixture (OMP computer use)",
+            "location": "docs/reports/desktop-control-backend/omp-computer-use.rpc.redacted.jsonl",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "OMP probe record",
+            "location": "docs/reports/desktop-control-backend/omp-computer-probe.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "agent-desktop probe record",
+            "location": "docs/reports/desktop-control-backend/agent-desktop-probe.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Spike harnesses",
+            "location": "scripts/spike/desktop/",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1041",
+        "changedFiles": [
+          "docs/reports/desktop-control-backend.md",
+          "docs/reports/desktop-control-backend/a-fixture-after.png",
+          "docs/reports/desktop-control-backend/agent-desktop-probe.json",
+          "docs/reports/desktop-control-backend/b-desktop-cropped-to-fixture.png",
+          "docs/reports/desktop-control-backend/b-window-after.png",
+          "docs/reports/desktop-control-backend/b-window-before.png",
+          "docs/reports/desktop-control-backend/omp-computer-probe.json",
+          "docs/reports/desktop-control-backend/omp-computer-use.rpc.redacted.jsonl",
+          "scripts/spike/desktop/agent-desktop-probe.mjs",
+          "scripts/spike/desktop/crop.ps1",
+          "scripts/spike/desktop/fixture.electron.cjs",
+          "scripts/spike/desktop/fixture.mjs",
+          "scripts/spike/desktop/foreground.ps1",
+          "scripts/spike/desktop/omp-computer-off.mjs",
+          "scripts/spike/desktop/omp-computer-probe.mjs",
+          "scripts/spike/desktop/omp-transcript.mjs",
+          "scripts/spike/desktop/screen.ps1",
+          "scripts/spike/desktop/uia-tree.ps1"
+        ],
+        "commits": [
+          "5115288f1f38f7b5269b74b7e7810549db37277b"
+        ],
+        "summary": "Bounded desktop-control probe on the Windows host (RDP session 2, one 2560x1600 monitor at 150 %). Observation clock 17:40:13Z-17:52:52Z (12m39s of 90). Global ~/.omp/agent/config.yml sha256 400ac657...cc37 unchanged before and after. A, OMP built-in computer use (omp 18.20.2): GO. Driven from omp --mode rpc-ui with the agentChatLaunch argv shape plus a temporary --config overlay (computer.enabled: true, display: all), --session-dir under a unique temp root, --max-time 12m and --max-cost 4. Two runs; the fixture read back clicks=2, text=hello and Escape. AX tree 23 nodes, ~0.1 s. Chromium input ran in takeover. Control-active signature: /computer status -> command_output \"Computer use: enabled · prelude: active\" and get_state.systemPrompt carries \"The `computer` eval prelude is enabled.\" Both were negative-controlled. Actions appear only as eval tool calls. B, agent-desktop v1.3.1: the Windows asset sha256 6ee4b1e0...8c13 matched the GitHub API digest and checksums.txt; the exe is unsigned but SAC is off and it ran. NO-GO as primary: its UIA snapshot of the Electron fixture never completed (TIMEOUT or thin-tree ACTION_FAILED, also with --force-renderer-accessibility), so it produced no refs; screenshot, headed mouse-click, press and ESC worked. C was not needed; in-box UIA was used for diagnosis only. Blender is not installed. Spike code is only under scripts/spike/desktop; no src/ changes. Screenshots are fixture-only and full desktop captures were deleted. OMP leaves omp-computer-*.png in %TEMP%; the harness deletes them."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8hkcp42jff395xmqajgyda7",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-28T17:58:23.403Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c1e143f14ec355fa4a092168b66481d931b062636c14f225c75d2169429bb285",
       "ticketId": "tk_01m8dcdtn35b991fs68j5w5m6n",
-      "updatedAt": "2026-11-28T17:35:58.304Z",
+      "updatedAt": "2026-11-28T17:58:23.403Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -35019,329 +35353,4 @@
       "createdAt": "2026-11-28T00:22:18.224Z",
       "id": "rk_01m8frg1vghe7f9jzptq077t2z",
       "number": 26,
-      "recordedBy": "dm CLI",
-      "row": 3,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "npm run typecheck exit 0 at 40ebe6d8",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run lint exit 0 at 40ebe6d8",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "At 40ebe6d8: src/main/browser, src/shared/browser, src/core/desktop, src/mcp, Skitarii extension, controlPipe — 36 files 1087/1087; agent-chat set 9 files 640 passed/1 pre-existing skip; capture 55 states failures []. Row tickets integrated: DM-867 0ed1d035, DM-863 47793bd6, DM-862 4f904a75",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run deadcode at 40ebe6d8 reports 6 unused exports; every one has a named consumer in a later S4 row: BrowserDriver, BrowserChatRef, AgentTab, BrowserHost → DM-869 (control server); NormalizedTarget → DM-869/870; BrowserApi → DM-871 renderer. No other findings. Plain `npm run deadcode` must be zero at the S4 acceptance gate (DM-768).",
-          "name": "deadcode pending-consumer audit",
-          "status": "passed"
-        }
-      ],
-      "commit": "40ebe6d880d8ba1cf232dfb3a814ebf70a7a1e7e",
-      "createdAt": "2026-11-28T00:22:43.290Z",
-      "id": "rk_01m8frgtat0pv7m15kjgd5bna0",
-      "number": 27,
-      "recordedBy": "dm CLI",
-      "row": 4,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "npm run typecheck exit 0 at 40ebe6d8",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run lint exit 0 at 40ebe6d8",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "At 40ebe6d8: src/main/browser, src/shared/browser, src/core/desktop, src/mcp, Skitarii extension, controlPipe — 36 files 1087/1087; agent-chat set 9 files 640 passed/1 pre-existing skip; capture 55 states failures []. Row tickets integrated: DM-868 2c305cd4, DM-875 6189c2fa, DM-866 65e2889f, DM-864 07d52b9f",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run deadcode at 40ebe6d8 reports 6 unused exports; every one has a named consumer in a later S4 row: BrowserDriver, BrowserChatRef, AgentTab, BrowserHost → DM-869 (control server); NormalizedTarget → DM-869/870; BrowserApi → DM-871 renderer. No other findings. Plain `npm run deadcode` must be zero at the S4 acceptance gate (DM-768).",
-          "name": "deadcode pending-consumer audit",
-          "status": "passed"
-        }
-      ],
-      "commit": "40ebe6d880d8ba1cf232dfb3a814ebf70a7a1e7e",
-      "createdAt": "2026-11-28T00:23:11.244Z",
-      "id": "rk_01m8frhnmc7tghaw8fzqketx3m",
-      "number": 28,
-      "recordedBy": "dm CLI",
-      "row": 5,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "npm run typecheck exit 0 at 40ebe6d8",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run lint exit 0 at 40ebe6d8",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "At 40ebe6d8: src/main/browser, src/shared/browser, src/core/desktop, src/mcp, Skitarii extension, controlPipe — 36 files 1087/1087; agent-chat set 9 files 640 passed/1 pre-existing skip; capture 55 states failures []. Row tickets integrated: DM-865 c1638202",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run deadcode at 40ebe6d8 reports 6 unused exports; every one has a named consumer in a later S4 row: BrowserDriver, BrowserChatRef, AgentTab, BrowserHost → DM-869 (control server); NormalizedTarget → DM-869/870; BrowserApi → DM-871 renderer. No other findings. Plain `npm run deadcode` must be zero at the S4 acceptance gate (DM-768).",
-          "name": "deadcode pending-consumer audit",
-          "status": "passed"
-        }
-      ],
-      "commit": "40ebe6d880d8ba1cf232dfb3a814ebf70a7a1e7e",
-      "createdAt": "2026-11-28T00:23:36.642Z",
-      "id": "rk_01m8frjee1gptk8wdsemfm67z5",
-      "number": 29,
-      "recordedBy": "dm CLI",
-      "row": 6,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 0e35db7c",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 0e35db7c",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "45 files 1337 passed/1 skipped at 0e35db7c (browser, mcp, grants, chatStore, bootstrap, control pipe, core/desktop, Skitarii extension). Row ticket DM-869 integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run deadcode at 0e35db7c lists NormalizedTarget (consumer DM-870 or unexport) and BrowserApi (DM-870/871 renderer); DM-869 consumed BrowserDriver/BrowserChatRef/AgentTab/BrowserHost. Plain deadcode must be zero at DM-768.",
-          "name": "deadcode pending-consumer audit",
-          "status": "passed"
-        }
-      ],
-      "commit": "0e35db7c6c3f0afd986b34f8005514913de14285",
-      "createdAt": "2026-11-28T00:50:20.890Z",
-      "id": "rk_01m8ft3d2t588q46njwsr8bnc7",
-      "number": 30,
-      "recordedBy": "dm CLI",
-      "row": 7,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 1ab12a1e",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 1ab12a1e",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "14 files 513 passed/1 skipped at 1ab12a1e (browser, preload, bootstrap, renderer fakes). Row ticket DM-870 integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run deadcode: No new dead exports found at 1ab12a1e",
-          "name": "deadcode",
-          "status": "passed"
-        }
-      ],
-      "commit": "1ab12a1e5eb5559e7511731eb00419560f80288b",
-      "createdAt": "2026-11-28T01:08:08.279Z",
-      "id": "rk_01m8fv3zeqvjxkpmtwpfn00kwj",
-      "number": 31,
-      "recordedBy": "dm CLI",
-      "row": 8,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 285a12e2",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 285a12e2",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "At 285a12e2: renderer/browser/components/epic set 70 files 1005/1005; DM-897 set at 908115ac 68 files 1705 passed/1 skipped; capture script 65 states failures []. Row tickets DM-897 (908115ac) and DM-871 (285a12e2) integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "No new dead exports found at 285a12e2",
-          "name": "deadcode",
-          "status": "passed"
-        }
-      ],
-      "commit": "285a12e2ee2451e6c81718bb5c77ae5a395c8ff1",
-      "createdAt": "2026-11-28T01:43:36.701Z",
-      "id": "rk_01m8fx4xzwabdj0qx5kxyyb4ww",
-      "number": 32,
-      "recordedBy": "dm CLI",
-      "row": 9,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at c0a8e4c8",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at c0a8e4c8",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "82 files 1138/1138 at c0a8e4c8; capture 74 states failures []. Row ticket DM-872 integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "No new dead exports found at c0a8e4c8",
-          "name": "deadcode",
-          "status": "passed"
-        }
-      ],
-      "commit": "c0a8e4c840060aa6ce7c38e910cbe1279c2c3408",
-      "createdAt": "2026-11-28T02:18:30.226Z",
-      "id": "rk_01m8fz4tejyxjsp58rvbk5p7z4",
-      "number": 33,
-      "recordedBy": "dm CLI",
-      "row": 10,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 67a2ee8c",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 67a2ee8c",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "96 files 1645 passed/1 skipped at 67a2ee8c; capture 78 states failures []. Row ticket DM-873 integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "No new dead exports found at 67a2ee8c",
-          "name": "deadcode",
-          "status": "passed"
-        }
-      ],
-      "commit": "67a2ee8cbaaa1e74b91eff5a3dc8863d42ce467b",
-      "createdAt": "2026-11-28T02:51:49.674Z",
-      "id": "rk_01m8g11v19c6dsnm3sdstp3ty0",
-      "number": 34,
-      "recordedBy": "dm CLI",
-      "row": 11,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 888470e0",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 888470e0",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "At 888470e0: e2e/fake/fixture/skitarii/capture tests 5 files 394 passed/1 skipped; DM-1039 doc set 242/242 at 999a507f; capture 81 states failures [] at d31a0eff. Row tickets DM-1039 (999a507f), DM-1038 (d31a0eff), DM-878 (888470e0) integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "DM-878 run 6 on 316b0285 (sprint d31a0eff merged): browser-drive, browser-skitarii, browser-shot, browser-guard, browser-signin, quit ok, zero retries.",
-          "name": "built-app e2e",
-          "status": "passed"
-        },
-        {
-          "detail": "No new dead exports found at 888470e0",
-          "name": "deadcode",
-          "status": "passed"
-        }
-      ],
-      "commit": "888470e05d65e29eb188fec09b02e45ccffee2c4",
-      "createdAt": "2026-11-28T03:29:33.907Z",
-      "id": "rk_01m8g36y6kmtn41v8sceq0dbz7",
-      "number": 35,
-      "recordedBy": "dm CLI",
-      "row": 12,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    },
-    {
-      "checks": [
-        {
-          "detail": "exit 0 at 0b904aff",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "exit 0 at 0b904aff",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "scripts/e2e-agent-chat.test.mjs 75 passed/1 skipped at 0b904aff. Row ticket DM-879 integrated.",
-          "name": "affected tests",
-          "status": "passed"
-        },
-        {
-          "detail": "DM-879 single run: browser-origin, browser-stop, browser-take ok, zero retries.",
-          "name": "built-app e2e",
-          "status": "passed"
-        }
-      ],
-      "commit": "0b904affdd07da73e929a5292e86e99f23167311",
-      "createdAt": "2026-11-28T03:48:18.024Z",
-      "id": "rk_01m8g497z81phn5hbk1x5bfs1n",
-      "number": 36,
-      "recordedBy": "dm CLI",
-      "row": 13,
-      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
-    }
-  ],
-  "runId": "rn_01m8dkxc4sq5042d6k76q2r5x3",
-  "skillVersion": "1.17.0",
-  "startedAt": "2026-11-27T04:24:24.680Z",
-  "state": "running",
-  "updatedAt": "2026-11-28T17:32:15.813Z"
-}
+   
