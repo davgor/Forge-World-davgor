@@ -85,7 +85,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7fa1db6b5de7ab13a584caec0ced974622a0d9f7823137f9e36c1cb3a8756",
       "ticketId": "tk_01m89yg8kaygst6aa4aj25aewt",
-      "updatedAt": "2026-11-28T19:04:27.367Z",
+      "updatedAt": "2026-11-28T19:11:37.620Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4",
         "effort": "medium",
@@ -713,7 +713,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:40564545fe45bfb9ab94e9ca2d6f91f9abb5e3f26f9924da9b5d059ea3f91181",
       "ticketId": "tk_01m89yevhevs8e7d6jfnghge9t",
-      "updatedAt": "2026-11-28T19:06:27.285Z",
+      "updatedAt": "2026-11-28T19:08:51.508Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -726,8 +726,36 @@
     },
     {
       "createdAt": "2026-11-28T19:04:10.061Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T19:09:35.305Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "npm run test:contracts (scripts/contractTests.mjs, single CONTRACT_TESTS list: roles, skills, authz, capabilities, schemas, desktop ipc, preload, scorecardWorldRecorder, runs read model) runs 9 files/894 tests in 3.8s. Worker probe: unregistered MCP tool fails it. On integration it immediately caught a real cross-ticket regression (Scorecard worlds stale after DM-975 lease default), fixed in 0a911938; then 894 passed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md Verify line requires test:contracts for command/capability/MCP/IPC/preload/read-model/shared-type changes; row-checks fact names it; check:row runs it first. skills.test.ts and builtin.test.ts pass on integration (155 with rowCheck/contractTests tests)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker: oxlint on changed scripts and npm run typecheck exit 0; scripts tests pass on integration."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "0a9119387a89eb10caa81ddf2079ee6ee0f4fe93",
+          "verification": "merged work/dm-977; npm run test:contracts 894 passed (after re-recording Scorecard worlds for DM-975 in 0a911938); rowCheck/contractTests/skills/builtin tests 155 passed"
+        },
+        "notes": "Hand-written expected lists kept as contracts (deriving them would test code against itself) - orchestrator agrees.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
       "evidence": {
         "checks": [
           {
@@ -765,17 +793,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "scripts/contractTests.mjs plus npm run test:contracts (4s). contractTests.test.mjs asserts that the six regression tests are listed and that every listed file exists. The unregistered-tool probe failed and named the tool."
+            "note": "npm run test:contracts (scripts/contractTests.mjs, single CONTRACT_TESTS list: roles, skills, authz, capabilities, schemas, desktop ipc, preload, scorecardWorldRecorder, runs read model) runs 9 files/894 tests in 3.8s. Worker probe: unregistered MCP tool fails it. On integration it immediately caught a real cross-ticket regression (Scorecard worlds stale after DM-975 lease default), fixed in 0a911938; then 894 passed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "New sentence in the skills/worker.md Verify section. skills/knowledge/orchestrator/row-checks.md updated. rowCheck.mjs now runs test:contracts. The skills and knowledge tests pass."
+            "note": "skills/worker.md Verify line requires test:contracts for command/capability/MCP/IPC/preload/read-model/shared-type changes; row-checks fact names it; check:row runs it first. skills.test.ts and builtin.test.ts pass on integration (155 with rowCheck/contractTests tests)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "oxlint exit 0, typecheck exit 0"
+            "note": "Worker: oxlint on changed scripts and npm run typecheck exit 0; scripts tests pass on integration."
           }
         ],
         "notes": "The unregistered-tool failure comes from the tool-registration guard and the roles.test exact list. Both are in the set."
@@ -811,12 +839,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T19:07:06.303Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e660352c14580dd3397c7721548e85fc4a355852d153262f0adce6032cc079ad",
       "ticketId": "tk_01m89yevhezkn0z0g240np93sf",
-      "updatedAt": "2026-11-28T19:07:06.303Z",
+      "updatedAt": "2026-11-28T19:09:35.305Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "low",
@@ -829,28 +857,148 @@
     },
     {
       "createdAt": "2026-11-28T19:07:24.024Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T19:12:04.479Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Base already unions per-project results (deadInEveryProject, b7aa49b6); root cause of the baseline growth was scripts/deadcode-refresh.mjs merging raw per-project reports - now uses collectDeadExports. New test in scripts/deadcode-check.test.mjs: node-only shared export passes, unused export reported against empty baseline (13 passed on integration). Test passes on base too since check logic was already correct."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": ".tsprune-ignore regenerated 457 -> 23 entries, none of the learnings/kanban/git shared exports remain; npm run deadcode on the integration merge: No new dead exports found, exit 0 (31s)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker: oxlint on 3 changed scripts and npm run typecheck exit 0."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "6d2c964fade64bffdc7746940a273d812b9659fa",
+          "verification": "merged work/dm-978; scripts/deadcode-check.test.mjs 13 passed; npm run deadcode passed on the merge commit (includes DM-975/976/977/980 code)"
+        },
+        "notes": "Removed all 420 stale baseline entries (not only learnings-era) because the cross-project result shows none are dead.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 5
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run scripts/deadcode-check.test.mjs: 13 passed",
+            "name": "deadcode-check.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found (exit 0)",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on 3 changed scripts, exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Base already unions per-project results (deadInEveryProject, b7aa49b6); root cause of the baseline growth was scripts/deadcode-refresh.mjs merging raw per-project reports - now uses collectDeadExports. New test in scripts/deadcode-check.test.mjs: node-only shared export passes, unused export reported against empty baseline (13 passed on integration). Test passes on base too since check logic was already correct."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": ".tsprune-ignore regenerated 457 -> 23 entries, none of the learnings/kanban/git shared exports remain; npm run deadcode on the integration merge: No new dead exports found, exit 0 (31s)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker: oxlint on 3 changed scripts and npm run typecheck exit 0."
+          }
+        ],
+        "notes": "The test was not shown failing first: the union logic predates this ticket on base. Baseline removal covered all 420 stale entries, not only learnings-era ones, since all were unneeded under the union check."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hrw5fr7rspn628f7b99xz4",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-978",
+        "changedFiles": [
+          ".tsprune-ignore",
+          "scripts/deadcode-refresh.mjs",
+          "scripts/deadcode-check.test.mjs"
+        ],
+        "commits": [
+          "1eafe2bb3a870cc130cb045e71e3eafa0e0a278b"
+        ],
+        "summary": "Cross-project union (deadInEveryProject) was already on base (b7aa49b6). Root cause of baseline bloat: deadcode-refresh.mjs unioned raw per-project findings, so shared exports used only by node were baselined from the web scan. Refresh now reuses collectDeadExports; regenerated .tsprune-ignore 457 lines -> 23 genuinely dead entries (all learnings/kanban/git shared entries removed). Added scenario test: shared export used only by node passes, export used nowhere is reported against an empty baseline."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T19:10:45.364Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c5f27a178d931bb89e6cf36cd241a4a28be667d25413cf47838d691f88f8bb78",
       "ticketId": "tk_01m89yevhe643fzn8c788e84w7",
-      "updatedAt": "2026-11-28T19:07:24.024Z",
+      "updatedAt": "2026-11-28T19:12:04.479Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "low",
         "hostId": "omp",
         "label": "Acolyte:DM-978",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T19:11:07.634Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8hs2zvjhb6azf2vckx018q1",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:70d9b55215e63ea0ec5acd876dd8514fe3eb9d1ff267c55267cf12e077937062",
+      "ticketId": "tk_01m89yevheap3045estsn4qtfk",
+      "updatedAt": "2026-11-28T19:11:41.476Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-982",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
         "sessionId": null
