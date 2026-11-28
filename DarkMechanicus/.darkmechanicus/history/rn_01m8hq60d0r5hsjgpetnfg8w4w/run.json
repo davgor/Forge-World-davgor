@@ -2804,14 +2804,208 @@
     },
     {
       "createdAt": "2026-11-28T20:45:09.968Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T21:11:40.303Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Orchestrator review: guidance headroom (orchestrator.md 680/800), pushed-context budgets (1,533 and 1,470 of 1,800), close_optional_ticket semantics and refusals look right. Rejected only for the coverage:changed failure and missing Fireguard.",
+        "outcome": "rejected",
+        "reasons": [
+          "Epic standard unmet: the worker reported its own changed-file coverage check failed (npm run coverage:changed): src/mcp/tools/checkpoints.ts at 60% (no related test exercises the close_optional_ticket tool handler) and src/core/services/ticketClosures.ts branches at 80% before the last commit, not re-measured. Sprint merged branch coverage is 95.37% against a 95% threshold, so new uncovered branches risk the acceptance gate. Add behavioural tests for the MCP tool handler (success, refusal mapping) and the remaining ticketClosures branches, then rerun coverage:changed --base sprint/retro-run-fixes-s1 and report it passing.",
+          "Fireguard was not run on the diff. Run it in CI: npm run verify:ci -- --base sprint/retro-run-fixes-s1 on the pushed branch (after merging origin/sprint/retro-run-fixes-s1, which now also contains DM-998/DM-999/DM-1000/DM-1001), and kill any survivors in changed code.",
+          "Everything else stands (c1-c5 evidence, migration v41 is free on the sprint branch: DM-999 used v40). Keep the work; only close these two gaps."
+        ]
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 73260,
+            "height": 560,
+            "id": "im_01m8hzmqapwzz8hh02np82z51y",
+            "label": "DM-984 ticket panel: optional ticket closed as not needed (NOT NEEDED pill + reason)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "06c8220a10b95ce9e7996222e981fa2c0f79398a7e9563b5244de907552ba3e9",
+            "width": 760
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npm run typecheck exit 0 on b72453ac",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all changed .ts/.tsx files: 0 findings",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 901 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "targeted: src/core/knowledge, src/mcp/skills.test.ts, closeOptionalTicket/ticketClosures tests, src/core/db, src/renderer/src/ticket, graph, EpicWorkspace, palette, mcp/server, authz, roles, roles.runbook, knowledgePush, orchestratorKickoff: all passed. Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "Run on 815c97a9 (before fixes): aggregate 99.04/95.53/97.98/99.16 ok; ticketClosures.ts branches 80% (refusal-branch tests added afterwards, not re-measured); src/mcp/tools/checkpoints.ts 60% statements (tool run lambdas not exercised by related tests; pre-existing pattern for the file); related test failures at that time were fixed in b72453ac except skitariiDmClient (see notes). Not rerun due to run budget.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "Not run: worker request budget exhausted; leave to PR #115 CI / verify:ci.",
+            "name": "fireguard",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/core/knowledge/builtin.test.ts: kernel <=720 words (680), 'context headroom after checkpoint approval and recovery' asserts required fact lists, no omissions, <90% budget (1533, 1470)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skills/worker.md, worker-pacing/flakes facts, kernel durable-state line, planner.md fresh-copy rule; src/mcp/skills.test.ts 'pacing, lease, notice, verification and planning-hygiene guidance' (incl. listed-tool check) and server.test 'skills only name real tools' + fact parse tests pass."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/core/services/ticketClosures.test.ts (closes optional with reason, leaves ready/counts, refuses required/dispatched/required-by-another/empty/duplicate/worker/inactive) and src/core/commands/closeOptionalTicket.test.ts (get_ready_tickets ready+blocked exclude it, run view shows reason); failed on base first. Screenshot im_01m8hzmqapwzz8hh02np82z51y."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "src/core/version.ts 1.22.0 (skills.test asserts >=1.22); targeted tests, changed-file lint and typecheck pass. coverage:changed and Fireguard not green/not run - see checks."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "deep-tickets fact + planner.md 'Deep or high-risk tickets'/'Serial chains'; kernel durable private state; builtin.test 'pushes the edit plan and design review' and skills.test planner assertions pass."
+          }
+        ],
+        "notes": "Fireguard not run and coverage:changed not re-measured after the final commit (run budget). src/mcp/tools/checkpoints.ts changed-file coverage is 60% because MCP tool run lambdas there are not exercised by related tests. Migration v41: collides if another in-flight ticket also takes v41. Visual: preview harness (throwaway, deleted) over renderer fakes, Playwright 1.33 headless chromium, 760x560; pill 'NOT NEEDED' and meta 'Closed as not needed: <reason>' verified, no page errors.\nDiscoveries:\n- title: skitariiDmClient env test fails when the parent shell has __CF_USER_TEXT_ENCODING\n  reason: src/main/terminals/skitariiDmClient.test.ts 'gets argv and stdin literally...' fails locally on macOS with ['__CF_USER_TEXT_ENCODING'] leaked; file untouched by this ticket, not verified on base.\n  ticket: DM-984\n- title: coverage:changed related-test selection runs ~620 test files for shared-type changes\n  reason: touching status.ts/views.ts made coverage:changed run 620 files (~5 min) on the shared host.\n  ticket: DM-984"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hyf5yg72hbp2gwfc8vj94f",
       "kind": "work",
       "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "close optional ticket service",
+            "location": "src/core/services/ticketClosures.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "not_needed ticket panel screenshot (preview harness + Playwright headless)",
+            "location": "im_01m8hzmqapwzz8hh02np82z51y",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-984",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/mcp-setup.md",
+          "skills/knowledge/orchestrator/decisions.md",
+          "skills/knowledge/orchestrator/deep-tickets.md",
+          "skills/knowledge/orchestrator/dispatch-worker.md",
+          "skills/knowledge/orchestrator/flakes.md",
+          "skills/knowledge/orchestrator/heartbeat.md",
+          "skills/knowledge/orchestrator/kanban-boundary.md",
+          "skills/knowledge/orchestrator/kanban-launch.md",
+          "skills/knowledge/orchestrator/lost-claim-dispatched.md",
+          "skills/knowledge/orchestrator/optional-tickets.md",
+          "skills/knowledge/orchestrator/review-attempt.md",
+          "skills/knowledge/orchestrator/subagent-names.md",
+          "skills/knowledge/orchestrator/worker-pacing.md",
+          "skills/knowledge/orchestrator/worker-relay.md",
+          "skills/orchestrator.md",
+          "skills/planner.md",
+          "skills/worker.md",
+          "src/core/authz.test.ts",
+          "src/core/authz.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/checkpoints.ts",
+          "src/core/commands/closeOptionalTicket.test.ts",
+          "src/core/commands/execution.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/knowledge/builtin.test.ts",
+          "src/core/plan/readiness.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/epicDeletion.ts",
+          "src/core/services/execution.ts",
+          "src/core/services/ticketClosures.test.ts",
+          "src/core/services/ticketClosures.ts",
+          "src/core/version.ts",
+          "src/mcp/roles.test.ts",
+          "src/mcp/server.test.ts",
+          "src/mcp/skills.test.ts",
+          "src/mcp/tools/checkpoints.ts",
+          "src/renderer/src/agents/actionMarkers.ts",
+          "src/renderer/src/components/StatePill.tsx",
+          "src/renderer/src/graph/ticketStates.ts",
+          "src/renderer/src/ticket/TicketPanel.test.tsx",
+          "src/renderer/src/ticket/ticketView.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/status.ts",
+          "src/shared/domain/views.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "9928194590dc4d4c4b226720efeefcea69af4519",
+          "815c97a9bffdb5adbd0c20093ad4ded970382f0e",
+          "b72453ac130becc8b31b1dfaaf21d72f207e7ab2"
+        ],
+        "summary": "(1) Feature: close_optional_ticket (capability ticket.close_optional, orchestrator only, AGENT_ONLY so never desktop/human-only) records a reason in new table ticket_closures (migration v41, after DM-999's v40). Readiness gains execution state not_needed with notNeededReason on TicketExecutionView; get_ready_tickets excludes it from ready and blocked; claims refused (conflict); not_needed blocks dependents; run counts/work status/checkpoint gates unchanged. Refuses required/acceptance (unauthorized_transition), dispatched/already-closed/required-by-another (conflict), empty/overlong reason (invalid_input), inactive run. UI: 'NOT NEEDED'/'Not needed' labels (waiting palette tone, solid outline) and 'Closed as not needed: <reason>' in the ticket panel meta line; legend untouched. Docs: architecture.md, mcp-setup.md tool table/total. (2) Guidance: orchestrator.md 800->680 words (15% headroom): board-message relay detail, Kanban boundary and flake rules moved into facts worker-relay, kanban-boundary (sprint.reported, topic retro-redraft), flakes (row_check.failed/attempt.rejected/attempt.failed, topic final-validation-ci); durable private state for packets/prompts/tokens added to the kernel. checkpoint.approved 1729->1533 and run.recovery 1750->1470 of 1800 (decisions off checkpoint.approved, still in plan-changes; lost-claim-dispatched off run.recovery, still in lost-claim-response; knowledgePush protocol facts unchanged). New facts worker-pacing (ticket.claimed, kanban.claimed: 4-min heartbeat, error.code busy, unchanged-revision notices, 10-min first edit, test:contracts, coverage:changed, verify:ci/PR CI for full gates+Fireguard, no pkill/killall/pattern kills, long commands within deadline/backgrounded), deep-tickets (ticket.claimed, checkpoint.approved: code-level edit plan + Inquisitor design review before coding, serial same-file chain to one worker), optional-tickets (attempt.accepted, sprint.reported). Trimmed subagent-names, heartbeat, review-attempt, dispatch-worker, kanban-launch wording to fit budgets (all events <=1750, nothing omitted). worker.md: heartbeat at start/every interval/at least every 4 min/before >3-min steps, unchanged-revision notice rule, 10-minute pacing, shared-host etiquette + Fireguard via CI (busy/test:contracts/coverage:changed/verify:ci lines from DM-975/977/980/987 kept, not duplicated). planner.md: code-level edit plan + design review for deep tickets, file-ownership splitting of serial chains, fresh-copy epic reference verification. SKILLS_VERSION 1.22.0. Failing-first: the two new feature test files run on the base sprint branch fail (module ./ticketClosures missing; agent.closeOptionalTicket is not a function). Note: DM-998 touches ticket UI; my renderer edits are ticketStates.ts, StatePill.tsx, ticketView.ts metaLine only."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
+      "state": "rejected",
+      "submittedAt": "2026-11-28T21:11:02.863Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
+      "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
+      "updatedAt": "2026-11-28T21:11:40.303Z",
+      "worker": {
+        "catalogRevision": "omp-dc441eb4-fixed-opus",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-984",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Only eligible model in the fixed catalog (OMP task tool approves only the orchestrator's model); ticket's planned effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T21:11:46.667Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8hzzx7bb0rvarkf4rf9yqtk",
+      "kind": "work",
+      "number": 2,
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
@@ -2820,7 +3014,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
       "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
-      "updatedAt": "2026-11-28T21:05:55.928Z",
+      "updatedAt": "2026-11-28T21:12:16.910Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
