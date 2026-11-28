@@ -29846,8 +29846,45 @@
     },
     {
       "createdAt": "2026-11-28T01:44:07.177Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-28T02:18:04.563Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "OriginPromptCard.test.tsx: '<requester> wants to open <origin>' with scheme/host/port as plain text (punycode, never a link), Allow once/Always allow/Deny send once/always/deny, buttons disabled in flight (one answer on double click), stale answers clear with a notice (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Card never takes focus from the composer (tested); needs-you badge, browser_site notification and never-arbitrate rule delivered and tested in DM-897 per R19-3."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "SitesPopover.test.tsx: lists always-allowed origins, Remove persists on re-read, remove/read failures shown, empty state; popover hides the native view ('Browser hidden while Sites is open')."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "R19-2/R19-3 reassign Fix 48/49 to DM-897 (done there); Fix 52 ordering: card below the agent approval card in the prompt slot (tested); browser-origin scenario used by tests and capture."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Page/agent/person wording tested and enforced by capture (browser-origin, -page, -person at 1024/1440; im_01m8fy2r… to im_01m8fy85…). Terminal-surface chats answer via the card in the Browser panel above the shrunken page area (epic) or above the terminal (folder) — capture browser-origin-terminal-1024 (im_01m8fysrssb67y0dtqw0mv0hyv)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s4",
+          "commit": "c0a8e4c840060aa6ce7c38e910cbe1279c2c3408",
+          "verification": "On sprint/agent-gui-s4 at c0a8e4c8: renderer browser/epic/components/App*/AgentChat/TerminalPane + capture-agent-chat.test — 82 files 1138/1138; capture script 74 states, failures []; typecheck exit 0; lint exit 0; deadcode clean."
+        },
+        "notes": "Tested de98c6d7 then orchestrator-requested fix d3e3de56 (Inquisitor P2: terminal-surface and thread-view chats had nowhere to answer a site prompt; P3 wording for a failed Always allow and the Sites-hidden note); integrated as c0a8e4c8. Inquisitor ACCEPT. P3 open: a non-stale Always-allow error raised before decideOrigin (e.g. untracked folder) also hides the card; Sites popover covers the badge/Stop row at 1024 while open; Sites button wraps at 1024 (~34 px).",
+        "outcome": "accepted",
+        "reasons": []
+      },
       "evidence": {
         "attachments": [
           {
@@ -29987,27 +30024,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "OriginPromptCard.test.tsx: 'names who asked and the origin' (x3), 'shows the origin parsed...never as a link', '%s sends decideOrigin with %s and clears the card' (once/always/deny), 'disables every button while in flight', 'clears a stale card and leaves an inline notice'. Screenshots browser-origin*-1024/1440."
+            "note": "OriginPromptCard.test.tsx: '<requester> wants to open <origin>' with scheme/host/port as plain text (punycode, never a link), Allow once/Always allow/Deny send once/always/deny, buttons disabled in flight (one answer on double click), stale answers clear with a notice (Inquisitor verified)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "OriginPromptCard.test.tsx 'never takes focus from the composer when a site prompt arrives'. Needs-you badge, browser_site notification and never-arbitrate are DM-897's (R19-3): src/main/agentChat/agentChatWiring.test.ts, agentChatSessions.test.ts, promptArbitration.test.ts, src/main/magos/arbitrationRules.test.ts, appSettings.test.ts, NotificationSettings.test.tsx (present at base 285a12e2; not rerun here)."
+            "note": "Card never takes focus from the composer (tested); needs-you badge, browser_site notification and never-arbitrate rule delivered and tested in DM-897 per R19-3."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "SitesPopover.test.tsx: 'lists the folder's always-allowed origins', 'removes one site, and the removal holds when the list is read again', remove failure, empty/failed read, 'hides the native view while open' (setView bounds null, restored on Escape), outside press. Screenshots browser-sites-1024/1440."
+            "note": "SitesPopover.test.tsx: lists always-allowed origins, Remove persists on re-read, remove/read failures shown, empty state; popover hides the native view ('Browser hidden while Sites is open')."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Fix 48 void per R19-2 (DM-897); Fix 49 main side DM-897 per R19-3, card renders from pendingOrigin; Fix 52 orderings are plan-level (requires) with no code here; R19-1 page/agent/person wording tested in OriginPromptCard.test.tsx. browser-origin scenario states consumed by OriginPromptCard.test.tsx and the capture."
+            "note": "R19-2/R19-3 reassign Fix 48/49 to DM-897 (done there); Fix 52 ordering: card below the agent approval card in the prompt slot (tested); browser-origin scenario used by tests and capture."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "OriginPromptCard.test.tsx it.each: browser-origin-page -> 'This page wants to open http://127.0.0.1:5173', browser-origin -> 'Acolyte:DM-442 wants to open https://api.github.com', browser-origin-person -> 'You asked to open https://example.com'; capture checks enforce the same headings."
+            "note": "Page/agent/person wording tested and enforced by capture (browser-origin, -page, -person at 1024/1440; im_01m8fy2r… to im_01m8fy85…). Terminal-surface chats answer via the card in the Browser panel above the shrunken page area (epic) or above the terminal (folder) — capture browser-origin-terminal-1024 (im_01m8fysrssb67y0dtqw0mv0hyv)."
           }
         ],
         "notes": "Tested revision: de98c6d7 (branch work2/dm-872 from 285a12e2). Screenshot ids in order: browser-origin 1024/1440, browser-origin-page 1024/1440, browser-origin-person 1024/1440, browser-sites 1024/1440. Visual findings: card docks between transcript and composer at both sizes with readable mono origin and parsed line; first capture showed the Sites popover clipped left of the rail at 1024 (Sites button wraps to a second toolbar row) - fixed in de98c6d7 by anchoring to the toolbar and added a capture check 'the Sites popover stays inside the Browser panel'. DM-865 P3 (failed Always allow) implemented as an alert notice where the card was, in the chat (the card lives there), and tested. Optional Inquisitor P3 (owner badge aria-label overriding its live text) not done: it would change BrowserPanel test queries and the capture selector, outside this ticket's need. The S1 notification test extension for browser_site is DM-897's per R19-2/R19-3, not redone here.\nDiscoveries:\n- title: Browser panel toolbar wraps the Sites/Private tab buttons onto a second row at 1024 px\n  reason: At 1024x768 the rail is 420 px and the address field plus Private tab leave Sites on its own row (browser-sites-1024.png, browser-origin-1024.png); harmless but costs ~34 px of page height. A compact icon-only Sites/Private tab under a width threshold would keep one row.\n  ticket: DM-872"
@@ -30069,17 +30106,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-28T02:03:25.302Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:832bc9d6755f0609a459d57c068602a977cc1b164880e939f8bd87367aab53f9",
       "ticketId": "tk_01m7x2qsm3h8d37wxcxvmw3dck",
-      "updatedAt": "2026-11-28T02:03:25.302Z",
+      "updatedAt": "2026-11-28T02:18:04.563Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-872",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-28T02:18:58.245Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8fz5nt54qq4rzn8w78jpvza",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8frr72c4yb6zcx4hqby3xjt",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:14a6d83371a813bac2cfd570d7dbab14cf336dc89514caf40893e4889ad0e543",
+      "ticketId": "tk_01m7x2qsm380day7pkvj66qdty",
+      "updatedAt": "2026-11-28T02:18:58.245Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-873",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
@@ -32675,6 +32741,37 @@
       "number": 32,
       "recordedBy": "dm CLI",
       "row": 9,
+      "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "exit 0 at c0a8e4c8",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "exit 0 at c0a8e4c8",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "82 files 1138/1138 at c0a8e4c8; capture 74 states failures []. Row ticket DM-872 integrated.",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "No new dead exports found at c0a8e4c8",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "c0a8e4c840060aa6ce7c38e910cbe1279c2c3408",
+      "createdAt": "2026-11-28T02:18:30.226Z",
+      "id": "rk_01m8fz4tejyxjsp58rvbk5p7z4",
+      "number": 33,
+      "recordedBy": "dm CLI",
+      "row": 10,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
     }
   ],
