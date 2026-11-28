@@ -2391,23 +2391,159 @@
     },
     {
       "createdAt": "2026-11-28T20:39:11.904Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-28T21:06:02.628Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml harness-smoke job (windows, checks out inputs.ref, builds, runs the harness smoke mode DM_REVAMP_SMOKE=1: every stage once on the 100-ticket fixture, real-store stage on a generated 10-ticket store, fails unless every stage wrote a row); passed in 1m59s in dispatched run https://github.com/davgor/DarkMechanicus/actions/runs/46189160148 (and 46188646820). Runner budget OTHER_JOBS raised accordingly. The smoke already caught a real defect (empty listEpics before import), fixed in db7b18eb."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Unit tests per defect: unborn-HEAD fixture (real git, forge-performance.test.mjs), CDP selectors and detach (forge-performance-hit.test.mjs, jsdom; withCdp/cdpClick), liveness probe sink reinstall (forge-performance-session.test.mjs); observer cache reproduced by existing src/main/desktop/syncLaneCore.test.ts from PR #94. 20 tests pass on integration 1511d4d8. Full matrix sizes/samples/stages unchanged outside smoke mode."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker changed-file oxlint and npm run typecheck clean (scripts/spike outside tsconfigs; worker type-checked them with a temporary config); CI lint/typecheck passed on run 46189160148."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/retro-run-fixes-s1",
+          "commit": "1511d4d8c780f17be1dbf97d2de1dcde619bb3a9",
+          "verification": "merged work/dm-1001 (1511d4d8); harness unit tests 20 passed; workflow budget lines reviewed; full CI follows on draft PR #115"
+        },
+        "notes": "Discoveries: verify:ci summary does not list harness-smoke; npm run typecheck and Fireguard do not cover scripts/spike TypeScript.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 6
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "CI run 46189160148 job harness-smoke success 20:58:45-21:00:44Z (smoke step 1m17s in 46188646820). The artifact holds rows for every stage: identity, cold-open, view x6, click-to-paint x4 (100 + real-store), footer-idle, unchanged-reconcile, lock-holds, cli-call x2, cli-agents, real-store-open, real-store-epic",
+            "name": "harness-smoke",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run scripts/spike/forge-performance-session.test.mjs scripts/spike/forge-performance-hit.test.mjs scripts/spike/forge-performance.test.mjs src/main/desktop/syncLaneCore.test.ts: 4 files, 20 tests passed locally (Node 24.22.3), before and after the sprint merge",
+            "name": "ticket unit tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint scripts/spike/ exit 0 locally; CI lint job passed in 46189160148",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0 locally; scripts/spike is outside every tsconfig, so a temporary tsconfig (node + DOM libs) over scripts/spike/forge-performance*.ts was also run: 0 errors in scripts/; CI typecheck passed",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "CI 46189160148 test (all Vitest shards) passed",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "CI 46189160148 merged coverage: statements 97.72, branches 95.37, functions 97.27, lines 98.49 (all above thresholds)",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "CI 46189160148 deadcode passed",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "CI 46189160148 build passed",
+            "name": "build",
+            "status": "passed"
+          },
+          {
+            "detail": "Local FIREGUARD_BASE_REF=origin/sprint/retro-run-fixes-s1 npm run fireguard at 98ba63d2 reported 'No added/modified unit tests vs base ref', graded tests none, changed modules none: Fireguard does not grade scripts/. CI fireguard job reported passed in 46189160148. No mutants were graded in the changed code.",
+            "name": "fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml harness-smoke job (windows, checks out inputs.ref, builds, runs the harness smoke mode DM_REVAMP_SMOKE=1: every stage once on the 100-ticket fixture, real-store stage on a generated 10-ticket store, fails unless every stage wrote a row); passed in 1m59s in dispatched run https://github.com/davgor/DarkMechanicus/actions/runs/46189160148 (and 46188646820). Runner budget OTHER_JOBS raised accordingly. The smoke already caught a real defect (empty listEpics before import), fixed in db7b18eb."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Unit tests per defect: unborn-HEAD fixture (real git, forge-performance.test.mjs), CDP selectors and detach (forge-performance-hit.test.mjs, jsdom; withCdp/cdpClick), liveness probe sink reinstall (forge-performance-session.test.mjs); observer cache reproduced by existing src/main/desktop/syncLaneCore.test.ts from PR #94. 20 tests pass on integration 1511d4d8. Full matrix sizes/samples/stages unchanged outside smoke mode."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Worker changed-file oxlint and npm run typecheck clean (scripts/spike outside tsconfigs; worker type-checked them with a temporary config); CI lint/typecheck passed on run 46189160148."
+          }
+        ],
+        "notes": "Tested revision 37aaaf20 (work/dm-1001 = 98ba63d2 + db7b18eb + merge of sprint tip 3ab3c79d). I merged the sprint tip because run 46188646820 failed only in src/main/git/learningTransition.test.ts (DM-983, Windows EPERM), which origin/fix/retro-s1-dm983-windows had already fixed on the sprint after my branch point. No rerun was used to get green: the failing and passing runs are on different revisions. verify:ci's fixed CHECKS list does not include harness-smoke, so its summary does not show the smoke result; I read it from the run's jobs. Local Fireguard does not grade scripts/, so no mutation evidence exists for the harness code.\n\nDiscoveries:\n- title: Report harness-smoke in verify:ci's per-check summary\n  reason: scripts/verifyCi.mjs CHECKS lists only lint/typecheck/test/coverage/deadcode/build (+fireguard); the new harness-smoke job in pr-checks.yml is only visible by reading the run's jobs (run 46189160148).\n  ticket: DM-1001\n- title: Fireguard and typecheck do not cover scripts/spike TypeScript\n  reason: tsconfig.node.json includes no scripts/ path, and fireguard at 98ba63d2 reported 'Changed modules: (none)' for changes only in scripts/spike/*.ts. The harness's TypeScript is unchecked by npm run typecheck (a temporary tsconfig was needed) and never mutation-graded.\n  ticket: DM-1001"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8hy4890rnv5c2hcrf82svnr",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "CI Checks run (verify:ci) at 37aaaf20: all 26 jobs green incl. harness-smoke 1m59s",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46189160148",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "CI run at db7b18eb: harness-smoke passed (step 1m17s, job 2m09s); full-run failure only in DM-983 learningTransition Windows test, fixed on sprint",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46188646820",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "First smoke run (98ba63d2): caught real-store import gap, cancelled after",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46188132692",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-1001",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "docs/reports/performance-revamp.md",
+          "scripts/spike/forge-performance-fixture.ts",
+          "scripts/spike/forge-performance-hit.test.mjs",
+          "scripts/spike/forge-performance-hit.ts",
+          "scripts/spike/forge-performance-main.ts",
+          "scripts/spike/forge-performance-renderer.ts",
+          "scripts/spike/forge-performance-revamp.ts",
+          "scripts/spike/forge-performance-session.test.mjs",
+          "scripts/spike/forge-performance-session.ts",
+          "scripts/spike/forge-performance.test.mjs",
+          "scripts/spike/forge-performance.ts"
+        ],
+        "commits": [
+          "98ba63d247c2d29055ee8ec4e454909a8829f1cf",
+          "db7b18eb1ff3c953c9d0e770de5c6d2512e777cb",
+          "37aaaf2099c7d30770c5a4ab4320eb12f61237f9"
+        ],
+        "summary": "Native measurement harness (scripts/spike/forge-performance*.ts, PR #94) smoke-tested in PR CI. New pr-checks.yml job `harness-smoke` (windows-latest, checks out inputs.ref, runs on pull_request, push and dispatch) builds the desktop and runs `DM_REVAMP_SMOKE=1 forge-performance.ts revamp`. It runs every stage once: cold open, views idle and during sync, click to paint, footer idle, unchanged reconcile, lock holds, CLI calls, CLI agents, and the real-store stage on a generated 10-ticket store, since CI has no real store to copy. It fails unless every stage wrote a row. OTHER_JOBS runner budget raised 3->4 (PR) and 4->5 (dispatch). The four observed defects are now structural fixes with unit tests: (1) unborn-HEAD fixtures: new revampFixture() commits by default, test runs real git + trackedChanges, uncommitted gives full/unborn_head and committed gives targeted. (2) observer cache: the existing src/main/desktop/syncLaneCore.test.ts test from PR #94 reproduces it (fails before 1e5ff459) and passes. (3) CDP selectors: hit-testing moved to forge-performance-hit.ts; jsdom tests cover folder scoping, a row covered by the sidebar footer (scrolled into view first), a fully covered row (null, no click) and ticket nodes under the header. CDP detach: new withCdp/cdpClick attach a session when none is attached and detach only their own, so footer idle after click to paint gets a session; tested against an Electron-faithful fake debugger. (4) liveness probe: ensureRendererSink() now runs at the start of every livenessDuring, replacing the one-off reinstall in revamp(); tested with a page whose reload drops globals. The first CI smoke (46188646820 @ db7b18eb's parent 98ba63d2, run 46188132692) found a real gap: the generated store answers listEpics before importing. revampRealStore now waits for the import only when the first answer is empty, so a real copy behaves as before. Full matrix unchanged: same sizes, stages and samples outside smoke mode. Branch merged with sprint tip 3ab3c79d to pick up the DM-983 Windows fix before the final CI run."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8agcepc1hfj01e9h9mwydng",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-11-28T21:05:11.623Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5f778728d2d1ffa655e6531799942d7073cb1269d7e9533643c9bd4cb691b3d4",
       "ticketId": "tk_01m8agc334xnk4qkv6vkbxckpk",
-      "updatedAt": "2026-11-28T20:59:09.984Z",
+      "updatedAt": "2026-11-28T21:06:02.628Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
@@ -2684,7 +2820,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:feea1e69bab6601fcdb306bba04cdaddf6eebaa6990fe808449641ffc0de27db",
       "ticketId": "tk_01m89yevhe0wbf6my6kbasz7mf",
-      "updatedAt": "2026-11-28T21:00:22.860Z",
+      "updatedAt": "2026-11-28T21:05:55.928Z",
       "worker": {
         "catalogRevision": "omp-dc441eb4-fixed-opus",
         "effort": "medium",
