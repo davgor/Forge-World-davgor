@@ -1,5 +1,5 @@
 {
-  "activeSprintId": "sp_01m8dcdtk507r7ff0hgh0m77j6",
+  "activeSprintId": "sp_01m8fgj4tfddk3n367a7ekt4wp",
   "attempts": [
     {
       "createdAt": "2026-11-27T04:27:04.252Z",
@@ -33106,6 +33106,2689 @@
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-11-29T00:53:36.653Z",
+      "decidedAt": "2026-11-29T01:03:40.903Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PR #116 merge f7a82b35 (head = increment 0495e554) is an ancestor of origin/main; squash check passes for all 65 sprint paths; first release after it v0.94.0 (fc243be6, Setup + latest.yml published); CI 46195097924 and Deploy runs succeeded. Deviation recorded: concurrent Deploys published v0.94.0 and v0.95.0 and moved the v0.94.0 tag; both contain M."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Installed header/registry/exe/asar 0.97.0; PID 16332 started 2026-11-29T00:49:05Z with --updated; Magos chat_5c20535d / session 01a21b3e, surface gui, agent omp unchanged; pre-restart lastItemId present before both restart messages; OMP resumed the same session. Deviation recorded: after the v0.96.0 restart the Magos's requests failed with an API 400 until v0.97.0 (PR #120) fixed it; one pre-restart line covered both restarts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The resumed Magos (real Skitarii GUI chat) called browser_status through its NATIVE dm_call at 00:49:37Z and got {enabled:true, owner:none, tab:null, pendingOrigin:null}; dm-client/3489ab85-….json written 0.6 s before OMP started (the DM-1118 fix live). Closes DM-1040 c3's carried item."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "6125f588e0eb1a015022fd1bf76d591461d8e34c",
+          "verification": "Docs-only evidence record integrated on sprint/agent-gui-s6 at 6125f588; rubric.docs 14/14. Orchestrator observed the c3 native dm_call reply in this chat and the dm-client descriptor file."
+        },
+        "notes": "Tested 357e58d7; integrated as 6125f588. Discoveries: Deploy workflow lacks a concurrency group; Skitarii extension 'context' handler timed out (30 s) several times in the Magos chat; PR #118 merged with failing CI (shipped in v0.96.0 with #119).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 12825,
+            "height": 140,
+            "id": "im_01m8jd0f41c7j7143gk7knr8zg",
+            "label": "DM-1071 installed app header (v0.97.0, PID 16332, 2026-11-29T00:58:35Z)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "08feff63e43bbe6610f6773fbbde697f34ee6e1fa42ab7f589c5eed30ff05480",
+            "width": 420
+          },
+          {
+            "bytes": 146715,
+            "height": 1033,
+            "id": "im_01m8jd1dg0spg43jw2cmaq6e7a",
+            "label": "DM-1071 installed app window (v0.97.0, PID 16332, 2026-11-29T00:58:35Z)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0b07fbe827b3cbeeb8660f378baf95f5e6509eae809afbdbe38dc2b22b155d71",
+            "width": 1721
+          }
+        ],
+        "checks": [
+          {
+            "detail": "f7a82b35 on origin/main 313acfd9: exit 0",
+            "name": "git merge-base --is-ancestor M origin/main",
+            "status": "passed"
+          },
+          {
+            "detail": "I^..I 1/1 identical; B(28fd9e7c)..I 65/65 identical, 0 fail",
+            "name": "Fix 32 squash rule",
+            "status": "passed"
+          },
+          {
+            "detail": "CI 46195097924 success; Deploy 46195464890 (gate 13b1c08b, released v0.94.0) and 46195554573 (gate M, released v0.95.0) success",
+            "name": "CI/Deploy for M",
+            "status": "passed"
+          },
+          {
+            "detail": "v0.94.0..v0.97.0 not draft/prerelease, Setup exe + latest.yml each",
+            "name": "Release published with Windows assets",
+            "status": "passed"
+          },
+          {
+            "detail": "0.97.0 everywhere; PID 16332 created 2026-11-29T00:49:05.486Z",
+            "name": "Installed version (registry, exe, asar, header)",
+            "status": "passed"
+          },
+          {
+            "detail": "same chatId/sessionId, lastItemId present, both restart messages, OMP pid 12472 --resume 01a21b3e live; deviation v0.96.0 400 compaction",
+            "name": "Magos continuity",
+            "status": "passed"
+          },
+          {
+            "detail": "status reply enabled:true; dm-client descriptor exists",
+            "name": "Native dm_call browser_status",
+            "status": "passed"
+          },
+          {
+            "detail": "no code or test files touched (docs-only read-only check)",
+            "name": "npx vitest run (touched files)",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs-only change",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs-only change",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "PR #116 merge f7a82b35 (head = increment 0495e554) is an ancestor of origin/main; squash check passes for all 65 sprint paths; first release after it v0.94.0 (fc243be6, Setup + latest.yml published); CI 46195097924 and Deploy runs succeeded. Deviation recorded: concurrent Deploys published v0.94.0 and v0.95.0 and moved the v0.94.0 tag; both contain M."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Installed header/registry/exe/asar 0.97.0; PID 16332 started 2026-11-29T00:49:05Z with --updated; Magos chat_5c20535d / session 01a21b3e, surface gui, agent omp unchanged; pre-restart lastItemId present before both restart messages; OMP resumed the same session. Deviation recorded: after the v0.96.0 restart the Magos's requests failed with an API 400 until v0.97.0 (PR #120) fixed it; one pre-restart line covered both restarts."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The resumed Magos (real Skitarii GUI chat) called browser_status through its NATIVE dm_call at 00:49:37Z and got {enabled:true, owner:none, tab:null, pendingOrigin:null}; dm-client/3489ab85-….json written 0.6 s before OMP started (the DM-1118 fix live). Closes DM-1040 c3's carried item."
+          }
+        ],
+        "notes": "Read-only; nothing installed, restarted, rerun or dispatched. Deviations: (1) v0.94.0 tag moved by the concurrent Deploy; (2) v0.96.0 resume: Magos started on its own (get_capabilities 41 s after the message) but every model call then failed with 400 compaction-block error, person's two resume messages too, until v0.97.0 where it resumed on its own in 7 s; (3) one pre-restart line (naming v0.94.0) covers both restarts. Live Magos also logs Extension handler timed out (event context, 30 s) four times 00:51–00:54Z but keeps working.\nDiscoveries:\n- title: Stop concurrent Deploy runs from double-releasing and moving tags\n  reason: Two CI completions 1 min apart (PR #117 13b1c08b, PR #116 f7a82b35) each triggered Deploy (46195464890, 46195554573); both checked out main tip and released, producing v0.94.0 and v0.95.0 for the same content, and refs/tags/v0.94.0 now points at 20c9ea0a (package.json 0.95.0) while v0.94.0 assets were built from fc243be6. .github/workflows/deploy.yml has no concurrency group.\n  ticket: DM-1071\n- title: Skitarii extension context handler times out at 30 s in the long Magos chat\n  reason: omp.2026-11-28.12472.log and 7080.log show \"Extension handler timed out\" event context timeoutMs 30000 (00:06:31Z, 00:51–00:54Z x4), surfaced as transcript errors \"handler timed out after 30000ms\" in the 734k-item Magos chat.\n  ticket: DM-1071\n- title: PR #118 merged to main with failing CI Checks\n  reason: CI Checks run 46198826626 on 1d502905 (PR #118) concluded failure; Deploy 46199163573 skipped; later #119 passed.\n  ticket: DM-1071"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jcp38d76m8f36pk7tf9pgt",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "S5 → S6 delivery record",
+            "location": "docs/reports/agent-gui-chat-delivery.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Native dm_call status record",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dmorch/run-agentgui/dm1071-native-status.txt",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1071",
+        "changedFiles": [
+          "docs/reports/agent-gui-chat-delivery.md"
+        ],
+        "commits": [
+          "357e58d7050338a87edf9ad3a8b1c54ab05febbe"
+        ],
+        "summary": "Read-only S5→S6 delivery check. Appended \"## S5 → S6 (2026-11-29)\" to docs/reports/agent-gui-chat-delivery.md in the DM-881/DM-1040 format (checks table 1a–9, check 6 continuity, verdict JSON). Verdict GO on delivery; c3 met. M=f7a82b35 (PR #116, head = I 0495e554) on origin/main; Fix 32 squash rule 65/65 sprint paths identical. First release after M v0.94.0 (fc243be6, parent M); concurrent Deploy also published v0.95.0 (20c9ea0a). Installed 0.97.0 (registry, exe, asar, header), PID 16332 started 2026-11-29T00:49:05.486Z --updated. Magos chat_5c20535d…/session 01a21b3e… unchanged across v0.93→v0.96→v0.97; pre-restart lastItemId toolu_01F6YiMAhJ3N224XrKSFkpMd at transcript line 729,706 before both restart messages (732,839 / 732,879). Native dm_call browser_status (toolu_01D86HA8CcDqaxmYMF26mh1v, 00:49:37Z) returned {enabled:true,owner:none,tab:null,pendingOrigin:null}; descriptor dm-client/3489ab85-39ed-4ea5-b5e7-f3e8a70ec963.json (1189 B, mtime 2026-11-29T00:49:14.390Z) exists; chat surface gui, agent omp. Deviations recorded: v0.94.0 tag ref moved to 20c9ea0a by the concurrent Deploy; v0.96.0 resume turn started on its own but all requests failed with API 400 \"compaction block must be sent first\" (person's resume messages too) until v0.97.0, where the Magos resumed on its own in 7 s; one pre-restart line covers both restarts. Nothing installed/restarted/rerun. Note: my first namespace commit a8304737 stored CRLF for the whole file; replaced (not pushed) by 357e58d7 with an LF-normalized blob, 100 insertions only."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T01:01:52.977Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:04abcf428cbaec386990a1c506505be5e7ae512ba1735e4e1622ef3d18643906",
+      "ticketId": "tk_01m8fgjardspc19t90wkvbg8a8",
+      "updatedAt": "2026-11-29T01:03:40.903Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1071",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:04:47.545Z",
+      "decidedAt": "2026-11-29T01:47:07.999Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antics-imagegen-probe.md: GO — Codex found via the MSIX package (codex-cli 0.171.0-alpha.13.2, signed in, pro plan, no token printed); containment verified server-side (config/read: notify empty, node_repl off, 11 plugins off, plugin/app/browser/computer-use features off; no MCP/browser/CUA tools); --skip-git-repo-check --sandbox read-only, no bypass flags, API keys deleted; output at %CODEX_HOME%/generated_images/<session>/exec-<uuid>.png; provenance id format; per-run times 26.8-40.5 s; C2PA present; Codex runs in an empty temp cwd (Inquisitor verified against session logs)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Six inspected evidence images attached (grid, wave, wave-framed; each raw and on magenta: im_01m8je7ts98rm13rfpqjysj8w2, im_01m8je985nefsh0t2vexdybc29, im_01m8jeadz6a07qwkzscvfsfg0m, im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac — hashes match the probe files); scripts/antics/imagegen.mjs wrapper with its own tests (13/13, never calls Codex): temp cwd, codex.exe-only PATH lookup, fail-closed on unparsable MCP config, lookup routes, session-id provenance with sha256, C2PA and the rewritten image_gen call."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "e107c45530c578f542e7482144ccf34e33d2de92",
+          "verification": "On sprint/agent-gui-s6 at e107c455: imagegen.test.mjs 13/13 + rubric.docs 14/14; typecheck exit 0; lint exit 0. Evidence runs not re-run (they spend ImageGen); 7 of 180 S6 generations used."
+        },
+        "notes": "Tested 89d5fc9d then review fixes 094377cd (temp cwd so a trusted repo's .codex/config.toml with DM MCP servers can never load; .cmd shim skipped; fail-closed MCP parser; lookup tests; report corrections; imageGenCalls provenance); integrated as e107c455. Inquisitor ACCEPT after REJECT. Discoveries: dotted -c plugins.\"id\".enabled=false silently does nothing in Codex (inline-table form required); the Cults ImageGen originals are no longer on this host; the parser refuses configs mentioning mcp_servers in values/comments (safe direction, P3); TOML unicode-escaped keys bypass the parser (P3, deliberate obfuscation only). NO-GO path (signed out) unobserved.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1312838,
+            "height": 1024,
+            "id": "im_01m8je7ts98rm13rfpqjysj8w2",
+            "label": "DM-1072 step 2 plain unattended ImageGen grid (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a5e4f0f3343c84103195c01d9385a524eee03be21649e4b09f8b5c4445605f44",
+            "width": 1536
+          },
+          {
+            "bytes": 2245913,
+            "height": 1024,
+            "id": "im_01m8je985nefsh0t2vexdybc29",
+            "label": "DM-1072 step 4 mascot-reference wave atlas (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "cc897246c86bbb0bed3c5ab010fe77b15355161ff64189795892d0b1a771db5d",
+            "width": 1536
+          },
+          {
+            "bytes": 2140224,
+            "height": 1024,
+            "id": "im_01m8jeadz6a07qwkzscvfsfg0m",
+            "label": "DM-1072 step 5 framing edit of step 4 (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2221bbccd2d0df1f15d21676905abf3fbadab893ed098569798bfe7fdff44000",
+            "width": 1536
+          },
+          {
+            "bytes": 617420,
+            "height": 1024,
+            "id": "im_01m8jebr0nvcc4m7yqepzwnmmj",
+            "label": "DM-1072 step 2 grid composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3179de496f6daefa86ee8175a83e1044245c4888f4adf65a7c900bdfcb046803",
+            "width": 1536
+          },
+          {
+            "bytes": 1659111,
+            "height": 1024,
+            "id": "im_01m8jecyrqgaj7vdfxx2aj1p7b",
+            "label": "DM-1072 step 4 wave composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dbc599247a004a93be5f185150df41c7fe1e0e531155e010f1d8f225e22bc41d",
+            "width": 1536
+          },
+          {
+            "bytes": 1406617,
+            "height": 1024,
+            "id": "im_01m8jeemq1nffzfw386gtwmjac",
+            "label": "DM-1072 step 5 framed edit composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0d8147d6417f3e7f54acd7d088588d1032b75b26680c9a4987e0c44991070a32",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "7/7 passed (1.26 s)",
+            "name": "npx vitest run scripts/antics/imagegen.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antics-imagegen-probe.md: GO — Codex found via the MSIX package (codex-cli 0.171.0-alpha.13.2, signed in, pro plan, no token printed); containment verified server-side (config/read: notify empty, node_repl off, 11 plugins off, plugin/app/browser/computer-use features off; no MCP/browser/CUA tools); --skip-git-repo-check --sandbox read-only, no bypass flags, API keys deleted; output at %CODEX_HOME%/generated_images/<session>/exec-<uuid>.png; provenance id format; per-run times 26.8-40.5 s; C2PA present; Codex runs in an empty temp cwd (Inquisitor verified against session logs)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Six inspected evidence images attached (grid, wave, wave-framed; each raw and on magenta: im_01m8je7ts98rm13rfpqjysj8w2, im_01m8je985nefsh0t2vexdybc29, im_01m8jeadz6a07qwkzscvfsfg0m, im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac — hashes match the probe files); scripts/antics/imagegen.mjs wrapper with its own tests (13/13, never calls Codex): temp cwd, codex.exe-only PATH lookup, fail-closed on unparsable MCP config, lookup routes, session-id provenance with sha256, C2PA and the rewritten image_gen call."
+          }
+        ],
+        "notes": "Test cases: TC1 run, GO (report plus attached PNGs). TC2 (Codex missing or not signed in) was not exercisable because Codex is present and signed in; the wrapper's not-found and non-zero-exit errors are described in the report but not observed against a signed-out Codex. TC3 is covered by imagegen.test.mjs (stub writes a PNG; the copy lands in --out and a provenance record is appended; a newer decoy PNG in another session is ignored). Generations used: 6 of 180 (4 generations, 2 edits). Quality notes for the art tickets: ImageGen never writes alpha 255 (peak 253-254); edits leave alpha 1-4 haze in the margins, which the Magos pipeline removed with a cleanup edit; the grid kept 37 px of margin where 60 was asked; the wave gesture read as a hand near the face. Usage metrics: not self-reported; the orchestrator reads the host session. Throwaway probe folders are outside the repo, at C:/Users/davgo/dmwork/probe1072.\n\nDiscoveries:\n- title: Record that dotted -c overrides cannot disable quoted Codex plugin ids\n  reason: Verified with codex app-server config/read on codex-cli 0.171.0-alpha.13.2: -c plugins.\"browser@openai-bundled\".enabled=false creates a literal key \"\\\"browser@openai-bundled\\\"\" and leaves the real plugin enabled; -c mcp_servers={} also merges and removes nothing. Any other place that contains Codex with dotted overrides (for example agent launch code or docs that copy the Cults invocation) would silently leave computer-use or browser plugins enabled. The wrapper uses inline tables instead.\n  ticket: DM-1072\n- title: Cults ImageGen originals are no longer on the host\n  reason: Before this probe, %USERPROFILE%/.codex/generated_images did not exist, yet docs/mascot-sprites.md says the generated originals and run logs are in the local generated_images/<session>/ directories. That provenance can no longer be checked on this host; the S6 art tickets should commit or archive the source hashes (the wrapper's provenance.json records sourceSha256).\n  ticket: DM-1072"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jdajdsvt61gngc8b5y0bgs",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Probe report (GO)",
+            "location": "docs/reports/antics-imagegen-probe.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen wrapper",
+            "location": "scripts/antics/imagegen.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Wrapper tests (stub Codex)",
+            "location": "scripts/antics/imagegen.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe run folders (prompts, JSONL logs, provenance.json, PNGs)",
+            "location": "C:/Users/davgo/dmwork/probe1072",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1072",
+        "changedFiles": [
+          "docs/reports/antics-imagegen-probe.md",
+          "scripts/antics/imagegen.mjs",
+          "scripts/antics/imagegen.test.mjs"
+        ],
+        "commits": [
+          "89d5fc9d1c1b9370fba702f3ff782da17b42da49"
+        ],
+        "summary": "Probe verdict GO. On this host Codex is the MSIX app's bundled CLI (route 2: Get-AppxPackage, ...\\app\\resources\\codex.exe, codex-cli 0.171.0-alpha.13.2), signed in with ChatGPT (plan pro). Unattended `codex exec --json` runs with --skip-git-repo-check --sandbox read-only, every configured MCP server and plugin disabled through inline-table -c overrides, notify=[], plugin/app/browser/computer-use features disabled, and OPENAI_API_KEY/CODEX_API_KEY deleted from the child env. ImageGen writes %CODEX_HOME%\\generated_images\\<thread_id>\\exec-<uuid>.png. The provenance id is <session id>/exec-<uuid>.png, and the wrapper finds the file by the session id that thread.started reports, never by mtime. Before the evidence runs, `codex app-server` config/read with the same overrides confirmed containment: node_repl disabled, all 11 plugins disabled, notify empty. Found during the probe: a dotted -c plugins.\"id\".enabled=false creates a literal quoted key and leaves the plugin enabled. The wrapper uses the inline-table form, and the evidence runs were repeated with it. Evidence runs: plain grid 31.8 s, mascot-reference wave 40.5 s (identity kept), framing edit 31.2 s (identity, poses and alpha kept, margin 13 to 46 px). All outputs are 1536x1024 RGBA with transparent corners and carry a C2PA caBX chunk. No rate-limit or usage-limit text appeared. Six generations count toward the S6 ceiling of 180 (4 generations, 2 edits; 3 were attempt 1, run before the containment fix). scripts/antics/imagegen.mjs is the wrapper the art tickets use: --prompt-file, --ref..., --out, --name, --provenance, --log, --codex; it appends JSON provenance records with source and copy sha256, c2pa, argv, prompt, references with sha256, timing and usage. Its stub tests never call Codex. The person's config.toml was only read. No API key or other image service was used."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T01:25:29.559Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:47a99c13aa49ad1f4efd1921cc219507f3a336fd3e7e263d459f6ef73d5f342a",
+      "ticketId": "tk_01m8fgjardge310d0kgrpdsvm3",
+      "updatedAt": "2026-11-29T01:47:07.999Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1072",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:05:18.027Z",
+      "decidedAt": "2026-11-29T01:53:56.606Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Engine tests (29) cover the 30 Hz fixed-step accumulator (≤5 steps/advance, carry, returned step count), seeded determinism over 3,000 steps, door→ladder→jump routing in the expected step count, jump reach limits, drops, unreachable targets, rejected links, flings landing at the true path crossing (incl. 2400 px/s onto a 10 px platform), wall corners (650-fling sweep, no airborne y below the floor), stumble and recovery, cap pinned at 12 (Inquisitor verified with bundled repros across three revisions)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "bench.mjs on the Windows host (Ryzen 7 PRO 5850U, node v24.22.3): mean 0.00077 ms, p95 0.0028 ms, max 0.2395 ms per step for 12 actors; underBudget true; the method times only engine.step after warmup."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "types.ts has the techmarine role, repair (station) and salute actions; fixtureScene has a repair-capable cogitator; a test routes the Techmarine there, it arrives facing the cogitator, repair is allowed and refused at a non-repair station."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "18e94fbcd85fa2682a1f44466fa62ae9c12fec29",
+          "verification": "On sprint/agent-gui-s6 at 18e94fbc: src/renderer/src/antics + src/renderer/src/mascot 11 files 140/140; typecheck exit 0; lint exit 0; deadcode clean; bench.mjs on the Windows host: 12 actors, 30,000 steps, mean 0.00077 ms, p95 0.0028 ms, max 0.2395 ms, under the 0.5 ms budget."
+        },
+        "notes": "Tested 6fa6d729 then review fixes 8a1ee637 (crossing interpolation) and e47d99eb (wall clamp before the crossing check); integrated as 18e94fbc. Inquisitor REJECT → REJECT → ACCEPT. P3 left (carried to DM-1081, which owns world.ts behaviour next): near-wall platforms within one step of a wall can be skipped or falsely landed at ≈3000 px/s; hardening = check the unclamped line first, clamp only if no crossing lies inside 0..width. Action-name reconciliation with existing atlases carried to DM-1073/DM-1083.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 23 tests passed (graph.test.ts, world.test.ts) at 6fa6d729bce367e539ac090af7a6ea1a641389ea",
+            "name": "npx vitest run src/renderer/src/antics/engine",
+            "status": "passed"
+          },
+          {
+            "detail": "54 tests passed (motion.ts exports changed)",
+            "name": "npx vitest run src/renderer/src/mascot/motion.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "{\"bench\":\"antics-engine-step\",\"actors\":12,\"steps\":30000,\"warmupSteps\":2000,\"meanMs\":0.00152,\"p95Ms\":0.0061,\"maxMs\":0.4072,\"budgetMs\":0.5,\"underBudget\":true,\"node\":\"v24.22.3\",\"platform\":\"win32-x64\",\"cpu\":\"AMD Ryzen 7 PRO 5850U with Radeon Graphics\",\"events\":{\"arrived\":1384,\"landed\":503,\"recovered\":495,\"unreachable\":7}}",
+            "name": "node scripts/antics/bench.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Engine tests (29) cover the 30 Hz fixed-step accumulator (≤5 steps/advance, carry, returned step count), seeded determinism over 3,000 steps, door→ladder→jump routing in the expected step count, jump reach limits, drops, unreachable targets, rejected links, flings landing at the true path crossing (incl. 2400 px/s onto a 10 px platform), wall corners (650-fling sweep, no airborne y below the floor), stumble and recovery, cap pinned at 12 (Inquisitor verified with bundled repros across three revisions)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "bench.mjs on the Windows host (Ryzen 7 PRO 5850U, node v24.22.3): mean 0.00077 ms, p95 0.0028 ms, max 0.2395 ms per step for 12 actors; underBudget true; the method times only engine.step after warmup."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "types.ts has the techmarine role, repair (station) and salute actions; fixtureScene has a repair-capable cogitator; a test routes the Techmarine there, it arrives facing the cogitator, repair is allowed and refused at a non-repair station."
+          }
+        ],
+        "notes": "No UI changes (engine only), so no screenshots. Bench workload: an actor flung onto the unreachable ledge despawns and re-enters by a door (otherwise it re-requests routes every step). Station carry = crate pick-up/drop as one action name; the Magos chamber atlas names (speak, summon, order_one...) are not in the Antics enum. Usage metrics not recorded by me (host session files read by the orchestrator). Commit note: the eval commit tool wrote motion.ts with CRLF; amended with git add --renormalize in my private worktree so the diff is 3 lines."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jdbg6by2q42tw76n6y5fmc",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "types.ts",
+            "location": "src/renderer/src/antics/engine/types.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "world.ts",
+            "location": "src/renderer/src/antics/engine/world.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "graph.ts",
+            "location": "src/renderer/src/antics/engine/graph.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "bench.mjs",
+            "location": "scripts/antics/bench.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1080",
+        "changedFiles": [
+          "scripts/antics/bench.mjs",
+          "src/renderer/src/antics/engine/fixtureScene.ts",
+          "src/renderer/src/antics/engine/graph.test.ts",
+          "src/renderer/src/antics/engine/graph.ts",
+          "src/renderer/src/antics/engine/types.ts",
+          "src/renderer/src/antics/engine/world.test.ts",
+          "src/renderer/src/antics/engine/world.ts",
+          "src/renderer/src/mascot/motion.ts"
+        ],
+        "commits": [
+          "6fa6d729bce367e539ac090af7a6ea1a641389ea"
+        ],
+        "summary": "Pure-TS Antics engine in src/renderer/src/antics/engine (no React/DOM, no sprite.ts changes). types.ts owns the contract: AnticsRole (magos, lexmechanic, acolyte, inquisitor, servitor, techmarine); AnticsAction = six motions + StationAction (type, inspect, carry, drill, repair) + FreeAction (wave, herd, salute); scene = walk surfaces (floor/platform tops), ladders, jump links, stations (use-point x on a surface, facing, allows[] incl. repair), herdSpot, doors. graph.ts: Dijkstra over surfaces/ladders/jump links; a jump direction is usable only within motion.ts reach (rise <= TOP_JUMP_REACH, span <= MIN_SIDE_JUMP_REACH; drops any height); unusable ladders/links listed in graph.rejected; unreachable targets return null. world.ts: createWorld(scene, seed), step(world, inputs) at STEP_MS=1000/30, advance(world, elapsedMs, inputs) runs whole steps from an accumulator (max 5/call, excess whole steps dropped, fraction carried; inputs queue until a step runs) and returns steps run so the renderer draws only when >0; frameClock(now) injectable clock; seeded xorshift32 random(world) is the only randomness (poke side, stumble jitter); routeTo/canPerform/perform (station actions only at a use-point that allows them; free actions anywhere); fling/poke = ballistic flight under motion.ts FALL_ACCELERATION, wall bounce, landing on the first surface crossed below, stumble 480+jitter ms, recovery, resume of the pending route; spawn cap 12; events drained via drainEvents; snapshot(world) plain deep copy. Actor pose fields (action, elapsed, progress, facing, x, feet y) match sprite.ts SpritePose. motion.ts: only exported MIN_SIDE_JUMP_REACH, TOP_JUMP_REACH, FALL_ACCELERATION (values unchanged). fixtureScene.ts is the shared test/bench scene (floor, ladder to a gantry, jump to an upper deck, unreachable ledge, shelf reachable only downward, repair-capable cogitator). scripts/antics/bench.mjs bundles the engine with esbuild and times 30000 steps of 12 actors on errands with pokes/flings; prints JSON, never asserts timing."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T01:26:40.147Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:89f085fb3e9c3cddae6c519e15ac4cede27f428d19cbed8f629092b29f05a425",
+      "ticketId": "tk_01m8fgjardyvx0eq7hgexs876p",
+      "updatedAt": "2026-11-29T01:53:56.606Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1080",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:05:52.940Z",
+      "decidedAt": "2026-11-29T01:42:57.595Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Checklist component (ul[role=list] of li rows with native visible 16 px checkboxes, no borders or fills, Other last with its labelled textarea) used by MultiChoice and every multi field in the one-form card; radios and single choice unchanged; tests cover lines/defaults/role=list/checkbox-first/no checklist in radio groups/label click and focus/Submit once with Other text (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures question-multi, question-form-1024/1440, question-checklist-long-1024/1440 inspected by worker and Inquisitor (im_01m8jer0nx0qjhmzcsgmgs250f, im_01m8jes2pwd1vadcr754bchaf5, im_01m8jetbc15r3ygn419xp63j1k, im_01m8jevhnq2d43mzmcmzydrj7f, im_01m8jewj8jspsm3w7pdfdzsee5); checklist-layout and radio-not-checklist checks; limit 1,260,000 = 83×15 s+15 s by formula; muted descriptions ≈6.0:1 over glass, ≈4.9:1 over hover (reviewer estimate)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "e2e polish-multiselect (488 ms) and polish-multiquestion (2519 ms) on the built app, once each, zero retries, with checklistProblems assertions at shown and answered points; screenshots im_01m8jexwpdb8h5qnk2jbtwxk15, im_01m8jez0p637rjqc2mxcwqt8ws."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "b300bdfd3bdd6140cdb3695aab35ab7f1d0ba33d",
+          "verification": "On sprint/agent-gui-s6 at b300bdfd: PendingPromptCard, styles, theme.contrast, capture-agent-chat.test, e2e-agent-chat.test — 5 files 281 passed/1 skipped (pre-existing POSIX skip); typecheck exit 0; lint exit 0; deadcode clean. Worker's capture (83 states) and built-app e2e polish-multiselect/polish-multiquestion passed once each."
+        },
+        "notes": "Tested 126d6bd5; integrated as b300bdfd. Inquisitor UI ACCEPT. Compact rows (17/14 px) judged readable; person may ask for roomier rows (would need relaxing the 1440 no-scroll check). Notes: first-row focus ring may clip under overflow:auto (pre-existing); click target 17 px for options without description.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 123880,
+            "height": 800,
+            "id": "im_01m8jer0nx0qjhmzcsgmgs250f",
+            "label": "DM-1109 capture question-multi 1280x800 checklist",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a67bf7a2aa9e999620d706ffd39086a41d775432ed5b5dc59ffc4b612cfddcde",
+            "width": 1280
+          },
+          {
+            "bytes": 108244,
+            "height": 768,
+            "id": "im_01m8jes2pwd1vadcr754bchaf5",
+            "label": "DM-1109 capture question-form-1024 checklist",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ddebe1f1ee60145e5d29d4b1bb4dffc4df6c24d68cbc6a59077d2385773acad1",
+            "width": 1024
+          },
+          {
+            "bytes": 141897,
+            "height": 900,
+            "id": "im_01m8jetbc15r3ygn419xp63j1k",
+            "label": "DM-1109 capture question-form-1440 checklist",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ab60bde4207e8198d878738a3550ce8a877aa28116ac7c09f7be451500bd725a",
+            "width": 1440
+          },
+          {
+            "bytes": 110645,
+            "height": 768,
+            "id": "im_01m8jevhnq2d43mzmcmzydrj7f",
+            "label": "DM-1109 capture question-checklist-long-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f4d2f36da0390f7df68241d34c881e53b8d111857805cf555862ac407667998b",
+            "width": 1024
+          },
+          {
+            "bytes": 144027,
+            "height": 900,
+            "id": "im_01m8jewj8jspsm3w7pdfdzsee5",
+            "label": "DM-1109 capture question-checklist-long-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a4175fdd5f65d8a4118cb124b55c21655ff7e1d70a07caa1a5197527cc0cc0fb",
+            "width": 1440
+          },
+          {
+            "bytes": 189538,
+            "height": 1152,
+            "id": "im_01m8jexwpdb8h5qnk2jbtwxk15",
+            "label": "DM-1109 e2e polish-multiselect built app",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "07472401c1b4aa5f9b6123b622cf223a0dbb8ee21f2ad5f78c24042a22fc7d6f",
+            "width": 1536
+          },
+          {
+            "bytes": 193491,
+            "height": 1152,
+            "id": "im_01m8jez0p637rjqc2mxcwqt8ws",
+            "label": "DM-1109 e2e polish-multiquestion defaults built app",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "beea22644aa68fe568d1ee8fc3277fb949db7563b3e887a7f432b30e8a00c575",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "PendingPromptCard.test.tsx styles.test.ts theme.contrast.test.ts capture-agent-chat.test.mjs e2e-agent-chat.test.mjs: 5 files, 281 passed, 1 skipped (pre-existing POSIX-only sh shim test) on 126d6bd5",
+            "name": "npx vitest run (targeted: PendingPromptCard, styles, theme.contrast, capture-agent-chat, e2e-agent-chat tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (node, web, integration-ui, preview, fireguard)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 (first run flagged complexity in checklistProblems; split into checkboxGroupProblems)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (checklistProblems exported and used by e2e test)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "electron-vite build exit 0, prerequisite for e2e",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 83 states, every observation valid, on the final CSS (earlier runs on intermediate CSS failed question-form-1440 all-in-view; fixed by tightening row height, not by changing the check)",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "run once on the final build, no retries; verdict ok, polish-multiselect 488 ms; checklist layout asserted, echo {\"Which letters?\":\"A, C\",\"Which database?\":\"SQLite\"}",
+            "name": "e2e polish-multiselect (node scripts/e2e-agent-chat.mjs --steps polish-picker,polish-multiselect)",
+            "status": "passed"
+          },
+          {
+            "detail": "run once on the final build, no retries; verdict ok, 2519 ms; Space unchecked Postgres, label re-checked, summary and Answered record as before, checklist layout asserted",
+            "name": "e2e polish-multiquestion (node scripts/e2e-agent-chat.mjs --steps polish-multiquestion)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Checklist component (ul[role=list] of li rows with native visible 16 px checkboxes, no borders or fills, Other last with its labelled textarea) used by MultiChoice and every multi field in the one-form card; radios and single choice unchanged; tests cover lines/defaults/role=list/checkbox-first/no checklist in radio groups/label click and focus/Submit once with Other text (Inquisitor verified)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures question-multi, question-form-1024/1440, question-checklist-long-1024/1440 inspected by worker and Inquisitor (im_01m8jer0nx0qjhmzcsgmgs250f, im_01m8jes2pwd1vadcr754bchaf5, im_01m8jetbc15r3ygn419xp63j1k, im_01m8jevhnq2d43mzmcmzydrj7f, im_01m8jewj8jspsm3w7pdfdzsee5); checklist-layout and radio-not-checklist checks; limit 1,260,000 = 83×15 s+15 s by formula; muted descriptions ≈6.0:1 over glass, ≈4.9:1 over hover (reviewer estimate)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "e2e polish-multiselect (488 ms) and polish-multiquestion (2519 ms) on the built app, once each, zero retries, with checklistProblems assertions at shown and answered points; screenshots im_01m8jexwpdb8h5qnk2jbtwxk15, im_01m8jez0p637rjqc2mxcwqt8ws."
+          }
+        ],
+        "notes": "Visual: captures from the preview harness (scripts/capture-agent-chat.mjs, built preview, Electron) at 1280x800 (question-multi), 1024x768 and 1440x900; e2e shots from the built app at the harness window. Inspected: checkboxes visible with accent tick, no pill/border/fill on checklist rows, descriptions muted under labels, Other line last and indented, radios unchanged as pills, long list scrolls with Submit in view. Design note: descriptions now sit under the label (ticket text) instead of on the same line, so rows are two lines when described; row line-heights were tightened to keep question-form-1440 fully in view. The single-card Other label keeps the agent-supplied freeText label (as today); the form multi Other label is \"Other\". Usage metrics not recorded by the worker (host session files read by the orchestrator). No prompt-injection content seen in task data."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jdcj9cwfvymef27p6hfx28",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Checklist renderer",
+            "location": "src/renderer/src/agentChat/PendingPromptCard.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Checklist styles",
+            "location": "src/renderer/src/agentChat/pendingPrompt.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture harness: checklist observations + question-checklist-long",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "E2E checklist assertions",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Preview long checklist state + layout observer",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1109",
+        "changedFiles": [
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/styles.test.ts",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "preview/epic-agent/agent.tsx",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/images/agents-question-multi.png",
+          "docs/runbooks/images/agents-question-form.png"
+        ],
+        "commits": [
+          "126d6bd5377bb44d85eb70e8028cfcb0fe4407bd"
+        ],
+        "summary": "Multi-select questions now render as checklists in both places: the one-form card (every multi field of FormFieldset) and the single MultiChoice card. A new Checklist component renders ul.agent-prompt-checklist[role=list] with one li per option (OptionRow with its native checkbox first, label, muted description under it) and the Other box as the last li, indented to the labels. CSS: checklist rows have border 0 and transparent background (checked too), hover tints with --accent-soft, focus ring on the checkbox (:focus-visible, outline 2px var(--accent)), box 16px with accent-color var(--accent) and appearance auto; form checklists are one column; radios keep the pill rows. Kept: fieldset/legend, label.agent-prompt-check, .agent-prompt-check-label, native inputs, .agent-prompt-count (aria-live), single Submit, defaults, Other, (optional) marker, answer shapes, busy/error/draft behaviour. Capture: question-multi and question-form observe the checklist layout (layout, rows, stacked, rowBorder, rowBackgrounds, boxesVisible; radio groups not checklists); new question-checklist-long-1024/-1440 (nine options + Other, scrolling inside the card, Submit in view); OVERALL_LIMIT_MS recomputed 83*15000+15000 = 1,260,000 (authorized formula). E2E: formState reports per-fieldset layout; exported checklistProblems + assertChecklists assert it in polish-multiselect (as shown and after picking) and polish-multiquestion (at defaults and once answered); all existing assertions unchanged. Runbook text and the two question images refreshed from the new captures. Rows were tightened (line-height 17/14px, 2px gap) so question-form-1440 still shows every question without scrolling, as its existing observation requires."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T01:35:17.835Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c60a00f791b9cba92caf49b036c05183090c4ba4a02427023f8c3e6add416490",
+      "ticketId": "tk_01m8gnmhxvne9kvt9r5g80xsks",
+      "updatedAt": "2026-11-29T01:42:57.595Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1109",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:43:38.270Z",
+      "decidedAt": "2026-11-29T02:36:33.877Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Repair chats show the Techmarine callsign (only from a stored repairIncidentId; model labels, subagent stamps, as=, mail names and titles can't grant it), role chip, original TechmarineArt (red helm, brass trim, servo-arm), --role-techmarine #f07a60 (≥5.27:1 on every panel, glass tints tested) in tabs, tree, sidebar and the Kanban card panel; approval/mail cards pick up the callsign (Inquisitor verified authority paths)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "toolingRecovery tests assert the Techmarine title, card, kickoff (every rule kept) and notice texts with unchanged wire names, idempotency key and card/chat reuse on replay; guides (agents.md, architecture.md, mcp-setup.md, collaboration.md) name the Techmarine; orchestrator.md untouched; SKILLS_VERSION 1.23.0 (tip was already 1.22.0)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "techmarine-chip-1024 (im_01m8jhse1vsfj2dtvfknbey108) and -1440 (im_01m8jhtr146hy1w5yshvdkd0ne) inspected: sidebar icon, header chip, tree chip and tab with its role bar; docked approval card headed by the Techmarine at 1440. Note: question cards never name the asker, so an approval card is shown; at 1024 the preview's stacked header clips the card heading (evidence-only P3)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "a4aa88ce589a5925294146bf8d841f525e8e91e2",
+          "verification": "On sprint/agent-gui-s6 at a4aa88ce: the touched test files plus the six guard tests (skills, builtin, server, orchestratorKickoff, theme.contrast, styles) — 24 files 822/822; typecheck exit 0; lint exit 0; deadcode clean; SKILLS_VERSION 1.23.0. Worker's full capture (85 states) passed."
+        },
+        "notes": "Tested e6b014c5 (+ merge 30a49104); integrated as a4aa88ce. Inquisitor ACCEPT. P3: the 1024 preview page stacks the folder header over the epic stage; live repair chats are terminal-only until DM-1111 (no docked cards). Discovery: browserOwnership names old repair chats by their stored title.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 107039,
+            "height": 768,
+            "id": "im_01m8jhse1vsfj2dtvfknbey108",
+            "label": "DM-1110 techmarine-chip-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d185e70ba59d28ce7a0e28c5bc459ceb901a10f229f3a447b85e3c7b4636b3cc",
+            "width": 1024
+          },
+          {
+            "bytes": 144905,
+            "height": 900,
+            "id": "im_01m8jhtr146hy1w5yshvdkd0ne",
+            "label": "DM-1110 techmarine-chip-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b4dbff19905dc4e44807b74842ac2f0a082e3f59c37e72137457e85f591bc4de",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "69 files, 1422 tests passed: callsign, callsignKey, renderer epic/agentTree/agentRoles, ChatHeader, ChatRow, KanbanCardPanel, PendingPromptCard, ApprovalRecord, toolingRecovery(+Desktop), cliInstructions, builtin, skills, server, orchestratorKickoff, theme.contrast, styles, agentMailDesktop, capture-agent-chat.test; plus 18 main-side callsign files, 848 passed",
+            "name": "npx vitest run (targeted touched files)",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfig projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "85 states captured and validated, techmarine-chip-1024/-1440 included",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Repair chats show the Techmarine callsign (only from a stored repairIncidentId; model labels, subagent stamps, as=, mail names and titles can't grant it), role chip, original TechmarineArt (red helm, brass trim, servo-arm), --role-techmarine #f07a60 (≥5.27:1 on every panel, glass tints tested) in tabs, tree, sidebar and the Kanban card panel; approval/mail cards pick up the callsign (Inquisitor verified authority paths)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "toolingRecovery tests assert the Techmarine title, card, kickoff (every rule kept) and notice texts with unchanged wire names, idempotency key and card/chat reuse on replay; guides (agents.md, architecture.md, mcp-setup.md, collaboration.md) name the Techmarine; orchestrator.md untouched; SKILLS_VERSION 1.23.0 (tip was already 1.22.0)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "techmarine-chip-1024 (im_01m8jhse1vsfj2dtvfknbey108) and -1440 (im_01m8jhtr146hy1w5yshvdkd0ne) inspected: sidebar icon, header chip, tree chip and tab with its role bar; docked approval card headed by the Techmarine at 1440. Note: question cards never name the asker, so an approval card is shown; at 1024 the preview's stacked header clips the card heading (evidence-only P3)."
+          }
+        ],
+        "notes": "Deviations: (1) SKILLS_VERSION is 1.23.0, not the 1.22.0 the brief named, because the tip already held 1.22.0 and a bump was needed to avoid the 1.21.x learning cards. (2) roleColours.test.ts keeps its own copy of the contrast helpers: styles.test.ts does not export them and had to stay unchanged. (3) The capture shows an approval card headed by the Techmarine rather than a question card, because question cards carry the question as their heading and name no asker. Repair chats are still terminal-only (DM-1111 adds GUI), so the header chip and sidebar are the surfaces live today."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jfhpgyc3sysn21b5svkwfa",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Techmarine art",
+            "location": "src/renderer/src/agentRoles/TechmarineArt.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Callsign",
+            "location": "src/shared/agents/callsign.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Captures techmarine-chip-1024/1440",
+            "location": "C:/Users/davgo/dmwork/cap1110",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1110",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/design/palette.md",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/mcp-setup.md",
+          "preview/epic-agent/agent.tsx",
+          "preview/epic-agent/preview.css",
+          "resources/skitarii/extension/messaging.ts",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "skills/collaboration.md",
+          "src/core/callsignKey.test.ts",
+          "src/core/version.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agents/agentMailDesktop.test.ts",
+          "src/main/agents/agentMailDesktop.ts",
+          "src/main/agents/cliInstructions.test.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/agents/toolingRecovery.test.ts",
+          "src/main/agents/toolingRecovery.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/mcp/server.ts",
+          "src/mcp/skills.test.ts",
+          "src/mcp/tools/toolingRecovery.ts",
+          "src/renderer/src/agentChat/ChatAgentsRail.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/agentRoles/TechmarineArt.test.tsx",
+          "src/renderer/src/agentRoles/TechmarineArt.tsx",
+          "src/renderer/src/agentRoles/agentRoles.css",
+          "src/renderer/src/agentRoles/roleColours.test.ts",
+          "src/renderer/src/agentTree/AgentTree.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.tsx",
+          "src/renderer/src/agentTree/agentTree.css",
+          "src/renderer/src/agentTree/chatAgentNodes.test.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/agents/ApprovalRecord.test.tsx",
+          "src/renderer/src/agents/ChatHeader.test.tsx",
+          "src/renderer/src/agents/ChatHeader.tsx",
+          "src/renderer/src/agents/chatView.css",
+          "src/renderer/src/epic/AgentTabStrip.test.tsx",
+          "src/renderer/src/epic/AgentTabStrip.tsx",
+          "src/renderer/src/epic/agentTabStrip.css",
+          "src/renderer/src/epic/agentTabs.test.ts",
+          "src/renderer/src/epic/agentTabs.ts",
+          "src/renderer/src/epic/epicAgentsView.ts",
+          "src/renderer/src/kanban/KanbanCardPanel.test.tsx",
+          "src/renderer/src/kanban/KanbanCardPanel.tsx",
+          "src/renderer/src/kanban/kanban.css",
+          "src/renderer/src/sidebar/ChatRow.test.tsx",
+          "src/renderer/src/sidebar/ChatRow.tsx",
+          "src/renderer/src/styles.css",
+          "src/shared/agents/callsign.test.ts",
+          "src/shared/agents/callsign.ts"
+        ],
+        "commits": [
+          "e6b014c5c3be83efa99605ba1e609df6ece7fa91",
+          "30a49104e518dd07e1168782ac08462d30bb6b04"
+        ],
+        "summary": "Repair chats are the Techmarine. rootCallsignOf returns Techmarine first, and only for a record with repairIncidentId; parseCallsignLabel never reads it and subagentCallsign drops a forged Techmarine stamp. New original TechmarineArt SVG (power-armoured helm, brass-trimmed pauldrons, servo-arm; aria-hidden) and --role-techmarine #f07a60 token (also in docs/design/palette.md). The chip/icon now appear in ChatHeader, the agent tree root (.at-chip[data-role]), the epic tab strip (icon plus inset role bar), the sidebar ChatRow (icon before the title), and the Kanban card panel ('Open Techmarine chat' with icon and chip). epicAgentsView reads 'Techmarine repair'. Docked approval/question cards and mail cards say Techmarine through the existing callsign path (tested). Main-side texts: chat title 'Techmarine: <command>', card 'Techmarine repair: <command>', the kickoff opens 'You are the Techmarine, ...' with every rule kept, the handshake/denial/available/peer-notice texts, cliInstructions, MCP server text and tool description, Skitarii tool label. Wire names, idempotency key and grants are unchanged. Docs updated: agents.md, architecture.md, mcp-setup.md, and skills/collaboration.md. skills/orchestrator.md is untouched. SKILLS_VERSION is 1.23.0, not the 1.22.0 the brief named, because the tip was already at 1.22.0. New role picker stays Magos/Lexmechanic. Capture harness: new techmarine-chip-1024/-1440 states with validators; OVERALL_LIMIT_MS is now derived by formula from the state count (85). Merged origin/sprint/agent-gui-s6 (no conflicts)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T02:24:30.522Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:b42628d51c3838d854f76b90fb85579486d98177485ffc8151b4aae4c0d70bce",
+      "ticketId": "tk_01m8gnmj1cebz03wrhpjmpv36d",
+      "updatedAt": "2026-11-29T02:36:33.877Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1110",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:47:54.465Z",
+      "decidedAt": "2026-11-29T02:31:33.112Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/antics/art-bible.md: style rules from the mascot; identity sections for Acolyte (existing mascot), Magos (reused Cults magos/idle per the one-identity rule — so build/antics holds four generated masters, not five; recorded), Lexmechanic, Inquisitor, Servitor, Techmarine (serious Mars-red power armour, brass trim, servo-arm); action table keyed to DM-1080's enum (compiler-enforced) with loop/once and facing; prompt templates; provenance with session, sha256 and C2PA for all four masters (Inquisitor verified hashes and caBX)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/antics/check-atlas.mjs + atlases.ts tests (28): accepts the mascot (9) and Cults magos (7) folders unchanged; drill exemption by sha256; corner alpha ≤2, margin ≥4 px, anchor ≤2 px; --role techmarine requires its nine actions; --scene mode with C2PA and a luminance limit."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preview captured with --page antics at 1024x768 and 1440x900 (masters and atlases pages), inspected; at 64 px every persona is distinct; 8 attachments (im_01m8jhb9… to im_01m8jhnerv…)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "fc05a037db0f9549f10ae639f0c34286b9d4b7d6",
+          "verification": "On sprint/agent-gui-s6 at fc05a037: scripts/antics, src/renderer/src/antics, capture-agent-chat.test — 6 files 177/177; typecheck exit 0; lint exit 0; deadcode clean. ImageGen 11 of 180 used; 5.4 MB added."
+        },
+        "notes": "Tested 3cd1f199; integrated as fc05a037. Inquisitor ACCEPT. Orchestrator decisions on the worker's open issues: (1) scene luminance limit 0.0262 (derived from --glass-bg-pane 0.5) is too strict for painted art — Antics mode will use a stronger pane tint token (--glass-bg-pane-antics, ~0.8, exact value chosen so --muted keeps 4.5:1) and the scene limit is derived from it; DM-1079 adds the token and switches the checker to it, DM-1087 wires it in Antics mode and proves contrast over the real scene; (2) per-action mirroring (Cults magos sheets face left) goes to DM-1083 (read each action's facing); (3) the chamber backdrop is not reused (DM-1079 generates the scene). P3: preview actions table duplicates ROLE_ACTIONS (no equality test).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 173488,
+            "height": 768,
+            "id": "im_01m8jhb9cnya3hx898jgf47894",
+            "label": "DM-1073 preview/antics actions.html 1024x768 (Acolyte atlases + persona stand-ins)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "bbcae69ff9e7747e5300e80bc1d0889c82585551510ab234f1a0d470dc202bf8",
+            "width": 1024
+          },
+          {
+            "bytes": 359301,
+            "height": 900,
+            "id": "im_01m8jhcnne6q53cc89n5esb8dr",
+            "label": "DM-1073 preview/antics actions.html 1440x900",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "de748c3496d67694b6c2e57aee32ba86f17a7dde231537c01f50dd6ff18676f0",
+            "width": 1440
+          },
+          {
+            "bytes": 259998,
+            "height": 768,
+            "id": "im_01m8jhegrpqm6dwbh3az34fbdn",
+            "label": "DM-1073 five persona masters beside the mascot master, 1024x768",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "da9f372d570e355556a2e1edbb6501172fdb1dd7e1912f5331393dd8902d120b",
+            "width": 1024
+          },
+          {
+            "bytes": 513539,
+            "height": 900,
+            "id": "im_01m8jhg08z3fdy1t2m5z2pfjjn",
+            "label": "DM-1073 five persona masters beside the mascot master, 1440x900",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "997b36652d05cf4354c8690a156120e8318c77533230588ddc454b25618e958d",
+            "width": 1440
+          },
+          {
+            "bytes": 1337139,
+            "height": 1254,
+            "id": "im_01m8jhhbshm3yytb90zprqfzx5",
+            "label": "DM-1073 Lexmechanic identity master (ImageGen)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b3bff86232c7d8d1b41ea5d1e304606ca20de7e26424c48f08227172f74bd919",
+            "width": 1254
+          },
+          {
+            "bytes": 1153886,
+            "height": 1254,
+            "id": "im_01m8jhjnqwtqd48xekyazxmeqh",
+            "label": "DM-1073 Inquisitor identity master (ImageGen)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "10cef637827a5d717e41e8b1342b8f8fab6d5be74e9b35fde1d0823fc05eaa7a",
+            "width": 1254
+          },
+          {
+            "bytes": 1416303,
+            "height": 1254,
+            "id": "im_01m8jhm197hnp13ty1bb7ksr0n",
+            "label": "DM-1073 Servitor identity master (ImageGen)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a21a2cb85dfd0d95d68952d4827e63ddd78c280aad6c287ed2353156b21e0bdd",
+            "width": 1254
+          },
+          {
+            "bytes": 1414149,
+            "height": 1254,
+            "id": "im_01m8jhnerv7q7z4agpb82k8n6g",
+            "label": "DM-1073 Techmarine identity master (ImageGen)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b564e4e6b04b902c7b2287a6ee739ddfb36f1cc947f9480082c40920cef86e2a",
+            "width": 1254
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 28 tests passed (one run, before the lint refactor); after the refactor 3 files incl. capture-agent-chat.test.mjs, 135 tests passed",
+            "name": "npx vitest run scripts/antics/check-atlas.test.mjs src/renderer/src/antics/atlases.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "107 tests passed (4 new Antics tests)",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0, all five projects",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "4 states captured, failures [] (observations.json)",
+            "name": "node scripts/capture-agent-chat.mjs --page antics",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/antics/art-bible.md: style rules from the mascot; identity sections for Acolyte (existing mascot), Magos (reused Cults magos/idle per the one-identity rule — so build/antics holds four generated masters, not five; recorded), Lexmechanic, Inquisitor, Servitor, Techmarine (serious Mars-red power armour, brass trim, servo-arm); action table keyed to DM-1080's enum (compiler-enforced) with loop/once and facing; prompt templates; provenance with session, sha256 and C2PA for all four masters (Inquisitor verified hashes and caBX)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/antics/check-atlas.mjs + atlases.ts tests (28): accepts the mascot (9) and Cults magos (7) folders unchanged; drill exemption by sha256; corner alpha ≤2, margin ≥4 px, anchor ≤2 px; --role techmarine requires its nine actions; --scene mode with C2PA and a luminance limit."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preview captured with --page antics at 1024x768 and 1440x900 (masters and atlases pages), inspected; at 64 px every persona is distinct; 8 attachments (im_01m8jhb9… to im_01m8jhnerv…)."
+          }
+        ],
+        "notes": "ImageGen: 4 generations, 0 edits, at most 2 concurrent; sprint total 11/180. Bytes added 5,400,386. Magos master: not generated, because the revision-19 reuse rule and the assignment both say to match the existing Cults Magos; the art bible names magos/idle.png as its master. AC c1 says \"five persona identity masters are committed\": the Magos one is committed already (Cults), so build/antics/ holds four files. If a build/antics/magos-master.png copy is wanted, say so. The luminance limit is strict: composite <= 0.0262, i.e. a grey pixel <= sRGB 71. Mechanicus red #b51a1f composites to 0.034 and is already over it. The checker applies the limit to every visible scene pixel, because it cannot know which pixels sit under a pane. Lease: heartbeats every 3 min via background loop. Metrics: not reported by me (host session files expected to be read by the orchestrator).\nDiscoveries:\n- title: Decide how the Antics scene meets the glass-pane luminance limit\n  reason: check-atlas --scene derives composite luminance <= 0.0262 from --glass-bg-pane/--bg/--muted; pure Mechanicus red already fails (0.034) and the Cults chamber art reaches 0.249 (--scene on src/renderer/src/assets/chamber fails every file). DM-1079 must paint very low-key or the plan must allow a runtime dim layer or a pane mask; the checker currently tests every visible pixel.\n  ticket: DM-1073\n- title: Mirror sprites per action, not per sheet\n  reason: SpriteSheet.facing in src/renderer/src/mascot/sprite.ts is per sheet, but the reused Cults Magos atlases face left while new art faces right (art bible); the renderer must read each action's facing string.\n  ticket: DM-1073\n- title: Chamber backdrop.png has no C2PA manifest\n  reason: src/renderer/src/assets/chamber/backdrop.png was resized after generation (docs/mascot-sprites.md), so check-atlas --scene reports no caBX; reusing it in Antics would fail the no-hand-edit rule.\n  ticket: DM-1073"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jfsgq1cgxs1453hp7xmea5",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Antics art bible",
+            "location": "docs/antics/art-bible.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Persona identity masters",
+            "location": "build/antics/",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Atlas checker",
+            "location": "scripts/antics/check-atlas.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Checker tests",
+            "location": "scripts/antics/check-atlas.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Atlas preview",
+            "location": "preview/antics/actions.html",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Atlas table test",
+            "location": "src/renderer/src/antics/atlases.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen run folder (prompts, logs, provenance.json)",
+            "location": "C:/Users/davgo/dmwork/gen1073",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1073",
+        "changedFiles": [
+          "build/antics/inquisitor-master.png",
+          "build/antics/lexmechanic-master.png",
+          "build/antics/servitor-master.png",
+          "build/antics/techmarine-master.png",
+          "docs/antics/art-bible.md",
+          "preview/antics/actions.html",
+          "preview/antics/actions.tsx",
+          "preview/antics/antics.css",
+          "preview/antics/vite.config.ts",
+          "scripts/antics/check-atlas.d.mts",
+          "scripts/antics/check-atlas.mjs",
+          "scripts/antics/check-atlas.test.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/antics/atlases.test.ts"
+        ],
+        "commits": [
+          "3cd1f199cb3070e1c7afdd16c88484ed2f6ba32e"
+        ],
+        "summary": "Art bible, identity masters, atlas checker, preview and capture path on work2/dm-1073 (3cd1f199, from sprint/agent-gui-s6 18e94fbc incl. DM-1080). docs/antics/art-bible.md: style rules taken from the mascot; one identity section per role; the action table on DM-1080 action names with loop/once and facing; reuse decisions; the atlas contract with the recorded mascot drill exemption; the scene style and the glass-pane luminance limit derivation; prompt templates; provenance. One identity per role: the Acolyte is the mascot (build/mechanicus-cute-master.png). The Magos master is the canonical Cults magos/idle.png, reused and not regenerated (rev 19 reuse rule). Antics Magos idle and herd reuse Cults idle/speak through a relative atlas image path. DM-1074 draws the Magos motions. Four new masters were generated through scripts/antics/imagegen.mjs with the mascot master as reference: build/antics/{lexmechanic,inquisitor,servitor,techmarine}-master.png. That took 4 generations and 0 edits; each first result was kept after inspection. Sprint ImageGen count: 7 + 4 = 11 of 180. Decisions: wave is new art for DM-1076, not salute; inspect is the Inquisitor's (DM-1077) and carry the Servitor's (DM-1078); herd is a loop; the Cults order_one/order_all/summon are not used. Per-action facing comes from the atlas facing string, so DM-1083 must mirror per action. scripts/antics/check-atlas.mjs: atlas mode (C2PA, 1536x1024 RGBA, cell corners alpha<=2, margin >=4 px at alpha>16, anchor within 2 px of the lowest alpha>128 row, mascot schema, --role required actions incl. techmarine 9); --scene mode (C2PA, props with true alpha, composite luminance under --glass-bg-pane <= 0.0262 derived from styles.css); --max-luminance. Drill exemption: by sha256, the measured 5 px. Accepts mascot (9 atlases) and Cults magos (7) unchanged. preview/antics/actions.html: ?role= filter, light/dark/backdrop tiles, static six-frame grid with anchor lines, mascot stand-ins and \"not drawn yet\" rows, and ?state=masters. The capture path is scripts/capture-agent-chat.mjs --page antics (states actions-1024/1440 and masters-1024/1440). src/renderer/src/antics/atlases.test.ts. Bytes added: 5,400,386 (5,321,477 of it the four master PNGs)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T02:21:39.793Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2830b75f68219d84a41cee8fda736d239fb1037ff83f98fec719e258a973a1a3",
+      "ticketId": "tk_01m8fgjardgdq6x410mz141w9w",
+      "updatedAt": "2026-11-29T02:31:33.112Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1073",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:54:40.711Z",
+      "decidedAt": "2026-11-29T02:49:25.679Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "behaviors.ts with a fixed seed: arrive; working per role (Acolyte type, Inquisitor inspect, Servitor carry alternating pick-up/drop); detours and return with the herd grace; waiting waves beside the lead; failed stumbles, stays down, then leaves; leave; one lead at most (Magos/Lexmechanic/Techmarine) herding the most off-task dooder, none in worker/reviewer chats; no two dooders on one use-point (idle dooders step aside); determinism. Inquisitor killed the listed mutants and ran a 100-seed overlap sweep (0 overlaps)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Techmarine: repairing reaches a repair-capable cogitator and plays repair with no detours; working never detours; brace on poke/fling then back to repair; fixed salutes once within 4 px of its spot facing the lead, then at ease (300-seed sweep: 0 lost or repeated salutes); as lead of its repair chat it herds."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "d678211e48e7338515048613ef70209e80fe2f3a",
+          "verification": "On sprint/agent-gui-s6 at d678211e: src/renderer/src/antics, mascot and scripts/antics — 15 files 208/208; typecheck exit 0; lint exit 0; deadcode clean. Worker's bench: behaviours step mean 0.00435 ms (p95 0.0093, max 0.44), engine 0.00083 ms, under the 0.5 ms budget."
+        },
+        "notes": "Tested 398771b1 then review fixes c7df5d9d (idle step-aside, salute reach, facing after early landing, mutant-killing tests); integrated as d678211e. Inquisitor REJECT → ACCEPT. Includes the DM-1080 near-wall flight hardening (unclamped path first). P3: the idle step-aside can land on another use-point only if stations are 24–40 px apart, or clamp near a surface end — scene rule passed to DM-1079/DM-1082 (stations ≥80 px apart and from surface ends). DM-1083 must pass lead:true and map agent activity to the eight states.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "22/22 tests, fixed seed 0x5eed, at 398771b1",
+            "name": "npx vitest run src/renderer/src/antics/engine/behaviors.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "24/24 incl. new near-wall repro (1520.5 lands, 1531 does not) and the 650-fling corner sweep; graph.test.ts 6/6 also run (52/52 total)",
+            "name": "npx vitest run src/renderer/src/antics/engine/world.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (all five tsconfigs); tsconfig.web re-run after last type-only edit: ok",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0; oxlint src/renderer/src/antics scripts/antics re-run at tip: 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (DooderState kept module-private)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "antics-engine-step: mean 0.00093 ms, p95 0.0034 ms, max 0.7819 ms (budget mean < 0.5 ms, 12 actors, 30000 steps, AMD Ryzen 7 PRO 5850U with Radeon Graphics); antics-behaviours-step: mean 0.00397 ms, p95 0.0085 ms, max 1.0105 ms (budget mean < 0.5 ms, 12 actors, 30000 steps, AMD Ryzen 7 PRO 5850U with Radeon Graphics). Timing is not asserted; max is a single-step spike on a loaded host.",
+            "name": "node scripts/antics/bench.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "behaviors.ts with a fixed seed: arrive; working per role (Acolyte type, Inquisitor inspect, Servitor carry alternating pick-up/drop); detours and return with the herd grace; waiting waves beside the lead; failed stumbles, stays down, then leaves; leave; one lead at most (Magos/Lexmechanic/Techmarine) herding the most off-task dooder, none in worker/reviewer chats; no two dooders on one use-point (idle dooders step aside); determinism. Inquisitor killed the listed mutants and ran a 100-seed overlap sweep (0 overlaps)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Techmarine: repairing reaches a repair-capable cogitator and plays repair with no detours; working never detours; brace on poke/fling then back to repair; fixed salutes once within 4 px of its spot facing the lead, then at ease (300-seed sweep: 0 lost or repeated salutes); as lead of its repair chat it herds."
+          }
+        ],
+        "notes": "Engine only, no visible UI change, so no screenshots. Usage metrics not self-reported (host session files are read by the orchestrator). Design choices: lead is explicit (DooderSpec.lead) rather than inferred from role, so a Techmarine sub-agent in a Magos chat does not herd; a waiting dooder may show idle for one step when it arrives where the lead has just left (asserted <= 1 step). Arrive hop is a small engine fling, so it lands with the world stumble. Servitor carry needs two reachable carry stations; the fixture has only the unreachable shelf crate, so in the fixture Servitors type (carry covered on a test scene).\nDiscoveries:\n- title: Give the fixture or real scene map a reachable carry pair for Servitors\n  reason: FIXTURE_SCENE has one carry station (crate) on the shelf, which no route reaches going up, so Servitors fall back to type in the fixture and bench; the scene map ticket (s6-scene-map) should place a reachable pick-up and drop point or Servitors never play carry.\n  ticket: DM-1081\n- title: Lead-role chats need DM-1083 to pass lead: true and map agent activity to the eight states\n  reason: behaviors.ts takes the lead explicitly and states (incl. repairing/fixed from DM-1084) from outside; the React mount must set them, otherwise nobody herds.\n  ticket: DM-1081"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jg5xe7tmf1scgw6d3dza7w",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "behaviors.ts",
+            "location": "src/renderer/src/antics/engine/behaviors.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "behaviors.test.ts",
+            "location": "src/renderer/src/antics/engine/behaviors.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "world.ts flight fix",
+            "location": "src/renderer/src/antics/engine/world.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "bench.mjs",
+            "location": "scripts/antics/bench.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1081",
+        "changedFiles": [
+          "src/renderer/src/antics/engine/behaviors.ts",
+          "src/renderer/src/antics/engine/behaviors.test.ts",
+          "src/renderer/src/antics/engine/world.ts",
+          "src/renderer/src/antics/engine/world.test.ts",
+          "scripts/antics/bench.mjs"
+        ],
+        "commits": [
+          "91ffe3fcb64462c7313f82fb063450c6050a694f",
+          "398771b10766aa64a5dc488783d32d7f7dfb200f"
+        ],
+        "summary": "New src/renderer/src/antics/engine/behaviors.ts (engine only; no React, no sprite.ts). createAntics/addDooder/setState/stepAntics: each dooder has a target state set from outside (arrive, working, waiting, failed, idle, leave, repairing, fixed) and acts it out over the DM-1080 world, every random draw from the world seeded generator. arrive: walks/runs in 100-260 px from its door, gremlins sometimes hop in (a small fling); working: claims the nearest free station allowing the role action (Acolyte type, Inquisitor inspect then type, Servitor carry between a reachable pick-up/drop pair else type, Techmarine repair then type) and plays it; after each work slot gremlins detour (ladder top, far end of a jump link, crowding a busy cogitator, wander) then return; no free station: queue or detour, never two at one use-point; waiting: walks beside the lead (slots either side) facing it and plays wave, following it if it potters off; failed: stumble (fling 0,0), 0.9 s down, then leave; leave: nearest reachable door then despawn (stranded: despawn). Lead (opt-in, at most one, Magos/Lexmechanic/Techmarine only; worker/reviewer chats have none so nobody herds): in working/idle/repairing it runs to the stray furthest off task (distance of the dooder or its detour end from its home station), plays herd beside it, which ends the detour, sends it back running and grants an 8 s no-detour grace; unreachable strays skipped 3 s; with nobody to herd the lead potters between cogitators. Rev 21: repairing goes to a repair station and plays repair; fixed walks beside the lead, plays salute once facing it, then stands at ease (idle) 44 px behind the cogitator facing it; the Techmarine never detours nor hops, a poke/fling plays the world stumble and it returns to its task; as lead of a repair chat it herds. stepAntics = world step then think, so an arrival shows its new action in the same drawn step. Carry-over P3 (world.ts fly): firstCrossed now takes each surface crossing on the UNCLAMPED path when it lies inside 0..width and only falls back to the wall-clamped path for crossings beyond a wall (keeps the corner fixes); targetPoint exported for behaviours. Reviewer repro added to world.test.ts (fails without the fix: confirmed by reverting world.ts and rerunning). bench.mjs gains an antics-behaviours-step line (12 dooders with a Magos lead, state changes, pokes, flings, failures, newcomers)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T02:19:50.152Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:f939752dbc829adb5046178f78fb5a88d2c1423072e7a812d1022eb54acfb206",
+      "ticketId": "tk_01m8fgjard4bbvrwrqqf15hy10",
+      "updatedAt": "2026-11-29T02:49:25.679Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1081",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:32:37.814Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1010704,
+            "height": 768,
+            "id": "im_01m8jmmv8120qz88mn4yw0dh7n",
+            "label": "DM-1079 scene-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7519b367268a91e1d850fa69e1e026015bf1b498a8042c4df6209e0d34c1d123",
+            "width": 1024
+          },
+          {
+            "bytes": 1537251,
+            "height": 900,
+            "id": "im_01m8jmnzx7nm0f66hds7rwy6dq",
+            "label": "DM-1079 scene-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a59bd31b1dbe1c8de438e47cfe49b477b29cf500a5cb9db6b1dbe37bd4a61c00",
+            "width": 1440
+          },
+          {
+            "bytes": 584313,
+            "height": 768,
+            "id": "im_01m8jmp0t5htaxm76jkx06vx3s",
+            "label": "DM-1079 scene-glass-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "61ca9528929cee726cc268d07a3895df37611c44c035cf3fe8ee8d9ac68c0948",
+            "width": 1024
+          },
+          {
+            "bytes": 883226,
+            "height": 900,
+            "id": "im_01m8jmq5ft9bqpb74rdc37n02s",
+            "label": "DM-1079 scene-glass-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "05a9aa05b4749fdc9e5ad341c87441b270420efce064b2a619ef17397eca7be1",
+            "width": 1440
+          },
+          {
+            "bytes": 1657130,
+            "height": 1024,
+            "id": "im_01m8jmra1eepfhn9w2gqzmdwfh",
+            "label": "DM-1079 layer-backdrop",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "447707c50bb3718e3cdcdd6096ec754016fa2f0e6f2decd7c29f17bc08558cef",
+            "width": 1536
+          },
+          {
+            "bytes": 1681459,
+            "height": 1254,
+            "id": "im_01m8jmsg1vmb2ghrfd60rtv4jz",
+            "label": "DM-1079 layer-cogitator-a",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6cd973649514cac583b7c0ba1ca6ad3fda8676ec8973bfec66cdf974faa651ff",
+            "width": 1254
+          },
+          {
+            "bytes": 1408535,
+            "height": 1254,
+            "id": "im_01m8jmteqdsxejh6zycpwcynta",
+            "label": "DM-1079 layer-cogitator-b",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "bad0531eaa3eb7020c63f764cdef6cf453eb6199ce18622978041ca20827d1ea",
+            "width": 1254
+          },
+          {
+            "bytes": 1748365,
+            "height": 1254,
+            "id": "im_01m8jmvd6y0zk57eddw1941s5x",
+            "label": "DM-1079 layer-cogitator-c",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "46ee2757cb8c2a79521d40b34320b52c92f0a519fa9f84513b638be4ca2622e8",
+            "width": 1254
+          },
+          {
+            "bytes": 1162782,
+            "height": 1024,
+            "id": "im_01m8jmwgp036dzye82thhnj0sd",
+            "label": "DM-1079 layer-platform-catwalk",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2cf8f86ef8deaef6260278bb99e87b3a8b0cf4d8e840320123f010f29aeaf7d7",
+            "width": 1536
+          },
+          {
+            "bytes": 2390632,
+            "height": 1536,
+            "id": "im_01m8jmxhrhr8afhbej6r7dv9aj",
+            "label": "DM-1079 layer-door",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b2b02f4f5fc6da673cedb35b10104d84d7544ab4cb3784c3bd6ee9a7e5bcf9a7",
+            "width": 1024
+          },
+          {
+            "bytes": 1654717,
+            "height": 1254,
+            "id": "im_01m8jmykpyc9g1640eegdsdx4b",
+            "label": "DM-1079 layer-crate-stack",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8899cffce445f3d15789949b11b3c1f71a80ae5168c31e80c05dde60bd7a1433",
+            "width": 1254
+          },
+          {
+            "bytes": 1921673,
+            "height": 1254,
+            "id": "im_01m8jmznrdx6renqn7p9fhtxgv",
+            "label": "DM-1079 layer-cargo-hopper",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ce67abace6d7401008392d5dd8cf33557e7b7ecb1d04257c69639cc1b8703131",
+            "width": 1254
+          },
+          {
+            "bytes": 1355356,
+            "height": 1254,
+            "id": "im_01m8jn0pwwzmztnz7c383y3ryg",
+            "label": "DM-1079 layer-servo-skull",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a124f7cc8e3a3ed0e007702999100aad4ad26ab13fa3df821cf7fc806f5d20e9",
+            "width": 1254
+          },
+          {
+            "bytes": 986299,
+            "height": 1254,
+            "id": "im_01m8jn1y2y45q7fmqhhdskee92",
+            "label": "DM-1079 layer-incense-burner",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6e037e376da32fc500c530174250cffb68a623a39b8aa8dac6bef42971dbe50c",
+            "width": 1254
+          },
+          {
+            "bytes": 2080416,
+            "height": 1024,
+            "id": "im_01m8jn2zwatda0jg3m2bdxzkp2",
+            "label": "DM-1079 layer-joke-tomb-tours",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a5a7e50abd02365beb94c08ed91cf9e08eabc100092d36325032daf5cbf94f6f",
+            "width": 1536
+          },
+          {
+            "bytes": 1280324,
+            "height": 1254,
+            "id": "im_01m8jn46zec7vbkz1tvkgk823j",
+            "label": "DM-1079 layer-joke-do-not-wake",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "81971823f89496180a1030cb6321bf3c36d69b10c22cb8b528009ecc6e0b940f",
+            "width": 1254
+          },
+          {
+            "bytes": 1729047,
+            "height": 1254,
+            "id": "im_01m8jn5bay7t4s4egg3h5dd34c",
+            "label": "DM-1079 layer-joke-lost-and-found",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "eb015628fd0aa2716a4ec77bde60c88eae628093a7a93ce32abce937e3792ea7",
+            "width": 1254
+          },
+          {
+            "bytes": 2076960,
+            "height": 1536,
+            "id": "im_01m8jn6d9e4phnzxpndkmpytj6",
+            "label": "DM-1079 layer-joke-file-a-ticket",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "afb40c003c68ee4ea09119e8b0b114000b2bb921d55ce8f28adc92de965d853b",
+            "width": 1024
+          },
+          {
+            "bytes": 1751893,
+            "height": 1254,
+            "id": "im_01m8jn7g1amptwb6pq45r7p8xv",
+            "label": "DM-1079 layer-joke-rite-7",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d69c645d141e6755db4412bd341596ba15797110fcf3e6179cb8e9d2bad3f7f3",
+            "width": 1254
+          },
+          {
+            "bytes": 1428134,
+            "height": 1254,
+            "id": "im_01m8jn8mr7bepfq1avvk3dvmtq",
+            "label": "DM-1079 layer-joke-no-necrons",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4a36033fba11346fbd7821bf1997456f00f1d74f267ab548fe017c6507d998ea",
+            "width": 1254
+          }
+        ],
+        "checks": [
+          {
+            "detail": "PASS; limit 0.0262 under --glass-bg-pane-antics; every prop true alpha; brightest composites 0.0201 (backdrop) to 0.0258 (white specular dots)",
+            "name": "node scripts/antics/check-atlas.mjs --max-luminance src/renderer/src/assets/antics/scene",
+            "status": "passed"
+          },
+          {
+            "detail": "4 files, 185 tests, after merging the sprint tip",
+            "name": "npx vitest run scripts/antics/check-atlas.test.mjs scripts/capture-agent-chat.test.mjs src/renderer/src/antics/atlases.test.ts src/renderer/src/styles.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "after merge",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "after merge",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (exports changed: ANTICS_SCENE_STATES, anticsBuildConfig/anticsFailures params)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "4 states captured (scene and scene-glass at 1024x768 and 1440x900), inspected",
+            "name": "node scripts/capture-agent-chat.mjs --page antics-scene --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/renderer/src/assets/antics/scene: backdrop.png, cogitator-a/b/c (c = repair), platform-catwalk/girder, ladder, door, crate-stack/cargo-hopper (carry pair), servo-skull, cog-pile, incense-burner and six joke props; docs/antics/sprites-scene.md lists every file with ImageGen session/file id, sha256 (= source), prompt, references, bounds, bytes and each joke text. Attached layer images layer-*.png."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "node scripts/antics/check-atlas.mjs --max-luminance src/renderer/src/assets/antics/scene prints PASS, every layer composite <= 0.0262 under --glass-bg-pane-antics (0.89), props with true alpha. Limit derivation in docs/antics/art-bible.md (Scene style and luminance limit)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Attached scene-1024.png, scene-1440.png (layers alone) and scene-glass-1024.png, scene-glass-1440.png (under the Antics pane), from preview/antics/scene.html via capture-agent-chat --page antics-scene; inspected: mascot painted chibi style (bold brown outlines, crimson/ivory/brass), all six jokes legible at both sizes outside the pane; muted and ink text legible on the glass pane."
+          }
+        ],
+        "notes": "Visual findings: at 1024x768 the RITE 7 board text is small (about 7 px cap height) but readable; the other five jokes read clearly at both sizes. Under the 0.89 pane the scene is almost hidden; signs stay legible only where no pane covers them (matches the rev 19 rule). The preview layout is illustrative only; DM-1082 owns scene.json. Bytes are large (30.4 MB) because ImageGen canvases are fixed and re-encoding would drop C2PA; the epic byte budget ask threshold (50 MB) may be reached at S6 acceptance. Usage limit: none hit.\n\nDiscoveries:\n- title: Decide whether a 0.89 Antics pane tint hides too much of the scene\n  reason: ImageGen puts near-white specular dots on every prop even with a low-key prompt, so the smallest tint that keeps --muted at 4.5:1 over the brightest pixel is 0.89 (scene-glass captures show the scene barely visible through the pane). A percentile or blurred-luminance limit (the pane has a 16 px backdrop blur) would allow a lower tint but needs a decision and a proof change in DM-1087.\n  ticket: DM-1079\n- title: Scene ladders are fixed-height sprites\n  reason: ladder.png is a single 1024x1536 sprite; ladders of different heights (floor to catwalk vs floor to girder) need the map (DM-1082) to scale it vertically or tile it, which the preview does by scaling (slightly thicker rails on the tall one).\n  ticket: DM-1079"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jjbd5p2dfs1m3btte5yhw4",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Scene layers (19 PNG)",
+            "location": "src/renderer/src/assets/antics/scene/",
+            "remoteOnly": false
+          },
+          {
+            "hash": "447707c50bb3718e3cdcdd6096ec754016fa2f0e6f2decd7c29f17bc08558cef",
+            "label": "Scene backdrop",
+            "location": "src/renderer/src/assets/antics/scene/backdrop.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scene provenance",
+            "location": "docs/antics/sprites-scene.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Art bible scene section and tint derivation",
+            "location": "docs/antics/art-bible.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scene preview",
+            "location": "preview/antics/scene.html",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen run folder (prompts, logs, provenance.json)",
+            "location": "C:/Users/davgo/dmwork/gen1079",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Scene captures (1024x768, 1440x900, alone and under glass)",
+            "location": "C:/Users/davgo/dmwork/cap1079",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1079",
+        "changedFiles": [
+          "docs/antics/art-bible.md",
+          "docs/antics/sprites-scene.md",
+          "preview/antics/antics.css",
+          "preview/antics/scene.html",
+          "preview/antics/scene.tsx",
+          "scripts/antics/check-atlas.mjs",
+          "scripts/antics/check-atlas.test.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/styles.css",
+          "src/renderer/src/assets/antics/scene/backdrop.png",
+          "src/renderer/src/assets/antics/scene/cargo-hopper.png",
+          "src/renderer/src/assets/antics/scene/cog-pile.png",
+          "src/renderer/src/assets/antics/scene/cogitator-a.png",
+          "src/renderer/src/assets/antics/scene/cogitator-b.png",
+          "src/renderer/src/assets/antics/scene/cogitator-c.png",
+          "src/renderer/src/assets/antics/scene/crate-stack.png",
+          "src/renderer/src/assets/antics/scene/door.png",
+          "src/renderer/src/assets/antics/scene/incense-burner.png",
+          "src/renderer/src/assets/antics/scene/joke-do-not-wake.png",
+          "src/renderer/src/assets/antics/scene/joke-file-a-ticket.png",
+          "src/renderer/src/assets/antics/scene/joke-lost-and-found.png",
+          "src/renderer/src/assets/antics/scene/joke-no-necrons.png",
+          "src/renderer/src/assets/antics/scene/joke-rite-7.png",
+          "src/renderer/src/assets/antics/scene/joke-tomb-tours.png",
+          "src/renderer/src/assets/antics/scene/ladder.png",
+          "src/renderer/src/assets/antics/scene/platform-catwalk.png",
+          "src/renderer/src/assets/antics/scene/platform-girder.png",
+          "src/renderer/src/assets/antics/scene/servo-skull.png"
+        ],
+        "commits": [
+          "367630cb7388bc8e16bc10bc6e3610cfc0f9c5a3",
+          "9ae66502517ccfa30b08b1e71e8f3ffe47c797d9"
+        ],
+        "summary": "Generated the Antics scene through scripts/antics/imagegen.mjs (19 ImageGen generations, 0 edits, one run at a time; every first generation kept after inspection): backdrop.png (opaque 1536x1024 far wall, calm dark centre, floor band from y 864) and 18 true-alpha props in src/renderer/src/assets/antics/scene: cogitator-a/-b (type/inspect), cogitator-c (broken, hatch open: the repair station), platform-catwalk, platform-girder, ladder, door, crate-stack (carry pick-up) + cargo-hopper (carry drop), servo-skull, cog-pile, incense-burner and six original joke props (NECRON TOMB TOURS - NOW 60 MILLION YEARS LATE; DO NOT WAKE tea-urn sarcophagus; LOST & FOUND with a sad ray-gun; PRAISE THE OMNISSIAH THEN FILE A TICKET; TRIED TURNING IT OFF AND ON AGAIN? RITE 7; NO NECRONS PAST THIS POINT). All files are unchanged ImageGen output with C2PA; provenance (session/file id, sha256 committed = source, prompts, references, bounds, bytes) in docs/antics/sprites-scene.md. Scene luminance per the Magos decision: new token --glass-bg-pane-antics rgba(21,18,17,0.89) in styles.css, the lowest two-decimal alpha keeping --muted >= 4.5:1 over the scene's brightest pixel (ImageGen paints near-white specular dots on every prop despite low-key prompts; white needs 0.89, 0.88 gives composite 0.0284 > 0.0262; the backdrop alone needs 0.86). check-atlas --scene now derives its limit from that token, and --max-luminance implies --scene (the ticket's exact command runs). Art bible scene section rewritten: the derivation and choice of the tint, the station requirements (3 type cogitators, a repair cogitator, a floor carry pair) and Main's DM-1081 spacing rule (stations >= 80 px apart and >= 80 px from surface ends; the fixture complies), plus a scene prompt template and preview docs. preview/antics/scene.html lays the layers out (cover backdrop, trimmed props on floor/platforms/wall) with ?state=scene-glass adding a .glass-strong pane tinted --glass-bg-pane-antics; scripts/capture-agent-chat.mjs --page antics-scene captures scene/scene-glass at 1024x768 and 1440x900. Not wired into the app panes (DM-1087) and no scene.json (DM-1082). Counts: ImageGen generations 19 (sprint 11 before me -> 30 from this ticket plus whatever the parallel art worker used); bytes added 30,368,058 PNG (29.0 MiB) + ~53 KB provenance doc + small code/doc diffs. Merged origin/sprint/agent-gui-s6 (0b11bb67, DM-1076/DM-1081) cleanly before submitting."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "submitted",
+      "submittedAt": "2026-11-29T03:24:42.916Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8406f3011ec0c0d9a87707c33f8ff8480eab0902b1836b38c2e3203dadf8d871",
+      "ticketId": "tk_01m8fgjardjfkkte4emv97vv19",
+      "updatedAt": "2026-11-29T03:24:42.916Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1079",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:33:22.391Z",
+      "decidedAt": "2026-11-29T03:00:24.017Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "wave.png + atlas.json entry added (6-frame 8 fps loop, center facing, foot anchors 463-465 matching lowest solid rows); the other 9 mascot PNGs are byte-identical to d678211e (Inquisitor sha256 check); type.png reused from DM-662; the checker and tests now require the full Acolyte row."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/mascot-sprites.md 'Acolyte wave (DM-1076)': ImageGen output and edit source with session ids, source and committed sha256 (375c8b11...), C2PA caBX present (verified), both prompts word for word, reference sha256s, the two rejected generations and why."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preview captures inspected by worker and Inquisitor: idle/type/wave side by side on light, dark and backdrop tiles; open palm 21-63 px above the hood; min margin 19 px; same identity as idle (377-387 vs 370-379 px tall). Attachments im_01m8jkc9y9y3djcn631t64sc7w (1024 full page), im_01m8jkdk7khsg0k3avjg1mby8v (1440 viewport), im_01m8jkevd4a28e2y40dj943hst (1440 full page), im_01m8jkg24m4v8dcrbdt8hhdy4z (wave.png)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "0b11bb678e64e4d9f5984dc25c8edf3b3ab94289",
+          "verification": "On sprint/agent-gui-s6 at 0b11bb67: check-atlas --role acolyte PASS (10 atlases); antics, mascot, scripts/antics, mascotFrames tests 16 files 216/216; typecheck exit 0; lint exit 0. ImageGen 3 generations + 1 edit (sprint 15/180); wave.png 2,194,793 bytes."
+        },
+        "notes": "Tested aa362f49 (+ merge d8b74821); integrated as 0b11bb67. Inquisitor ACCEPT. Notes: 1024 evidence is a full-page 1024x1432 capture (throwaway Electron script; capture-agent-chat has no ?role=/?actions=); robe sway ~22 px reads as motion. sprite.ts untouched (DM-1083 owns mirroring).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 395576,
+            "height": 1432,
+            "id": "im_01m8jkc9y9y3djcn631t64sc7w",
+            "label": "Acolyte idle/type/wave preview 1024x768 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dd72ecff01509c9c231637743bda0601cdc51b83764b69faf7b486fbe48e3154",
+            "width": 1024
+          },
+          {
+            "bytes": 379658,
+            "height": 900,
+            "id": "im_01m8jkdk7khsg0k3avjg1mby8v",
+            "label": "Acolyte idle/type/wave preview 1440x900",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "64f6e67379439120d1e105affb2498d4cd64d3118e6ec335ab3945477b3217c7",
+            "width": 1440
+          },
+          {
+            "bytes": 397384,
+            "height": 961,
+            "id": "im_01m8jkevd4a28e2y40dj943hst",
+            "label": "Acolyte idle/type/wave preview 1440x900 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "53cfada0b42af7424d90dec93d2da06827c8237f7ec73df2e7ce5874048652c6",
+            "width": 1440
+          },
+          {
+            "bytes": 2194793,
+            "height": 1024,
+            "id": "im_01m8jkg24m4v8dcrbdt8hhdy4z",
+            "label": "wave.png final atlas (DM-1076)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "375c8b11f84036182a9d235aac9415165a6003f54170d52c1a8a5874b0a1ee9c",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "10 atlases incl. type, wave; PASS, exit 0 (after merge, d8b74821)",
+            "name": "node scripts/antics/check-atlas.mjs --role acolyte src/renderer/src/assets/mascot",
+            "status": "passed"
+          },
+          {
+            "detail": "11 files, 139 tests passed after merge",
+            "name": "npx vitest run src/renderer/src/antics/atlases.test.ts src/renderer/src/mascot scripts/antics/check-atlas.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (pre-merge aa362f49 tree; merge touched only antics engine files)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "wave.png + atlas.json entry added (6-frame 8 fps loop, center facing, foot anchors 463-465 matching lowest solid rows); the other 9 mascot PNGs are byte-identical to d678211e (Inquisitor sha256 check); type.png reused from DM-662; the checker and tests now require the full Acolyte row."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/mascot-sprites.md 'Acolyte wave (DM-1076)': ImageGen output and edit source with session ids, source and committed sha256 (375c8b11...), C2PA caBX present (verified), both prompts word for word, reference sha256s, the two rejected generations and why."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preview captures inspected by worker and Inquisitor: idle/type/wave side by side on light, dark and backdrop tiles; open palm 21-63 px above the hood; min margin 19 px; same identity as idle (377-387 vs 370-379 px tall). Attachments im_01m8jkc9y9y3djcn631t64sc7w (1024 full page), im_01m8jkdk7khsg0k3avjg1mby8v (1440 viewport), im_01m8jkevd4a28e2y40dj943hst (1440 full page), im_01m8jkg24m4v8dcrbdt8hhdy4z (wave.png)."
+          }
+        ],
+        "notes": "ImageGen: 3 generations + 1 edit for wave (budget 3+2); sprint total 15/180. Captures used a throwaway Electron script against the vite dev preview, because scripts/capture-agent-chat.mjs has no role/actions filter; at 1024x768 the three rows do not fit one viewport, so the 1024 evidence is a full-page capture at 1024 px width. Small scope additions: preview ?actions= filter, checker/atlas tests tightened to require wave, art-bible count line. The preview labels front-facing art as faces right (existing preview behaviour). record_attempt_metrics not sent (orchestrator reads host session files)."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jjcrpqe0a9vkx7c9rvgy31",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:375c8b11f84036182a9d235aac9415165a6003f54170d52c1a8a5874b0a1ee9c",
+            "label": "wave atlas",
+            "location": "src/renderer/src/assets/mascot/wave.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "atlas.json wave entry",
+            "location": "src/renderer/src/assets/mascot/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "provenance",
+            "location": "docs/mascot-sprites.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen run folder (prompts, logs, provenance.json, rejected candidates, captures)",
+            "location": "C:/Users/davgo/dmwork/gen1076",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1076",
+        "changedFiles": [
+          "src/renderer/src/assets/mascot/wave.png",
+          "src/renderer/src/assets/mascot/atlas.json",
+          "docs/mascot-sprites.md",
+          "docs/antics/art-bible.md",
+          "src/renderer/src/antics/atlases.test.ts",
+          "scripts/antics/check-atlas.test.mjs",
+          "preview/antics/actions.tsx"
+        ],
+        "commits": [
+          "aa362f49c2602d2fd0848cd4cb7eff25b141529d",
+          "d8b7482178d2bf9bf239700bacd9582920c77a73"
+        ],
+        "summary": "Added the Acolyte (mascot) wave atlas. type.png already ships on main (DM-662) and is reused unchanged per the rev 19 amendment, so only wave was generated. wave.png: ImageGen via scripts/antics/imagegen.mjs with build/mechanicus-cute-master.png + mascot idle.png as refs; front-facing 8 fps loop, open gloved palm held above the hood peak in all six frames (not salute, not hand-near-face). Kept generation 3 of 3 plus 1 sleeve edit (the generated raised arm had lost its robe sleeve); shipped byte-identical to the ImageGen output (C2PA present). atlas.json gains a wave entry (per-frame anchors 463,463,463,465,465,465 = lowest alpha>128 row; fallback 464). Provenance (session ids, sha256 of source and committed file, both prompts, rejected candidates) in docs/mascot-sprites.md section Acolyte wave (DM-1076). Tests now require the full Acolyte row: atlases.test.ts and check-atlas.test.mjs drop the missing-wave allowance; art-bible count line updated to ten atlases. preview/antics/actions.tsx gains an ?actions= filter so idle/type/wave render side by side. sprite.ts untouched (DM-1083). ImageGen use: 3 generations + 1 edit = 4 runs (sprint 11 -> 15 of 180), one run at a time, no usage limit reported. Bytes added: wave.png 2,194,793 B (+~13 KB text). Merged origin/sprint/agent-gui-s6 d678211e before submit."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "accepted",
+      "submittedAt": "2026-11-29T02:54:08.925Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:df830b929211957b144a526bd209b158039bee0ee76181c1852c9a7b0e6f2e39",
+      "ticketId": "tk_01m8fgjardxar410649kf0cf07",
+      "updatedAt": "2026-11-29T03:00:24.017Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1076",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:37:44.945Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 103712,
+            "height": 768,
+            "id": "im_01m8jmht5ap2fevmdp3zkb33j4",
+            "label": "DM-1111 GUI Techmarine chat, techmarine-gui-1024 (preview capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "30c0bf38e7b0affac9d8468ab6acf697a6826cb533ee59becae6fac501ca8b32",
+            "width": 1024
+          },
+          {
+            "bytes": 145334,
+            "height": 900,
+            "id": "im_01m8jmk7kscm8bxdrb4ry5tk8b",
+            "label": "DM-1111 GUI Techmarine chat, techmarine-gui-1440 (preview capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3e1b78169cd7132585b50bf04764cf1c59df8df2b72ca09ec35ad8bb2355ff69",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Ran with repairGui.wiring.test.ts, sourceCheckoutIpc.test.ts, bootstrap.test.ts and scripts/capture-agent-chat.test.mjs in one serial run at d8e454a7: 8 files, 399 tests passed.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts src/main/agents/toolingRecovery.test.ts src/main/agents/toolingRecoveryDesktop.test.ts src/renderer/src/agents/ChatHeader.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "Claude and OMP: both launches have cwd = code checkout; the second launch argv ends with --resume <stored session>; the kickoff appears once (included in the 399-test run).",
+            "name": "real-rig wiring test (src/main/agentChat/repairGui.wiring.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at d8e454a7",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at d8e454a7",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (ChatLaunch type is now exported and used).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 87 states, including techmarine-gui-1024 and -1440, with every observation check passing. The first run failed my new check: the observation included the sr-only \"You\" label. That was a probe bug, fixed in d8e454a7, not a rerun to green.",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The four named files pass (399/399 in the targeted run). agentChatSessions.test.ts covers, for Claude and OMP: the GUI start runs in the guard's checkout with the grant on the folder and the guard called twice; the kickoff goes once, also after a crash and restart; with no guard, failed with the handoff text, nothing issued or spawned; a changed checkout refuses and revokes; Forge setup still refuses; the DM-1118 recovery descriptor. toolingRecovery.test.ts covers surface gui/terminal and the kickoff never sent twice after startAttempted (crash after kickoff, crash before input). toolingRecoveryDesktop.test.ts covers a Claude GUI caller creating a GUI repair launched once via agentChats.start, with a replay creating no second chat; caller->repair and repair->caller each sent as one ledger-claimed agentChats.send turn and marked delivered only from the host transcript; an unreceipted turn is never resent; a Skitarii GUI repair is served by recovery_context and gets no GUI turn. ChatHeader.test.tsx: a repair chat offers the GUI switch."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agentChat/repairGui.wiring.test.ts runs the real GUI manager over the fake Claude Code and Skitarii CLIs. The fake CLI's own log records cwd = code checkout on both launches, and the second launch argv ends with --resume <stored sessionId> for both agents. Passed in the targeted run at d8e454a7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/runbooks/agents.md:217-218 (repair chats are GUI chats; the guard, checkout, kickoff once and recovery turns) and docs/architecture.md Surfaces plus the new \"Tooling repair (Techmarine) GUI chats\" paragraph. docs/runbooks/mcp-setup.md recover_tooling also says the chat is GUI when the caller's agent allows it."
+          }
+        ],
+        "notes": "Branch work2/dm-1111 is pushed to origin. Tested and committed revision: d8e454a7a8cfed8a2badfd466e752c09b0544967, based on origin/sprint/agent-gui-s6 a4aa88ce.\nVisual evidence: techmarine-gui-1024 and techmarine-gui-1440 preview captures, opened and inspected. 1440: header with the Techmarine chip and the GUI switch; Techmarine tab active; transcript with the kickoff, the reply, the recovery peer-data user turn and the answer; composer \"Reply to Techmarine…\"; Terminal toggle. 1024: same chrome; the transcript is scrolled to the latest reply, as the stage always does, and the observations confirm both user turns are present. These are preview harness captures, not a packaged build; they do not prove runtime launch behaviour, which the tests cover.\nFile ownership for DM-1112/1113/1114: launch authority is in AgentChatSessions.repairCheckout/runStart; surface choice is in ToolingRecovery #repair via repairSurface; delivery is in DesktopRecovery #resumePending/#sendRecovery; the capture state is techmarine-gui.\nDiscoveries:\n- title: Send tooling-repair peer notices to live GUI chats\n  reason: DesktopRecovery #notifyPeers lists peers only from terminals.activeChats(), and #deliverNotice pastes only into running terminal Claude chats. A live GUI chat (Claude or Skitarii) gets no \"a Techmarine is already repairing\" advisory until it is next started. Out of scope for DM-1111, which covers caller and repair messages only. Seen in src/main/agents/toolingRecoveryDesktop.ts #notifyPeers/#deliverNotice.\n  ticket: DM-1111\n- title: Make repairSurface reachable for terminal-only callers or drop the branch\n  reason: transportProblem refuses every caller whose agent is not omp or claude before a repair chat exists, and GUI_PROTOCOL_KINDS is the same pair. So the \"terminal\" result of repairSurface is reachable only in unit tests. If Codex or other hosts gain a recovery transport, the terminal branch becomes live. Seen comparing toolingRecoveryDesktop.ts #transportProblem with shared/agents/agentChat.ts GUI_PROTOCOL_KINDS.\n  ticket: DM-1111"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jjms3hwqgfzyf05t9ej0gg",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Real-rig GUI repair wiring test",
+            "location": "src/main/agentChat/repairGui.wiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "techmarine-gui preview capture state",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Captures techmarine-gui-1024/1440",
+            "location": "C:/Users/davgo/dmwork/cap1111",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1111",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/mcp-setup.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/repairGui.wiring.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/toolingRecovery.test.ts",
+          "src/main/agents/toolingRecovery.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/renderer/src/agents/ChatHeader.test.tsx",
+          "src/renderer/src/agents/ChatHeader.tsx"
+        ],
+        "commits": [
+          "d2897aea21ae60e808e59605fc0f9bfa7cb59777",
+          "d8e454a7a8cfed8a2badfd466e752c09b0544967"
+        ],
+        "summary": "Techmarine (tooling repair) chats run as GUI chats, with the same authority as the terminal path. Based on origin/sprint/agent-gui-s6 a4aa88ce (DM-1110 integrated).\nAgentChatSessions: the repair refusal is removed from assertGuiCapable (Forge setup and merge resolvers still refuse). runStart calls deps.assertRecoveryLaunch (the terminal's guard, DesktopRecovery.assertLaunch, now wired into the GUI manager in bootstrap) before the start files and again just before the spawn. A changed checkout refuses the launch. The answered checkout goes to agentChatLaunch as repairCheckout (process cwd, OMP --cwd), to writeClaudeSettings, and to the Claude session lookup. Grant, instructions and the DM client descriptor (writeLaunchDmClient) stay on the chat's source folder. Without a guard the start fails with the live-caller-handoff text and nothing is issued or spawned. Grants are unchanged.\nrecover_tooling: a new repairSurface dep (desktop: GUI_PROTOCOL_KINDS of the caller's agent) sets surface gui or terminal on the created repair chat. deps.start now goes through launchChatOnSurface (ChatLaunch type exported), with the kickoff as the first message. firstTurn/firstMessageFor plus startAttempted keep the kickoff from being sent twice.\nDesktopRecovery: running/liveNotice count GUI liveness (agentChats.isLive). A recovery message to a Claude GUI chat (caller or repair) goes through #sendRecovery: resume on its surface, re-read the ledger proof, mark it inputUncertain, then agentChats.send. Only hasRecoveryMessage from the host transcript marks it delivered. Skitarii chats on either surface are only woken.\nVerified [ASSUMPTION] about the Skitarii GUI: a real omp 18.20.2 --mode rpc-ui --no-session probe with a logging extension saw session_start fire with hasUI=true, ctx.ui present and agent.kind=main. So the Skitarii mail/recovery watcher starts in GUI mode and polls recovery_context. That path ships and is tested (Skitarii GUI repair gets no GUI turn; the descriptor carries recoveryAddress by the DM-1118 rule).\nChatHeader offers the GUI switch for repair chats. The docs (agents.md:217-218, architecture.md Surfaces plus a new Techmarine GUI paragraph, and mcp-setup.md) describe repair chats as GUI-capable.\nVisible UI: a new preview capture state techmarine-gui (1024 and 1440) shows the selected GUI Techmarine with its kickoff and a recovery peer-data user turn, and the header with its GUI switch. The capture limit stays the formula STATES.length*15s+15s (87 states, 1320 s), and the tests were updated to match."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "submitted",
+      "submittedAt": "2026-11-29T03:16:38.747Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7b66faf810a63b22a4cd39629fae5d28ae5e5ea069de1cc004f5fc11e5a47033",
+      "ticketId": "tk_01m8gnmj1c7eyh2sgh9hn6cct5",
+      "updatedAt": "2026-11-29T03:16:38.747Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1111",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:55:11.921Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 2310908,
+            "height": 1024,
+            "id": "im_01m8jn4ccphqy6ch0m48r1rd1y",
+            "label": "DM-1115 Techmarine idle.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "462b5059521ee9bd7db50a34d0daaf16f3d96f547148a06c6cc2dec41beb0c29",
+            "width": 1536
+          },
+          {
+            "bytes": 2394663,
+            "height": 1024,
+            "id": "im_01m8jn5g5ttxhxs8h9s21b9ekg",
+            "label": "DM-1115 Techmarine walk.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7586035fac1098cb51ff15077290ce3727471a59461e5186acacb49a9e88e082",
+            "width": 1536
+          },
+          {
+            "bytes": 2449895,
+            "height": 1024,
+            "id": "im_01m8jn6hg8k7xgfkntqgkwajv8",
+            "label": "DM-1115 Techmarine run.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "cf66ab365458e468dede18428c99f85afe3846342952e52746003d3a1492ee1c",
+            "width": 1536
+          },
+          {
+            "bytes": 2275230,
+            "height": 1024,
+            "id": "im_01m8jn7nt1jtw8rk43z2aaqb16",
+            "label": "DM-1115 Techmarine jump.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9157ff846a9f3b368fa3a041a0be50f220e11d61a0a7bfda62c0f4f29b08a87e",
+            "width": 1536
+          },
+          {
+            "bytes": 2087594,
+            "height": 1024,
+            "id": "im_01m8jn8s79p0vqhmyjyzrkxzt6",
+            "label": "DM-1115 Techmarine climb.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b08baca5c29cc6f5661aa6e7914cbb184a5e77768f0cff251c80aadf63c509eb",
+            "width": 1536
+          },
+          {
+            "bytes": 2416962,
+            "height": 1024,
+            "id": "im_01m8jn9wzgnwjg6jxv7fr4a82k",
+            "label": "DM-1115 Techmarine stumble.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "cf1a54871c0574e7e40d2bcd1b20a6662b708b49860f099445e18c138e488664",
+            "width": 1536
+          },
+          {
+            "bytes": 2372820,
+            "height": 1024,
+            "id": "im_01m8jnaz3q4hfk01fmwnbbp2ey",
+            "label": "DM-1115 Techmarine repair.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "64eb14e9da54b2a6f6756bfc188c5c6700eb61c91a21a8ff7f9d6ebc56ecc679",
+            "width": 1536
+          },
+          {
+            "bytes": 2323197,
+            "height": 1024,
+            "id": "im_01m8jnc2xg0vtzqs0r1xnharn8",
+            "label": "DM-1115 Techmarine herd.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1b744a4e1a2839a35343ddba0d453816d10919c035f4b43a07aaa42506fa5f27",
+            "width": 1536
+          },
+          {
+            "bytes": 2208506,
+            "height": 1024,
+            "id": "im_01m8jnd59kq03g239dc5kg5sv3",
+            "label": "DM-1115 Techmarine salute.png atlas",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "53536b29d641ed5ddf27513e7aae05d9e8846f027a422e22c9d6d73244d4b6fc",
+            "width": 1536
+          },
+          {
+            "bytes": 202428,
+            "height": 768,
+            "id": "im_01m8jneaw9cag9y9q2rcq2z856",
+            "label": "DM-1115 actions.html?role=techmarine 1024x768 viewport",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "31683de20f4d36d48255274a740b402fc9eaaf986a10b61e88a539a237643a0f",
+            "width": 1024
+          },
+          {
+            "bytes": 1219091,
+            "height": 3949,
+            "id": "im_01m8jnf9nyfm8h6prydrya9w6w",
+            "label": "DM-1115 actions.html?role=techmarine 1024x768 full page",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "26f4048dbbcfd8764e84e6b7f1e1b263318608acea32c1cffbacde217fd7430b",
+            "width": 1024
+          },
+          {
+            "bytes": 421403,
+            "height": 900,
+            "id": "im_01m8jngce3w4qdnzb7y7yda9aq",
+            "label": "DM-1115 actions.html?role=techmarine 1440x900 viewport",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ce40ce09ac6ebdc47f8dbe5026adc5638612b10cc762fe4faab476101ec8f815",
+            "width": 1440
+          },
+          {
+            "bytes": 1221562,
+            "height": 2599,
+            "id": "im_01m8jnhh0bt9v7dxvbn36jnyqp",
+            "label": "DM-1115 actions.html?role=techmarine 1440x900 full page",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e26cfc96ee551bf9233013a9aea1b44d773416af7622456936a288cc7d734954",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "After merging the sprint tip: \"9 atlases: idle, walk, run, jump, climb, stumble, repair, herd, salute / PASS\" (canvas, C2PA, corner alpha, margins, foot anchors, required actions).",
+            "name": "node scripts/antics/check-atlas.mjs --role techmarine src/renderer/src/assets/antics/techmarine",
+            "status": "passed"
+          },
+          {
+            "detail": "1 file, 7 tests passed, including \"techmarine: holds its row of the action table and passes the checker\".",
+            "name": "npx vitest run src/renderer/src/antics/atlases.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after the merge (no TS changed)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 after the merge",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed (assets and docs only)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Electron capture of the Vite-served preview: 9 rows, 0 missing, 9 images all decoded, no page errors at both sizes. Viewport and full-page PNGs were opened and inspected, then attached.",
+            "name": "Preview capture actions.html?role=techmarine at 1024x768 and 1440x900",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Commit 063bffb0 adds the 9 PNGs and atlas.json under src/renderer/src/assets/antics/techmarine/. check-atlas --role techmarine prints PASS, and vitest atlases.test.ts passes 7/7 (see checks). Attachments: the nine atlas PNGs."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/antics/sprites-techmarine.md has a table per atlas: ImageGen session/file, framing edit (none), sha256 (equal for output and committed file), run time, and the shared prompt, layout and per-action paragraphs. It records the rejected salute g1, the usage (10 generations, 0 edits) and the bytes (20,854,516). The generator checked each committed sha256 against the provenance.json source sha256."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Attached captures: viewport and full page of preview/antics/actions.html?role=techmarine at 1024x768 and 1440x900, with light, dark and backdrop tiles plus the six-frame grid and foot lines. Inspected: the same helm, lenses, pauldrons, backpack, servo-arm and wrench-hammer as the master in every frame; a serious tone (the stumble is a knee brace; the herd uses point, halt and move-out signals); no clipping, with a minimum alpha>16 margin of 6 px (climb claw) against the checker's 4 px; feet sit on the anchor lines."
+          }
+        ],
+        "notes": "Attachments: im_01m8jn4ccphqy6ch0m48r1rd1y, im_01m8jn5g5ttxhxs8h9s21b9ekg, im_01m8jn6hg8k7xgfkntqgkwajv8, im_01m8jn7nt1jtw8rk43z2aaqb16, im_01m8jn8s79p0vqhmyjyzrkxzt6, im_01m8jn9wzgnwjg6jxv7fr4a82k, im_01m8jnaz3q4hfk01fmwnbbp2ey, im_01m8jnc2xg0vtzqs0r1xnharn8, im_01m8jnd59kq03g239dc5kg5sv3, im_01m8jneaw9cag9y9q2rcq2z856, im_01m8jnf9nyfm8h6prydrya9w6w, im_01m8jngce3w4qdnzb7y7yda9aq, im_01m8jnhh0bt9v7dxvbn36jnyqp (9 atlas PNGs, then 1024x768 viewport and full page, then 1440x900 viewport and full page).\nInspection limits: the preview's meta line says \"art faces right\" for center-facing clips, because preview/antics/actions.tsx artFacing() maps anything that does not start with \"left\" to right. That is preview text only; atlas.json says center. climb.png (back view) is rendered a little softer, with thinner outlines than the other sheets, and the servo-arm is folded flat on the backpack in frames 1-4, as the prompt asked; the identity still reads. The kept walk and run anchors sit at 486-488, lower than the other sheets (459-483), and the engine anchors per frame. Margins below the 40 px asked for (6-27 px) still pass the fixed 4 px rule; ImageGen does not honour requested margins (art bible quirks). No usage or rate limit was reported by Codex.\nDiscoveries:\n- title: Preview labels center-facing clips \"art faces right\"\n  reason: preview/antics/actions.tsx artFacing() returns right for every facing that does not start with \"left\", so idle, stumble, salute and climb (\"center\") are labelled \"art faces right\" in the inspection captures. That can mislead the art review and DM-1083's per-action mirroring check.\n  ticket: DM-1115"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jkmqhhk9jjz18s2atyxrr7",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Techmarine atlas.json",
+            "location": "src/renderer/src/assets/antics/techmarine/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Techmarine atlases (9 PNGs)",
+            "location": "src/renderer/src/assets/antics/techmarine/",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Techmarine provenance",
+            "location": "docs/antics/sprites-techmarine.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1115",
+        "changedFiles": [
+          "docs/antics/sprites-techmarine.md",
+          "src/renderer/src/assets/antics/techmarine/atlas.json",
+          "src/renderer/src/assets/antics/techmarine/idle.png",
+          "src/renderer/src/assets/antics/techmarine/walk.png",
+          "src/renderer/src/assets/antics/techmarine/run.png",
+          "src/renderer/src/assets/antics/techmarine/jump.png",
+          "src/renderer/src/assets/antics/techmarine/climb.png",
+          "src/renderer/src/assets/antics/techmarine/stumble.png",
+          "src/renderer/src/assets/antics/techmarine/repair.png",
+          "src/renderer/src/assets/antics/techmarine/herd.png",
+          "src/renderer/src/assets/antics/techmarine/salute.png"
+        ],
+        "commits": [
+          "063bffb0356ce34b717c7e754a8a6e33dce85c71",
+          "cc22511e8ffc7b6306760d7fb9aff99bd29c615c"
+        ],
+        "summary": "Generated the nine Techmarine atlases (idle, walk, run, jump, climb, stumble, repair, herd, salute) through scripts/antics/imagegen.mjs, with build/antics/techmarine-master.png first and build/mechanicus-cute-master.png second as references, using the art bible's action-atlas template, the Techmarine identity paragraph word for word, and an added anatomy line (DM-1076's limb lesson). Runs were serial: one ImageGen run at a time. Usage was 10 generations and 0 edits. The first generation of each sheet was kept, except salute, where generation 1 was rejected because frames 4 and 5 were the same pose and generation 2 was kept. Every committed PNG is the ImageGen output copied unchanged (sha256 equal, C2PA present). atlas.json uses the mascot schema: explicit frame rects; per-frame footAnchor = lowest alpha>128 row, x 256; the fallback is the lower median; renderScale 1; fps and facing follow the art bible table. walk, run, jump, repair and herd face \"right; mirror…\". idle, stumble and salute are \"center\". climb is \"center; back to the viewer\". docs/antics/sprites-techmarine.md records the provenance: session/file, sha256, prompts, framing edits (none), the rejected candidate, the counts and the bytes. Merged origin/sprint/agent-gui-s6 (0b11bb67) before submitting. Sprint ImageGen recount from the provenance files: DM-1073 4, DM-1076 4, DM-1079 19 so far, DM-1072 probe 7 (from its report), DM-1115 10, for a total of 44 of 180. Bytes added: 20,854,516 (nine PNGs of 2.09–2.45 MB plus 14.7 KB of atlas.json). The repo has no LFS."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "submitted",
+      "submittedAt": "2026-11-29T03:30:10.326Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0452f65ca6f22627993110a34cc83e633bf6aec68666bd0342c90c15df294e2a",
+      "ticketId": "tk_01m8gnmj1dwxwrrdc9wvv3hpdv",
+      "updatedAt": "2026-11-29T03:30:10.326Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1115",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T03:28:48.389Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1045419,
+            "height": 3124,
+            "id": "im_01m8jpdv8wa4wekqxgmb29bc2j",
+            "label": "DM-1074 preview actions.html?role=magos 1024x768 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "42f07e672c4a882a848caefd6ce093d14183bfaff29a2f95e9b44c49f0f09e3c",
+            "width": 1024
+          },
+          {
+            "bytes": 1040380,
+            "height": 2053,
+            "id": "im_01m8jpertdxrrb22fe8kxaz97h",
+            "label": "DM-1074 preview actions.html?role=magos 1440x900 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "fdcd3e3b421c1a4c5cf6a3384d2bc16ff05d94880a472a8cbcaa3934fdf2ed6d",
+            "width": 1440
+          },
+          {
+            "bytes": 223989,
+            "height": 768,
+            "id": "im_01m8jpfm8jp9jy377cnwxwpx17",
+            "label": "DM-1074 preview ?role=magos 1024x768 viewport",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6fbcd8a0a064f1d2c54ca31831580325248b2a493b68ccbf921f0d77bcef2573",
+            "width": 1024
+          },
+          {
+            "bytes": 459462,
+            "height": 900,
+            "id": "im_01m8jpgmsm8p2e87gr12jzfkd8",
+            "label": "DM-1074 preview ?role=magos 1440x900 viewport",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "fdf653aaf5688a5d1547aa8d002fffba824c653691fc747cf5deee098be930f2",
+            "width": 1440
+          },
+          {
+            "bytes": 2380923,
+            "height": 1024,
+            "id": "im_01m8jphkfzgrbws4y6hs9t49z5",
+            "label": "DM-1074 Magos walk.png (committed sheet)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3443c0ac8d21a728015435c0c2d3a672503673a8019d0032807a9bedca19b71a",
+            "width": 1536
+          },
+          {
+            "bytes": 2414744,
+            "height": 1024,
+            "id": "im_01m8jpjkfa56qk4tz8sfxpw84p",
+            "label": "DM-1074 Magos run.png (committed sheet)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "75b6310058925c4c06bba0fc9a6bbdb1911220ea551e421a98f43fcea47d02ef",
+            "width": 1536
+          },
+          {
+            "bytes": 2327880,
+            "height": 1024,
+            "id": "im_01m8jpkfsdzfsxw0a1s3qdzc92",
+            "label": "DM-1074 Magos jump.png (committed sheet)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4f80d1dd1c3e23090184b9424a4e120e65449da5bf5d68b62552fe76051e9c5e",
+            "width": 1536
+          },
+          {
+            "bytes": 2333646,
+            "height": 1024,
+            "id": "im_01m8jpmdy9jf2893vb0z4h1mte",
+            "label": "DM-1074 Magos climb.png (committed sheet)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "fe24380c2b880691b5144422b6d145dee12cec8f14856dce76f8e06cccd0e3f7",
+            "width": 1536
+          },
+          {
+            "bytes": 2331563,
+            "height": 1024,
+            "id": "im_01m8jpna8zng5r9vp1nfqt7vae",
+            "label": "DM-1074 Magos stumble.png (committed sheet)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "32d567d5a5a5ec427c9c8668bf8aa3f64ef981c2932fb08b8d48c56a07d8013f",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "PASS, 7 atlases: idle, walk, run, jump, climb, stumble, herd (also passes without --role)",
+            "name": "node scripts/antics/check-atlas.mjs src/renderer/src/assets/antics/magos --role magos",
+            "status": "passed"
+          },
+          {
+            "detail": "7/7 passed incl. 'magos: holds its row of the action table and passes the checker'",
+            "name": "npx vitest run src/renderer/src/antics/atlases.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed (assets and docs only)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run test:coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Electron capture via vite preview; observations: 7 rows, 0 missing, 7 images, 0 failed, 0 errors; inspected",
+            "name": "Preview capture actions.html?role=magos 1024x768 and 1440x900",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "7 Magos actions in src/renderer/src/assets/antics/magos/atlas.json: 5 new sheets committed (walk, run, jump, climb, stumble) + idle/herd reusing Cults magos/idle.png and speak.png per the art bible's rev-19 reuse rule (not duplicated, to save bytes). check-atlas (with and without --role magos) PASS; atlases.test.ts 7/7 pass. Commit 9b4150d3."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/antics/sprites-magos.md: per sheet the ImageGen session/output file, framing-edit source (stumble: edit of 01a22561.../exec-29715074...png), sha256, all prompts (shared text, action paragraphs, layout, edit prompt), reuse notes and measurements."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Attached and inspected: preview actions.html?role=magos full page and viewport at 1024x768 (im_01m8jpdv8wa4wekqxgmb29bc2j, im_01m8jpfm8jp9jy377cnwxwpx17) and 1440x900 (im_01m8jpertdxrrb22fe8kxaz97h, im_01m8jpgmsm8p2e87gr12jzfkd8), plus the 5 committed sheets. Every frame matches the canonical Cults Magos identity (cog staff, pointed hood with step trim and gold piping, 2+2 green lenses, vox-grille, 2 mechadendrites, servo-arm, tabard) at canonical scale in the mascot's chibi style; feet on anchor lines; no clipping (min alpha>16 margin 13 px)."
+          }
+        ],
+        "notes": "Source revision: tested at 9b4150d3 (= origin/sprint/agent-gui-s6 0b11bb67 + this commit). ImageGen: 5 generations + 1 edit, one run at a time; 50/180 session folders in ~/.codex/generated_images after this ticket. Bytes added 11,814,613. Facing: new walk/run/jump face right, climb/stumble center; reused idle/herd face left - DM-1083 must mirror per action from the facing string. Preview labels climb/stumble as 'art faces right' because preview treats any non-left facing as right; harmless for center art. Jump frames 1 (crouch) and 6 (landing) are similar crouches by nature but differ in staff position and robe; frames 3/4 differ in height. Token/active-time metrics not self-reported (orchestrator reads host session files)."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jnj8r5a9q206eqawpge3g5",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Magos atlas folder (atlas.json + walk/run/jump/climb/stumble)",
+            "location": "src/renderer/src/assets/antics/magos/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Magos sprite provenance",
+            "location": "docs/antics/sprites-magos.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Branch",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work2/dm-1074",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1074",
+        "changedFiles": [
+          "docs/antics/sprites-magos.md",
+          "src/renderer/src/assets/antics/magos/atlas.json",
+          "src/renderer/src/assets/antics/magos/climb.png",
+          "src/renderer/src/assets/antics/magos/jump.png",
+          "src/renderer/src/assets/antics/magos/run.png",
+          "src/renderer/src/assets/antics/magos/stumble.png",
+          "src/renderer/src/assets/antics/magos/walk.png"
+        ],
+        "commits": [
+          "9b4150d33a30b3eb22d9c40d7e9b49f46bd7aba6"
+        ],
+        "summary": "Magos Antics atlases on work2/dm-1074 (tip 9b4150d3, from origin/sprint/agent-gui-s6 0b11bb67; re-merged before submit, already up to date). Following the art bible's reuse rule (rev 19): idle and herd reuse the canonical Cults magos/idle.png and magos/speak.png unchanged through relative image paths (facing left, frames/anchors copied from magos/atlas.json); only the 5 missing motions were generated: walk, run, jump (facing right), climb (center; back to the viewer), stumble (center). All through scripts/antics/imagegen.mjs, one run at a time, refs magos/idle.png first + mascot master second, prompt = bible action-atlas template + canonical Magos identity spec word for word. ImageGen use: 5 generations + 1 framing edit (stumble g1 had frames touching cell borders). No rejections. Sprint count: ~/.codex/generated_images holds 50 session folders after my run (44 before me + my 6) of the 180 ceiling. No usage/rate limit hit. Bytes added: 11,814,613 (5 PNGs 11,788,756 + atlas.json + sprites-magos.md); every committed PNG is the ImageGen output unchanged (sha256 equal, C2PA kept). atlas.json: mascot schema, measured per-frame foot anchors (lowest alpha>128 row, x 256), lower-median fallback, renderScale 1. sprite.ts untouched (DM-1083 owns per-action mirroring). Provenance in docs/antics/sprites-magos.md (session/file, edit source, sha256, prompts, measurements)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "submitted",
+      "submittedAt": "2026-11-29T03:48:58.100Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4aa8db0d6955e4d3bdb289c5831bf732f0617b57e640f8e67fc341046b256127",
+      "ticketId": "tk_01m8fgjardrhy7ym3a5wz45nxv",
+      "updatedAt": "2026-11-29T03:48:58.100Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1074",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [
@@ -33144,6 +35827,15 @@
       "policy": "human",
       "reportId": "rp_01m8gk7qrhybh8zraze6d8824f",
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "decidedAt": "2026-11-29T00:04:27.104Z",
+      "decidedBy": "ss_01m8j9jqfdt1821vzqhvr7b5va",
+      "id": "ck_01m8j9w2v0fxpxj3w1x95wt7t0",
+      "outcome": "advanced",
+      "policy": "human",
+      "reportId": "rp_01m8j4h0hdwh9pxm79kpsts1cw",
+      "sprintId": "sp_01m8dcdtk507r7ff0hgh0m77j6"
     }
   ],
   "createdAt": "2026-11-27T04:23:43.002Z",
@@ -36564,11 +39256,94 @@
       "recordedBy": "dm CLI",
       "row": 13,
       "sprintId": "sp_01m7x2qsm2zqqf9q3txwy9rd7e"
+    },
+    {
+      "checks": [
+        {
+          "detail": "DM-1071 accepted (docs-only record at 6125f588); rubric.docs 14/14",
+          "name": "delivery check",
+          "status": "passed"
+        },
+        {
+          "detail": "n2 on e4c36bba: npm ci, electron v42.11.18, build, agentExecutable.test 9/9",
+          "name": "preflight",
+          "status": "passed"
+        }
+      ],
+      "commit": "6125f588e0eb1a015022fd1bf76d591461d8e34c",
+      "createdAt": "2026-11-29T01:04:18.079Z",
+      "id": "rk_01m8jd9nmyy4v3b2q1m23bd2s1",
+      "number": 37,
+      "recordedBy": "dm CLI",
+      "row": 1,
+      "sprintId": "sp_01m8fgj4tfddk3n367a7ekt4wp"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 0b11bb67",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint exit 0 at 0b11bb67",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "At 0b11bb67 (one serial run): antics engine, mascot, scripts/antics (imagegen, check-atlas, bench support), mascotFrames, PendingPromptCard, styles, theme.contrast, capture-agent-chat.test, e2e-agent-chat.test, rubric.docs, core agents, toolingRecovery, sidebar, skills, builtin, mcp server, orchestratorKickoff: 41 files 912 passed, 1 pre-existing Windows skip. check-atlas --role acolyte PASS. Row tickets integrated: DM-1072 e107c455, DM-1080 18e94fbc, DM-1109 b300bdfd",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode at 0b11bb67: No new dead exports found",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "0b11bb678e64e4d9f5984dc25c8edf3b3ab94289",
+      "createdAt": "2026-11-29T03:07:00.338Z",
+      "id": "rk_01m8jmabbjjer21e5pnp1d5ewm",
+      "number": 38,
+      "recordedBy": "dm CLI",
+      "row": 2,
+      "sprintId": "sp_01m8fgj4tfddk3n367a7ekt4wp"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run typecheck exit 0 at 0b11bb67",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint exit 0 at 0b11bb67",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "At 0b11bb67 (one serial run): antics engine, mascot, scripts/antics (imagegen, check-atlas, bench support), mascotFrames, PendingPromptCard, styles, theme.contrast, capture-agent-chat.test, e2e-agent-chat.test, rubric.docs, core agents, toolingRecovery, sidebar, skills, builtin, mcp server, orchestratorKickoff: 41 files 912 passed, 1 pre-existing Windows skip. check-atlas --role acolyte PASS. Row tickets integrated: DM-1073 fc05a037, DM-1081 d678211e, DM-1110 a4aa88ce",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode at 0b11bb67: No new dead exports found",
+          "name": "deadcode",
+          "status": "passed"
+        }
+      ],
+      "commit": "0b11bb678e64e4d9f5984dc25c8edf3b3ab94289",
+      "createdAt": "2026-11-29T03:07:43.728Z",
+      "id": "rk_01m8jmbnqgzmtsq3q8jw5a56aq",
+      "number": 39,
+      "recordedBy": "dm CLI",
+      "row": 3,
+      "sprintId": "sp_01m8fgj4tfddk3n367a7ekt4wp"
     }
   ],
   "runId": "rn_01m8dkxc4sq5042d6k76q2r5x3",
   "skillVersion": "1.17.0",
   "startedAt": "2026-11-27T04:24:24.680Z",
-  "state": "awaiting_checkpoint",
-  "updatedAt": "2026-11-28T22:42:16.284Z"
+  "state": "running",
+  "updatedAt": "2026-11-29T00:04:27.104Z"
 }
