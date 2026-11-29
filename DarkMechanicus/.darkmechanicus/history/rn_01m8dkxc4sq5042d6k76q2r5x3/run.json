@@ -36810,7 +36810,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a898503145f4b969f10979a48578740cbdc85e6c06573e974d39bb3205880399",
       "ticketId": "tk_01m8fgjardq3crxbcvxdd59gqv",
-      "updatedAt": "2026-11-29T08:20:52.817Z",
+      "updatedAt": "2026-11-29T09:21:00.339Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -36823,8 +36823,36 @@
     },
     {
       "createdAt": "2026-11-29T07:16:44.904Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T09:21:37.455Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "c1 test files pass. The incident lifecycle records closed {at, reason} (caller_resumed, card_done, card_removed, repair_chat_removed); stored incidents default to open. The persisted incident guard launches only when the incident is open, the chat is its repairChatId in sourceFolder with matching repairIncidentId and cardId, the source identity matches, the card is open and the caller is an unarchived planner/orchestrator. Inquisitor found no forgery path. Closed incidents refuse launches and messages; replayed escalates only report. Review fix: the Techmarine's status call is answered again, and only resume is caller-only (new tests fail on 94391430)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "repairResume.wiring.test.ts on this Windows host with the Claude and OMP rigs: the second launch resumes the stored session id with earlier turns kept, the fixed restart message is delivered once, the resumed Techmarine's first recover_tooling status call succeeds with its own grant, and caller messages are delivered without a new launch."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cliInstructions and skills/collaboration.md describe resume closing the incident, the automatic restart resume and replay only after partial failure; SKILLS_VERSION 1.24.0; cliInstructions, builtin, skills, server and orchestratorKickoff tests pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "8fe06f0bdbe25b5e673a467c4dc3135020607040",
+          "verification": "On sprint/agent-gui-s6 at 8fe06f0b: toolingRecoveryStore, toolingRecovery, toolingRecoveryDesktop, repairResume, repairResume.wiring, toolingRecoveryStartup, cliInstructions, builtin, skills, mcp server, orchestratorKickoff, repairGui.wiring — 11 files 349/349; typecheck exit 0; lint exit 0; deadcode clean; SKILLS_VERSION 1.24.0. Worker CI dispatch pr-checks 46243789929 on c98cd069: all 44 jobs green (Inquisitor verified); earlier run 46239631782 on 03f8125e green."
+        },
+        "notes": "Tested 03f8125e, then review fix c98cd069 (merges sprint 1118b5af); integrated as 8fe06f0b. Inquisitor REJECT (P1: repair-side status refused, which the restart text depends on) → ACCEPT. resumeOpenRepairs runs on every app start: caps at 20 incidents, runs one at a time, never retries; restartResume excludes repair chats. Fixes the scenario where DM-1108's repair chat died across the v0.92.0 restart.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -36882,17 +36910,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The five c1 files pass locally and in CI run 46239631782. Lifecycle/close reasons, list, legacy-open, fail-closed: toolingRecoveryStore.test.ts, toolingRecovery.test.ts (caller_resumed only after available; card_done/card_removed/repair_chat_removed sweep; closed message refused; closed replay creates nothing). Incident guard checks: toolingRecovery.test.ts (changed source, done/missing card, deleted/non-planner/archived caller, impostor chat, live guard wins) and toolingRecoveryStartup.test.ts (terminal launch with no caller guard; closed/done refused before grant/PTY). Routing both ways after restart without replay: toolingRecoveryDesktop.test.ts. Closed never resumes: repairResume.test.ts and toolingRecoveryDesktop.test.ts."
+            "note": "c1 test files pass. The incident lifecycle records closed {at, reason} (caller_resumed, card_done, card_removed, repair_chat_removed); stored incidents default to open. The persisted incident guard launches only when the incident is open, the chat is its repairChatId in sourceFolder with matching repairIncidentId and cardId, the source identity matches, the card is open and the caller is an unarchived planner/orchestrator. Inquisitor found no forgery path. Closed incidents refuse launches and messages; replayed escalates only report. Review fix: the Techmarine's status call is answered again, and only resume is caller-only (new tests fail on 94391430)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/agents/repairResume.wiring.test.ts passes on this Windows host for claude and omp over the real GUI session manager and fake CLIs: second launch argv ends --resume <stored session>, sessionId unchanged, user turns = [kickoff, fixed restart text] once, and a caller recover_tooling message after the restart lands as the third turn with no new launch. Also green in CI run 46239631782."
+            "note": "repairResume.wiring.test.ts on this Windows host with the Claude and OMP rigs: the second launch resumes the stored session id with earlier turns kept, the fixed restart message is delivered once, the resumed Techmarine's first recover_tooling status call succeeds with its own grant, and caller messages are delivered without a new launch."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/agents/cliInstructions.ts lines 156-159 and skills/collaboration.md (Reporting Dark Mechanicus tooling failures) describe resume closing the incident, the automatic restart resume and replay only after partial failure; a new cliInstructions.test.ts case pins it. cliInstructions.test.ts + builtin.test.ts pass."
+            "note": "cliInstructions and skills/collaboration.md describe resume closing the incident, the automatic restart resume and replay only after partial failure; SKILLS_VERSION 1.24.0; cliInstructions, builtin, skills, server and orchestratorKickoff tests pass."
           }
         ],
         "notes": "No visible UI change (main process and docs only), so no screenshots. The incident guard is evaluated on demand from the stored incident (equivalent to registering one per open incident at startup; also covers incidents created later). 'Caller still open' is read as existing, unarchived, planner/orchestrator. The restart message is skipped when the repair chat is already live (e.g. a replayed escalate won the lane), so it never goes twice. record_attempt_metrics not called: the orchestrator reads host session files.\n\nDiscoveries:\n- title: Show a closed incident in the Techmarine tab\n  reason: recover_tooling status now returns `closed` and a closed incident's repair chat refuses launches, but the GUI (DM-1114 Techmarine tab) has no closed indication; a person opening that chat only sees the refused start text from assertLaunch.\n  ticket: DM-1112"
@@ -36966,12 +36994,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T08:21:42.280Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b9525623c52daebc5f9f779b48a01b60eea61ffe5527a76c7a9bacc7920fab74",
       "ticketId": "tk_01m8gnmj1cxdmnkwaffk9rxx7g",
-      "updatedAt": "2026-11-29T08:21:42.280Z",
+      "updatedAt": "2026-11-29T09:21:37.455Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -37000,12 +37028,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T08:19:09.147Z",
+      "updatedAt": "2026-11-29T09:19:19.174Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1174",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T09:22:28.372Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8k9svcm1g4qzsktvk07kt8r",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
+      "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
+      "updatedAt": "2026-11-29T09:22:28.372Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1113",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
