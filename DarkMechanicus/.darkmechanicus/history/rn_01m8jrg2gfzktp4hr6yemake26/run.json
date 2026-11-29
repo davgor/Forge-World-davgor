@@ -879,23 +879,136 @@
     },
     {
       "createdAt": "2026-11-29T06:20:25.816Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-29T06:30:59.374Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Behavioral evidence for both criteria was reviewed. Remove the demonstrated lint failures without changing provider behavior or rules, and verify focused cases plus strict lint.",
+        "outcome": "rejected",
+        "reasons": [
+          "Targeted Oxlint fails on the submitted SHA: terminalInstructions complexity 11/10; createChatProcesses has 54/50 lines; spawnWithGrant has 5/4 parameters."
+        ]
+      },
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Nine Vitest files: 376 passed and 3 platform-skipped. After correcting the new GUI assertions to match the StartResult union and adding the unknown rejection fixture, the 14 selected terminal and GUI gamedev tests passed.",
+            "name": "Ticket-targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Node scope: node node_modules/typescript/bin/tsc --noEmit -p tsconfig.node.json passed. The first pass caught three TS2339 errors in new GUI assertions; corrected and verified. Other project typechecks are sprint gates.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Nine named files, maxWorkers=3, six explicit coverage.include paths, JSON summary, and zero thresholds for measurement. Branches: aggregate 1110/1471 (75.45%); agentChatSessions.ts 501/573 (87.43%); bootstrap.ts 47/141 (33.33%); terminalFiles.ts 83/94 (88.29%); terminalLaunchSpec.ts 146/151 (96.68%); terminalSessions.ts 322/500 (64.40%); chatGamedevGuidance.ts initially 11/12 (91.66%), then 12/12 (100%) with the focused workspace-error fixture. Initial aggregate lines 81.06%, functions 66.66%, statements 79.11%; helper 100% in all metrics after follow-up.",
+            "name": "Scoped V8 coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "The orchestrator reserved the full changed-coverage gate against sprint/gamedev-skills-artis-s1 for Windows CI; the known macOS related sweep is not a ticket-local check. Scoped measurements above are not a gate pass.",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "No command, capability, MCP, IPC, read-model or shared-type contract changed.",
+            "name": "test:contracts",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "terminalFiles.test.ts verifies one router section between collaboration and task instructions. terminalSessions.gamedev.test.ts launches all six provider kinds from a Unity 6000.3.2f1 fixture and asserts one section, the official Unity CLI surface and router path; it inspects file argv, inline args and actual PTY paste. terminalLaunchSpec.test.ts checks current text on resume and no kickoff replay; agentChatSessions.test.ts covers both GUI protocols."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "terminalSessions.gamedev.test.ts proves actual Claude session resume rereads Off; non-game and project-less (even reaching a Unity folder) yield no section; missing pack warns exactly once across launches, both succeed, and later pack availability is picked up. Multi-repository fixture excludes Off and missing children. Both GUI protocols reread after stop and omit guidance for project-less starts."
+          }
+        ],
+        "notes": "Verified ticket commit 72331ced666f8be4fe175e42837efb070cb8325d. No UI layout or renderer changes; no screenshot or packaged-runtime claim. No utility workspace transport changes. Full integrated CI, gate thresholds, and packaged verification remain sprint-owned."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jzcgtrkn4my61jmnecdhmq",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Current-folder guidance and missing-pack warning",
+            "location": "src/main/gamedev/chatGamedevGuidance.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Terminal instruction materialization",
+            "location": "src/main/terminals/terminalFiles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Terminal start and resume wiring",
+            "location": "src/main/terminals/terminalSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Terminal text and placeholder routes",
+            "location": "src/main/terminals/terminalLaunchSpec.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Claude and OMP GUI launch wiring",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Terminal provider and scope tests",
+            "location": "src/main/terminals/terminalSessions.gamedev.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "GUI provider and scope tests",
+            "location": "src/main/agentChat/agentChatSessions.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/gamedev-dm-641",
+        "changedFiles": [
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/gamedev/chatGamedevGuidance.ts",
+          "src/main/terminals/__mocks__/terminalSessionsRig.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalSessions.gamedev.test.ts",
+          "src/main/terminals/terminalSessions.ts"
+        ],
+        "commits": [
+          "72331ced666f8be4fe175e42837efb070cb8325d"
+        ],
+        "summary": "Injects current game-folder guidance into terminal and GUI instructions at start and resume. Shares text across terminal file, flag and paste routes; warns once and launches normally if the pack is unavailable."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jxrqt7keyakprbs1jydhpp",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-29T06:29:40.844Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6edea7e2e1ddd69f0e9d3ae7ffff5839afeb34603edc12c35f4e7e896ccf7765",
       "ticketId": "tk_01m7h1zgf4v0je6n9fc249rzx6",
-      "updatedAt": "2026-11-29T06:21:06.369Z",
+      "updatedAt": "2026-11-29T06:30:59.374Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -908,23 +1021,149 @@
     },
     {
       "createdAt": "2026-11-29T06:20:31.280Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-29T06:30:30.815Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Real work-ticket and acceptance scoping, pack paths and role guides verified separately. A folder-scoped card has no child selector; include only active registered children and cover mixed / all-Off claims. Worker confirmed no authority restriction.",
+        "outcome": "rejected",
+        "reasons": [
+          "C1 and its pinned test case are unmet for a Kanban claim in a mixed folder of repositories: passing only [null] suppresses guidance from every active child."
+        ]
+      },
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Vitest --maxWorkers=2 on execution command/service, Kanban, detection/guidance, resolver, role guides, CLI/MCP, bootstrap, utility and workspace-owner suites: 384/384 tests in 13 files.",
+            "name": "Ticket-targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts -- --maxWorkers=2: 911/911 tests in 9 files.",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit -p tsconfig.node.json and tsc --noEmit -p tsconfig.web.json both exited 0.",
+            "name": "Typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Measurement only: V8 reportOnFailure/json-summary/text, 14 changed source include filters and 13 named test files; thresholds disabled for measurement. total 71.32% (858/1203); src/cli/main.ts 93.61% (88/94); src/core/context.ts 100% (0/0); src/core/gamedevGuidance.ts 100% (18/18); src/core/version.ts 100% (0/0); src/core/workspace.ts 78.19% (251/321); src/core/services/attempts.ts 64.85% (203/313); src/core/services/kanban/attempts.ts 57.24% (79/138); src/main/desktop/bootstrap.ts 33.33% (47/141); src/main/desktop/utilityWorkspace.ts 100% (27/27); src/main/desktop/workspaceOwner.ts 100% (12/12); src/main/desktop/workspaceOwnerRuntime.ts 95.6% (87/91); src/main/gamedev/gamedevPack.ts 100% (12/12); src/mcp/main.ts 94.44% (34/36); src/shared/domain/kanban.ts 100% (0/0); src/shared/domain/views.ts 100% (0/0)",
+            "name": "Scoped V8 branch coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "CI-only by orchestrator direction: broad Workspace reverse-dependency sweep and unchanged Apple child-env assertion on macOS. Scoped results below per-file/aggregate thresholds do not pass the row gate.",
+            "name": "npm run coverage:changed -- --base sprint/gamedev-skills-artis-s1",
+            "status": "skipped"
+          },
+          {
+            "detail": "Full build, lint, whole unit, coverage, and Fireguard are left to the acceptance node.",
+            "name": "Full sprint verification gate",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Named tests directly assert Unity work-claim and Godot card packets contain the engine, official surface, and router; both omit the field for Off, non-game, and missing pack root. Three same-folder claims assert one active Unity scope, one Off scope with no field, and one separate active Unreal scope without other-repo text. Acceptance fixtures assert all active touched scopes, exclude Off scopes, and exclude an active untouched repository."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The resolver fixture asserts the packaged CLI resourcesPath, plain development MCP root, and app.asar sibling fallback when Electron-as-Node does not provide resourcesPath. Desktop bootstrap/fork/owner fixtures independently assert transport of the root. Actual installed release execution is sprint rollout scope; no installed packaged runtime was launched for this unit-test criterion."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "skills.test.ts checks both work and Kanban forwarding sections, worker/reviewer read-and-follow text and the skills version increment."
+          }
+        ],
+        "notes": "Verified branch revision 8cad4729e163adeb44639297375ad4b35c268907. No visible UI edits or screenshot requirement. No change to Forge source-root routing, project pack override, existing ticket hashes, or grant roles. Full sprint row verification is pending Windows CI."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jzcp5gcxrkj6qmv5eg054p",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Ticket and acceptance packet builder",
+            "location": "src/core/services/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Kanban packet builder",
+            "location": "src/core/services/kanban/attempts.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Runtime root resolver and fixtures",
+            "location": "src/main/gamedev/gamedevPack.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Role guide assertions",
+            "location": "src/mcp/skills.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scoped V8 coverage summary (local macOS artifact)",
+            "location": "/private/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm-642-cov-dFGQzG/coverage-summary.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/gamedev-dm-642",
+        "changedFiles": [
+          "skills/orchestrator.md",
+          "skills/reviewer.md",
+          "skills/worker.md",
+          "src/cli/main.ts",
+          "src/core/commands/execution.test.ts",
+          "src/core/commands/kanban.test.ts",
+          "src/core/context.ts",
+          "src/core/gamedevGuidance.ts",
+          "src/core/services/attempts.test.ts",
+          "src/core/services/attempts.ts",
+          "src/core/services/kanban/attempts.ts",
+          "src/core/version.ts",
+          "src/core/workspace.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/utilityWorkspace.test.ts",
+          "src/main/desktop/utilityWorkspace.ts",
+          "src/main/desktop/workspaceOwner.test.ts",
+          "src/main/desktop/workspaceOwner.ts",
+          "src/main/desktop/workspaceOwnerRuntime.ts",
+          "src/main/gamedev/gamedevPack.test.ts",
+          "src/main/gamedev/gamedevPack.ts",
+          "src/mcp/main.ts",
+          "src/mcp/skills.test.ts",
+          "src/shared/domain/kanban.ts",
+          "src/shared/domain/views.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "8cad4729e163adeb44639297375ad4b35c268907"
+        ],
+        "summary": "Carry scoped optional gamedev guidance to ticket, sprint acceptance, and Kanban claims; resolve the bundled resource for CLI, MCP, and the desktop utility owner; update the three role guides and bump skills to 1.23.0."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jxrqt7keyakprbs1jydhpp",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-29T06:28:55.234Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9125200254b521886ab06e78f061a5237a64d4b8757fd6dce73b13d69eb39232",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-11-29T06:20:48.281Z",
+      "updatedAt": "2026-11-29T06:30:30.815Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -953,12 +1192,70 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:66caf2b1c6d074caed5028733b9fa0aa9bca4b3a631636bba065aed9a152280e",
       "ticketId": "tk_01m7h1zgf4nxqjbhxj5hetxdgb",
-      "updatedAt": "2026-11-29T06:21:08.054Z",
+      "updatedAt": "2026-11-29T06:28:18.581Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
         "hostId": "omp",
         "label": "Acolyte:DM-643 show the folder’s detection and override",
+        "modelId": "openai-codex/gpt-6.2-sol",
+        "rationale": "The task runner in this chat only authorizes GPT-6.2 Sol at high; use the eligible supported exact model/effort rather than claiming an unavailable recommendation.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T06:31:05.313Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8k001b1cnqd1xhz0acya5gh",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jxrqt7keyakprbs1jydhpp",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:6edea7e2e1ddd69f0e9d3ae7ffff5839afeb34603edc12c35f4e7e896ccf7765",
+      "ticketId": "tk_01m7h1zgf4v0je6n9fc249rzx6",
+      "updatedAt": "2026-11-29T06:31:21.301Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-641 fix strict lint in verified launch guidance",
+        "modelId": "openai-codex/gpt-6.2-sol",
+        "rationale": "The task runner in this chat only authorizes GPT-6.2 Sol at high; use the eligible supported exact model/effort rather than claiming an unavailable recommendation.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T06:31:12.569Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8k008ds5cz96ebgr9vtbhdx",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jxrqt7keyakprbs1jydhpp",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:9125200254b521886ab06e78f061a5237a64d4b8757fd6dce73b13d69eb39232",
+      "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
+      "updatedAt": "2026-11-29T06:31:21.347Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-642 cover mixed-folder Kanban guidance",
         "modelId": "openai-codex/gpt-6.2-sol",
         "rationale": "The task runner in this chat only authorizes GPT-6.2 Sol at high; use the eligible supported exact model/effort rather than claiming an unavailable recommendation.",
         "sessionId": null
