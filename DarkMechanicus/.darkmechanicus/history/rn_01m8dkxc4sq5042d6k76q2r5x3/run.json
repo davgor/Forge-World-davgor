@@ -34574,7 +34574,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8406f3011ec0c0d9a87707c33f8ff8480eab0902b1836b38c2e3203dadf8d871",
       "ticketId": "tk_01m8fgjardjfkkte4emv97vv19",
-      "updatedAt": "2026-11-29T03:05:25.878Z",
+      "updatedAt": "2026-11-29T03:15:27.484Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -34791,21 +34791,156 @@
       "createdAt": "2026-11-29T02:37:44.945Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 103712,
+            "height": 768,
+            "id": "im_01m8jmht5ap2fevmdp3zkb33j4",
+            "label": "DM-1111 GUI Techmarine chat, techmarine-gui-1024 (preview capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "30c0bf38e7b0affac9d8468ab6acf697a6826cb533ee59becae6fac501ca8b32",
+            "width": 1024
+          },
+          {
+            "bytes": 145334,
+            "height": 900,
+            "id": "im_01m8jmk7kscm8bxdrb4ry5tk8b",
+            "label": "DM-1111 GUI Techmarine chat, techmarine-gui-1440 (preview capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3e1b78169cd7132585b50bf04764cf1c59df8df2b72ca09ec35ad8bb2355ff69",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Ran with repairGui.wiring.test.ts, sourceCheckoutIpc.test.ts, bootstrap.test.ts and scripts/capture-agent-chat.test.mjs in one serial run at d8e454a7: 8 files, 399 tests passed.",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts src/main/agents/toolingRecovery.test.ts src/main/agents/toolingRecoveryDesktop.test.ts src/renderer/src/agents/ChatHeader.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "Claude and OMP: both launches have cwd = code checkout; the second launch argv ends with --resume <stored session>; the kickoff appears once (included in the 399-test run).",
+            "name": "real-rig wiring test (src/main/agentChat/repairGui.wiring.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at d8e454a7",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 at d8e454a7",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (ChatLaunch type is now exported and used).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Captured 87 states, including techmarine-gui-1024 and -1440, with every observation check passing. The first run failed my new check: the observation included the sr-only \"You\" label. That was a probe bug, fixed in d8e454a7, not a rerun to green.",
+            "name": "node scripts/capture-agent-chat.mjs --out <dir>",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The four named files pass (399/399 in the targeted run). agentChatSessions.test.ts covers, for Claude and OMP: the GUI start runs in the guard's checkout with the grant on the folder and the guard called twice; the kickoff goes once, also after a crash and restart; with no guard, failed with the handoff text, nothing issued or spawned; a changed checkout refuses and revokes; Forge setup still refuses; the DM-1118 recovery descriptor. toolingRecovery.test.ts covers surface gui/terminal and the kickoff never sent twice after startAttempted (crash after kickoff, crash before input). toolingRecoveryDesktop.test.ts covers a Claude GUI caller creating a GUI repair launched once via agentChats.start, with a replay creating no second chat; caller->repair and repair->caller each sent as one ledger-claimed agentChats.send turn and marked delivered only from the host transcript; an unreceipted turn is never resent; a Skitarii GUI repair is served by recovery_context and gets no GUI turn. ChatHeader.test.tsx: a repair chat offers the GUI switch."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agentChat/repairGui.wiring.test.ts runs the real GUI manager over the fake Claude Code and Skitarii CLIs. The fake CLI's own log records cwd = code checkout on both launches, and the second launch argv ends with --resume <stored sessionId> for both agents. Passed in the targeted run at d8e454a7."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/runbooks/agents.md:217-218 (repair chats are GUI chats; the guard, checkout, kickoff once and recovery turns) and docs/architecture.md Surfaces plus the new \"Tooling repair (Techmarine) GUI chats\" paragraph. docs/runbooks/mcp-setup.md recover_tooling also says the chat is GUI when the caller's agent allows it."
+          }
+        ],
+        "notes": "Branch work2/dm-1111 is pushed to origin. Tested and committed revision: d8e454a7a8cfed8a2badfd466e752c09b0544967, based on origin/sprint/agent-gui-s6 a4aa88ce.\nVisual evidence: techmarine-gui-1024 and techmarine-gui-1440 preview captures, opened and inspected. 1440: header with the Techmarine chip and the GUI switch; Techmarine tab active; transcript with the kickoff, the reply, the recovery peer-data user turn and the answer; composer \"Reply to Techmarine…\"; Terminal toggle. 1024: same chrome; the transcript is scrolled to the latest reply, as the stage always does, and the observations confirm both user turns are present. These are preview harness captures, not a packaged build; they do not prove runtime launch behaviour, which the tests cover.\nFile ownership for DM-1112/1113/1114: launch authority is in AgentChatSessions.repairCheckout/runStart; surface choice is in ToolingRecovery #repair via repairSurface; delivery is in DesktopRecovery #resumePending/#sendRecovery; the capture state is techmarine-gui.\nDiscoveries:\n- title: Send tooling-repair peer notices to live GUI chats\n  reason: DesktopRecovery #notifyPeers lists peers only from terminals.activeChats(), and #deliverNotice pastes only into running terminal Claude chats. A live GUI chat (Claude or Skitarii) gets no \"a Techmarine is already repairing\" advisory until it is next started. Out of scope for DM-1111, which covers caller and repair messages only. Seen in src/main/agents/toolingRecoveryDesktop.ts #notifyPeers/#deliverNotice.\n  ticket: DM-1111\n- title: Make repairSurface reachable for terminal-only callers or drop the branch\n  reason: transportProblem refuses every caller whose agent is not omp or claude before a repair chat exists, and GUI_PROTOCOL_KINDS is the same pair. So the \"terminal\" result of repairSurface is reachable only in unit tests. If Codex or other hosts gain a recovery transport, the terminal branch becomes live. Seen comparing toolingRecoveryDesktop.ts #transportProblem with shared/agents/agentChat.ts GUI_PROTOCOL_KINDS.\n  ticket: DM-1111"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jjms3hwqgfzyf05t9ej0gg",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Real-rig GUI repair wiring test",
+            "location": "src/main/agentChat/repairGui.wiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "techmarine-gui preview capture state",
+            "location": "preview/epic-agent/agent.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Captures techmarine-gui-1024/1440",
+            "location": "C:/Users/davgo/dmwork/cap1111",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1111",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "docs/runbooks/mcp-setup.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/repairGui.wiring.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/toolingRecovery.test.ts",
+          "src/main/agents/toolingRecovery.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/renderer/src/agents/ChatHeader.test.tsx",
+          "src/renderer/src/agents/ChatHeader.tsx"
+        ],
+        "commits": [
+          "d2897aea21ae60e808e59605fc0f9bfa7cb59777",
+          "d8e454a7a8cfed8a2badfd466e752c09b0544967"
+        ],
+        "summary": "Techmarine (tooling repair) chats run as GUI chats, with the same authority as the terminal path. Based on origin/sprint/agent-gui-s6 a4aa88ce (DM-1110 integrated).\nAgentChatSessions: the repair refusal is removed from assertGuiCapable (Forge setup and merge resolvers still refuse). runStart calls deps.assertRecoveryLaunch (the terminal's guard, DesktopRecovery.assertLaunch, now wired into the GUI manager in bootstrap) before the start files and again just before the spawn. A changed checkout refuses the launch. The answered checkout goes to agentChatLaunch as repairCheckout (process cwd, OMP --cwd), to writeClaudeSettings, and to the Claude session lookup. Grant, instructions and the DM client descriptor (writeLaunchDmClient) stay on the chat's source folder. Without a guard the start fails with the live-caller-handoff text and nothing is issued or spawned. Grants are unchanged.\nrecover_tooling: a new repairSurface dep (desktop: GUI_PROTOCOL_KINDS of the caller's agent) sets surface gui or terminal on the created repair chat. deps.start now goes through launchChatOnSurface (ChatLaunch type exported), with the kickoff as the first message. firstTurn/firstMessageFor plus startAttempted keep the kickoff from being sent twice.\nDesktopRecovery: running/liveNotice count GUI liveness (agentChats.isLive). A recovery message to a Claude GUI chat (caller or repair) goes through #sendRecovery: resume on its surface, re-read the ledger proof, mark it inputUncertain, then agentChats.send. Only hasRecoveryMessage from the host transcript marks it delivered. Skitarii chats on either surface are only woken.\nVerified [ASSUMPTION] about the Skitarii GUI: a real omp 18.20.2 --mode rpc-ui --no-session probe with a logging extension saw session_start fire with hasUI=true, ctx.ui present and agent.kind=main. So the Skitarii mail/recovery watcher starts in GUI mode and polls recovery_context. That path ships and is tested (Skitarii GUI repair gets no GUI turn; the descriptor carries recoveryAddress by the DM-1118 rule).\nChatHeader offers the GUI switch for repair chats. The docs (agents.md:217-218, architecture.md Surfaces plus a new Techmarine GUI paragraph, and mcp-setup.md) describe repair chats as GUI-capable.\nVisible UI: a new preview capture state techmarine-gui (1024 and 1440) shows the selected GUI Techmarine with its kickoff and a recovery peer-data user turn, and the header with its GUI switch. The capture limit stays the formula STATES.length*15s+15s (87 states, 1320 s), and the tests were updated to match."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T03:16:38.747Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7b66faf810a63b22a4cd39629fae5d28ae5e5ea069de1cc004f5fc11e5a47033",
       "ticketId": "tk_01m8gnmj1c7eyh2sgh9hn6cct5",
-      "updatedAt": "2026-11-29T03:06:36.323Z",
+      "updatedAt": "2026-11-29T03:16:38.747Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -34834,7 +34969,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0452f65ca6f22627993110a34cc83e633bf6aec68666bd0342c90c15df294e2a",
       "ticketId": "tk_01m8gnmj1dwxwrrdc9wvv3hpdv",
-      "updatedAt": "2026-11-29T03:06:38.565Z",
+      "updatedAt": "2026-11-29T03:13:20.095Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
