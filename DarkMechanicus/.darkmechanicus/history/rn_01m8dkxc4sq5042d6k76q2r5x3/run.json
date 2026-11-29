@@ -34558,8 +34558,36 @@
     },
     {
       "createdAt": "2026-11-29T02:32:37.814Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T06:10:21.245Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "19 first-generation ImageGen layers in src/renderer/src/assets/antics/scene: backdrop, three cogitators (cogitator-c is the repair station), catwalk and girder platforms, ladder, door, crate-stack/cargo-hopper carry pair, servo-skull, cog pile, incense burner and six original joke props (Necron Tomb Tours, Do Not Wake urn, Lost & Found, Praise the Omnissiah then file a ticket, Rite 7, No Necrons past this point). docs/antics/sprites-scene.md: the Inquisitor recomputed all 19 sha256 values and found caBX on every file; no GW marks or copied art."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "check-atlas --max-luminance PASS against the limit derived from --glass-bg-pane-antics rgba(21,18,17,0.89); every prop has true alpha. Caveat recorded: at 0.89 even pure white passes, so the luminance check no longer constrains the art. Revision 24 moves the contrast proof to the blurred display composite and recomputes the tint (orchestrator decision)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Captures antics-scene and scene-glass at 1024x768 and 1440x900, inspected by worker and Inquisitor: mascot-world style; all six jokes readable at 1440, Rite 7 and Lost & Found small but readable at 1024; transcript text over the pane at about 5.7:1 worst case (--muted)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "8d772895dd687af121c0f3cd42f2b1dbdf37b10b",
+          "verification": "On sprint/agent-gui-s6 at 8d772895: check-atlas --max-luminance on scene PASS; scripts/antics, src/renderer/src/antics, styles.test, capture-agent-chat.test — 8 files 254/254; typecheck exit 0; lint exit 0; deadcode clean. Worker's scene capture: 4 states, no failures."
+        },
+        "notes": "Tested 367630cb (+ merge 9ae66502); integrated as 8d772895. Inquisitor ACCEPT. Open decisions moved to revision 24 (drafting): (1) the person chose display-size art with the ImageGen originals archived in a release asset (sprint art is past 50 MB: 30.4 MB here); (2) the 0.89 tint hides the scene behind panes and is forced by specular dots on every actor sheet, so DM-1087's proof changes from brightest raw pixel to brightest pixel of the blurred display composite and the tint is recomputed. Discovery: one ladder sprite, so DM-1082 must scale or tile it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -34814,17 +34842,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "src/renderer/src/assets/antics/scene: backdrop.png, cogitator-a/b/c (c = repair), platform-catwalk/girder, ladder, door, crate-stack/cargo-hopper (carry pair), servo-skull, cog-pile, incense-burner and six joke props; docs/antics/sprites-scene.md lists every file with ImageGen session/file id, sha256 (= source), prompt, references, bounds, bytes and each joke text. Attached layer images layer-*.png."
+            "note": "19 first-generation ImageGen layers in src/renderer/src/assets/antics/scene: backdrop, three cogitators (cogitator-c is the repair station), catwalk and girder platforms, ladder, door, crate-stack/cargo-hopper carry pair, servo-skull, cog pile, incense burner and six original joke props (Necron Tomb Tours, Do Not Wake urn, Lost & Found, Praise the Omnissiah then file a ticket, Rite 7, No Necrons past this point). docs/antics/sprites-scene.md: the Inquisitor recomputed all 19 sha256 values and found caBX on every file; no GW marks or copied art."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "node scripts/antics/check-atlas.mjs --max-luminance src/renderer/src/assets/antics/scene prints PASS, every layer composite <= 0.0262 under --glass-bg-pane-antics (0.89), props with true alpha. Limit derivation in docs/antics/art-bible.md (Scene style and luminance limit)."
+            "note": "check-atlas --max-luminance PASS against the limit derived from --glass-bg-pane-antics rgba(21,18,17,0.89); every prop has true alpha. Caveat recorded: at 0.89 even pure white passes, so the luminance check no longer constrains the art. Revision 24 moves the contrast proof to the blurred display composite and recomputes the tint (orchestrator decision)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Attached scene-1024.png, scene-1440.png (layers alone) and scene-glass-1024.png, scene-glass-1440.png (under the Antics pane), from preview/antics/scene.html via capture-agent-chat --page antics-scene; inspected: mascot painted chibi style (bold brown outlines, crimson/ivory/brass), all six jokes legible at both sizes outside the pane; muted and ink text legible on the glass pane."
+            "note": "Captures antics-scene and scene-glass at 1024x768 and 1440x900, inspected by worker and Inquisitor: mascot-world style; all six jokes readable at 1440, Rite 7 and Lost & Found small but readable at 1024; transcript text over the pane at about 5.7:1 worst case (--muted)."
           }
         ],
         "notes": "Visual findings: at 1024x768 the RITE 7 board text is small (about 7 px cap height) but readable; the other five jokes read clearly at both sizes. Under the 0.89 pane the scene is almost hidden; signs stay legible only where no pane covers them (matches the rev 19 rule). The preview layout is illustrative only; DM-1082 owns scene.json. Bytes are large (30.4 MB) because ImageGen canvases are fixed and re-encoding would drop C2PA; the epic byte budget ask threshold (50 MB) may be reached at S6 acceptance. Usage limit: none hit.\n\nDiscoveries:\n- title: Decide whether a 0.89 Antics pane tint hides too much of the scene\n  reason: ImageGen puts near-white specular dots on every prop even with a low-key prompt, so the smallest tint that keeps --muted at 4.5:1 over the brightest pixel is 0.89 (scene-glass captures show the scene barely visible through the pane). A percentile or blurred-luminance limit (the pane has a 16 px backdrop blur) would allow a lower tint but needs a decision and a proof change in DM-1087.\n  ticket: DM-1079\n- title: Scene ladders are fixed-height sprites\n  reason: ladder.png is a single 1024x1536 sprite; ladders of different heights (floor to catwalk vs floor to girder) need the map (DM-1082) to scale it vertically or tile it, which the preview does by scaling (slightly thicker rails on the tall one).\n  ticket: DM-1079"
@@ -34919,12 +34947,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T03:24:42.916Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8406f3011ec0c0d9a87707c33f8ff8480eab0902b1836b38c2e3203dadf8d871",
       "ticketId": "tk_01m8fgjardjfkkte4emv97vv19",
-      "updatedAt": "2026-11-29T03:24:42.916Z",
+      "updatedAt": "2026-11-29T06:10:21.245Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
