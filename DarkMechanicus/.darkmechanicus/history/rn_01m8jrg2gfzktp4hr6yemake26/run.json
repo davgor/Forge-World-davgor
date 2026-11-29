@@ -2352,23 +2352,107 @@
     },
     {
       "createdAt": "2026-11-29T17:07:26.445Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-29T17:23:21.729Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Diagnostic-only SHA e3193c4a9e. Windows run https://github.com/davgor/DarkMechanicus/actions/runs/46289080931 passed 5 isolated and 16 paired tests; the last terminal filesystem operation ended 4.613ms before clone copy. No causal fix, release, or product change.",
+        "outcome": "rejected",
+        "reasons": [
+          "C4 remains unmet: synchronized readiness did not produce filesystem operation overlap on Windows or reproduce the 19.88-second timeout."
+        ]
+      },
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.node.json at the scratch revision. Initial overload-cast errors were corrected with a forwarding Proxy; the subsequent isolated typecheck passed.",
+            "name": "Node typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base a890f950b13c13974776b10dfa2799553b1d9188; 0 source files under coverage, 2 changed test files; per-file and aggregate branch coverage N/A on this scratch-only diff. This is not evidence for sprint headless whole-file coverage.",
+            "name": "Changed-file coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "16/16 tests on precommit wiring smoke; 10 terminal filesystem call intervals intersected clone-copy for 2.144 ms, with independent roots and PIDs. Final type-only overload forwarding correction was checked by Node typecheck and is in the dispatched SHA; the Darwin wiring pass is not Windows evidence.",
+            "name": "Focused Kanban and projectless terminal diagnostics (Darwin wiring)",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 46289080931, exact scratch HEAD e3193c4a9ee511645eda2784aee15918563f0aef, Node 24, Windows, unit forks/maxWorkers 2. Isolated 5/5; synchronized mode 16/16. Vitest clone case 483.281/584.699 ms; no timeout. This status is the bounded runner/check outcome only.",
+            "name": "Windows Kanban overlap diagnostic",
+            "status": "passed"
+          },
+          {
+            "detail": "No actual terminal FS intervals overlapped clone copy or clone open. Terminal and Kanban left the shared barrier 11.3225 ms apart, and the last observed terminal filesystem operation ended 4.6125 ms before clone copy. Original 46235713983 timeout of 19.88 s against the unchanged 15 s limit stands. No fix or causal evidence.",
+            "name": "Windows Kanban reconstruction timeout causal reproduction and fix",
+            "status": "failed"
+          },
+          {
+            "detail": "No production code changed; scoped diagnostic only. No whole-suite, normal shard or full gate executed in this attempt.",
+            "name": "Sprint headless whole-file coverage and normal Windows shard gate",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Prior reviewer verified C1 on retained base a890f950b1 after the mixed-folder claim correction; this scratch probe does not change packet guidance or claim tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Prior reviewer verified C2 for retained base a890f950b1; this scratch probe does not change CLI/MCP pack resolution."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Prior reviewer verified C3 on retained base a890f950b1. Ticket note records cdf026d97e and 173 focused tests including the unchanged 720-word kernel contract; role guides and checks are unchanged by this probe."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Windows artifact from run 46289080931 on e3193c4a9e confirms barrier readiness but no actual operation overlap and no timeout reproduction. Original 19.88 s failure at the unchanged 15 s limit stands. The diagnostic changed no fixture semantics, product code, thresholds or deadlines and provides no causal fix."
+          }
+        ],
+        "notes": "Measured clone body isolated/paired: 442.360/544.771 ms wall, 438/484 ms process CPU; measured paired barrier 64.861 ms gives 479.911 ms paired body excluding barrier. Copy 13.321/14.367 ms; open + auto-reconcile 103.183/138.046 ms; explicit reconcile 19.988/22.601 ms. Max observed BEGIN acquisition source 0.0551/0.0763 ms and clone 0.0139/0.0165 ms. Max clone hold 36.303/58.047 ms. Terminal FS calls are from a distinct root/PID and did not overlap measured clone phases (the broader terminal-start envelope did). These ordinary variations do not identify a cause. Faster generation 2→1 fixture was not used. One scoped Windows dispatch only; no production integration."
+      },
       "failure": null,
       "fencingToken": 6,
       "id": "at_01m8m4d7kdfthaw3g07evca0hr",
       "kind": "work",
       "number": 6,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "e3193c4a9ee511645eda2784aee15918563f0aef",
+            "label": "Bounded Windows isolated/overlap diagnostic and logs",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46289080931",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/gamedev-dm-642-overlap",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts",
+          "src/main/terminals/terminalSessions.projectless.test.ts",
+          "src/test/kanbanOverlapProbe.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "e3193c4a9ee511645eda2784aee15918563f0aef"
+        ],
+        "summary": "Prepared a scratch-only controlled Windows Kanban/terminal overlap diagnostic; no production changes and no causal timeout fix established."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-29T17:23:04.955Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f8d3b0e74e326ee453a571ad970a2b3e0d84effa075d4f88e682a5086fe17c47",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-11-29T17:10:55.756Z",
+      "updatedAt": "2026-11-29T17:23:21.729Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -2390,7 +2474,7 @@
   "hostCatalogId": null,
   "number": 1,
   "ownerMachineId": "mc_01m8a6abp7f4tn10dhw1dmb7bv",
-  "pauseReason": null,
+  "pauseReason": "Row 2 remains failed on desktop bootstrap coverage. DM-642 used its first orchestrator retry; Windows diagnostic 46289080931 passed both modes but instrumented filesystem operations never overlapped and the original timeout remains unresolved. No further identical diagnostic planned. Awaiting a scope decision for desktop integration coverage.",
   "reports": [],
   "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
   "rowChecks": [
@@ -2553,6 +2637,6 @@
   "runId": "rn_01m8jrg2gfzktp4hr6yemake26",
   "skillVersion": "1.22.0",
   "startedAt": "2026-11-29T04:21:03.579Z",
-  "state": "running",
-  "updatedAt": "2026-11-29T17:07:06.701Z"
+  "state": "paused",
+  "updatedAt": "2026-11-29T17:23:38.404Z"
 }
