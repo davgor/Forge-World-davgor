@@ -36810,7 +36810,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a898503145f4b969f10979a48578740cbdc85e6c06573e974d39bb3205880399",
       "ticketId": "tk_01m8fgjardq3crxbcvxdd59gqv",
-      "updatedAt": "2026-11-29T08:14:11.989Z",
+      "updatedAt": "2026-11-29T08:20:52.817Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -36825,21 +36825,153 @@
       "createdAt": "2026-11-29T07:16:44.904Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "The full c1 command, local Windows, inside a 15-file targeted run at 03f8125e: 661/661 (also sourceCheckoutIpc, restartResume.wiring, repairGui.wiring, agentChatSessions).",
+            "name": "npx vitest run toolingRecoveryStore.test.ts toolingRecovery.test.ts toolingRecoveryDesktop.test.ts repairResume.test.ts terminals/toolingRecoveryStartup.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Windows host, real fake-Claude and fake-OMP CLIs via agentChatRig: 2/2.",
+            "name": "npx vitest run src/main/agents/repairResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "With skills.test, server.test, orchestratorKickoff.test after SKILLS_VERSION 1.24.0: 330/330.",
+            "name": "npx vitest run src/main/agents/cliInstructions.test.ts src/core/knowledge/builtin.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "All five tsconfigs clean.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 46239631782 on 03f8125e: build, lint, deadcode, 16 app test shards, fireguard-unit, 18 fireguard shards, coverage, test, fireguard all success. Tip 94391430 only merges DM-1078 Servitor atlas assets/test; not re-dispatched.",
+            "name": "CI workflow dispatch pr-checks.yml",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (green in the CI dispatch)",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (green in the CI dispatch)",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The five c1 files pass locally and in CI run 46239631782. Lifecycle/close reasons, list, legacy-open, fail-closed: toolingRecoveryStore.test.ts, toolingRecovery.test.ts (caller_resumed only after available; card_done/card_removed/repair_chat_removed sweep; closed message refused; closed replay creates nothing). Incident guard checks: toolingRecovery.test.ts (changed source, done/missing card, deleted/non-planner/archived caller, impostor chat, live guard wins) and toolingRecoveryStartup.test.ts (terminal launch with no caller guard; closed/done refused before grant/PTY). Routing both ways after restart without replay: toolingRecoveryDesktop.test.ts. Closed never resumes: repairResume.test.ts and toolingRecoveryDesktop.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agents/repairResume.wiring.test.ts passes on this Windows host for claude and omp over the real GUI session manager and fake CLIs: second launch argv ends --resume <stored session>, sessionId unchanged, user turns = [kickoff, fixed restart text] once, and a caller recover_tooling message after the restart lands as the third turn with no new launch. Also green in CI run 46239631782."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/agents/cliInstructions.ts lines 156-159 and skills/collaboration.md (Reporting Dark Mechanicus tooling failures) describe resume closing the incident, the automatic restart resume and replay only after partial failure; a new cliInstructions.test.ts case pins it. cliInstructions.test.ts + builtin.test.ts pass."
+          }
+        ],
+        "notes": "No visible UI change (main process and docs only), so no screenshots. The incident guard is evaluated on demand from the stored incident (equivalent to registering one per open incident at startup; also covers incidents created later). 'Caller still open' is read as existing, unarchived, planner/orchestrator. The restart message is skipped when the repair chat is already live (e.g. a replayed escalate won the lane), so it never goes twice. record_attempt_metrics not called: the orchestrator reads host session files.\n\nDiscoveries:\n- title: Show a closed incident in the Techmarine tab\n  reason: recover_tooling status now returns `closed` and a closed incident's repair chat refuses launches, but the GUI (DM-1114 Techmarine tab) has no closed indication; a person opening that chat only sees the refused start text from assertLaunch.\n  ticket: DM-1112"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8k2kmq8pwjdb71gh6r22q7e",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Boot repair resume",
+            "location": "src/main/agents/repairResume.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "repairResume unit tests",
+            "location": "src/main/agents/repairResume.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real-rig Claude/OMP restart wiring test",
+            "location": "src/main/agents/repairResume.wiring.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Recovery store tests",
+            "location": "src/main/agents/toolingRecoveryStore.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI pr-checks dispatch on 03f8125e (all jobs success)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46239631782",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1112",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/runbooks/agents.md",
+          "skills/collaboration.md",
+          "src/core/version.ts",
+          "src/main/agentChat/restartResume.ts",
+          "src/main/agents/cliInstructions.test.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/agents/repairResume.test.ts",
+          "src/main/agents/repairResume.ts",
+          "src/main/agents/repairResume.wiring.test.ts",
+          "src/main/agents/toolingRecovery.test.ts",
+          "src/main/agents/toolingRecovery.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/main/agents/toolingRecoveryStore.test.ts",
+          "src/main/agents/toolingRecoveryStore.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/terminals/toolingRecoveryStartup.test.ts",
+          "src/shared/agents/toolingRecovery.ts"
+        ],
+        "commits": [
+          "03f8125ec836763bbda5ba675bcb76af2dcda5cc",
+          "94391430a5aca511529d789fc89754554f0574ea"
+        ],
+        "summary": "Techmarine repairs survive any app restart while their incident is open, and incidents close. Based on origin/sprint/agent-gui-s6 2739b11d (DM-1111 integrated); sprint tip 1118b5af (DM-1078 Servitor assets only) merged at 94391430.\nStore: RecoveryIncident gains closed {at, reason} (caller_resumed|card_done|card_removed|repair_chat_removed), zod default null so stored incidents such as 60acbf72 load open; RecoveryStore.list(). Result schema gains additive optional `closed`.\nToolingRecovery: createToolingRecovery returns a callable broker (+assertLaunch/closeFinished/openStarted/restart); existing callers still call it as a function. Caller `resume` after `available` closes with caller_resumed (before it only reports); a message to a closed incident throws conflict with a clear text; a replayed escalate of a closed incident only reports. assertLaunch: closed -> refuse; else the live caller guard wins; else the persisted INCIDENT GUARD from stored records only (incident open; chat is incident.repairChatId in sourceFolder with repairIncidentId and cardId; #exactSource identity + code mapping; card exists and not done via new deps.card -> workspace.getKanbanCard; caller exists, unarchived, planner/orchestrator), answering the code checkout path. No model-supplied claim is read; nothing is renderer-reachable. closeFinished closes on card done/removed or repair chat deleted/archived. Every op (call, sweep, restart) runs on the incident's call() lane.\nDesktopRecovery: assertLaunch delegates to the broker (CALLER_REPLAY_REQUIRED removed). #launchProblem replaces #restartProblem: an incident-guard/closed refusal is recorded as the pending delivery's problem and launches nothing; a live caller guard failure still throws. poll(folder) first closes finished incidents of that folder.\nrepairResume.ts resumeOpenRepairs, called from bootstrap startRestartResume on every app start: sweep, then <=20 open incidents with startAttempted+repairChatId, one at a time on the lane: incident guard, skip if already live, legacy terminal -> setSurface gui (live terminal refuses, logged), AgentChatSessions.send of the fixed `[App restarted: continue Techmarine repair <id> on card <cardId>; read recover_tooling status first]` = lazy --resume of the stored session; records startup/problem; never retries; never rejects. restartResume.isRunOrchestrator excludes repair chats so the update marker never double-resumes one.\nDesign note: DM-1108's repair chat (incident 60acbf72) died across the v0.92.0 restart because the only launch authority was the in-memory caller guard; now the next start resumes it on the same session via the incident guard without replay. The person's live incidents/app were not touched.\nDocs: cliInstructions + skills/collaboration.md (resume closes, automatic restart resume, replay only after partial failure), architecture.md, runbooks/agents.md; SKILLS_VERSION 1.24.0. Deliberately changed tests: toolingRecoveryDesktop 'cold repair never resumed' cases now assert resume through the incident guard and refusals for closed / source identity / deleted caller / deleted card."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T08:21:42.280Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b9525623c52daebc5f9f779b48a01b60eea61ffe5527a76c7a9bacc7920fab74",
       "ticketId": "tk_01m8gnmj1cxdmnkwaffk9rxx7g",
-      "updatedAt": "2026-11-29T08:14:10.887Z",
+      "updatedAt": "2026-11-29T08:21:42.280Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -36868,7 +37000,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T08:15:48.627Z",
+      "updatedAt": "2026-11-29T08:19:09.147Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
