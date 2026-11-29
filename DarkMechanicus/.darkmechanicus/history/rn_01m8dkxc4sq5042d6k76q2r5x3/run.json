@@ -35167,8 +35167,36 @@
     },
     {
       "createdAt": "2026-11-29T02:37:44.945Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T06:15:09.746Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions/toolingRecovery/toolingRecoveryDesktop/ChatHeader tests: GUI start calls assertRecoveryLaunch before files and again right before spawn, refuses a changed checkout, runs in the checkout, grants and descriptor stay on the source folder; kickoff sent once, including after a crash; recovery messages are one ledger-claimed user turn, receipted from the transcript; Skitarii chats are only woken (Inquisitor reproduced omp 18.20.2 rpc-ui session_start, so the recovery_context poll runs). Review fix: a deleted Techmarine chat no longer throws not_found in poll/recovery_context (new test fails on d8e454a7)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "repairGui.wiring.test.ts (real child processes, fake Claude and Skitarii CLIs): both launches run with cwd = repair checkout, the second ends in --resume <stored id>, the kickoff is the only user turn, firstPromptDelivery 'submitted'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/runbooks/agents.md, docs/architecture.md and docs/runbooks/mcp-setup.md describe repair chats as GUI-capable; capture state techmarine-gui (im_01m8jmht5ap2fevmdp3zkb33j4 1024, im_01m8jmk7kscm8bxdrb4ry5tk8b 1440) inspected by worker and Inquisitor."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "9c1481bb991d9ddb2bc32e2231a4da7d5c5a7956",
+          "verification": "On sprint/agent-gui-s6 at 9c1481bb: toolingRecoveryDesktop, toolingRecovery, agentChatSessions, repairGui.wiring, ChatHeader, capture-agent-chat.test — 6 files 378/378; typecheck exit 0; lint exit 0; deadcode clean. Worker's capture: 87 states passed."
+        },
+        "notes": "Tested d8e454a7, then review fix 47a78aca (d88197b7 #running guards deleted chats; 1f65c4c6 merged sprint 0b11bb67); integrated as 9c1481bb. Inquisitor REJECT → ACCEPT. Discoveries: GUI peers miss 'Techmarine already repairing' notices (only running terminals notified); repairSurface's terminal branch is unreachable today (non-omp/claude callers refused earlier). Resume/binding/epic tab follow in DM-1112/1113/1114.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -35243,17 +35271,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The four named files pass (399/399 in the targeted run). agentChatSessions.test.ts covers, for Claude and OMP: the GUI start runs in the guard's checkout with the grant on the folder and the guard called twice; the kickoff goes once, also after a crash and restart; with no guard, failed with the handoff text, nothing issued or spawned; a changed checkout refuses and revokes; Forge setup still refuses; the DM-1118 recovery descriptor. toolingRecovery.test.ts covers surface gui/terminal and the kickoff never sent twice after startAttempted (crash after kickoff, crash before input). toolingRecoveryDesktop.test.ts covers a Claude GUI caller creating a GUI repair launched once via agentChats.start, with a replay creating no second chat; caller->repair and repair->caller each sent as one ledger-claimed agentChats.send turn and marked delivered only from the host transcript; an unreceipted turn is never resent; a Skitarii GUI repair is served by recovery_context and gets no GUI turn. ChatHeader.test.tsx: a repair chat offers the GUI switch."
+            "note": "agentChatSessions/toolingRecovery/toolingRecoveryDesktop/ChatHeader tests: GUI start calls assertRecoveryLaunch before files and again right before spawn, refuses a changed checkout, runs in the checkout, grants and descriptor stay on the source folder; kickoff sent once, including after a crash; recovery messages are one ledger-claimed user turn, receipted from the transcript; Skitarii chats are only woken (Inquisitor reproduced omp 18.20.2 rpc-ui session_start, so the recovery_context poll runs). Review fix: a deleted Techmarine chat no longer throws not_found in poll/recovery_context (new test fails on d8e454a7)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "src/main/agentChat/repairGui.wiring.test.ts runs the real GUI manager over the fake Claude Code and Skitarii CLIs. The fake CLI's own log records cwd = code checkout on both launches, and the second launch argv ends with --resume <stored sessionId> for both agents. Passed in the targeted run at d8e454a7."
+            "note": "repairGui.wiring.test.ts (real child processes, fake Claude and Skitarii CLIs): both launches run with cwd = repair checkout, the second ends in --resume <stored id>, the kickoff is the only user turn, firstPromptDelivery 'submitted'."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "docs/runbooks/agents.md:217-218 (repair chats are GUI chats; the guard, checkout, kickoff once and recovery turns) and docs/architecture.md Surfaces plus the new \"Tooling repair (Techmarine) GUI chats\" paragraph. docs/runbooks/mcp-setup.md recover_tooling also says the chat is GUI when the caller's agent allows it."
+            "note": "docs/runbooks/agents.md, docs/architecture.md and docs/runbooks/mcp-setup.md describe repair chats as GUI-capable; capture state techmarine-gui (im_01m8jmht5ap2fevmdp3zkb33j4 1024, im_01m8jmk7kscm8bxdrb4ry5tk8b 1440) inspected by worker and Inquisitor."
           }
         ],
         "notes": "Branch work2/dm-1111 is pushed to origin. Tested and committed revision: d8e454a7a8cfed8a2badfd466e752c09b0544967, based on origin/sprint/agent-gui-s6 a4aa88ce.\nVisual evidence: techmarine-gui-1024 and techmarine-gui-1440 preview captures, opened and inspected. 1440: header with the Techmarine chip and the GUI switch; Techmarine tab active; transcript with the kickoff, the reply, the recovery peer-data user turn and the answer; composer \"Reply to Techmarine…\"; Terminal toggle. 1024: same chrome; the transcript is scrolled to the latest reply, as the stage always does, and the observations confirm both user turns are present. These are preview harness captures, not a packaged build; they do not prove runtime launch behaviour, which the tests cover.\nFile ownership for DM-1112/1113/1114: launch authority is in AgentChatSessions.repairCheckout/runStart; surface choice is in ToolingRecovery #repair via repairSurface; delivery is in DesktopRecovery #resumePending/#sendRecovery; the capture state is techmarine-gui.\nDiscoveries:\n- title: Send tooling-repair peer notices to live GUI chats\n  reason: DesktopRecovery #notifyPeers lists peers only from terminals.activeChats(), and #deliverNotice pastes only into running terminal Claude chats. A live GUI chat (Claude or Skitarii) gets no \"a Techmarine is already repairing\" advisory until it is next started. Out of scope for DM-1111, which covers caller and repair messages only. Seen in src/main/agents/toolingRecoveryDesktop.ts #notifyPeers/#deliverNotice.\n  ticket: DM-1111\n- title: Make repairSurface reachable for terminal-only callers or drop the branch\n  reason: transportProblem refuses every caller whose agent is not omp or claude before a repair chat exists, and GUI_PROTOCOL_KINDS is the same pair. So the \"terminal\" result of repairSurface is reachable only in unit tests. If Codex or other hosts gain a recovery transport, the terminal branch becomes live. Seen comparing toolingRecoveryDesktop.ts #transportProblem with shared/agents/agentChat.ts GUI_PROTOCOL_KINDS.\n  ticket: DM-1111"
@@ -35313,12 +35341,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T03:16:38.747Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7b66faf810a63b22a4cd39629fae5d28ae5e5ea069de1cc004f5fc11e5a47033",
       "ticketId": "tk_01m8gnmj1c7eyh2sgh9hn6cct5",
-      "updatedAt": "2026-11-29T03:16:38.747Z",
+      "updatedAt": "2026-11-29T06:15:09.746Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -35813,6 +35841,64 @@
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1074",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T06:17:23.214Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jz6ygemg8va0yb6a3yj8gm",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:def12f2e7b7f4d91c79c84d67a3a2fb3bf9d6ec613a5ec2119b993482681dd3d",
+      "ticketId": "tk_01m8fgjardd0wqme0kfhv221k0",
+      "updatedAt": "2026-11-29T06:18:38.941Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1075",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T06:18:05.042Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jz87bjd8zmwa1mr9thztf5",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e1c1c80e9fba2a2317ebda6255235b8a122302c728d021d5f9ee4cee70e43e1e",
+      "ticketId": "tk_01m8fgjardq7ca8mevxdnrrrff",
+      "updatedAt": "2026-11-29T06:18:39.062Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1077",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
