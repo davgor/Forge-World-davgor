@@ -37473,21 +37473,131 @@
       "createdAt": "2026-11-29T09:22:28.372Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "toolingRecovery, toolingRecoveryDesktop, recoveryIpc, toolingRecoveryStore, repairResume(+wiring), toolingRecoveryStartup, sourceCheckoutIpc: 161/161; re-run after sprint merge: 4 files 133/133",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "after sprint merge e9ba6927",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 905 tests",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46251692855 on 1f4d7d9c: all jobs success. First run 46248514408 on 1c57a8a0 FAILED (fireguard-unit: 3 git-heavy tests timed out at 5s) -> fixed by real-git global setup, not rerun. Merge-head run 46254615054 still in progress at submit.",
+            "name": "CI pr-checks (workflow dispatch)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node (CI run 46251692855 did run them green)",
+            "name": "full test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "toolingRecovery.test.ts (run-Magos binding from run epic, epic-bound chat epicId, planner role, unreadable run -> null, backfill once, caller gone -> nulls, closed after resume not listed); toolingRecoveryDesktop.test.ts (push per write, start-sweep backfill, list); recoveryIpc.test.ts (open-only per tracked folder, schema refusals, untracked refused, repairs_changed on every write incl. close then unlisted). All pass locally and in CI 46251692855."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "recoveryIpc.test.ts \"only reads the incident store\": proxy records only list() calls, no pushes/writes; schema/untracked refusals touch nothing. toolingRecoveryDesktop.test.ts: openRepairsOf calls no chat-store read/write, workspace, start, resume, GUI start/send or paste. Handler deps are only registry.resolve + openRepairsOf; no grant object reachable."
+          }
+        ],
+        "notes": "Payload follows the ticket body fields; no live connection state (would need process reads beyond the store) - DM-1114 can use startup + agentChat events. available is {version} only (evidence text excluded). Project-less callers (folder null) are pushed with folder null but cannot be listed (channel needs a tracked folder). No visible UI change, so no screenshots.\n\nDiscoveries:\n- title: Fireguard unit tests spawn git through the Windows launcher\n  reason: CI run 46248514408 fireguard-unit timed out cli.test.ts and snapshots.test.ts at 5s (normally <1.2s); fixed here via fireguard/test/realGit.ts. The starter asset fireguard/vitest.config.ts in forgeStarterAssets.json is now out of sync (the app checks cli.test.ts is also already out of sync), so scaffolded projects do not get it.\n  ticket: DM-1113"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8k9svcm1g4qzsktvk07kt8r",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Recovery IPC",
+            "location": "src/main/agents/recoveryIpc.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Recovery IPC tests",
+            "location": "src/main/agents/recoveryIpc.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI pr-checks on 1f4d7d9c (all jobs success)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46251692855",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "CI pr-checks on merge head e9ba6927 (in progress at submit)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46254615054",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1113",
+        "changedFiles": [
+          "docs/architecture.md",
+          "fireguard/test/realGit.test.ts",
+          "fireguard/test/realGit.ts",
+          "fireguard/vitest.config.ts",
+          "src/main/agents/recoveryIpc.test.ts",
+          "src/main/agents/recoveryIpc.ts",
+          "src/main/agents/repairResume.test.ts",
+          "src/main/agents/repairResume.wiring.test.ts",
+          "src/main/agents/toolingRecovery.test.ts",
+          "src/main/agents/toolingRecovery.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/main/agents/toolingRecoveryStore.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/terminals/toolingRecoveryStartup.test.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/__mocks__/idleRecovery.ts",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/agents/toolingRecovery.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "1c57a8a0c6c8b3560177bb46e3651111c6cd730c",
+          "1f4d7d9c5aaddcd51de511526385b5b6a153baf6",
+          "e9ba69277344a19ce01ff77eb5f4510244afcd96"
+        ],
+        "summary": "Caller binding + read-only open-repairs channel. Each incident records callerBinding {role, runId, epicId} at escalate from the verified grant/caller chat (chat epicId, else run epic via workspace getRun; unreadable run -> null, never blocks). Legacy incidents backfilled once in the start sweep (ToolingRecovery.bindCallers via DesktopRecovery.closeFinished); missing caller -> all-null. New recovery:openRepairs({folder}) (strict zod schema, guardIpc, untracked folder refused) lists OPEN incidents whose caller is in that folder from the incident store only: {incidentId, callerChatId, callerBinding, cardId, cardTitle, command, repair:{folder,chatId}|null, startup, available:{version}|null}; no transcript/diagnostic/evidence/grant. Store onWrite pushes {type:repairs_changed, folder} on recovery:event for every write incl. close. Exposed as window.dm.recovery (preload + DmApi). No grant/capability/launch path. Also fixed an unrelated CI failure: fireguard-unit git-heavy tests timed out in run 46248514408; fireguard vitest now puts real git.exe first on Windows (as src/test/realGit.ts does). Merged sprint tip 0459372b (DM-1082) at e9ba6927."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T11:25:28.653Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
       "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
-      "updatedAt": "2026-11-29T10:43:45.057Z",
+      "updatedAt": "2026-11-29T11:25:28.653Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
