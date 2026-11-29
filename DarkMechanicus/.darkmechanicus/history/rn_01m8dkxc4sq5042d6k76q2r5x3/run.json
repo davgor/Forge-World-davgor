@@ -36796,21 +36796,181 @@
       "createdAt": "2026-11-29T07:16:03.083Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 737799,
+            "height": 768,
+            "id": "im_01m8k79nkx35ew7ak3nt4m0m9c",
+            "label": "DM-1082 scene-overlay-stage-1024 (sceneMap layout, 8d3c1458)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2e36f294050d20247e4619f6f073577dd75ff3cf59ef0415b8ac7784dd6295d7",
+            "width": 1024
+          },
+          {
+            "bytes": 1286266,
+            "height": 900,
+            "id": "im_01m8k7aw1qkj3e5atty506365s",
+            "label": "DM-1082 scene-overlay-stage-1440 (sceneMap layout, 8d3c1458)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b79445caf255eed788e4e78274323ec6816bbeabd2bb11ec1db2e72715fc86b1",
+            "width": 1440
+          },
+          {
+            "bytes": 956200,
+            "height": 768,
+            "id": "im_01m8k7c5g38a07fgf1y0v5q6t8",
+            "label": "DM-1082 scene-1024 (sceneMap layout, 8d3c1458)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "da0eab265bc4ed95549c847fb07bc1028341dcab325e18468deea7ba6cda26ef",
+            "width": 1024
+          },
+          {
+            "bytes": 1453354,
+            "height": 900,
+            "id": "im_01m8k7dkrbrew08r5deffwrqhr",
+            "label": "DM-1082 scene-1440 (sceneMap layout, 8d3c1458)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8cc92972cdf1b6adae70ace703b76de84e1cc0345ba89bdfe1d4a21b844369e4",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "53/53 on 0a60750d (sprint tip 8fe06f0b merged); 7 stage rects x 6 tests + art + fitting + loader",
+            "name": "npx vitest run src/renderer/src/antics/sceneMap.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "112/112 on 0a60750d (with sceneMap: 165/165)",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0 on 0a60750d (5 tsconfigs)",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on touched dirs 0 errors (0a60750d); CI lint job green on fd97bf91",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: no new dead exports (PlacedProp un-exported); CI deadcode green",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46244124459 on fd97bf91: all 16 app test shards, fireguard 18/18 shards + aggregate, test, coverage, build, lint, deadcode, harness-smoke green. Earlier run 46243550849 on 8d3c1458 FAILED Fireguard AST gate (empty-test: assertions in helpers) -> fixed in fd97bf91 (assertions in it bodies), not a rerun. 0a60750d only merges the sprint tip (no DM-1082 file changed).",
+            "name": "CI workflow dispatch (pr-checks.yml)",
+            "status": "passed"
+          },
+          {
+            "detail": "node scripts/capture-agent-chat.mjs --page antics-scene: 6 states ready, no page errors, every image decoded",
+            "name": "Debug-overlay capture",
+            "status": "passed"
+          },
+          {
+            "detail": "full suite left to the acceptance node (CI shards green above)",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI coverage job green above)",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI build job green above)",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "sceneMap.test.ts 53/53 (local 0a60750d + CI 46244124459): at 1024x768, 1440x900, 1920x1080 windows, their stages (-272 px sidebar) and the 752x680 minimum: every surface, station and the herd spot routed from the door via engine buildGraph/findRoute; >=3 cogitators with type and one allowing repair (cogitator-c) plus the carry pair; use-points >=80 px from surface ends and >=80 px apart; ladders of two different heights both draw ladder.png stretched floor-to-deck; all props inside the stage, station props not overlapping; unknown prop/action and broken maps refused naming the offender."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Attached and inspected: scene-overlay-stage-1024.png (stage 752x768: floor/catwalk/girder lines on the art's grating and beam tops, ladders on the ladder art, 5 stations with 80 px bands, door, herd; dropped decoration listed) and scene-overlay-stage-1440.png (stage 1168x900), plus scene-1024/1440 full-window layouts. Drawn surfaces match the art."
+          }
+        ],
+        "notes": "Stage = window minus the 272 px sidebar (rev 19); also tested whole windows. At the smallest stages the map drops only decoration (servo-skull, joke-no-necrons, joke-lost-and-found, cog-pile); never a station. Rev 24: spacing 80 px enforced in layout and test; one ladder.png stretched (not tiled) to each height; scene.json has no source-PNG pixels. Ladders are drawn by stretching ladder.png vertically, so rung spacing varies with ladder height (visible in the captures, reads fine). Visual evidence source: 8d3c1458 (layout code unchanged since). Not done here (scope): React mount (DM-1083), sprite.ts.\n\nDiscoveries:\n- title: Fireguard AST gate ignores assertions inside test helpers\n  reason: CI run 46243550849 graded sceneMap.test.ts F with empty-test for it() bodies that called expect-helpers (fireguard/src/gates/astGate.ts counts only expect() lexically inside each it). Workers must inline expects or return problem lists; worth documenting in fireguard/README.md or teaching the gate one level of helper calls.\n  ticket: DM-1082"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8k2jbwbsqn79y0zy3tarxeq",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Scene map",
+            "location": "src/renderer/src/assets/antics/scene/scene.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scene map loader and layout",
+            "location": "src/renderer/src/antics/sceneMap.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scene map tests",
+            "location": "src/renderer/src/antics/sceneMap.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Scene preview with debug overlay",
+            "location": "preview/antics/scene.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI workflow dispatch (green)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46244124459",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1082",
+        "changedFiles": [
+          "src/renderer/src/assets/antics/scene/scene.json",
+          "src/renderer/src/antics/sceneMap.ts",
+          "src/renderer/src/antics/sceneMap.test.ts",
+          "scripts/mascotFrames.d.mts",
+          "preview/antics/scene.tsx",
+          "preview/antics/antics.css",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "docs/antics/art-bible.md"
+        ],
+        "commits": [
+          "0a8cc89058a90f66ca035376da71b88b59d56faa",
+          "8d3c14587fde89d05dc402af69965bf55cf45a2c",
+          "fd97bf9135aafdbeeb3e5e12ef22a2d45d80a915",
+          "0a60750d9c4e5e5c46a642515345fabad2ad3694"
+        ],
+        "summary": "Antics scene map. src/renderer/src/assets/antics/scene/scene.json places all 18 DM-1079 props (door, catwalk + girder platforms, two ladders, cogitator-a/b/c, crate-stack/cargo-hopper carry pair, wall signs, deck props, decoration) with anchor rules (left/centre/right; floor, wall or a platform deck), draw layers and the engine surfaces each provides. Nothing is in source-PNG pixels: art entries are each image's aspect ratio and alpha>16 box as fractions of its own size; lengths are scene units (stage height/900, capped at stage width/1000); deck lines/use-points are fractions of the trimmed box, so DM-1174's downscale leaves it valid (sceneMap.test.ts re-measures every PNG against the fractions). src/renderer/src/antics/sceneMap.ts: loadSceneMap (zod strict schema; refuses an unknown prop or action naming it, a ladder with any image but ladder.png, broken references, duplicate ids, missing door) and layoutScene(map, stage) -> pixel props (trimmed box + whole-image rect for drawing; ladders stretch the one ladder.png floor-to-deck) + engine AnticsScene (types.ts). Props are dropped, never squeezed, when they leave the stage, overlap, stand off/on a dropped deck, or put a station <80 px from another station or a surface end; unreachable platforms drop with their dependants. preview/antics/scene.tsx now draws the map's layout; new ?state=scene-overlay(-stage) draws prop boxes, walk surfaces, ladders, stations with the 80 px band, door and herd spot (stage = window minus the 272 px sidebar); capture-agent-chat adds scene-overlay-stage-1024/-1440. scripts/mascotFrames.d.mts types decodePng for the test. Art bible scene/preview sections updated. Note: station spacing is measured between use-points (Euclidean): cogitator-b on the catwalk sits ~15-24 px horizontally from crate-stack on the floor but ~170+ px away in 2D; same-surface stations are >=80 px apart along x."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T09:32:45.388Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a898503145f4b969f10979a48578740cbdc85e6c06573e974d39bb3205880399",
       "ticketId": "tk_01m8fgjardq3crxbcvxdd59gqv",
-      "updatedAt": "2026-11-29T09:21:00.339Z",
+      "updatedAt": "2026-11-29T09:32:45.388Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -37028,7 +37188,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T09:22:39.802Z",
+      "updatedAt": "2026-11-29T09:32:41.562Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -37057,7 +37217,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
       "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
-      "updatedAt": "2026-11-29T09:23:02.478Z",
+      "updatedAt": "2026-11-29T09:29:46.861Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
