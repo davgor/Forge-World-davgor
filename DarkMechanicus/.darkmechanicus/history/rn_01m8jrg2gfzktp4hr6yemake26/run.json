@@ -2207,23 +2207,106 @@
     },
     {
       "createdAt": "2026-11-29T08:58:29.684Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-29T09:07:46.883Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Isolated candidate 093ad2e63171c125b9fffc763954f60d74dba811 not integrated: 48 focused tests; actual FS calls 3697 to 2597, immutable events still 13, first portable card generation changes 2 to 1. Latest exact full Windows CI passed; the original 19.88 s failure remains unexplained and is not replaced by a rerun.",
+        "outcome": "rejected",
+        "reasons": [
+          "C4 remains unmet: the measured fixture optimization does not identify or validate a causal Windows timeout fix, and changes the first portable card generation."
+        ]
+      },
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Node 24.22.3 / Vitest 4.1.12, macOS; 48/48 across kanbanRecords.test.ts, kanbanImport.test.ts, finalizer.kanban.test.ts, 2.43 s. Candidate commit 093ad2e63171c125b9fffc763954f60d74dba811.",
+            "name": "Named ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Same 13 event renames and all 15 exported records matched by SHA-256 after excluding only card generation (2/1 vs 1/1). Source FS calls 3,697 to 2,597, existing staging readdir 12 to 0, card renames 3 to 2; one local pair, source 167.6 to 48.8 ms, adapter totals 24.7 to 18.5 ms.",
+            "name": "Bounded operation/timing evidence",
+            "status": "passed"
+          },
+          {
+            "detail": "Base a890f950b13c13974776b10dfa2799553b1d9188; 0 changed coverage sources, 1 changed test. Per-file and aggregate branch coverage N/A; no threshold flags.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "Not dispatched for candidate: prior exact integration run 46244036439 was green, but neither pair nor Windows traces attribute the 19.88 s failure.",
+            "name": "Combined Windows row",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Prior review verified per-repository and folder-scoped claims on a890f950b13c13974776b10dfa2799553b1d9188. This candidate only changes an unrelated record fixture, not packet code or packet tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Prior review verified packaged CLI and development MCP resolver/startup evidence on the integration base; untouched by the candidate."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Prior review verified the forwarding phrases and unchanged 720-word orchestrator kernel contract on the integration base; untouched by the candidate."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "The historical Windows shard took 19.88 s against 15 s. Removing 1,100 real source FS calls reduces sensitivity, but at observed Windows diagnostic max 0.31 ms per operation it cannot explain a 4.88 s overrun. No exact-candidate Windows row or historical causal fix demonstrated."
+          }
+        ],
+        "notes": "The main rebuild still checks equal board, both full card views and clean explicit reconcile via normal workspace commands on a fresh local store. Separate ordinary-command clone test preserved three card_not_owned rejections and rightful-source heartbeat. No timeout, retry or concurrency changed. Scratch CRLF transform error selected zero tests and was corrected; first paired console capture omitted metrics, so direct JSON artifacts captured observations without relying on the reporter. Neither setup error is a test failure. No extra Windows dispatch or integration."
+      },
       "failure": null,
       "fencingToken": 5,
       "id": "at_01m8k8dydm9fm8q1fdzxvfweq6",
       "kind": "work",
       "number": 5,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Bounded real-FS paired measurement",
+            "location": "/private/var/folders/_w/zp4_d3p1001g83vcb_x2dhgw0000gn/T/dm642-batch.0p2yxK9z/paired-summary.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Original Windows failure",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46235713983",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Prior exact Windows app/global coverage pass",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46244036439",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/gamedev-dm-642-final",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts"
+        ],
+        "commits": [
+          "093ad2e63171c125b9fffc763954f60d74dba811"
+        ],
+        "summary": "Isolated fixture candidate batches a full rich Kanban history into one real source flush before normal fresh-workspace replay. Owned Git branch only; not integrated. C4 remains unmet because the original Windows timeout is unattributed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-29T09:07:26.770Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f8d3b0e74e326ee453a571ad970a2b3e0d84effa075d4f88e682a5086fe17c47",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-11-29T09:02:25.868Z",
+      "updatedAt": "2026-11-29T09:07:46.883Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -2278,7 +2361,7 @@
   "hostCatalogId": null,
   "number": 1,
   "ownerMachineId": "mc_01m8a6abp7f4tn10dhw1dmb7bv",
-  "pauseReason": null,
+  "pauseReason": "Sprint 1 Row 2 remains failed at verified a890f950b1 (desktop bootstrap coverage). DM-642 exhausted retries without proving a causal Windows Kanban timeout fix; human retry grant required. Further desktop lifecycle refactor is not authorized by the coverage-only expansion. Partial integration preserved on the sprint branch; no release or checkpoint.",
   "reports": [],
   "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
   "rowChecks": [
@@ -2441,6 +2524,6 @@
   "runId": "rn_01m8jrg2gfzktp4hr6yemake26",
   "skillVersion": "1.22.0",
   "startedAt": "2026-11-29T04:21:03.579Z",
-  "state": "running",
-  "updatedAt": "2026-11-29T07:35:30.490Z"
+  "state": "paused",
+  "updatedAt": "2026-11-29T09:08:08.594Z"
 }
