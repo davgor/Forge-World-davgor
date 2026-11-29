@@ -37671,8 +37671,36 @@
     },
     {
       "createdAt": "2026-11-29T11:46:45.487Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T17:24:01.284Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "src/renderer/src/epic tests: a Techmarine tab only for open repairs whose callerBinding is this epic's orchestrator (agentTabs.ts:95-98); it appears after binding backfill or repair-chat start, leaves on close with the selection moving to the Magos, has no close button, and its state label uses numeric semver (0.100.0 > 0.98.0). Per-tab folder wiring uses repair.folder for the transcript, composer (sends only to {SOURCE, chat_tm}), unread, rail, needs-you and the browser. Review fix 5dad225c: on the terminal surface, Switch to GUI and Open terminal use the tab's folder (new test fails on e3ce43d1). It only reads through the DM-1113 channel; no new grant, launch or write path."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures epic-techmarine-tab-1024 (im_01m8ktmqp5ex28rz6gwfvavxg7) and -1440 (im_01m8ktnzvr7th1nhj1vtsgm7pk), inspected by worker and Inquisitor: Techmarine icon, role-colour bar and name, label 'Techmarine · DM-77', unread dot, no close button, transcript and composer, rail root with chip. capture-agent-chat.test passes."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "e2e repair-restart step on the built app, one passing run with zero retries (run 1 failed in setup on a missing writeFileSync import; fixed with a unit test that checks the seed's node:fs imports). Verified: the tab on escalate, routing both ways, the same sessionId (--session-id then --resume) and transcript after restart, the tab gone after available+resume (caller_resumed), no resume after a second restart. Condition waits only (one negative-assertion window). Screenshots im_01m8kw0j..., kw1q..., kw2z..., kw45..., kw5b.... e2e-agent-chat.test passes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "08071989289bce0011c73ba0586cb1455086f372",
+          "verification": "On sprint/agent-gui-s6 at 08071989: src/renderer/src/epic, App.test, capture-agent-chat.test, e2e-agent-chat.test, scripts/antics, agentChat __fixtures__ - 50 files 877 passed/1 pre-existing skip; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatches: 46277977052 on e3ce43d1 and 46285455131 on 5dad225c both success (Inquisitor verified); 46274116284 on 10cad287 failed on the check-atlas contrast-set 60 s timeout, fixed in code by e3ce43d1 (same algorithm, bit-identical results, timeout unchanged)."
+        },
+        "notes": "Tested e6274cf9..e3ce43d1, then review fix 5dad225c; integrated as 08071989. Inquisitor REJECT (P2: terminal-surface Techmarine tab used the epic folder) → ACCEPT. The first worker hit its request budget; AcolyteDM1114b continued on the same claim. The e2e app was built before the tab-colour CSS commit, so the e2e PNGs show a white tab name; the capture covers the colour. Discoveries: the question-multi capture fails when the whole run uses --viewport 1024x768 (second checked option clipped; DM-767/1109 area) - for the acceptance gate/retro; the Antics contrast-set check is CPU-heavy on CI.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -37807,17 +37835,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "npx vitest run src/renderer/src/epic passes: agentTabs.test.ts covers placement, label, tooltip, folder, close and no tab for a Lexmechanic caller; EpicAgentPanel.test.tsx and AgentTabStrip.test.tsx cover the source-folder AgentChat, unread, composer and the epic tabs keeping the epic folder"
+            "note": "src/renderer/src/epic tests: a Techmarine tab only for open repairs whose callerBinding is this epic's orchestrator (agentTabs.ts:95-98); it appears after binding backfill or repair-chat start, leaves on close with the selection moving to the Magos, has no close button, and its state label uses numeric semver (0.100.0 > 0.98.0). Per-tab folder wiring uses repair.folder for the transcript, composer (sends only to {SOURCE, chat_tm}), unread, rail, needs-you and the browser. Review fix 5dad225c: on the terminal surface, Switch to GUI and Open terminal use the tab's folder (new test fails on e3ce43d1). It only reads through the DM-1113 channel; no new grant, launch or write path."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Captures epic-techmarine-tab-1024 (im_01m8ktmqp5ex28rz6gwfvavxg7) and -1440 (im_01m8ktnzvr7th1nhj1vtsgm7pk) were inspected and show the icon, the role-coloured name and bar, the label Techmarine · DM-77, the unread dot, no ✕, the transcript and the composer. The capture check first failed on name colour; fixed in 95dbd207. capture-agent-chat.test.mjs passes."
+            "note": "Captures epic-techmarine-tab-1024 (im_01m8ktmqp5ex28rz6gwfvavxg7) and -1440 (im_01m8ktnzvr7th1nhj1vtsgm7pk), inspected by worker and Inquisitor: Techmarine icon, role-colour bar and name, label 'Techmarine · DM-77', unread dot, no close button, transcript and composer, rail root with chip. capture-agent-chat.test passes."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "e2e repair-restart verdict ok:true with zero retries (e2e-1114b/verdict.json): tab on escalate; caller→Techmarine and Techmarine→caller delivered; same sessionId and transcript plus one restart message after relaunch; tab gone after available+resume; no resume after a second restart (5 s window). Screenshots: im_01m8kw0jhqkbjz3egv9535aea4, im_01m8kw1qft0frtms5d9vwyj3rr, im_01m8kw2zccqk0cvwme1jjm2ft1, im_01m8kw45x7b5hy52wzzrcf1qxh, im_01m8kw5bw1yw39spnhxnkpc9c3. e2e-agent-chat.test.mjs passes."
+            "note": "e2e repair-restart step on the built app, one passing run with zero retries (run 1 failed in setup on a missing writeFileSync import; fixed with a unit test that checks the seed's node:fs imports). Verified: the tab on escalate, routing both ways, the same sessionId (--session-id then --resume) and transcript after restart, the tab gone after available+resume (caller_resumed), no resume after a second restart. Condition waits only (one negative-assertion window). Screenshots im_01m8kw0j..., kw1q..., kw2z..., kw45..., kw5b.... e2e-agent-chat.test passes."
           }
         ],
         "notes": "The e2e ran on a local build from 08:12 (merged sprint tip; every renderer change predates it). The later commits touch only CSS colour, which the capture covers, scripts and the fake CLI. The run-1 e2e setup failure (missing seed import) was fixed, a static unit test was added for seed fs imports, and the step ran once more. Delivery Standards rev 7 workflow dispatch was used. Token metrics are not recorded by this worker; the host session files are left to the orchestrator.\nDiscoveries:\n- title: Capture state question-multi fails at 1024x768 (second checked option out of view)\n  reason: node scripts/capture-agent-chat.mjs --viewport 1024x768 on the merged sprint tip fails only question-multi: checkedInView [Lint] of checked [Lint, Unit tests], transcriptHeight 96. DM-1114 did not touch the checklist (DM-1109 area). 1440 passes.\n  ticket: DM-1114\n- title: Antics contrast-set check is CPU-heavy on CI runners\n  reason: check-atlas contrast-set took 67 s on CI (timeout 60 s, run 46274116284 shard app 1/16), 8.6 s locally. The blur hot path was fixed in e3ce43d1, but PNG unfilter/decode (~0.8 s locally) and the full-manifest scan still run in the unit suite; consider caching or a smaller fixture.\n  ticket: DM-1114"
@@ -37876,17 +37904,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T15:58:15.062Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:62dae8139933d5bf9d984bfa5ffa1d166f1dc20146432395b3e4875e83769f20",
       "ticketId": "tk_01m8gnmj1cry3p4svn70v9cy47",
-      "updatedAt": "2026-11-29T15:58:15.062Z",
+      "updatedAt": "2026-11-29T17:24:01.284Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1114",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T17:24:45.266Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8m5cy2jz3m8dc12zkk6vbgj",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:5a5d8d4febf31e4164816dafe6434da574a1a7ce7f38c39a89b361f148cbd3e0",
+      "ticketId": "tk_01m8fgjard5s0xkj961vkytkq3",
+      "updatedAt": "2026-11-29T17:25:18.334Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1083",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
