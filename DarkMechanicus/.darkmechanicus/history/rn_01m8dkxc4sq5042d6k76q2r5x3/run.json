@@ -34105,8 +34105,36 @@
     },
     {
       "createdAt": "2026-11-29T01:47:54.465Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T02:31:33.112Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/antics/art-bible.md: style rules from the mascot; identity sections for Acolyte (existing mascot), Magos (reused Cults magos/idle per the one-identity rule — so build/antics holds four generated masters, not five; recorded), Lexmechanic, Inquisitor, Servitor, Techmarine (serious Mars-red power armour, brass trim, servo-arm); action table keyed to DM-1080's enum (compiler-enforced) with loop/once and facing; prompt templates; provenance with session, sha256 and C2PA for all four masters (Inquisitor verified hashes and caBX)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "scripts/antics/check-atlas.mjs + atlases.ts tests (28): accepts the mascot (9) and Cults magos (7) folders unchanged; drill exemption by sha256; corner alpha ≤2, margin ≥4 px, anchor ≤2 px; --role techmarine requires its nine actions; --scene mode with C2PA and a luminance limit."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Preview captured with --page antics at 1024x768 and 1440x900 (masters and atlases pages), inspected; at 64 px every persona is distinct; 8 attachments (im_01m8jhb9… to im_01m8jhnerv…)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "fc05a037db0f9549f10ae639f0c34286b9d4b7d6",
+          "verification": "On sprint/agent-gui-s6 at fc05a037: scripts/antics, src/renderer/src/antics, capture-agent-chat.test — 6 files 177/177; typecheck exit 0; lint exit 0; deadcode clean. ImageGen 11 of 180 used; 5.4 MB added."
+        },
+        "notes": "Tested 3cd1f199; integrated as fc05a037. Inquisitor ACCEPT. Orchestrator decisions on the worker's open issues: (1) scene luminance limit 0.0262 (derived from --glass-bg-pane 0.5) is too strict for painted art — Antics mode will use a stronger pane tint token (--glass-bg-pane-antics, ~0.8, exact value chosen so --muted keeps 4.5:1) and the scene limit is derived from it; DM-1079 adds the token and switches the checker to it, DM-1087 wires it in Antics mode and proves contrast over the real scene; (2) per-action mirroring (Cults magos sheets face left) goes to DM-1083 (read each action's facing); (3) the chamber backdrop is not reused (DM-1079 generates the scene). P3: preview actions table duplicates ROLE_ACTIONS (no equality test).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -34241,17 +34269,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/antics/art-bible.md holds the following sections. Style rules. Identity sections: Acolyte (the mascot), Magos, Lexmechanic, Inquisitor, Servitor, Techmarine. Action table with playback/facing. Scene style and luminance limit derivation. Prompt templates. Provenance. Masters: the four generated ones are committed as build/antics/*-master.png, with session/exec ids and sha256 in the bible. The Magos master is the existing canonical Cults magos/idle.png, reused per the revision-19 one-identity rule. Each master was inspected (attachments im_01m8jhhbs…, im_01m8jhjnq…, im_01m8jhm19…, im_01m8jhner…)."
+            "note": "docs/antics/art-bible.md: style rules from the mascot; identity sections for Acolyte (existing mascot), Magos (reused Cults magos/idle per the one-identity rule — so build/antics holds four generated masters, not five; recorded), Lexmechanic, Inquisitor, Servitor, Techmarine (serious Mars-red power armour, brass trim, servo-arm); action table keyed to DM-1080's enum (compiler-enforced) with loop/once and facing; prompt templates; provenance with session, sha256 and C2PA for all four masters (Inquisitor verified hashes and caBX)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "npx vitest run scripts/antics/check-atlas.test.mjs src/renderer/src/antics/atlases.test.ts: 28 passed. Cases: synthetic wrong canvas, opaque corner, clipped frame (names frame and side), misplaced anchor, missing action. The mascot folder passes unchanged (CLI PASS). --role techmarine requires the nine actions and fails naming \"repair\"."
+            "note": "scripts/antics/check-atlas.mjs + atlases.ts tests (28): accepts the mascot (9) and Cults magos (7) folders unchanged; drill exemption by sha256; corner alpha ≤2, margin ≥4 px, anchor ≤2 px; --role techmarine requires its nine actions; --scene mode with C2PA and a luminance limit."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Captures of preview/antics/actions.html come from capture-agent-chat.mjs --page antics at revision 3cd1f199. actions-1024 (im_01m8jhb9c…) and actions-1440 (im_01m8jhcnn…): Acolyte atlases plus mascot stand-ins for the personas. masters-1024 (im_01m8jhegr…) and masters-1440 (im_01m8jhg08…): mascot, Magos, Lexmechanic, Inquisitor, Servitor and Techmarine at 180 px and 64 px on dark and light. Inspected: same chibi style; each reads apart at 64 px by its key silhouette (staff, scroll rack, hat brim, round cyan head, servo-arm); the Techmarine is serious power armour with a servo-arm."
+            "note": "Preview captured with --page antics at 1024x768 and 1440x900 (masters and atlases pages), inspected; at 64 px every persona is distinct; 8 attachments (im_01m8jhb9… to im_01m8jhnerv…)."
           }
         ],
         "notes": "ImageGen: 4 generations, 0 edits, at most 2 concurrent; sprint total 11/180. Bytes added 5,400,386. Magos master: not generated, because the revision-19 reuse rule and the assignment both say to match the existing Cults Magos; the art bible names magos/idle.png as its master. AC c1 says \"five persona identity masters are committed\": the Magos one is committed already (Cults), so build/antics/ holds four files. If a build/antics/magos-master.png copy is wanted, say so. The luminance limit is strict: composite <= 0.0262, i.e. a grey pixel <= sRGB 71. Mechanicus red #b51a1f composites to 0.034 and is already over it. The checker applies the limit to every visible scene pixel, because it cannot know which pixels sit under a pane. Lease: heartbeats every 3 min via background loop. Metrics: not reported by me (host session files expected to be read by the orchestrator).\nDiscoveries:\n- title: Decide how the Antics scene meets the glass-pane luminance limit\n  reason: check-atlas --scene derives composite luminance <= 0.0262 from --glass-bg-pane/--bg/--muted; pure Mechanicus red already fails (0.034) and the Cults chamber art reaches 0.249 (--scene on src/renderer/src/assets/chamber fails every file). DM-1079 must paint very low-key or the plan must allow a runtime dim layer or a pane mask; the checker currently tests every visible pixel.\n  ticket: DM-1073\n- title: Mirror sprites per action, not per sheet\n  reason: SpriteSheet.facing in src/renderer/src/mascot/sprite.ts is per sheet, but the reused Cults Magos atlases face left while new art faces right (art bible); the renderer must read each action's facing string.\n  ticket: DM-1073\n- title: Chamber backdrop.png has no C2PA manifest\n  reason: src/renderer/src/assets/chamber/backdrop.png was resized after generation (docs/mascot-sprites.md), so check-atlas --scene reports no caBX; reusing it in Antics would fail the no-hand-edit rule.\n  ticket: DM-1073"
@@ -34331,12 +34359,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T02:21:39.793Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2830b75f68219d84a41cee8fda736d239fb1037ff83f98fec719e258a973a1a3",
       "ticketId": "tk_01m8fgjardgdq6x410mz141w9w",
-      "updatedAt": "2026-11-29T02:21:39.793Z",
+      "updatedAt": "2026-11-29T02:31:33.112Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -34472,6 +34500,64 @@
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1081",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:32:37.814Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jjbd5p2dfs1m3btte5yhw4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8406f3011ec0c0d9a87707c33f8ff8480eab0902b1836b38c2e3203dadf8d871",
+      "ticketId": "tk_01m8fgjardjfkkte4emv97vv19",
+      "updatedAt": "2026-11-29T02:32:37.814Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1079",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:33:22.391Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jjcrpqe0a9vkx7c9rvgy31",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:df830b929211957b144a526bd209b158039bee0ee76181c1852c9a7b0e6f2e39",
+      "ticketId": "tk_01m8fgjardxar410649kf0cf07",
+      "updatedAt": "2026-11-29T02:33:22.391Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1076",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
