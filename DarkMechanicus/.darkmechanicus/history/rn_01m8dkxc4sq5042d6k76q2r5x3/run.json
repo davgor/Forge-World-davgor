@@ -33287,8 +33287,31 @@
     },
     {
       "createdAt": "2026-11-29T01:04:47.545Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T01:47:07.999Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antics-imagegen-probe.md: GO — Codex found via the MSIX package (codex-cli 0.171.0-alpha.13.2, signed in, pro plan, no token printed); containment verified server-side (config/read: notify empty, node_repl off, 11 plugins off, plugin/app/browser/computer-use features off; no MCP/browser/CUA tools); --skip-git-repo-check --sandbox read-only, no bypass flags, API keys deleted; output at %CODEX_HOME%/generated_images/<session>/exec-<uuid>.png; provenance id format; per-run times 26.8-40.5 s; C2PA present; Codex runs in an empty temp cwd (Inquisitor verified against session logs)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Six inspected evidence images attached (grid, wave, wave-framed; each raw and on magenta: im_01m8je7ts98rm13rfpqjysj8w2, im_01m8je985nefsh0t2vexdybc29, im_01m8jeadz6a07qwkzscvfsfg0m, im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac — hashes match the probe files); scripts/antics/imagegen.mjs wrapper with its own tests (13/13, never calls Codex): temp cwd, codex.exe-only PATH lookup, fail-closed on unparsable MCP config, lookup routes, session-id provenance with sha256, C2PA and the rewritten image_gen call."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "e107c45530c578f542e7482144ccf34e33d2de92",
+          "verification": "On sprint/agent-gui-s6 at e107c455: imagegen.test.mjs 13/13 + rubric.docs 14/14; typecheck exit 0; lint exit 0. Evidence runs not re-run (they spend ImageGen); 7 of 180 S6 generations used."
+        },
+        "notes": "Tested 89d5fc9d then review fixes 094377cd (temp cwd so a trusted repo's .codex/config.toml with DM MCP servers can never load; .cmd shim skipped; fail-closed MCP parser; lookup tests; report corrections; imageGenCalls provenance); integrated as e107c455. Inquisitor ACCEPT after REJECT. Discoveries: dotted -c plugins.\"id\".enabled=false silently does nothing in Codex (inline-table form required); the Cults ImageGen originals are no longer on this host; the parser refuses configs mentioning mcp_servers in values/comments (safe direction, P3); TOML unicode-escaped keys bypass the parser (P3, deliberate obfuscation only). NO-GO path (signed out) unobserved.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -33393,12 +33416,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/antics-imagegen-probe.md: Decision GO; steps 1-7 each give the command, an output excerpt and timing (find: 3 routes, route 2 used; exact exec argv; output dir %CODEX_HOME%/generated_images/<session id>/; provenance id <session id>/exec-<uuid>.png); the server-side containment check (app-server config/read); the alpha table; step 7 no-API-key evidence (no key in shell/User/Machine env, auth_mode chatgpt, keys deleted from the child env and tested, built-in image_gen mode used, no shell items); limits (31-42 s per image, no rate-limit text, C2PA present, plan tier pro, OpenAI ownership terms with link)."
+            "note": "docs/reports/antics-imagegen-probe.md: GO — Codex found via the MSIX package (codex-cli 0.171.0-alpha.13.2, signed in, pro plan, no token printed); containment verified server-side (config/read: notify empty, node_repl off, 11 plugins off, plugin/app/browser/computer-use features off; no MCP/browser/CUA tools); --skip-git-repo-check --sandbox read-only, no bypass flags, API keys deleted; output at %CODEX_HOME%/generated_images/<session>/exec-<uuid>.png; provenance id format; per-run times 26.8-40.5 s; C2PA present; Codex runs in an empty temp cwd (Inquisitor verified against session logs)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "GO. Attached after inspection: im_01m8je7ts98rm13rfpqjysj8w2 (plain grid), im_01m8je985nefsh0t2vexdybc29 (mascot-reference wave, identity kept), im_01m8jeadz6a07qwkzscvfsfg0m (framing edit), plus magenta alpha composites im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac. `npx vitest run scripts/antics/imagegen.test.mjs`: 7/7 passed."
+            "note": "Six inspected evidence images attached (grid, wave, wave-framed; each raw and on magenta: im_01m8je7ts98rm13rfpqjysj8w2, im_01m8je985nefsh0t2vexdybc29, im_01m8jeadz6a07qwkzscvfsfg0m, im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac — hashes match the probe files); scripts/antics/imagegen.mjs wrapper with its own tests (13/13, never calls Codex): temp cwd, codex.exe-only PATH lookup, fail-closed on unparsable MCP config, lookup routes, session-id provenance with sha256, C2PA and the rewritten image_gen call."
           }
         ],
         "notes": "Test cases: TC1 run, GO (report plus attached PNGs). TC2 (Codex missing or not signed in) was not exercisable because Codex is present and signed in; the wrapper's not-found and non-zero-exit errors are described in the report but not observed against a signed-out Codex. TC3 is covered by imagegen.test.mjs (stub writes a PNG; the copy lands in --out and a provenance record is appended; a newer decoy PNG in another session is ignored). Generations used: 6 of 180 (4 generations, 2 edits). Quality notes for the art tickets: ImageGen never writes alpha 255 (peak 253-254); edits leave alpha 1-4 haze in the margins, which the Magos pipeline removed with a cleanup edit; the grid kept 37 px of margin where 60 was asked; the wave gesture read as a hand near the face. Usage metrics: not self-reported; the orchestrator reads the host session. Throwaway probe folders are outside the repo, at C:/Users/davgo/dmwork/probe1072.\n\nDiscoveries:\n- title: Record that dotted -c overrides cannot disable quoted Codex plugin ids\n  reason: Verified with codex app-server config/read on codex-cli 0.171.0-alpha.13.2: -c plugins.\"browser@openai-bundled\".enabled=false creates a literal key \"\\\"browser@openai-bundled\\\"\" and leaves the real plugin enabled; -c mcp_servers={} also merges and removes nothing. Any other place that contains Codex with dotted overrides (for example agent launch code or docs that copy the Cults invocation) would silently leave computer-use or browser plugins enabled. The wrapper uses inline tables instead.\n  ticket: DM-1072\n- title: Cults ImageGen originals are no longer on the host\n  reason: Before this probe, %USERPROFILE%/.codex/generated_images did not exist, yet docs/mascot-sprites.md says the generated originals and run logs are in the local generated_images/<session>/ directories. That provenance can no longer be checked on this host; the S6 art tickets should commit or archive the source hashes (the wrapper's provenance.json records sourceSha256).\n  ticket: DM-1072"
@@ -33448,12 +33471,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T01:25:29.559Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:47a99c13aa49ad1f4efd1921cc219507f3a336fd3e7e263d459f6ef73d5f342a",
       "ticketId": "tk_01m8fgjardge310d0kgrpdsvm3",
-      "updatedAt": "2026-11-29T01:25:29.559Z",
+      "updatedAt": "2026-11-29T01:47:07.999Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -33871,17 +33894,46 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:b42628d51c3838d854f76b90fb85579486d98177485ffc8151b4aae4c0d70bce",
       "ticketId": "tk_01m8gnmj1cebz03wrhpjmpv36d",
-      "updatedAt": "2026-11-29T01:43:38.270Z",
+      "updatedAt": "2026-11-29T01:46:00.084Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1110",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T01:47:54.465Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jfsgq1cgxs1453hp7xmea5",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2830b75f68219d84a41cee8fda736d239fb1037ff83f98fec719e258a973a1a3",
+      "ticketId": "tk_01m8fgjardgdq6x410mz141w9w",
+      "updatedAt": "2026-11-29T01:47:54.465Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1073",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
