@@ -33289,21 +33289,171 @@
       "createdAt": "2026-11-29T01:04:47.545Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1312838,
+            "height": 1024,
+            "id": "im_01m8je7ts98rm13rfpqjysj8w2",
+            "label": "DM-1072 step 2 plain unattended ImageGen grid (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a5e4f0f3343c84103195c01d9385a524eee03be21649e4b09f8b5c4445605f44",
+            "width": 1536
+          },
+          {
+            "bytes": 2245913,
+            "height": 1024,
+            "id": "im_01m8je985nefsh0t2vexdybc29",
+            "label": "DM-1072 step 4 mascot-reference wave atlas (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "cc897246c86bbb0bed3c5ab010fe77b15355161ff64189795892d0b1a771db5d",
+            "width": 1536
+          },
+          {
+            "bytes": 2140224,
+            "height": 1024,
+            "id": "im_01m8jeadz6a07qwkzscvfsfg0m",
+            "label": "DM-1072 step 5 framing edit of step 4 (raw PNG)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2221bbccd2d0df1f15d21676905abf3fbadab893ed098569798bfe7fdff44000",
+            "width": 1536
+          },
+          {
+            "bytes": 617420,
+            "height": 1024,
+            "id": "im_01m8jebr0nvcc4m7yqepzwnmmj",
+            "label": "DM-1072 step 2 grid composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3179de496f6daefa86ee8175a83e1044245c4888f4adf65a7c900bdfcb046803",
+            "width": 1536
+          },
+          {
+            "bytes": 1659111,
+            "height": 1024,
+            "id": "im_01m8jecyrqgaj7vdfxx2aj1p7b",
+            "label": "DM-1072 step 4 wave composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dbc599247a004a93be5f185150df41c7fe1e0e531155e010f1d8f225e22bc41d",
+            "width": 1536
+          },
+          {
+            "bytes": 1406617,
+            "height": 1024,
+            "id": "im_01m8jeemq1nffzfw386gtwmjac",
+            "label": "DM-1072 step 5 framed edit composited on magenta (alpha proof)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0d8147d6417f3e7f54acd7d088588d1032b75b26680c9a4987e0c44991070a32",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "7/7 passed (1.26 s)",
+            "name": "npx vitest run scripts/antics/imagegen.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antics-imagegen-probe.md: Decision GO; steps 1-7 each give the command, an output excerpt and timing (find: 3 routes, route 2 used; exact exec argv; output dir %CODEX_HOME%/generated_images/<session id>/; provenance id <session id>/exec-<uuid>.png); the server-side containment check (app-server config/read); the alpha table; step 7 no-API-key evidence (no key in shell/User/Machine env, auth_mode chatgpt, keys deleted from the child env and tested, built-in image_gen mode used, no shell items); limits (31-42 s per image, no rate-limit text, C2PA present, plan tier pro, OpenAI ownership terms with link)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "GO. Attached after inspection: im_01m8je7ts98rm13rfpqjysj8w2 (plain grid), im_01m8je985nefsh0t2vexdybc29 (mascot-reference wave, identity kept), im_01m8jeadz6a07qwkzscvfsfg0m (framing edit), plus magenta alpha composites im_01m8jebr0nvcc4m7yqepzwnmmj, im_01m8jecyrqgaj7vdfxx2aj1p7b, im_01m8jeemq1nffzfw386gtwmjac. `npx vitest run scripts/antics/imagegen.test.mjs`: 7/7 passed."
+          }
+        ],
+        "notes": "Test cases: TC1 run, GO (report plus attached PNGs). TC2 (Codex missing or not signed in) was not exercisable because Codex is present and signed in; the wrapper's not-found and non-zero-exit errors are described in the report but not observed against a signed-out Codex. TC3 is covered by imagegen.test.mjs (stub writes a PNG; the copy lands in --out and a provenance record is appended; a newer decoy PNG in another session is ignored). Generations used: 6 of 180 (4 generations, 2 edits). Quality notes for the art tickets: ImageGen never writes alpha 255 (peak 253-254); edits leave alpha 1-4 haze in the margins, which the Magos pipeline removed with a cleanup edit; the grid kept 37 px of margin where 60 was asked; the wave gesture read as a hand near the face. Usage metrics: not self-reported; the orchestrator reads the host session. Throwaway probe folders are outside the repo, at C:/Users/davgo/dmwork/probe1072.\n\nDiscoveries:\n- title: Record that dotted -c overrides cannot disable quoted Codex plugin ids\n  reason: Verified with codex app-server config/read on codex-cli 0.171.0-alpha.13.2: -c plugins.\"browser@openai-bundled\".enabled=false creates a literal key \"\\\"browser@openai-bundled\\\"\" and leaves the real plugin enabled; -c mcp_servers={} also merges and removes nothing. Any other place that contains Codex with dotted overrides (for example agent launch code or docs that copy the Cults invocation) would silently leave computer-use or browser plugins enabled. The wrapper uses inline tables instead.\n  ticket: DM-1072\n- title: Cults ImageGen originals are no longer on the host\n  reason: Before this probe, %USERPROFILE%/.codex/generated_images did not exist, yet docs/mascot-sprites.md says the generated originals and run logs are in the local generated_images/<session>/ directories. That provenance can no longer be checked on this host; the S6 art tickets should commit or archive the source hashes (the wrapper's provenance.json records sourceSha256).\n  ticket: DM-1072"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jdajdsvt61gngc8b5y0bgs",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Probe report (GO)",
+            "location": "docs/reports/antics-imagegen-probe.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen wrapper",
+            "location": "scripts/antics/imagegen.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Wrapper tests (stub Codex)",
+            "location": "scripts/antics/imagegen.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe run folders (prompts, JSONL logs, provenance.json, PNGs)",
+            "location": "C:/Users/davgo/dmwork/probe1072",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1072",
+        "changedFiles": [
+          "docs/reports/antics-imagegen-probe.md",
+          "scripts/antics/imagegen.mjs",
+          "scripts/antics/imagegen.test.mjs"
+        ],
+        "commits": [
+          "89d5fc9d1c1b9370fba702f3ff782da17b42da49"
+        ],
+        "summary": "Probe verdict GO. On this host Codex is the MSIX app's bundled CLI (route 2: Get-AppxPackage, ...\\app\\resources\\codex.exe, codex-cli 0.171.0-alpha.13.2), signed in with ChatGPT (plan pro). Unattended `codex exec --json` runs with --skip-git-repo-check --sandbox read-only, every configured MCP server and plugin disabled through inline-table -c overrides, notify=[], plugin/app/browser/computer-use features disabled, and OPENAI_API_KEY/CODEX_API_KEY deleted from the child env. ImageGen writes %CODEX_HOME%\\generated_images\\<thread_id>\\exec-<uuid>.png. The provenance id is <session id>/exec-<uuid>.png, and the wrapper finds the file by the session id that thread.started reports, never by mtime. Before the evidence runs, `codex app-server` config/read with the same overrides confirmed containment: node_repl disabled, all 11 plugins disabled, notify empty. Found during the probe: a dotted -c plugins.\"id\".enabled=false creates a literal quoted key and leaves the plugin enabled. The wrapper uses the inline-table form, and the evidence runs were repeated with it. Evidence runs: plain grid 31.8 s, mascot-reference wave 40.5 s (identity kept), framing edit 31.2 s (identity, poses and alpha kept, margin 13 to 46 px). All outputs are 1536x1024 RGBA with transparent corners and carry a C2PA caBX chunk. No rate-limit or usage-limit text appeared. Six generations count toward the S6 ceiling of 180 (4 generations, 2 edits; 3 were attempt 1, run before the containment fix). scripts/antics/imagegen.mjs is the wrapper the art tickets use: --prompt-file, --ref..., --out, --name, --provenance, --log, --codex; it appends JSON provenance records with source and copy sha256, c2pa, argv, prompt, references with sha256, timing and usage. Its stub tests never call Codex. The person's config.toml was only read. No API key or other image service was used."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T01:25:29.559Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:47a99c13aa49ad1f4efd1921cc219507f3a336fd3e7e263d459f6ef73d5f342a",
       "ticketId": "tk_01m8fgjardge310d0kgrpdsvm3",
-      "updatedAt": "2026-11-29T01:06:51.355Z",
+      "updatedAt": "2026-11-29T01:25:29.559Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -33318,21 +33468,129 @@
       "createdAt": "2026-11-29T01:05:18.027Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "2 files, 23 tests passed (graph.test.ts, world.test.ts) at 6fa6d729bce367e539ac090af7a6ea1a641389ea",
+            "name": "npx vitest run src/renderer/src/antics/engine",
+            "status": "passed"
+          },
+          {
+            "detail": "54 tests passed (motion.ts exports changed)",
+            "name": "npx vitest run src/renderer/src/mascot/motion.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "{\"bench\":\"antics-engine-step\",\"actors\":12,\"steps\":30000,\"warmupSteps\":2000,\"meanMs\":0.00152,\"p95Ms\":0.0061,\"maxMs\":0.4072,\"budgetMs\":0.5,\"underBudget\":true,\"node\":\"v24.22.3\",\"platform\":\"win32-x64\",\"cpu\":\"AMD Ryzen 7 PRO 5850U with Radeon Graphics\",\"events\":{\"arrived\":1384,\"landed\":503,\"recovered\":495,\"unreachable\":7}}",
+            "name": "node scripts/antics/bench.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "npx vitest run src/renderer/src/antics/engine: 23/23 passed. world.test.ts: accumulator (leftover carried, 5-step cap, inputs queued, injectable clock); door->station via ladder+jump with arrival in ceil(totalMs/STEP_MS) steps; fling(400,-300) off the upper deck lands on the ledge below, stumbles, recovers; same seed after 3000 steps identical snapshots, other seed differs. graph.test.ts: floor->ladder->platform->jump->station, unreachable targets, jump link used only within reach."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Windows host (win32-x64, Ryzen 7 PRO 5850U, node v24.22.3): {\"bench\":\"antics-engine-step\",\"actors\":12,\"steps\":30000,\"warmupSteps\":2000,\"meanMs\":0.00152,\"p95Ms\":0.0061,\"maxMs\":0.4072,\"budgetMs\":0.5,\"underBudget\":true,\"node\":\"v24.22.3\",\"platform\":\"win32-x64\",\"cpu\":\"AMD Ryzen 7 PRO 5850U with Radeon Graphics\",\"events\":{\"arrived\":1384,\"landed\":503,\"recovered\":495,\"unreachable\":7}} -> mean 0.00152 ms/step with 12 actors, under 0.5 ms."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "types.ts: AnticsRole includes techmarine; StationAction includes repair; FreeAction includes salute; Station.allows: StationAction[]. fixtureScene cogitator-repair allows repair. world.test.ts \"routes a Techmarine to the repair cogitator, facing it, where repair is allowed\": arrives at x=550 on the gantry facing left, canPerform repair true, perform repair sets action repair; a station without repair refuses it."
+          }
+        ],
+        "notes": "No UI changes (engine only), so no screenshots. Bench workload: an actor flung onto the unreachable ledge despawns and re-enters by a door (otherwise it re-requests routes every step). Station carry = crate pick-up/drop as one action name; the Magos chamber atlas names (speak, summon, order_one...) are not in the Antics enum. Usage metrics not recorded by me (host session files read by the orchestrator). Commit note: the eval commit tool wrote motion.ts with CRLF; amended with git add --renormalize in my private worktree so the diff is 3 lines."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jdbg6by2q42tw76n6y5fmc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "types.ts",
+            "location": "src/renderer/src/antics/engine/types.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "world.ts",
+            "location": "src/renderer/src/antics/engine/world.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "graph.ts",
+            "location": "src/renderer/src/antics/engine/graph.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "bench.mjs",
+            "location": "scripts/antics/bench.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1080",
+        "changedFiles": [
+          "scripts/antics/bench.mjs",
+          "src/renderer/src/antics/engine/fixtureScene.ts",
+          "src/renderer/src/antics/engine/graph.test.ts",
+          "src/renderer/src/antics/engine/graph.ts",
+          "src/renderer/src/antics/engine/types.ts",
+          "src/renderer/src/antics/engine/world.test.ts",
+          "src/renderer/src/antics/engine/world.ts",
+          "src/renderer/src/mascot/motion.ts"
+        ],
+        "commits": [
+          "6fa6d729bce367e539ac090af7a6ea1a641389ea"
+        ],
+        "summary": "Pure-TS Antics engine in src/renderer/src/antics/engine (no React/DOM, no sprite.ts changes). types.ts owns the contract: AnticsRole (magos, lexmechanic, acolyte, inquisitor, servitor, techmarine); AnticsAction = six motions + StationAction (type, inspect, carry, drill, repair) + FreeAction (wave, herd, salute); scene = walk surfaces (floor/platform tops), ladders, jump links, stations (use-point x on a surface, facing, allows[] incl. repair), herdSpot, doors. graph.ts: Dijkstra over surfaces/ladders/jump links; a jump direction is usable only within motion.ts reach (rise <= TOP_JUMP_REACH, span <= MIN_SIDE_JUMP_REACH; drops any height); unusable ladders/links listed in graph.rejected; unreachable targets return null. world.ts: createWorld(scene, seed), step(world, inputs) at STEP_MS=1000/30, advance(world, elapsedMs, inputs) runs whole steps from an accumulator (max 5/call, excess whole steps dropped, fraction carried; inputs queue until a step runs) and returns steps run so the renderer draws only when >0; frameClock(now) injectable clock; seeded xorshift32 random(world) is the only randomness (poke side, stumble jitter); routeTo/canPerform/perform (station actions only at a use-point that allows them; free actions anywhere); fling/poke = ballistic flight under motion.ts FALL_ACCELERATION, wall bounce, landing on the first surface crossed below, stumble 480+jitter ms, recovery, resume of the pending route; spawn cap 12; events drained via drainEvents; snapshot(world) plain deep copy. Actor pose fields (action, elapsed, progress, facing, x, feet y) match sprite.ts SpritePose. motion.ts: only exported MIN_SIDE_JUMP_REACH, TOP_JUMP_REACH, FALL_ACCELERATION (values unchanged). fixtureScene.ts is the shared test/bench scene (floor, ladder to a gantry, jump to an upper deck, unreachable ledge, shelf reachable only downward, repair-capable cogitator). scripts/antics/bench.mjs bundles the engine with esbuild and times 30000 steps of 12 actors on errands with pokes/flings; prints JSON, never asserts timing."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T01:26:40.147Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:89f085fb3e9c3cddae6c519e15ac4cede27f428d19cbed8f629092b29f05a425",
       "ticketId": "tk_01m8fgjardyvx0eq7hgexs876p",
-      "updatedAt": "2026-11-29T01:06:50.283Z",
+      "updatedAt": "2026-11-29T01:26:40.147Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -33361,7 +33619,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c60a00f791b9cba92caf49b036c05183090c4ba4a02427023f8c3e6add416490",
       "ticketId": "tk_01m8gnmhxvne9kvt9r5g80xsks",
-      "updatedAt": "2026-11-29T01:07:15.571Z",
+      "updatedAt": "2026-11-29T01:26:37.074Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",

@@ -1,0 +1,138 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8jcfpcnjen5pye033gpqms4",
+  "cardId": "kc_01m8j9w2vgrzbkdkn1a829t862",
+  "createdAt": "2026-11-29T01:27:51.414Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8jemsvqed90vf865e2j8cfg",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "deploy-workflow.test.mjs + release-paths.test.mjs 18/18 (4 new tests fail on the old deploy.yml); e2e-agent-chat.test.mjs 82 passed/1 skipped; harness guard proven against the real v0.94.0 package (fails at app-ready with the mismatch message)",
+          "name": "affected tests",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run lint exit 0",
+          "name": "lint",
+          "status": "passed"
+        }
+      ],
+      "criteria": [],
+      "learning": {
+        "dispositions": [
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "DM-1042's kill measurements and self-test ran the input-injecting stand-in (inject.ps1 -Loop, tagged VK 0xE8 key pairs the hook swallows) in ways that let its keys outlive the hook and go out with no probe fixture in front; unassigned no-character keys reached a non-fixture window 18:14-18:43Z (s4-notes, report risks) and the Inquisitor REJECT caught it, not the probe. Fixed in 99c830fb (fixture checked in front at start and before the trigger, a stand-in that sends no input where no fixture is in front, tree always ended before the hook). No pending draft covers input injection. Cited by the input-injection draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.wentPoorly/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "PR #116's first CI run failed Fireguard mutation (51%, 18 survivors on DM-1118 lines) partly because new logic sat in the e2e fake src/main/agentChat/__fixtures__/fakeAgentCli.mjs, which Fireguard grades (exclude list holds only __mocks__, node_modules, e2e/, fireguard/) though only e2e runs exercised it; d75c906e moved it into __fixtures__/nativeBrowser.mjs with a unit test. The detection-timing half is covered by pending DM-1023's draft 'Run the CI workflow on the sprint integration head before claiming acceptance'; the fixture half is new. Cited by the __fixtures__ draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.wentPoorly/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Two halves. The untested #116+#117 combination is covered by pending DM-1117's draft 'Merge the branch the sprint delivers into before claiming acceptance, and again if it moves'. The new half: packaged check r1 ran the harness at e8130246 (package 0.93.0, schema v39) against the v0.94.0 release (schema v41), restart-resume's seed failed for the harness's reason and needed diagnosis and r2 at fc243be6, although scripts/e2e-agent-chat.mjs already said the exe 'should be built from the same revision'. Cited by the packaged-harness draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.wentPoorly/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Deploy runs 46195464890 (trigger f7a82b35) and 46195554573 (trigger 13b1c08b, started 22:13:18Z after the first pushed v0.94.0 fc243be6 at 22:12:53Z) published v0.94.0 and an empty v0.95.0 (20c9ea0a, parent fc243be6); Latest ended on v0.94.0. It recurs: release commits whose parent is a release commit also exist for v0.55, v0.59, v0.60, v0.62 and v0.64 (2026-11-21). Cited by the Deploy draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.wentPoorly/3"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: end any input-injecting process before removing the guard that swallows it, and check the foreground before every injected key. The S8 desktop-control build sprint will write more injecting probes and tests. Cited by the input-injection draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.actions/0"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_action",
+            "reason": "Running Fireguard's mutation gate before the PR is covered by pending DM-1023's draft 'Run the CI workflow on the sprint integration head before claiming acceptance': a draft PR or workflow_dispatch of CI on the integration head mid-sprint and before the acceptance claim runs the Fireguard job (pr-checks.yml fireguard-shards/fireguard, mutation included; on main pr-checks.yml now takes workflow_dispatch with a base input). No separate rule.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.actions/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: re-merge main and rerun the packaged check's harness at the release source when main moves before merge. The re-merge half is pending DM-1117's 'Merge the branch the sprint delivers into before claiming acceptance, and again if it moves'; the harness-revision half is new. Cited by the packaged-harness draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.actions/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: add a concurrency group to the Deploy workflow. Evidence shows a group alone would not have stopped either race (the second run started after the first had released its commit), so the draft and guardrail add an already-released skip as well. Cited by the Deploy draft.",
+            "sourceId": "rp_01m8j4h0hdwh9pxm79kpsts1cw/retro.actions/3"
+          }
+        ],
+        "draftsHash": "sha256:4a2634a85795e873ba381910e6586bc523b4a9d8d06885619cf74647bd964126",
+        "manifests": [
+          {
+            "base": "0495e554fc253997069b3a34951340614d0bdcab",
+            "branch": "learnings/DM-1171/root",
+            "checks": [
+              {
+                "detail": "Covers the increment 0495e55 of the repository.",
+                "name": "Manifest covers a recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Base 0495e55 is the recorded increment.",
+                "name": "Names the recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Names learnings/DM-1171/root.",
+                "name": "Names the isolated branch",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 87c1968 exists.",
+                "name": "Commit exists",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 87c1968 descends from 0495e55.",
+                "name": "Descends from the base",
+                "status": "passed"
+              },
+              {
+                "detail": "learnings/DM-1171/root points at 87c1968.",
+                "name": "Matches the branch tip",
+                "status": "passed"
+              }
+            ],
+            "commit": "87c1968037f8e1e41c17175feec4c9d6e06d30b6",
+            "passed": true,
+            "repo": null
+          }
+        ],
+        "snapshotHash": "sha256:2f176affdfab64ceb385d7031e8103cc10db447bd256567343131c9e9fcea0b4"
+      },
+      "notes": "Base 0495e554 (S5 increment). Approval order after DM-1066' → DM-1060' → DM-1117; no version conflict. 'Require PRs up to date with main' is a GitHub branch-protection setting for the person. Discovery: the S8 product ESC helper must carry the ordered-stop test (design §6.1).",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [],
+      "branch": "learnings/DM-1171/root",
+      "changedFiles": [],
+      "commits": [
+        "becad72c",
+        "87c1968037f8e1e41c17175feec4c9d6e06d30b6"
+      ],
+      "summary": "Sprint 5 learning card: 8 snapshot items dispositioned (7 learning, 1 duplicate of DM-1023's CI draft). Four prevention rules: (A) end input-injecting processes before their swallowing hook and inject only into a fixture in front; (B) unit-test logic added to __fixtures__ modules; (C) run the packaged check's harness from the release's own source commit, with a guardrail in e2e-agent-chat.mjs --exe that fails on a version mismatch; (D) one Deploy at a time and never release a commit twice, with a guardrail in deploy.yml (concurrency group + already-released skip) and tests. No SKILLS_VERSION change."
+    }
+  }
+}
