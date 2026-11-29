@@ -2465,23 +2465,107 @@
     },
     {
       "createdAt": "2026-11-29T18:55:20.398Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-11-29T19:07:49.059Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Diagnostic only at 261c24e5. Windows run https://github.com/davgor/DarkMechanicus/actions/runs/46298842807: 10 genuine terminal filesystem calls overlapped clone copy for 6.2353 ms; the clone test passed in 603.221 ms alone and 830.810 ms paired. Synthetic filesystem activity also overlapped clone-open operations. No sprint branch or gate changed.",
+        "outcome": "rejected",
+        "reasons": [
+          "C4 remains unmet: actual Windows filesystem overlap during clone copy was confirmed, but the 19.88-second timeout did not reproduce; no causal fix was established."
+        ]
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "16/16 across kanbanRecords and terminalSessions.projectless, Node v24.22.3, canonical TMPDIR.",
+            "name": "Local scoped macOS tests (probe off)",
+            "status": "passed"
+          },
+          {
+            "detail": "1 isolated test and 2 paired tests passed; distinct forks and positive actual clone-copy intersections. Clone work excluding controls: 257.931/357.430 ms.",
+            "name": "Local isolated and paired diagnostic",
+            "status": "passed"
+          },
+          {
+            "detail": "1 isolated and 2 paired tests passed. Kanban test 603.221/830.810 ms; clone work excluding controls 575.055/755.786 ms.",
+            "name": "Windows exact-SHA isolated and overlap diagnostic",
+            "status": "passed"
+          },
+          {
+            "detail": "Not reproduced despite observed overlap; no causal attribution or product fix.",
+            "name": "Original Windows timeout reproduction",
+            "status": "failed"
+          },
+          {
+            "detail": "Only the bounded isolated and overlap probes were dispatched. No full gate rerun, integration, or release.",
+            "name": "Full Windows shard and whole-file coverage on scratch SHA",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Inherited from verified sprint a890f950b1 (attempt 4 decision): scoped ticket and card claim guidance. Not changed or rerun by this diagnostic."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Inherited from verified sprint a890f950b1 (attempt 4 decision): packaged CLI/development MCP pack roots. Not changed or rerun here."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Inherited from verified sprint a890f950b1 (attempt 4 decision): role guides and unchanged 720-word kernel contract. Not changed or rerun here."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Windows actual clone copy overlapped 10 terminal fixture calls, but the original 19.88 s / 15 s timeout did not reproduce. There is no demonstrated cause or fix; full gates were not rerun on this scratch SHA."
+          }
+        ],
+        "notes": "Exact Windows SHA: 261c24e5fd1f9df0e4179857b37cf0270917457f; run https://github.com/davgor/DarkMechanicus/actions/runs/46298842807. Two worker PIDs 8456/8612 share a monotonic clock. A watch is installed before terminal readiness; the Kanban worker publishes the copy event adjacent to cpSync. Terminal scratch repeats the same private staged write sequence, four lanes, max 16 iterations/lane and no new iteration after 250 ms. Clone-copy: original terminal fixture 10 intersections / 6.2353 ms union (longest 2.0337 ms), synthetic 86 / 12.0846 ms (longest 2.2482 ms). Clone-open adapter I/O: original fixture 0 / 0 ms; synthetic 160 / 0.9440 ms (longest 0.2140 ms). Copy phase 11.3072/13.4017 ms, open+auto-reconcile 81.4263/110.5315 ms isolated/overlap. Excluded 0.6757 ms Kanban barrier and 0.2592 ms marker overhead from clone work; terminal waited 101.6909 ms, not counted as overlapping I/O. Async spans include queueing; not kernel-only service time. Neither a full Windows-shard reproduction nor any repair was demonstrated. No product changes or gate/test-timeout changes."
+      },
       "failure": null,
       "fencingToken": 7,
       "id": "at_01m8majste4yse19p1e762253e",
       "kind": "work",
       "number": 7,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Exact scratch SHA: Windows isolated and overlap logs/JSON",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46298842807",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original 19.88 s Kanban Windows timeout",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46235713983",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/gamedev-dm-642-overlap",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts",
+          "src/main/terminals/terminalSessions.projectless.test.ts",
+          "src/test/kanbanOverlapProbe.ts",
+          "src/test/workspaceHarness.ts"
+        ],
+        "commits": [
+          "261c24e5fd1f9df0e4179857b37cf0270917457f"
+        ],
+        "summary": "Scratch-only diagnostic achieved measured Windows filesystem overlap. The original 19.88 s timeout was not reproduced; no product correction or acceptance is claimed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
-      "state": "running",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-11-29T19:07:21.491Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f8d3b0e74e326ee453a571ad970a2b3e0d84effa075d4f88e682a5086fe17c47",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-11-29T18:56:25.038Z",
+      "updatedAt": "2026-11-29T19:07:49.059Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
