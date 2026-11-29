@@ -37924,21 +37924,178 @@
       "createdAt": "2026-11-29T17:24:45.266Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 199296,
+            "height": 768,
+            "id": "im_01m8m8maddgwtw8jv868w28pqe",
+            "label": "antics-stage-folder-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6cf509cba08bdf2527a52148bcb2853bf75ebd728ffc946a323b56ff4108aa0c",
+            "width": 1024
+          },
+          {
+            "bytes": 325235,
+            "height": 900,
+            "id": "im_01m8m8nevwxdch50f8y7c12x2g",
+            "label": "antics-stage-folder-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a2f9591c818e780b4cf0f784fa233b824b8e62c7885c3474c3034ee1a0aa7451",
+            "width": 1440
+          },
+          {
+            "bytes": 187474,
+            "height": 768,
+            "id": "im_01m8m8pqac9jvfa5596dt3hjk0",
+            "label": "antics-stage-epic-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "126432bb554d6a5d5007bd75a921169c97884bb5bcda53100f287c606005bcd0",
+            "width": 1024
+          },
+          {
+            "bytes": 277648,
+            "height": 900,
+            "id": "im_01m8m8r002pr55cy9ray1vsn6m",
+            "label": "antics-stage-epic-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "4ae5da6717fff88799b8b3e7ba5f1864b4cffa916b1c12eba997804cbe0acb88",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "local: 337 + 44 tests passed",
+            "name": "npx vitest run (targeted: AnticsStage, sprite, EpicAgentPanel, AgentChat, styles, capture-agent-chat, world, behaviors, BrowserPanel)",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "clean after un-exporting ArtFacing/DooderState; CI deadcode job success",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46296428508 on a0647783: all 16 app test shards, fireguard-unit, coverage, build, lint, deadcode success. First run 46294527796 failed shard 15 (BrowserPanel matchMedia stub lacked addEventListener) - fixed in a0647783, not rerun-to-green",
+            "name": "CI pr-checks workflow dispatch (test shards, coverage, build, lint)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node; were still in progress in run 46296428508 at submit",
+            "name": "Fireguard shards",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI dispatch above ran them on the branch)",
+            "name": "full test/coverage/build gate",
+            "status": "skipped"
+          },
+          {
+            "detail": "node scripts/capture-agent-chat.mjs: 93 captured, failures []",
+            "name": "capture-agent-chat (all 93 states)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AnticsStage.test.tsx: DOM order/first child + CSS z-index -1/isolate, aria-hidden, no rAF while hidden (visibilitychange and IntersectionObserver), reduced motion = 0 rAF and one still frame, time moves actors, unmount cancels loop"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Attached antics-stage-folder-1024/-1440, antics-stage-epic-1024/-1440 (inspected: scene behind header/transcript/rail/composer glass, text readable). Observations: z-index -1, pointer-events none, 4 actors drawn, mean frame cost over 120 frames 0.15-0.16 ms (max 0.6-1.0 ms)"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx \"the Antics stage follows the selected tab\": Magos then Techmarine tab (seed from SOURCE folder), data-antics-lead=techmarine, roles include techmarine, states repairing then fixed when fix available; AnticsStage.test observation-surface tests"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "sprite.test.ts \"per-clip facing\": centre clips unmirrored for both facings, left/right mirror; preview label uses clipFacing (center); AnticsStage.test \"a Vite build of the Antics art\" builds via scripts/antics/art-build.mjs and checks every atlas.json image (incl ../../magos/idle.png, speak.png) emitted with matching sha256"
+          }
+        ],
+        "notes": "Fixture horde is shown in every app GUI chat until DM-1084 binds live sub-agents. Stage world is recreated on resize. Pane tint/blur untouched (DM-1087). Visual: under 16px blur the scene is subdued; at 1024 the epic stage is short so props near the floor are partly hidden by the composer.\nDiscoveries:\n- title: question-multi capture fails under a whole-run --viewport 1024x768\n  reason: reported by the orchestrator for later; not reproduced here.\n  ticket: DM-1083"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8m5cy2jz3m8dc12zkk6vbgj",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "AnticsStage",
+            "location": "src/renderer/src/antics/AnticsStage.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "AnticsStage tests",
+            "location": "src/renderer/src/antics/AnticsStage.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI run (workflow dispatch, a0647783)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46296428508",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1083",
+        "changedFiles": [
+          "src/renderer/src/antics/AnticsStage.tsx",
+          "src/renderer/src/antics/AnticsStage.test.tsx",
+          "src/renderer/src/antics/anticsArt.ts",
+          "src/renderer/src/antics/anticsStage.css",
+          "src/renderer/src/antics/cast.ts",
+          "src/renderer/src/antics/engine/world.ts",
+          "src/renderer/src/mascot/sprite.ts",
+          "src/renderer/src/mascot/sprite.test.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/agentChat.css",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/epicAgentPanel.css",
+          "src/renderer/src/styles.test.ts",
+          "src/renderer/src/browser/BrowserPanel.test.tsx",
+          "scripts/antics/art-build.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "preview/epic-agent/agent.tsx",
+          "preview/antics/actions.tsx"
+        ],
+        "commits": [
+          "a11e9d96837e1b536bcfa0b1aa0d473b9d02cc23",
+          "a0647783a6f1b5a7ae9801d7a3265476d93417aa"
+        ],
+        "summary": "AnticsStage.tsx draws the scene laid out by layoutScene (scene.json) plus a cast of dooders through sprite.ts with each role's atlas, behind the folder GUI chat (first child of .agent-chat, which now isolates; stage z-index -1, pointer-events none, aria-hidden) and as one stage behind the epic Agent tab's tabs/chat/rail (.eap; inner AgentChat gets backdrop={false}). One rAF loop per visible stage feeds elapsed time to world.advance (now takes a step fn, so it runs stepAntics) and redraws only on frames where a step ran; paused on document.hidden and via IntersectionObserver (hidden .main-view); reduced motion = no rAF, one still frame (240 pre-steps, every dooder idle); loop cancelled on unmount. Cast (cast.ts chatCast): the chat record's lead (Magos/Lexmechanic/Techmarine via rootCallsignOf, lead:true; Techmarine repairing or fixed from the repair state) plus the fixture horde (acolyte, inquisitor, servitor) until DM-1084 binds live activity; seed = FNV of folder+chatId. Epic stage follows the selected tab's {folder, chatId}, Techmarine tab included. data-antics-* surface: actors, roles, states, lead, seed, step, paused, last-poke (none until s6-poke). anticsArt.ts globs assets/{mascot,magos,antics/*}/*.png and resolves every atlas.json image path (incl. ../../magos/*.png); scripts/antics/art-build.mjs builds it with Vite and the test checks every path is emitted with the right bytes. sprite.ts: per-clip facing (clipFacing), centre clips never mirrored; preview artFacing replaced by clipFacing so center clips are labelled center and drawn unmirrored. Mascot/Magos sprite tests updated for per-clip mirroring (rev 24 overrides \"mascot tests unchanged\"). Capture states antics-stage-folder/epic-1024/-1440 added (limit by formula: 93 states -> 1410 s); glass checks now expect the Antics scene backdrop. Pane CSS unchanged (tint/blur wiring left to DM-1087). CI fix: BrowserPanel.test matchMedia stub gained listeners."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T19:05:55.160Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5a5d8d4febf31e4164816dafe6434da574a1a7ce7f38c39a89b361f148cbd3e0",
       "ticketId": "tk_01m8fgjard5s0xkj961vkytkq3",
-      "updatedAt": "2026-11-29T17:25:18.334Z",
+      "updatedAt": "2026-11-29T19:05:55.160Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
