@@ -37197,21 +37197,268 @@
       "createdAt": "2026-11-29T08:15:02.410Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 445100,
+            "height": 1155,
+            "id": "im_01m8kc9mfsbb8mbmftdggeytba",
+            "label": "DM-1174 150% DPI dooder150-techmarine",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "38856de89cb93f1dc69d8a253870c92b786e4ee425ea02ea81de5f6440aacc65",
+            "width": 1536
+          },
+          {
+            "bytes": 430251,
+            "height": 1155,
+            "id": "im_01m8kcavenhmtr872a1dd9fsp9",
+            "label": "DM-1174 150% DPI dooder150-acolyte-wave",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "f1b112a30cda07393f125b753c229bbe28716316c619db7c0c5d116a15c46bd2",
+            "width": 1536
+          },
+          {
+            "bytes": 438891,
+            "height": 1155,
+            "id": "im_01m8kcc1ekjgg83vk9vv6ec99v",
+            "label": "DM-1174 150% DPI dooder150-lexmechanic",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2ce9b8f6d9aef10ab5b7372783c406f2cc0938328239402e378d8c439f3c7c48",
+            "width": 1536
+          },
+          {
+            "bytes": 799713,
+            "height": 1353,
+            "id": "im_01m8kcd6anfztjg8e10ckk8vee",
+            "label": "DM-1174 150% DPI dooder150-magos-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "07f5049833d02e8de14a8e1c78a25f7ecbfa20b5271323cb259f2f14d1d30807",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "7 files, 256 tests passed locally",
+            "name": "npx vitest run (targeted: downscale, check-atlas, sprite, atlases, theme.contrast, styles, capture-agent-chat)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "first run flagged complexity/length in new files; fixed; oxlint clean on touched dirs and CI lint passed",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46250602806 on work2/dm-1174: success, all shards",
+            "name": "CI workflow dispatch pr-checks.yml",
+            "status": "passed"
+          },
+          {
+            "detail": "magos, lexmechanic, inquisitor, servitor, techmarine (--role), mascot (--role acolyte), scene (--max-luminance): all PASS",
+            "name": "check-atlas.mjs --originals <zip> on every in-scope folder",
+            "status": "passed"
+          },
+          {
+            "detail": "alpha 0.86 worst --muted 4.50:1; lightest passing 0.86",
+            "name": "check-atlas.mjs --contrast-set",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "59 PNGs + 6 atlases written by downscale.mjs --apply; manifest downscale.json; downscale.test.mjs passes (byte-identical twice, no halo, atlas coords divide exactly, committed sha/bytes match manifest, report totals)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "check-atlas.test.mjs passes (tampered byte refused naming file, missing original refused, no caBX refused, sha not in provenance refused, zip reader). Host --originals zip PASS for all 6 atlas folders and scene."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Prerelease antics-art-originals-s6 isLatest:false; releases/latest = v0.98.0; downloaded asset sha256 verified. URL+sha in art-originals.md and art bible; both per-file sha256 in every sprites-*.md and mascot-sprites.md. Proof: $ gh release list -R davgor/DarkMechanicus --json tagName,isLatest,isPrerelease,isDraft --limit 5 | [{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":true,\"tagName\":\"antics-art-originals-s6\"},{\"isDraft\":false,\"isLatest\":true,\"isPrerelease\":false,\"tagName\":\"v0.98.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.97.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.96.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.94.0\"}] | $ gh release view antics-art-originals-s6 --json isPrerelease,tagName,url,assets | {\"assets\":[{\"digest\":\"sha256:bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38\",\"name\":\"antics-art-originals-s6.zip\",\"size\":121059629,\"url\":\"https://github.com/davgor/DarkMechanicus/releases/download/antics-art-originals-s6/antics-art-originals-s6.zip\"}],\"isPrerelease\":true,\"tagName\":\"antics-art-originals-s6\",\"url\":\"https://github.com/davgor/DarkMechanicus/releases/tag/antics-art-originals-s6\"} | $ gh api repos/davgor/DarkMechanicus/releases/latest | {\"html_url\":\"https://github.com/davgor/DarkMechanicus/releases/tag/v0.98.0\",\"name\":\"DarkMechanicus v0.98.0\",\"prerelease\":false,\"tag_name\":\"v0.98.0\"} | downloaded asset sha256: bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38 | "
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "sprite.test.ts + atlases.test.ts pass: identical left/top/width/height/anchorX for all 5 persona atlases and mascot wave. 150% DPI captures inspected and attached (techmarine, acolyte wave, lexmechanic 1024x768; magos 1440x900): crisp at 2x."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "--scene/--max-luminance use exported blurredDisplay; tint 0.86 is lightest passing for scene+actors+bubble fill (scrim 0; held by test). Orchestrator approved >20 MB before commit. Bytes: folder files original bytes committed bytes | src/renderer/src/assets/antics/inquisitor 9 19526065 4110546 | src/renderer/src/assets/antics/lexmechanic 7 15975162 3172826 | src/renderer/src/assets/antics/magos 5 11788756 2667117 | src/renderer/src/assets/antics/scene 19 30368058 7485430 | src/renderer/src/assets/antics/servitor 9 20274385 4022151 | src/renderer/src/assets/antics/techmarine 9 20839775 4396788 | src/renderer/src/assets/mascot 1 2194793 404233 |  | in-scope total: 59 files, original 120966994 (120.97 MB), committed 26259091 (26.26 MB) | unchanged master build/antics/inquisitor-master.png 1153886 | unchanged master build/antics/lexmechanic-master.png 1337139 | unchanged master build/antics/servitor-master.png 1416303 | unchanged master build/antics/techmarine-master.png 1414149 | identity masters (unchanged, out of scope): 5321477 (5.32 MB) | sprint art total committed: 31580568 (31.58 MB), over the 20 MB check | "
+          }
+        ],
+        "notes": "Zip built from git blobs at 1118b5af (sha matched provenance docs for all 59). Largest dooder 120 CSS px/cell -> 180 device px at 150%, so 4x rejected. Bubble fill uses --panel-3 stand-in. Full-size blobs stay in sprint history only.\nDiscoveries:\n- title: Recheck scene layer display sizes when DM-1082 lands\n  reason: scene factors in downscale.json use the un-integrated DM-1082 scene.json and preview sizes; enlarging a prop must update its entry or check-atlas --scene fails.\n  ticket: DM-1174\n- title: DM-1086/DM-1087 must replace the --panel-3 bubble fill stand-in and apply --glass-blur-antics\n  reason: contrastSet uses --panel-3 as bubble fill and no CSS rule applies the 4px token yet; DM-1087 should import blurredDisplay/contrastSet.\n  ticket: DM-1174"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8k5yc8ax89tndnq712q45r2",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38",
+            "label": "Originals archive",
+            "location": "https://github.com/davgor/DarkMechanicus/releases/download/antics-art-originals-s6/antics-art-originals-s6.zip",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Release",
+            "location": "https://github.com/davgor/DarkMechanicus/releases/tag/antics-art-originals-s6",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Manifest",
+            "location": "src/renderer/src/assets/antics/downscale.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Archive doc",
+            "location": "docs/antics/art-originals.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI run",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46250602806",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1174",
+        "changedFiles": [
+          "docs/antics/art-bible.md",
+          "docs/antics/art-originals.md",
+          "docs/antics/sprites-inquisitor.md",
+          "docs/antics/sprites-lexmechanic.md",
+          "docs/antics/sprites-magos.md",
+          "docs/antics/sprites-scene.md",
+          "docs/antics/sprites-servitor.md",
+          "docs/antics/sprites-techmarine.md",
+          "docs/design/palette.md",
+          "docs/mascot-sprites.md",
+          "preview/antics/actions.tsx",
+          "scripts/antics/check-atlas.mjs",
+          "scripts/antics/check-atlas.test.mjs",
+          "scripts/antics/contrast.mjs",
+          "scripts/antics/downscale.mjs",
+          "scripts/antics/downscale.test.mjs",
+          "scripts/antics/zip.mjs",
+          "src/renderer/src/assets/antics/downscale.json",
+          "src/renderer/src/assets/antics/inquisitor/atlas.json",
+          "src/renderer/src/assets/antics/inquisitor/climb.png",
+          "src/renderer/src/assets/antics/inquisitor/idle.png",
+          "src/renderer/src/assets/antics/inquisitor/inspect.png",
+          "src/renderer/src/assets/antics/inquisitor/jump.png",
+          "src/renderer/src/assets/antics/inquisitor/run.png",
+          "src/renderer/src/assets/antics/inquisitor/stumble.png",
+          "src/renderer/src/assets/antics/inquisitor/type.png",
+          "src/renderer/src/assets/antics/inquisitor/walk.png",
+          "src/renderer/src/assets/antics/inquisitor/wave.png",
+          "src/renderer/src/assets/antics/lexmechanic/atlas.json",
+          "src/renderer/src/assets/antics/lexmechanic/climb.png",
+          "src/renderer/src/assets/antics/lexmechanic/herd.png",
+          "src/renderer/src/assets/antics/lexmechanic/idle.png",
+          "src/renderer/src/assets/antics/lexmechanic/jump.png",
+          "src/renderer/src/assets/antics/lexmechanic/run.png",
+          "src/renderer/src/assets/antics/lexmechanic/stumble.png",
+          "src/renderer/src/assets/antics/lexmechanic/walk.png",
+          "src/renderer/src/assets/antics/magos/atlas.json",
+          "src/renderer/src/assets/antics/magos/climb.png",
+          "src/renderer/src/assets/antics/magos/jump.png",
+          "src/renderer/src/assets/antics/magos/run.png",
+          "src/renderer/src/assets/antics/magos/stumble.png",
+          "src/renderer/src/assets/antics/magos/walk.png",
+          "src/renderer/src/assets/antics/scene/cargo-hopper.png",
+          "src/renderer/src/assets/antics/scene/cog-pile.png",
+          "src/renderer/src/assets/antics/scene/cogitator-a.png",
+          "src/renderer/src/assets/antics/scene/cogitator-b.png",
+          "src/renderer/src/assets/antics/scene/cogitator-c.png",
+          "src/renderer/src/assets/antics/scene/crate-stack.png",
+          "src/renderer/src/assets/antics/scene/door.png",
+          "src/renderer/src/assets/antics/scene/incense-burner.png",
+          "src/renderer/src/assets/antics/scene/joke-do-not-wake.png",
+          "src/renderer/src/assets/antics/scene/joke-file-a-ticket.png",
+          "src/renderer/src/assets/antics/scene/joke-lost-and-found.png",
+          "src/renderer/src/assets/antics/scene/joke-no-necrons.png",
+          "src/renderer/src/assets/antics/scene/joke-rite-7.png",
+          "src/renderer/src/assets/antics/scene/joke-tomb-tours.png",
+          "src/renderer/src/assets/antics/scene/platform-girder.png",
+          "src/renderer/src/assets/antics/scene/servo-skull.png",
+          "src/renderer/src/assets/antics/servitor/atlas.json",
+          "src/renderer/src/assets/antics/servitor/carry.png",
+          "src/renderer/src/assets/antics/servitor/climb.png",
+          "src/renderer/src/assets/antics/servitor/idle.png",
+          "src/renderer/src/assets/antics/servitor/jump.png",
+          "src/renderer/src/assets/antics/servitor/run.png",
+          "src/renderer/src/assets/antics/servitor/stumble.png",
+          "src/renderer/src/assets/antics/servitor/type.png",
+          "src/renderer/src/assets/antics/servitor/walk.png",
+          "src/renderer/src/assets/antics/servitor/wave.png",
+          "src/renderer/src/assets/antics/techmarine/atlas.json",
+          "src/renderer/src/assets/antics/techmarine/climb.png",
+          "src/renderer/src/assets/antics/techmarine/herd.png",
+          "src/renderer/src/assets/antics/techmarine/idle.png",
+          "src/renderer/src/assets/antics/techmarine/jump.png",
+          "src/renderer/src/assets/antics/techmarine/repair.png",
+          "src/renderer/src/assets/antics/techmarine/run.png",
+          "src/renderer/src/assets/antics/techmarine/salute.png",
+          "src/renderer/src/assets/antics/techmarine/stumble.png",
+          "src/renderer/src/assets/antics/techmarine/walk.png",
+          "src/renderer/src/assets/mascot/atlas.json",
+          "src/renderer/src/assets/mascot/wave.png",
+          "src/renderer/src/mascot/sprite.test.ts",
+          "src/renderer/src/mascot/sprite.ts",
+          "src/renderer/src/styles.css"
+        ],
+        "commits": [
+          "e9a4d6e33835a8662a47802bba8388a2a5f592be",
+          "7380bafc5d2722dd894623e9828854afd6662077"
+        ],
+        "summary": "Display-size Antics art committed via deterministic scripts/antics/downscale.mjs (premultiplied box filter, fixed PNG encoder; actors 2x = 256 px cells, scene per-layer factors 1/2/3/6 by largest 150% display size at 1920x1080, recorded in src/renderer/src/assets/antics/downscale.json). Orchestrator approved 26.26 MB in-scope (31.58 MB with masters) over the 20 MB check. Originals zip (59 PNGs + 6 pre-downscale atlas.json from blobs at 1118b5af, sha256 bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38) on prerelease antics-art-originals-s6, not Latest; releases/latest still v0.98.0. check-atlas.mjs: --originals (dir|zip; C2PA, provenance sha256, recipe, atlas/F, geometry on originals), scene display-size floor, blurred-display rule in exported blurredDisplay (scripts/antics/contrast.mjs) for DM-1087; --contrast-set. New --glass-blur-antics: 4px; --glass-bg-pane-antics 0.89 -> 0.86; palette.md row updated. Mixed atlases (magos, mascot wave) use per-clip cell honored by spritePlacement and preview. Docs: docs/antics/art-originals.md, art bible, all sprites-*.md and mascot-sprites.md with both sha256, factor, archive link. History not rewritten."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T10:44:57.879Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T10:29:31.485Z",
+      "updatedAt": "2026-11-29T10:44:57.879Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -37240,7 +37487,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
       "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
-      "updatedAt": "2026-11-29T10:30:18.560Z",
+      "updatedAt": "2026-11-29T10:43:45.057Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
