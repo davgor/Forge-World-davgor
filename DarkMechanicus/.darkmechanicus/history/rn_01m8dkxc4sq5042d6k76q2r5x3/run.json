@@ -37195,8 +37195,46 @@
     },
     {
       "createdAt": "2026-11-29T08:15:02.410Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T11:50:56.065Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "scripts/antics/downscale.mjs (pure Node: premultiplied box filter, Paeth, zlib level 9) commits every in-scope PNG at display size, with entries in downscale.json. Actors use 2x (4x fails the 150% rule: 180 device px vs 128 px cells); scene layers use 1-6x per layer, re-measured against the integrated scene.json. The Inquisitor reproduced all 59 committed files from the archived originals; downscale.test asserts reproducibility, exact atlas division and byte-identical atlas.json text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "check-atlas --originals checks C2PA on each original, the original sha256 against the manifest and provenance docs, the committed sha256 against recipe(original), and scene layers against their 150% display size. It refuses a tampered file, a missing original, an undersized layer and an undecodable PNG, each by name; proven by tests and the Inquisitor's temp-copy probes. It passes for all 6 atlas folders and the scene."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Release antics-art-originals-s6 is a prerelease and not Latest; releases/latest still returns v0.98.0. Asset sha256 bb09a9cd...8e38 (121,059,629 bytes, 65 entries, all 59 PNGs byte-identical to the Codex outputs) is recorded in docs/antics/art-originals.md, together with both per-file sha256 values in the provenance docs."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "sprite.test and atlases.test pass: rendered CSS geometry (left, top, width, height, anchorX, sheet size) is unchanged for every committed atlas, both facings; the only renderer change is the clip.cell fallback at sprite.ts:100. The Inquisitor inspected dooder150-magos-1440 (2160x1353, about 180 device px dooders): 2x is sharp."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "--max-luminance/--scene use the blurred-display rule (blurredDisplay, scripts/antics/contrast.mjs:208, blur from --glass-blur-antics 4px). --glass-bg-pane-antics is now rgba(21,18,17,0.86), the lightest passing alpha: worst case --muted 4.50:1 on lexmechanic/herd; the Inquisitor checked the reused mascot and Cults sheets at ≤0.83. palette.md matches. Bytes report attached: 26,259,091 bytes in scope (31.58 MB with the masters), approved by the orchestrator over the 20 MB check because 2x is the smallest factor that stays sharp."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "7dd94769ee0233a4d63e4e5c2c0a0bfa36743e03",
+          "verification": "On sprint/agent-gui-s6 at 7dd94769: scripts/antics (downscale, check-atlas, imagegen), src/renderer/src/antics, mascot, theme.contrast, styles, capture-agent-chat.test - 20 files 479/479; typecheck exit 0; lint exit 0; deadcode clean; src/renderer/src/assets/antics is 25 MB on disk. Worker CI run 46255537132 on 5f4c0a17: success (Inquisitor verified); earlier 46250602806 and 46254250871 also green."
+        },
+        "notes": "Tested 7380bafc, then 8e8c3f4c (DM-1082 merge, scene re-measured), then review fixes 5f4c0a17 (P2 undecodable PNGs reported by name; P3 mascot atlas.json byte-exact); integrated as 7dd94769. Inquisitor ACCEPT both rounds. Left for DM-1087: wire --glass-blur-antics into the pane CSS while Antics is on and import blurredDisplay. Left for DM-1086: confirm the bubble fill (stand-in --panel-3). The full-size blobs remain in the sprint branch history only; the epic squash keeps them off main.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -37296,27 +37334,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "59 PNGs + 6 atlases written by downscale.mjs --apply; manifest downscale.json; downscale.test.mjs passes (byte-identical twice, no halo, atlas coords divide exactly, committed sha/bytes match manifest, report totals)."
+            "note": "scripts/antics/downscale.mjs (pure Node: premultiplied box filter, Paeth, zlib level 9) commits every in-scope PNG at display size, with entries in downscale.json. Actors use 2x (4x fails the 150% rule: 180 device px vs 128 px cells); scene layers use 1-6x per layer, re-measured against the integrated scene.json. The Inquisitor reproduced all 59 committed files from the archived originals; downscale.test asserts reproducibility, exact atlas division and byte-identical atlas.json text."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "check-atlas.test.mjs passes (tampered byte refused naming file, missing original refused, no caBX refused, sha not in provenance refused, zip reader). Host --originals zip PASS for all 6 atlas folders and scene."
+            "note": "check-atlas --originals checks C2PA on each original, the original sha256 against the manifest and provenance docs, the committed sha256 against recipe(original), and scene layers against their 150% display size. It refuses a tampered file, a missing original, an undersized layer and an undecodable PNG, each by name; proven by tests and the Inquisitor's temp-copy probes. It passes for all 6 atlas folders and the scene."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Prerelease antics-art-originals-s6 isLatest:false; releases/latest = v0.98.0; downloaded asset sha256 verified. URL+sha in art-originals.md and art bible; both per-file sha256 in every sprites-*.md and mascot-sprites.md. Proof: $ gh release list -R davgor/DarkMechanicus --json tagName,isLatest,isPrerelease,isDraft --limit 5 | [{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":true,\"tagName\":\"antics-art-originals-s6\"},{\"isDraft\":false,\"isLatest\":true,\"isPrerelease\":false,\"tagName\":\"v0.98.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.97.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.96.0\"},{\"isDraft\":false,\"isLatest\":false,\"isPrerelease\":false,\"tagName\":\"v0.94.0\"}] | $ gh release view antics-art-originals-s6 --json isPrerelease,tagName,url,assets | {\"assets\":[{\"digest\":\"sha256:bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38\",\"name\":\"antics-art-originals-s6.zip\",\"size\":121059629,\"url\":\"https://github.com/davgor/DarkMechanicus/releases/download/antics-art-originals-s6/antics-art-originals-s6.zip\"}],\"isPrerelease\":true,\"tagName\":\"antics-art-originals-s6\",\"url\":\"https://github.com/davgor/DarkMechanicus/releases/tag/antics-art-originals-s6\"} | $ gh api repos/davgor/DarkMechanicus/releases/latest | {\"html_url\":\"https://github.com/davgor/DarkMechanicus/releases/tag/v0.98.0\",\"name\":\"DarkMechanicus v0.98.0\",\"prerelease\":false,\"tag_name\":\"v0.98.0\"} | downloaded asset sha256: bb09a9cd8cd56b292350c23afb920fe26875414b014607de7129c526cce18e38 | "
+            "note": "Release antics-art-originals-s6 is a prerelease and not Latest; releases/latest still returns v0.98.0. Asset sha256 bb09a9cd...8e38 (121,059,629 bytes, 65 entries, all 59 PNGs byte-identical to the Codex outputs) is recorded in docs/antics/art-originals.md, together with both per-file sha256 values in the provenance docs."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "sprite.test.ts + atlases.test.ts pass: identical left/top/width/height/anchorX for all 5 persona atlases and mascot wave. 150% DPI captures inspected and attached (techmarine, acolyte wave, lexmechanic 1024x768; magos 1440x900): crisp at 2x."
+            "note": "sprite.test and atlases.test pass: rendered CSS geometry (left, top, width, height, anchorX, sheet size) is unchanged for every committed atlas, both facings; the only renderer change is the clip.cell fallback at sprite.ts:100. The Inquisitor inspected dooder150-magos-1440 (2160x1353, about 180 device px dooders): 2x is sharp."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "--scene/--max-luminance use exported blurredDisplay; tint 0.86 is lightest passing for scene+actors+bubble fill (scrim 0; held by test). Orchestrator approved >20 MB before commit. Bytes: folder files original bytes committed bytes | src/renderer/src/assets/antics/inquisitor 9 19526065 4110546 | src/renderer/src/assets/antics/lexmechanic 7 15975162 3172826 | src/renderer/src/assets/antics/magos 5 11788756 2667117 | src/renderer/src/assets/antics/scene 19 30368058 7485430 | src/renderer/src/assets/antics/servitor 9 20274385 4022151 | src/renderer/src/assets/antics/techmarine 9 20839775 4396788 | src/renderer/src/assets/mascot 1 2194793 404233 |  | in-scope total: 59 files, original 120966994 (120.97 MB), committed 26259091 (26.26 MB) | unchanged master build/antics/inquisitor-master.png 1153886 | unchanged master build/antics/lexmechanic-master.png 1337139 | unchanged master build/antics/servitor-master.png 1416303 | unchanged master build/antics/techmarine-master.png 1414149 | identity masters (unchanged, out of scope): 5321477 (5.32 MB) | sprint art total committed: 31580568 (31.58 MB), over the 20 MB check | "
+            "note": "--max-luminance/--scene use the blurred-display rule (blurredDisplay, scripts/antics/contrast.mjs:208, blur from --glass-blur-antics 4px). --glass-bg-pane-antics is now rgba(21,18,17,0.86), the lightest passing alpha: worst case --muted 4.50:1 on lexmechanic/herd; the Inquisitor checked the reused mascot and Cults sheets at ≤0.83. palette.md matches. Bytes report attached: 26,259,091 bytes in scope (31.58 MB with the masters), approved by the orchestrator over the 20 MB check because 2x is the smallest factor that stays sharp."
           }
         ],
         "notes": "Zip built from git blobs at 1118b5af (sha matched provenance docs for all 59). Largest dooder 120 CSS px/cell -> 180 device px at 150%, so 4x rejected. Bubble fill uses --panel-3 stand-in. Full-size blobs stay in sprint history only.\nDiscoveries:\n- title: Recheck scene layer display sizes when DM-1082 lands\n  reason: scene factors in downscale.json use the un-integrated DM-1082 scene.json and preview sizes; enlarging a prop must update its entry or check-atlas --scene fails.\n  ticket: DM-1174\n- title: DM-1086/DM-1087 must replace the --panel-3 bubble fill stand-in and apply --glass-blur-antics\n  reason: contrastSet uses --panel-3 as bubble fill and no CSS rule applies the 4px token yet; DM-1087 should import blurredDisplay/contrastSet.\n  ticket: DM-1174"
@@ -37453,12 +37491,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T10:44:57.879Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T10:44:57.879Z",
+      "updatedAt": "2026-11-29T11:50:56.065Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -37649,7 +37687,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:62dae8139933d5bf9d984bfa5ffa1d166f1dc20146432395b3e4875e83769f20",
       "ticketId": "tk_01m8gnmj1cry3p4svn70v9cy47",
-      "updatedAt": "2026-11-29T11:47:19.919Z",
+      "updatedAt": "2026-11-29T11:50:20.495Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
