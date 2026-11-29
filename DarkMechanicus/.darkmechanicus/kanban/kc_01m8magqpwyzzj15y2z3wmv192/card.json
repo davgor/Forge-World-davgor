@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Observable chat, Forge, Cult, and native lifecycle scenarios pass with isolated fixtures, meaningful failure or refusal assertions, and no changes to externally visible behavior."
+    },
+    {
+      "id": "c2",
+      "text": "Exact Windows V8 evidence meets unchanged thresholds for bootstrap.ts, every changed or moved source file, and the row aggregate: statements ≥97%, branches ≥95%, functions ≥96%, lines ≥97%."
+    },
+    {
+      "id": "c3",
+      "text": "The PR passes the project delivery gate, its merged main revision is recorded, and the independent evidence is linked to DM-643 for re-verification on the exact integrated sprint head."
+    }
+  ],
+  "body": "## Scope\nStandalone coverage repair for `src/main/desktop/bootstrap.ts`, linked to epic ticket DM-643 and Sprint 1 Row 2. Cover observable lifecycle behavior across chat ownership, Forge setup and recovery, Cult startup and recovery, and native platform boundaries. Reuse offline fixtures; no real installer, provider sign-in, user credentials, borrowed session, or external network. Do not change product behavior, coverage exclusions or thresholds. If a testability seam is necessary, apply the same thresholds to every changed or moved source file. The Windows Kanban timeout remains separately owned by DM-642.\n\n## Evidence\nThe exact Windows run for sprint head `a890f950b13c13974776b10dfa2799553b1d9188` passed the global gate, but Row 2 failed: `bootstrap.ts` statements 481/556, branches 107/143, functions 265/330, lines 420/477. Record the current main baseline before changing it. [Windows CI](https://github.com/davgor/DarkMechanicus/actions/runs/46244036439).\n\n## Test cases\n- **Live chat ownership:** With a fixture-owned terminal and pending handoff, exercise refusal and approval through the desktop bridge. Refusal preserves the current owner; approval retires only that owner and its grants. Verify with the named desktop bootstrap Vitest scenarios and persisted session state.\n- **Forge and Cult recovery:** With tracked scratch projects, an interrupted run, and both scoped and unrelated grants, exercise restart and error paths. Verify durable recovery or refusal, scoped revocation, no unauthorized writes, and preservation of unrelated state through the real bridge and workspace records.\n- **Native boundaries and verification:** With isolated platform fixtures, exercise unavailable or cancelled native operations and verify no real process, network call, or host write. Run targeted lifecycle tests and the full delivery gate in sharded CI. After main integration, verify the exact gamedev sprint revision with the unchanged row coverage assessor; global green alone is not row evidence.",
+  "createdAt": "2026-11-29T18:54:12.778Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "Focused desktop bootstrap lifecycle tests",
+    "Exact Windows coverage report with per-file and aggregate counts",
+    "Merged main revision and DM-643 integration evidence"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m8magqpwyzzj15y2z3wmv192",
+  "key": "DM-1175",
+  "priority": "high",
+  "references": [],
+  "size": null,
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m8magqpwyzzj15y2z3wmv192",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Close desktop bootstrap coverage gaps before gamedev Sprint 1 acceptance",
+  "updatedAt": "2026-11-29T18:54:12.778Z"
+}
