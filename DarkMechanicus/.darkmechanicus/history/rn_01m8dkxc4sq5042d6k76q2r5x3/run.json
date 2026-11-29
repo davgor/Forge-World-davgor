@@ -37471,8 +37471,31 @@
     },
     {
       "createdAt": "2026-11-29T09:22:28.372Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T11:45:57.303Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The caller binding (run, epic, role) comes only from the verified grant and stored records: #actor refuses mismatched runId/cardId; the input schemas carry no role, run or epic; the epic comes from the chat or the grant's run in the caller's folder, else null. Backfill runs once per incident from the stored caller chat; a missing caller gives nulls. Open repairs per caller folder come over a guarded, strict-schema channel (recovery:openRepairs) that excludes closed incidents and pushes repairs_changed on every write and close. Tests: toolingRecovery.test.ts:616-669, recoveryIpc.test.ts:104-114."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The channel only reads: registry-resolved folder, store.list only (the test proxy asserts list/list), and a minimal payload (incident and card ids and title, repair chat, startup, available version, caller binding) with no messages, diagnostics or grants. The Inquisitor grepped the diff and found no grant, launch, issue or authorize path added."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "41b403a97dd3a089b32ac330dc3ce3d8fbbf95ce",
+          "verification": "On sprint/agent-gui-s6 at 41b403a9: recoveryIpc, repairResume, repairResume.wiring, toolingRecovery, toolingRecoveryDesktop, sourceCheckoutIpc, toolingRecoveryStartup, preload index - 8 files 170/170; npm run test:contracts 9 files 905/905; typecheck exit 0; lint exit 0; deadcode clean. Worker CI run 46254615054 on e9ba6927: success (Inquisitor verified)."
+        },
+        "notes": "Tested e9ba6927 (includes sprint 0459372b); integrated as 41b403a9. Inquisitor ACCEPT, no findings. Note: the list shows the stored startup value, not the live-adjusted one. The extra fireguard commit 1f4d7d9c (real git.exe on Windows in CI) is a CI fix the worker made under Delivery Standards rev 7.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -37515,12 +37538,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "toolingRecovery.test.ts (run-Magos binding from run epic, epic-bound chat epicId, planner role, unreadable run -> null, backfill once, caller gone -> nulls, closed after resume not listed); toolingRecoveryDesktop.test.ts (push per write, start-sweep backfill, list); recoveryIpc.test.ts (open-only per tracked folder, schema refusals, untracked refused, repairs_changed on every write incl. close then unlisted). All pass locally and in CI 46251692855."
+            "note": "The caller binding (run, epic, role) comes only from the verified grant and stored records: #actor refuses mismatched runId/cardId; the input schemas carry no role, run or epic; the epic comes from the chat or the grant's run in the caller's folder, else null. Backfill runs once per incident from the stored caller chat; a missing caller gives nulls. Open repairs per caller folder come over a guarded, strict-schema channel (recovery:openRepairs) that excludes closed incidents and pushes repairs_changed on every write and close. Tests: toolingRecovery.test.ts:616-669, recoveryIpc.test.ts:104-114."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "recoveryIpc.test.ts \"only reads the incident store\": proxy records only list() calls, no pushes/writes; schema/untracked refusals touch nothing. toolingRecoveryDesktop.test.ts: openRepairsOf calls no chat-store read/write, workspace, start, resume, GUI start/send or paste. Handler deps are only registry.resolve + openRepairsOf; no grant object reachable."
+            "note": "The channel only reads: registry-resolved folder, store.list only (the test proxy asserts list/list), and a minimal payload (incident and card ids and title, repair chat, startup, available version, caller binding) with no messages, diagnostics or grants. The Inquisitor grepped the diff and found no grant, launch, issue or authorize path added."
           }
         ],
         "notes": "Payload follows the ticket body fields; no live connection state (would need process reads beyond the store) - DM-1114 can use startup + agentChat events. available is {version} only (evidence text excluded). Project-less callers (folder null) are pushed with folder null but cannot be listed (channel needs a tracked folder). No visible UI change, so no screenshots.\n\nDiscoveries:\n- title: Fireguard unit tests spawn git through the Windows launcher\n  reason: CI run 46248514408 fireguard-unit timed out cli.test.ts and snapshots.test.ts at 5s (normally <1.2s); fixed here via fireguard/test/realGit.ts. The starter asset fireguard/vitest.config.ts in forgeStarterAssets.json is now out of sync (the app checks cli.test.ts is also already out of sync), so scaffolded projects do not get it.\n  ticket: DM-1113"
@@ -37592,17 +37615,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T11:25:28.653Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
       "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
-      "updatedAt": "2026-11-29T11:25:28.653Z",
+      "updatedAt": "2026-11-29T11:45:57.303Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1113",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T11:46:45.487Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8kj21kf7yc9r0c4ddym0mdb",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:62dae8139933d5bf9d984bfa5ffa1d166f1dc20146432395b3e4875e83769f20",
+      "ticketId": "tk_01m8gnmj1cry3p4svn70v9cy47",
+      "updatedAt": "2026-11-29T11:46:45.487Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1114",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
