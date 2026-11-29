@@ -36794,8 +36794,31 @@
     },
     {
       "createdAt": "2026-11-29T07:16:03.083Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-11-29T10:31:20.833Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "sceneMap.test.ts at 1024x768, 1440x900 and 1920x1080 (each also minus the 272 px sidebar) and 752x680: every surface, station and the herd spot reachable through the real engine graph; at least three cogitators with cogitator-c allowing repair; the carry pair kept; stations ≥80 px apart (straight line; step-aside stays on its own surface, checked in behaviors.ts:261-268, 336-340) and ≥80 px from surface ends; one ladder.png stretched per height; invalid maps refused. The Inquisitor swept 17,667 stage sizes and 20,520 herd layouts with zero problems. Review fix: each fitting rule now has its own minimal-map test (every listed mutant killed), and the herd spot is computed after dropping unreachable platforms."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Overlay captures scene-overlay-stage-1024 (im_01m8k79nkx35ew7ak3nt4m0m9c) and -1440 (im_01m8k7aw1qkj3e5atty506365s), plus full scene-1024/1440 (im_01m8k7c5g38a07fgf1y0v5q6t8, im_01m8k7dkrbrew08r5deffwrqhr), inspected by worker and Inquisitor: deck lines on the catwalk and girder tops, floor at prop bases, station dots at the cogitator and crate bases, ladder lines on the ladder art. Only the label layout changed afterwards and was not recaptured."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "0459372bd3575bf375821ff0c3dce0377d84b877",
+          "verification": "On sprint/agent-gui-s6 at 0459372b: src/renderer/src/antics, mascot, capture-agent-chat.test — 15 files 349/349 (sceneMap.test 57/57); typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatch 46249387742 on 3d215184: success, every job green including all 18 Fireguard shards (earlier 46244124459 on fd97bf91 also green)."
+        },
+        "notes": "Tested fd97bf91, then review fix 3d215184; integrated as 0459372b. Inquisitor ACCEPT, then the re-check ACCEPT. scene.json uses image fractions and scene units, so DM-1174's downscale keeps it valid (trim drift ≤0.005 up to 6×). P3 for later: no left-surface-end gap test; stations within one prop not checked against each other (none exist). Discovery: Fireguard counts only expect calls written directly in each test, so helper assertions fail the gate (worth documenting in fireguard/README.md).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -36895,12 +36918,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "sceneMap.test.ts 53/53 (local 0a60750d + CI 46244124459): at 1024x768, 1440x900, 1920x1080 windows, their stages (-272 px sidebar) and the 752x680 minimum: every surface, station and the herd spot routed from the door via engine buildGraph/findRoute; >=3 cogitators with type and one allowing repair (cogitator-c) plus the carry pair; use-points >=80 px from surface ends and >=80 px apart; ladders of two different heights both draw ladder.png stretched floor-to-deck; all props inside the stage, station props not overlapping; unknown prop/action and broken maps refused naming the offender."
+            "note": "sceneMap.test.ts at 1024x768, 1440x900 and 1920x1080 (each also minus the 272 px sidebar) and 752x680: every surface, station and the herd spot reachable through the real engine graph; at least three cogitators with cogitator-c allowing repair; the carry pair kept; stations ≥80 px apart (straight line; step-aside stays on its own surface, checked in behaviors.ts:261-268, 336-340) and ≥80 px from surface ends; one ladder.png stretched per height; invalid maps refused. The Inquisitor swept 17,667 stage sizes and 20,520 herd layouts with zero problems. Review fix: each fitting rule now has its own minimal-map test (every listed mutant killed), and the herd spot is computed after dropping unreachable platforms."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Attached and inspected: scene-overlay-stage-1024.png (stage 752x768: floor/catwalk/girder lines on the art's grating and beam tops, ladders on the ladder art, 5 stations with 80 px bands, door, herd; dropped decoration listed) and scene-overlay-stage-1440.png (stage 1168x900), plus scene-1024/1440 full-window layouts. Drawn surfaces match the art."
+            "note": "Overlay captures scene-overlay-stage-1024 (im_01m8k79nkx35ew7ak3nt4m0m9c) and -1440 (im_01m8k7aw1qkj3e5atty506365s), plus full scene-1024/1440 (im_01m8k7c5g38a07fgf1y0v5q6t8, im_01m8k7dkrbrew08r5deffwrqhr), inspected by worker and Inquisitor: deck lines on the catwalk and girder tops, floor at prop bases, station dots at the cogitator and crate bases, ladder lines on the ladder art. Only the label layout changed afterwards and was not recaptured."
           }
         ],
         "notes": "Stage = window minus the 272 px sidebar (rev 19); also tested whole windows. At the smallest stages the map drops only decoration (servo-skull, joke-no-necrons, joke-lost-and-found, cog-pile); never a station. Rev 24: spacing 80 px enforced in layout and test; one ladder.png stretched (not tiled) to each height; scene.json has no source-PNG pixels. Ladders are drawn by stretching ladder.png vertically, so rung spacing varies with ladder height (visible in the captures, reads fine). Visual evidence source: 8d3c1458 (layout code unchanged since). Not done here (scope): React mount (DM-1083), sprite.ts.\n\nDiscoveries:\n- title: Fireguard AST gate ignores assertions inside test helpers\n  reason: CI run 46243550849 graded sceneMap.test.ts F with empty-test for it() bodies that called expect-helpers (fireguard/src/gates/astGate.ts counts only expect() lexically inside each it). Workers must inline expects or return problem lists; worth documenting in fireguard/README.md or teaching the gate one level of helper calls.\n  ticket: DM-1082"
@@ -36965,12 +36988,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T09:32:45.388Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a898503145f4b969f10979a48578740cbdc85e6c06573e974d39bb3205880399",
       "ticketId": "tk_01m8fgjardq3crxbcvxdd59gqv",
-      "updatedAt": "2026-11-29T09:32:45.388Z",
+      "updatedAt": "2026-11-29T10:31:20.833Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -37188,7 +37211,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:846b17695ee86a50672af7b4721056dbe5d339a559aca4369e92959744691d6c",
       "ticketId": "tk_01m8jzzmsv288epkgr53fgqfr9",
-      "updatedAt": "2026-11-29T09:32:41.562Z",
+      "updatedAt": "2026-11-29T10:29:31.485Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -37217,7 +37240,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4a2a699b2cd5a08f7dc322e5178da848b2fc4be16eda07a98def2e89c3eef703",
       "ticketId": "tk_01m8gnmj1crdt1yyhyjwrjsq12",
-      "updatedAt": "2026-11-29T09:29:46.861Z",
+      "updatedAt": "2026-11-29T10:30:18.560Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
