@@ -34574,7 +34574,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8406f3011ec0c0d9a87707c33f8ff8480eab0902b1836b38c2e3203dadf8d871",
       "ticketId": "tk_01m8fgjardjfkkte4emv97vv19",
-      "updatedAt": "2026-11-29T02:48:43.049Z",
+      "updatedAt": "2026-11-29T02:55:24.073Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -34589,21 +34589,166 @@
       "createdAt": "2026-11-29T02:33:22.391Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 395576,
+            "height": 1432,
+            "id": "im_01m8jkc9y9y3djcn631t64sc7w",
+            "label": "Acolyte idle/type/wave preview 1024x768 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "dd72ecff01509c9c231637743bda0601cdc51b83764b69faf7b486fbe48e3154",
+            "width": 1024
+          },
+          {
+            "bytes": 379658,
+            "height": 900,
+            "id": "im_01m8jkdk7khsg0k3avjg1mby8v",
+            "label": "Acolyte idle/type/wave preview 1440x900",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "64f6e67379439120d1e105affb2498d4cd64d3118e6ec335ab3945477b3217c7",
+            "width": 1440
+          },
+          {
+            "bytes": 397384,
+            "height": 961,
+            "id": "im_01m8jkevd4a28e2y40dj943hst",
+            "label": "Acolyte idle/type/wave preview 1440x900 (full page)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "53cfada0b42af7424d90dec93d2da06827c8237f7ec73df2e7ce5874048652c6",
+            "width": 1440
+          },
+          {
+            "bytes": 2194793,
+            "height": 1024,
+            "id": "im_01m8jkg24m4v8dcrbdt8hhdy4z",
+            "label": "wave.png final atlas (DM-1076)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "375c8b11f84036182a9d235aac9415165a6003f54170d52c1a8a5874b0a1ee9c",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "10 atlases incl. type, wave; PASS, exit 0 (after merge, d8b74821)",
+            "name": "node scripts/antics/check-atlas.mjs --role acolyte src/renderer/src/assets/mascot",
+            "status": "passed"
+          },
+          {
+            "detail": "11 files, 139 tests passed after merge",
+            "name": "npx vitest run src/renderer/src/antics/atlases.test.ts src/renderer/src/mascot scripts/antics/check-atlas.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 (pre-merge aa362f49 tree; merge touched only antics engine files)",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "wave.png + atlas.json wave entry added; type.png and its entry already on main (DM-662), reused per rev 19 amendment. git diff origin/sprint/agent-gui-s6..HEAD shows wave.png as the only PNG change (seven originals + salute/type byte-identical) and only additions in atlas.json. check-atlas --role acolyte PASS; vitest atlases.test.ts + src/renderer/src/mascot pass (see checks)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/mascot-sprites.md section Acolyte wave (DM-1076): ImageGen output exec-292b0cf9-...png (session 01a2252f-...), edit source exec-eaeb5ef9-...png (session 01a2252e-...), sha256 of source and committed file, generation and edit prompts verbatim, references with sha256, rejected candidates. type provenance is the existing DM-662 entry."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Electron captures of preview/antics/actions.html?role=acolyte&actions=idle,type,wave at 1024x768 (full page, im_01m8jkc9y9y3djcn631t64sc7w) and 1440x900 (viewport im_01m8jkdk7khsg0k3avjg1mby8v, full page im_01m8jkevd4a28e2y40dj943hst); final sheet im_01m8jkg24m4v8dcrbdt8hhdy4z. Inspected: same hood, lenses, respirator, clasp and robe as idle; feet on the foot-anchor lines; no frame clipped (alpha>16 margins >= 19 px); light/dark/backdrop tiles all play; page observations: 3 rows, 10 images decoded, 0 errors."
+          }
+        ],
+        "notes": "ImageGen: 3 generations + 1 edit for wave (budget 3+2); sprint total 15/180. Captures used a throwaway Electron script against the vite dev preview, because scripts/capture-agent-chat.mjs has no role/actions filter; at 1024x768 the three rows do not fit one viewport, so the 1024 evidence is a full-page capture at 1024 px width. Small scope additions: preview ?actions= filter, checker/atlas tests tightened to require wave, art-bible count line. The preview labels front-facing art as faces right (existing preview behaviour). record_attempt_metrics not sent (orchestrator reads host session files)."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8jjcrpqe0a9vkx7c9rvgy31",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "sha256:375c8b11f84036182a9d235aac9415165a6003f54170d52c1a8a5874b0a1ee9c",
+            "label": "wave atlas",
+            "location": "src/renderer/src/assets/mascot/wave.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "atlas.json wave entry",
+            "location": "src/renderer/src/assets/mascot/atlas.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "provenance",
+            "location": "docs/mascot-sprites.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ImageGen run folder (prompts, logs, provenance.json, rejected candidates, captures)",
+            "location": "C:/Users/davgo/dmwork/gen1076",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1076",
+        "changedFiles": [
+          "src/renderer/src/assets/mascot/wave.png",
+          "src/renderer/src/assets/mascot/atlas.json",
+          "docs/mascot-sprites.md",
+          "docs/antics/art-bible.md",
+          "src/renderer/src/antics/atlases.test.ts",
+          "scripts/antics/check-atlas.test.mjs",
+          "preview/antics/actions.tsx"
+        ],
+        "commits": [
+          "aa362f49c2602d2fd0848cd4cb7eff25b141529d",
+          "d8b7482178d2bf9bf239700bacd9582920c77a73"
+        ],
+        "summary": "Added the Acolyte (mascot) wave atlas. type.png already ships on main (DM-662) and is reused unchanged per the rev 19 amendment, so only wave was generated. wave.png: ImageGen via scripts/antics/imagegen.mjs with build/mechanicus-cute-master.png + mascot idle.png as refs; front-facing 8 fps loop, open gloved palm held above the hood peak in all six frames (not salute, not hand-near-face). Kept generation 3 of 3 plus 1 sleeve edit (the generated raised arm had lost its robe sleeve); shipped byte-identical to the ImageGen output (C2PA present). atlas.json gains a wave entry (per-frame anchors 463,463,463,465,465,465 = lowest alpha>128 row; fallback 464). Provenance (session ids, sha256 of source and committed file, both prompts, rejected candidates) in docs/mascot-sprites.md section Acolyte wave (DM-1076). Tests now require the full Acolyte row: atlases.test.ts and check-atlas.test.mjs drop the missing-wave allowance; art-bible count line updated to ten atlases. preview/antics/actions.tsx gains an ?actions= filter so idle/type/wave render side by side. sprite.ts untouched (DM-1083). ImageGen use: 3 generations + 1 edit = 4 runs (sprint 11 -> 15 of 180), one run at a time, no usage limit reported. Bytes added: wave.png 2,194,793 B (+~13 KB text). Merged origin/sprint/agent-gui-s6 d678211e before submit."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-11-29T02:54:08.925Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:df830b929211957b144a526bd209b158039bee0ee76181c1852c9a7b0e6f2e39",
       "ticketId": "tk_01m8fgjardxar410649kf0cf07",
-      "updatedAt": "2026-11-29T02:48:50.400Z",
+      "updatedAt": "2026-11-29T02:54:08.925Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -34632,12 +34777,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7b66faf810a63b22a4cd39629fae5d28ae5e5ea069de1cc004f5fc11e5a47033",
       "ticketId": "tk_01m8gnmj1c7eyh2sgh9hn6cct5",
-      "updatedAt": "2026-11-29T02:46:32.319Z",
+      "updatedAt": "2026-11-29T02:56:34.308Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1111",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-11-29T02:55:11.921Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8jkmqhhk9jjz18s2atyxrr7",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j54e2vcgzn14j02jr2n4db",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0452f65ca6f22627993110a34cc83e633bf6aec68666bd0342c90c15df294e2a",
+      "ticketId": "tk_01m8gnmj1dwxwrrdc9wvv3hpdv",
+      "updatedAt": "2026-11-29T02:56:36.629Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1115",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
