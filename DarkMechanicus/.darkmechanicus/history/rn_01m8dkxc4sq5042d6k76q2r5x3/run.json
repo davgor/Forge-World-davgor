@@ -38800,21 +38800,188 @@
       "createdAt": "2026-12-01T16:44:23.623Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 15939,
+            "height": 800,
+            "id": "im_01m8sahatjy2dbhqy0tfqw1rqh",
+            "label": "DM-1087 settings-appearance",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "934983a759609a921b38c4119d5623e678d81a22f904e77a21584b24018db80e",
+            "width": 1280
+          },
+          {
+            "bytes": 83242,
+            "height": 768,
+            "id": "im_01m8sajg5cejr1gnwmx2sqqh7d",
+            "label": "DM-1087 antics-off-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "02b65c61e9231e33da26fa1a7cc153cca80b8e3efd1cb0b7ee2250bac9be501b",
+            "width": 1024
+          },
+          {
+            "bytes": 445730,
+            "height": 900,
+            "id": "im_01m8sakdqbrcg72e1ygja8m7wx",
+            "label": "DM-1087 antics-still-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "baa97e2253978348def3882fe1cdf2fe11c827c362bfedff954ddad218e2835d",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "23 files / 549 tests passed locally; sceneContrast 10/10 after the final type trim",
+            "name": "npx vitest run (targeted: settings, antics, sceneMap, sceneContrast, styles, theme.contrast, roleColours, AgentChat, EpicAgentPanel, check-atlas, appSettings, settingsIpc)",
+            "status": "passed"
+          },
+          {
+            "detail": "126/126",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files / 905 tests",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors at fc4d1d7c",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "0 errors at fc4d1d7c",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports at fc4d1d7c (CI run 46703963534 on 45e304eb failed deadcode; fixed in fc4d1d7c)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "71 layers incl. bubble fill; alpha 0.86 blur 4px worst --muted 4.50:1; PASS",
+            "name": "node scripts/antics/check-atlas.mjs --contrast-set",
+            "status": "passed"
+          },
+          {
+            "detail": "106 states captured, 0 failures (first run failed the old <=0.72 frosted rule on Antics panes; rule extended)",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 46707647639 on fc4d1d7c: lint, deadcode, build, all 16 app test shards + fireguard-unit green (30 jobs); 18 fireguard shards still in progress at submit",
+            "name": "CI Checks workflow dispatch",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test / coverage / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appSettings.test.ts (default Antics, older value w/o key, invalid -> default, round-trip, strict refusal), settingsIpc.test.ts (4 guarded channels, invalid_input), preload index.test.ts, AppearanceSettings.test.tsx (default on, save via IPC switches open chat live, Gradient: no stage/bubbles/rAF/band, stored Gradient mounts nothing, reduced motion still scene)"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "npx vitest run src/renderer/src/antics/sceneContrast.test.ts 10/10: contrastSet (every scene + actor sheet at capped display size, 4px real Antics blur, max not percentile) at scrim 0 under --glass-bg/--glass-bg-pane (0.86) and --glass-bg-strong (0.9); 0.85 fails; dot passes/20px block fails"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Inspected and attached: settings-appearance (im_01m8sahatjy2dbhqy0tfqw1rqh, Antics chosen), antics-off-1024 (im_01m8sajg5cejr1gnwmx2sqqh7d, gradient glow, no stage), antics-still-1440 (im_01m8sakdqbrcg72e1ygja8m7wx, still cast under 0.86/4px glass, reduced motion emulated). OVERALL_LIMIT_MS by formula (106 states)."
+          }
+        ],
+        "notes": "Magos decision A applied: scene unit capped at 1.2; sceneMap sweep 540-2560 x 440-1440 still drops no essential prop; 2560x1440 added to the per-stage layout suite (reachability, 80px gaps, use-points, ladders). Opaque transcript blocks: not made translucent; code blocks stay opaque (see discovery). Capture shows the floor band dooders clear at 1440.\nDiscoveries:\n- title: Decide whether opaque transcript blocks go glass while Antics is on\n  reason: Code blocks and thread rows inside the 0.86 transcript pane stay opaque (antics-still-1440 capture), so dooders at catwalk stations behind them are hidden; the contrast proof only covers the pane tint, so making them translucent needs its own proof.\n  ticket: DM-1087"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8s7wf67kfpsyyr6k6jfkd56",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "sceneContrast test",
+            "location": "src/renderer/src/antics/sceneContrast.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Appearance settings tests",
+            "location": "src/renderer/src/settings/AppearanceSettings.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI Checks run on fc4d1d7c",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46707647639",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Captures (106 states)",
+            "location": "C:/Users/davgo/AppData/Local/Temp/cap1087",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1087",
+        "changedFiles": [
+          "docs/antics/art-bible.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/antics/check-atlas.d.mts",
+          "scripts/antics/check-atlas.mjs",
+          "scripts/antics/contrast.d.mts",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/desktop/appSettings.test.ts",
+          "src/main/desktop/appSettings.ts",
+          "src/main/desktop/settingsIpc.test.ts",
+          "src/main/desktop/settingsIpc.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/__mocks__/fakeSettings.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/antics/sceneContrast.test.ts",
+          "src/renderer/src/antics/sceneMap.test.ts",
+          "src/renderer/src/antics/sceneMap.ts",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/settings/AppearanceSettings.test.tsx",
+          "src/renderer/src/settings/AppearanceSettings.tsx",
+          "src/renderer/src/settings/SettingsView.tsx",
+          "src/renderer/src/settings/appearance.tsx",
+          "src/renderer/src/settings/settings.css",
+          "src/renderer/src/styles.css",
+          "src/shared/desktop/appearanceSettings.ts",
+          "src/shared/desktop/notificationSettings.ts"
+        ],
+        "commits": [
+          "6c4f2a33b85e0fa7d3af60386ca36794203de8f2",
+          "45e304eb7d2eca9c64114f4741fd04ff5d79c7a2",
+          "fc4d1d7c74d82135e762ac839acc2f00a53dcef8"
+        ],
+        "summary": "Appearance setting (Antics default / Gradient) stored by main under app_meta key appearanceSettings (strict zod schema, lenient read: missing row, old value without backdrop key, invalid or unreadable -> Antics), settings:getAppearance/setAppearance IPC through the sender guard + preload. Renderer AppearanceProvider (App root) + useBackdrop; Settings > Appearance section (radio group, saves at once, error toast, retry). Folder GUI chats and the epic Agent tab read it live: data-backdrop on the surface; Gradient mounts no AnticsStage (no rAF, no art, no bubble layer, no floor band since the band only opens while a stage is mounted) and paints --agent-backdrop; pending (not yet read) mounts nothing. While Antics is on, [data-backdrop=antics] maps --glass-bg and --glass-bg-pane to --glass-bg-pane-antics (0.86) and --glass-blur to --glass-blur-antics (4px); panes keep backdrop-filter (stacking contexts kept). Per Magos decision A: sceneUnit capped at 1.2 (MAX_STAGE_HEIGHT 1080) so the proof display size is the true max; check-atlas --contrast-set now covers every sheet any atlas names (adds the 11 full-size mascot + Cults magos idle/speak sheets); still passes at 0.86 (worst --muted 4.50:1 lexmechanic/herd). sceneContrast.test.ts uses contrastSet/blurredDisplay from scripts/antics (no reimplementation), proves each text-bearing tint (--glass-bg, --glass-bg-pane, --glass-bg-strong) at scrim 0, one step lighter fails, dot passes/block fails. Capture states settings-appearance, antics-off-1024, antics-still-1440 (CDP reduced-motion emulation); capture frosted check accepts the proven Antics glass (0.86 + 4px). Art bible records the cap and the full set."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-01T18:17:58.094Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dedb04d05c78efd0ca20c77407d455f387d5ffda8fd78a2414a6284a60d00257",
       "ticketId": "tk_01m8fgjardc3e5vjprw8c52n7p",
-      "updatedAt": "2026-12-01T16:44:53.230Z",
+      "updatedAt": "2026-12-01T18:17:58.094Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
