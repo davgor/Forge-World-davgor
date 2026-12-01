@@ -38141,8 +38141,31 @@
     },
     {
       "createdAt": "2026-12-01T02:50:28.867Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-01T12:13:46.492Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "useAnticsCast.ts: the lead per chat role (Techmarine for repairIncidentId, Magos for an orchestrator in a run, Lexmechanic for a planner; none for worker/reviewer), callsign-to-role mapping (unknown becomes a Servitor), every AgentStatus mapped through a typed Record (arrive, working, waiting, idle, failed then stumble and leave, done/removed leave after 15 s; already-terminal threads never cast), waiting from state.pending.threadId plus useNeedsYou, Techmarine visitors only from the read-only recovery:openRepairs channel (repairing/fixed/idle/leave), a cap of 12 with stable priority. A cast change never restarts the scene. No new grant, write, launch or IPC. Tests: useAnticsCast.test.ts, AnticsStage.test.tsx:405/455; the fake CLI [antics] scenario has Claude and OMP goldens (fakeAgentCli.test.ts:477-491)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures antics-cast-1024/-1440: the Magos lead, Acolyte typing, Inquisitor and Servitor in their real atlases, standing in the floor band (78/96 px), each visible:1 and inBand. antics-cast-techmarine-1024/-1440: the band is open (73/94 px) and the Techmarine is in the repair pose at cogitator-c (overlap asserted) in the Magos epic scene. The captures were inspected by the worker and the Inquisitor and attached (im_01m8rbwhy89m200f49bsj7jm4p, im_01m8rbzd1tvchr4hwbez5c9rrk, im_01m8rbzdpb85bkn8jcgjq72y4z, im_01m8rc0n7gf3rt11ryq22wx48d plus the stage and dialog images). Orchestrator decisions: every station fits 540-2560 wide by 440-1440 high (Inquisitor sweep of 26,026 layouts with 0 problems); the epic scene is laid out over .eap-centre; the floor line sits 8 px above the composer; the floor band collapses below a 240 px transcript; the 50% visibility check requires feet in an open band."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "1b88e01b697023f12327cde92445576df4972379",
+          "verification": "On sprint/agent-gui-s6 at 1b88e01b: antics, mascot, epic, agentChat, browser, fakeAgentCli + claude/omp protocol, capture-agent-chat.test, scripts/antics, prepareInstallerTests.test, installer-nsh.test - 91 files 1825/1825; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatch 46636622089 on 93da154a: 44/44 green (Inquisitor verified). 46608262076 on 00481d8c green. Disregarded: 46630710609 (second dispatch on 1b463c20 after its failure). NSIS 618 failures (46570251694, 46616683438, 46623908367) fixed in code by 93da154a."
+        },
+        "notes": "Three workers on one claim (two ran out of request budget). Reviews: InquisitorDM1084 refused (policy refusal after reading transcripts), then split reviews: cast ACCEPT; band REJECT (Techmarine never reached repair; repair station under the rail) -> ACCEPT; narrow-column P2 (Browser rail at 1024) -> fixed to a 540 px span -> final ACCEPT. A worker redispatched CI on the same SHA after a failure; that run is not counted, and the root cause (expired signed NSIS link, 618) was fixed in scripts/prepareInstallerTests.mjs with a single sha256-verified refresh and stubbed-fetch tests. Visible change for the person: with Antics on, the transcript is about 75-95 px shorter for the floor band. Discoveries: dooders at catwalk stations can sit behind opaque transcript blocks in real chats (DM-1087 scope: glass and blur); below a 540 px span cargo-hopper drops.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -38287,12 +38310,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "useAnticsCast.test.ts and fakeAgentCli.test.ts pass in the targeted vitest run (1000/1000) and in CI run 46584473644. They cover: the lead per role (the Techmarine for repair chats), role mapping, every AgentStatus, the Techmarine incident mapping (repairing, fixed, idle, leave), removal, the cap and the antics fake scenario. The ticket's 5 testCases are covered in useAnticsCast.test.ts and the behaviors tests."
+            "note": "useAnticsCast.ts: the lead per chat role (Techmarine for repairIncidentId, Magos for an orchestrator in a run, Lexmechanic for a planner; none for worker/reviewer), callsign-to-role mapping (unknown becomes a Servitor), every AgentStatus mapped through a typed Record (arrive, working, waiting, idle, failed then stumble and leave, done/removed leave after 15 s; already-terminal threads never cast), waiting from state.pending.threadId plus useNeedsYou, Techmarine visitors only from the read-only recovery:openRepairs channel (repairing/fixed/idle/leave), a cap of 12 with stable priority. A cast change never restarts the scene. No new grant, write, launch or IPC. Tests: useAnticsCast.test.ts, AnticsStage.test.tsx:405/455; the fake CLI [antics] scenario has Claude and OMP goldens (fakeAgentCli.test.ts:477-491)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Inspected and attached.\n- antics-cast-1024 (im_01m8r1nnn4abpz5gedmww5eytd) and antics-cast-1440 (im_01m8r1pysscedqh9shj3dn54gx): the Magos lead plus the Acolyte (typing), the Inquisitor (waving) and the Servitor (carrying), in their real atlases on the floor band. Every dooder is 100% visible; band 78/96 px, floor line 473/605.\n- antics-cast-techmarine-1024 (im_01m8r1r679b4v63d1ec8fg0vbv) and -1440 (im_01m8r1scgda6wqaeqswwbhpa72): the Techmarine visits the Magos scene, walking to the repair cogitator, beside the horde. The repair action itself is unit-tested only, not shown in a capture. At 1440 the band is open (91 px) and all dooders are 100% visible. At 1024 the band collapses because the transcript would drop below 240 px; this is recorded per decision 4, and the dooders stay 100% visible on the composer-edge floor.\n- Also attached: antics-stage-folder-1024/-1440, antics-stage-epic-1024/-1440 and epic-agent-dialog-1024."
+            "note": "Captures antics-cast-1024/-1440: the Magos lead, Acolyte typing, Inquisitor and Servitor in their real atlases, standing in the floor band (78/96 px), each visible:1 and inBand. antics-cast-techmarine-1024/-1440: the band is open (73/94 px) and the Techmarine is in the repair pose at cogitator-c (overlap asserted) in the Magos epic scene. The captures were inspected by the worker and the Inquisitor and attached (im_01m8rbwhy89m200f49bsj7jm4p, im_01m8rbzd1tvchr4hwbez5c9rrk, im_01m8rbzdpb85bkn8jcgjq72y4z, im_01m8rc0n7gf3rt11ryq22wx48d plus the stage and dialog images). Orchestrator decisions: every station fits 540-2560 wide by 440-1440 high (Inquisitor sweep of 26,026 layouts with 0 problems); the epic scene is laid out over .eap-centre; the floor line sits 8 px above the composer; the floor band collapses below a 240 px transcript; the 50% visibility check requires feet in an open band."
           }
         ],
         "notes": "Decisions applied: scene fit down to 440 px, floor 8 px above the composer, band option C, the 50% visibility rule, and the floor, feet and use-point asserts (details in the summary).\nThe antics-cast fixture uses chat id fixture-cast. This only picks a fixture seed. The underlying behaviour (below) can happen in real chats.\n\nDiscoveries:\n- title: Dooders working at catwalk stations stay hidden behind the opaque transcript pane\n  reason: With chat id fixture-chat at 1024, the engine keeps the Acolyte (and at times the Magos) at the catwalk cogitator-b behind the transcript pane, so the cast never reached the floor band within 15 s (earlier capture cap6.log). Real chats with such seeds behave the same. Either the scene should prefer floor-band stations for working roles, or the pane should reveal them (DM-1087 glass work).\n  ticket: DM-1084\n- title: The pane blur while Antics is on is still 16 px\n  reason: In the captures, dooders behind the transcript glass appear only as blurred shapes. DM-1087 is meant to wire --glass-blur-antics (4 px).\n  ticket: DM-1084\n- title: The techmarine capture does not wait for the repair action\n  reason: antics-cast-techmarine catches the Techmarine mid-walk to the repair cogitator, because on wide stages the walk can outlast the state deadline. The repairing action is verified only by unit tests, not on the surface.\n  ticket: DM-1084"
@@ -38360,17 +38383,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-01T06:21:45.576Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cfb7277fc318c1b1493ab490258345cd5f559e71338d21bd2db488846cfe5976",
       "ticketId": "tk_01m8fgjardwj702r68fvm5nr9f",
-      "updatedAt": "2026-12-01T06:21:45.576Z",
+      "updatedAt": "2026-12-01T12:13:46.492Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1084",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-01T12:14:20.354Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8rrdzp1pa9p2tq07q6f3vpw",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:722b580ffcf9e20bcaad2e6faffa7df3fb638be23e065d62d1e46d36b093ebf3",
+      "ticketId": "tk_01m8fgjard9qbmav9zra3y4fss",
+      "updatedAt": "2026-12-01T12:15:14.821Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1085",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
