@@ -38611,21 +38611,158 @@
       "createdAt": "2026-12-01T15:11:09.759Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 277700,
+            "height": 768,
+            "id": "im_01m8s44zccxec0m1xzspyax6cg",
+            "label": "antics-poke-1024: Magos mid-fling",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "92248f6f1b45270ea6196856fb83b827ca530900c0374ed7c3634b0e9e203517",
+            "width": 1024
+          },
+          {
+            "bytes": 437954,
+            "height": 900,
+            "id": "im_01m8s45xaxav2f8ftdy4ja19we",
+            "label": "antics-poke-1440: Magos mid-fling",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9f27e20bc1a677f116e9825d77bae0250b0ee8e12c4e53724ef760b5ce8943a8",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 23 tests passed locally; also inside CI run https://github.com/davgor/DarkMechanicus/actions/runs/46681590010",
+            "name": "npx vitest run src/renderer/src/antics/poke.test.ts src/renderer/src/antics/AnticsStage.poke.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "run together with the two poke files: 4 files, 176 tests passed locally",
+            "name": "npx vitest run src/renderer/src/antics/AnticsStage.test.tsx scripts/capture-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "129 tests passed locally",
+            "name": "npx vitest run AgentChat.test.tsx ChatTranscript.test.tsx EpicAgentPanel.test.tsx (touched components)",
+            "status": "passed"
+          },
+          {
+            "detail": "local, clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "local, clean (oxlint src scripts preview ...)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "https://github.com/davgor/DarkMechanicus/actions/runs/46681590010: build, lint, deadcode, 16 test shards, test, coverage, 18 fireguard shards, fireguard all success on the first run",
+            "name": "CI Checks (pr-checks.yml workflow_dispatch, ref f6c17603aac168b0a555b2bb79c9e05b2608e1ae, base sprint/agent-gui-s6)",
+            "status": "passed"
+          },
+          {
+            "detail": "Ran only the two antics-poke states through a temporary filtered copy of the script. Both passed every check (stage, band, POKE_CHECKS) with no page errors; lead flung from agent-chat-main, 0 px from the feet; composer and Stop presses not taken",
+            "name": "node scripts/capture-agent-chat.mjs (antics-poke-1024/-1440 states)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node (ran in the CI dispatch above)",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI build job passed)",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI coverage job passed)",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "poke.test.ts (17 tests) and AnticsStage.poke.test.tsx (6 tests) pass. poke.test.ts: the hit test accepts each named container and [data-antics-empty], and rejects text, links, code, buttons, inputs, the composer, menus, cards, tabs, the header, the rail and the scrollbar strip. Velocity maps to a capped fling. The listener takes only empty-space presses, and modified, right-button, second-pointer and text-selected presses pass. AnticsStage.poke.test.tsx (real AgentChat): a click on the gutter 20 px from the lead pokes it (stumble, hop) with no bridge call, an unprevented click and focus unchanged; a drag flings it. Clicking transcript text still lets it be selected; Send still sends; the composer still focuses; a press on the scrollbar strip never flings. elementFromPoint is mocked as rev 19 requires."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "antics-poke-1024.png (attachment im_01m8s44zccxec0m1xzspyax6cg) and antics-poke-1440.png (im_01m8s45xaxav2f8ftdy4ja19we), captured from the built preview in Electron at 1024x768 and 1440x900. I opened and inspected both: the Magos (red robe) is in the air mid-fling, above the cast, in the floor band right of the cargo hopper (1024) and over the crate stack (1440). The other three dooders stand on the floor. The pane, code block, approval card and composer are unchanged. Observations: feet 473 to 440 (1024) and 605 to 570 (1440), action stumble, lastPoke \"fling lead\"."
+          }
+        ],
+        "notes": "Decisions and limits:\n(1) data-antics-empty is on .agent-chat-scroll too, not only .chat-transcript. That makes the blank room under a short transcript and the pane padding empty space, as the ticket Outcome asks; the scrollbar-strip exclusion applies there.\n(2) Reduced motion: the listener is not attached at all (no brace and no fling); every press goes to the UI. The engine has no still-frame brace pose because drawActor forces idle when still.\n(3) The fling cap formula is sqrt(2*FALL_ACCELERATION*(feetY - rise)), so a straight-up throw just brings the head to the stage top.\n(4) The capture freezes rAF on the first frame the dooder is 32 px up, so the PNG reliably shows it mid-fling. This is preview-only code.\n(5) In jsdom, preventDefault on pointerdown cannot prove that no browser selection starts. The selectstart block during the gesture covers that.\n(6) The DM-1174 review note \"DM-1086 must confirm bubble fill (stand-in --panel-3)\" looks superseded: DM-1085 shipped the --antics-bubble token, and this ticket does not touch bubbles.\nDiscoveries:\n- title: Poke the epic Agent tab thread view and centre in a captured state\n  reason: antics-poke captures only the folder chat. The .eap/.eap-centre acceptance is covered by poke.test.ts with mocked hits but has no built-surface capture.\n  ticket: DM-1086"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8s2hrdzrrk3c1wpa88cpb7x",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "poke module",
+            "location": "src/renderer/src/antics/poke.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "poke unit tests",
+            "location": "src/renderer/src/antics/poke.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "stage poke tests",
+            "location": "src/renderer/src/antics/AnticsStage.poke.test.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI workflow dispatch (pr-checks) on f6c17603aac168b0a555b2bb79c9e05b2608e1ae",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46681590010",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1086",
+        "changedFiles": [
+          "src/renderer/src/antics/poke.ts",
+          "src/renderer/src/antics/poke.test.ts",
+          "src/renderer/src/antics/AnticsStage.poke.test.tsx",
+          "src/renderer/src/antics/AnticsStage.tsx",
+          "src/renderer/src/agents/ChatTranscript.tsx",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs"
+        ],
+        "commits": [
+          "f6c17603aac168b0a555b2bb79c9e05b2608e1ae"
+        ],
+        "summary": "Poke/fling from empty backdrop space. New src/renderer/src/antics/poke.ts: the hit test isEmptySpace() accepts only when the topmost element (elementFromPoint) is one of the named transparent containers (.agent-chat, .agent-chat-body, .agent-chat-main, .eap, .eap-centre) or [data-antics-empty], and rejects any point right of or below the client box of the .agent-chat-scroll pane (its scrollbar strip). The floor band is pointer-events:none, so a press there hits .agent-chat-main, which is accepted; the band needs no marker. The listener: one pointerdown listener on the stage surface (the chat root). It acts only for a primary, unmodified press with no text selected, on empty space within HIT_RADIUS=48 px of a dooder body (a line from the feet up to DOODER_RISE*unit). It calls preventDefault only after that verdict and never calls stopPropagation or moves focus. It follows move/up/cancel on window and blocks selectstart only while that gesture runs. On release, travel under 6 px is a poke; otherwise it flings with the pointer velocity over the last 80 ms, capped at sqrt(2*g*(feet-rise)) so the head just reaches the stage top. AnticsStage pushes the impulse to world.pending. data-antics-last-poke now reports \"poke <id>\"/\"fling <id>\". Actors also expose data-feet-x. data-antics-empty is set on .chat-transcript and on both .agent-chat-scroll panes (folder chat and the epic thread view), which covers the gutters and the blank room under a short transcript. Reduced motion: no listener runs, so nothing is braced or flung and every press goes to the UI. Preview/capture: a new antics-poke state (sized 1024/1440). It scans a 4 px grid within 40 px of each dooder for an empty point (never a fixed coordinate), presses the composer textarea and its Send/Stop button at their points nearest the dooder (neither is taken), then drags from the empty point through the real stage listener. It freezes animation frames on the first frame the dooder is 32 px above where it stood, so the capture shows it mid-fling. The capture script adds POKE_CHECKS, and the state count goes 101 to 103 (overall limit 1560 s)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-01T15:46:30.021Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1353c70e237c5e2830545bef46d42dcd73f5671145840698d405b335807566a3",
       "ticketId": "tk_01m8fgjard3ma1k2qss06k9k90",
-      "updatedAt": "2026-12-01T15:11:39.972Z",
+      "updatedAt": "2026-12-01T15:46:30.021Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
