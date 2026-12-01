@@ -38609,8 +38609,31 @@
     },
     {
       "createdAt": "2026-12-01T15:11:09.759Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-01T16:43:47.491Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "poke.test.ts + AnticsStage.poke.test.tsx. A press counts as empty only on the named containers (.agent-chat, .agent-chat-body, .agent-chat-main, .eap, .eap-centre) or in the blank area below a transcript pane's content; the scrollbar strip is excluded. A press within 48 px of a dooder pokes it; movement of 6 px or more flings it, capped velocity, through world.pending. preventDefault comes only after the empty verdict, with no stopPropagation and no focus change. Presses on text (including margin-start selections), links, code, buttons, inputs, the composer, menus, cards, tabs, the header and the rail reach the UI unchanged. Review fixes: a pointercancel re-arms pokes; while any popup is open anywhere on the page (document-wide aria-expanded check, sidebar Menu included), presses go to the UI so outside-press dismissal still works; transcript margins are no longer empty. Each new test fails on the prior code. Reduced motion attaches no listener."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures antics-poke-1024 (im_01m8s6azp6ddjk9byx7z2fs44h) and -1440 (im_01m8s6bwrz7as1we3tzbwm9phx), inspected by worker and Inquisitor: the Magos is airborne mid-fling above the floor band (feet 473 to 440 and 605 to 570). The press point comes from a scan, not a fixed coordinate, and composer/Stop presses were not taken. Captures were checked against the get_attachment sha256."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "9b8832cb325b4d1a168969e352d572d77a53cb5a",
+          "verification": "On sprint/agent-gui-s6 at 9b8832cb: antics, agentChat, epic, browser, sidebar, components, shared/agents, capture-agent-chat.test, styles.test - 117 files 1885/1885; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatches green: 46681590010 (f6c17603), 46689287433 (ca0ebc4a), 46692272146 (fdeb2bb8, 43 jobs; Inquisitor verified)."
+        },
+        "notes": "Tested f6c17603, then review fixes ca0ebc4a and fdeb2bb8; integrated as 9b8832cb. Inquisitor REJECT (cancel leaves pokes disabled; preventDefault blocks menu dismiss; margins taken) -> REJECT (sidebar popup outside the surface) -> ACCEPT. Orchestrator decisions: an open popup sends every press to the UI; in the transcript only the blank area below the last row is empty. Discovery: there is no epic-tab poke capture (unit tests cover .eap/.eap-centre).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -38695,12 +38718,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "poke.test.ts (17 tests) and AnticsStage.poke.test.tsx (6 tests) pass. poke.test.ts: the hit test accepts each named container and [data-antics-empty], and rejects text, links, code, buttons, inputs, the composer, menus, cards, tabs, the header, the rail and the scrollbar strip. Velocity maps to a capped fling. The listener takes only empty-space presses, and modified, right-button, second-pointer and text-selected presses pass. AnticsStage.poke.test.tsx (real AgentChat): a click on the gutter 20 px from the lead pokes it (stumble, hop) with no bridge call, an unprevented click and focus unchanged; a drag flings it. Clicking transcript text still lets it be selected; Send still sends; the composer still focuses; a press on the scrollbar strip never flings. elementFromPoint is mocked as rev 19 requires."
+            "note": "poke.test.ts + AnticsStage.poke.test.tsx. A press counts as empty only on the named containers (.agent-chat, .agent-chat-body, .agent-chat-main, .eap, .eap-centre) or in the blank area below a transcript pane's content; the scrollbar strip is excluded. A press within 48 px of a dooder pokes it; movement of 6 px or more flings it, capped velocity, through world.pending. preventDefault comes only after the empty verdict, with no stopPropagation and no focus change. Presses on text (including margin-start selections), links, code, buttons, inputs, the composer, menus, cards, tabs, the header and the rail reach the UI unchanged. Review fixes: a pointercancel re-arms pokes; while any popup is open anywhere on the page (document-wide aria-expanded check, sidebar Menu included), presses go to the UI so outside-press dismissal still works; transcript margins are no longer empty. Each new test fails on the prior code. Reduced motion attaches no listener."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "antics-poke-1024.png (attachment im_01m8s44zccxec0m1xzspyax6cg) and antics-poke-1440.png (im_01m8s45xaxav2f8ftdy4ja19we), captured from the built preview in Electron at 1024x768 and 1440x900. I opened and inspected both: the Magos (red robe) is in the air mid-fling, above the cast, in the floor band right of the cargo hopper (1024) and over the crate stack (1440). The other three dooders stand on the floor. The pane, code block, approval card and composer are unchanged. Observations: feet 473 to 440 (1024) and 605 to 570 (1440), action stumble, lastPoke \"fling lead\"."
+            "note": "Captures antics-poke-1024 (im_01m8s6azp6ddjk9byx7z2fs44h) and -1440 (im_01m8s6bwrz7as1we3tzbwm9phx), inspected by worker and Inquisitor: the Magos is airborne mid-fling above the floor band (feet 473 to 440 and 605 to 570). The press point comes from a scan, not a fixed coordinate, and composer/Stop presses were not taken. Captures were checked against the get_attachment sha256."
           }
         ],
         "notes": "Decisions and limits:\n(1) data-antics-empty is on .agent-chat-scroll too, not only .chat-transcript. That makes the blank room under a short transcript and the pane padding empty space, as the ticket Outcome asks; the scrollbar-strip exclusion applies there.\n(2) Reduced motion: the listener is not attached at all (no brace and no fling); every press goes to the UI. The engine has no still-frame brace pose because drawActor forces idle when still.\n(3) The fling cap formula is sqrt(2*FALL_ACCELERATION*(feetY - rise)), so a straight-up throw just brings the head to the stage top.\n(4) The capture freezes rAF on the first frame the dooder is 32 px up, so the PNG reliably shows it mid-fling. This is preview-only code.\n(5) In jsdom, preventDefault on pointerdown cannot prove that no browser selection starts. The selectstart block during the gesture covers that.\n(6) The DM-1174 review note \"DM-1086 must confirm bubble fill (stand-in --panel-3)\" looks superseded: DM-1085 shipped the --antics-bubble token, and this ticket does not touch bubbles.\nDiscoveries:\n- title: Poke the epic Agent tab thread view and centre in a captured state\n  reason: antics-poke captures only the folder chat. The .eap/.eap-centre acceptance is covered by poke.test.ts with mocked hits but has no built-surface capture.\n  ticket: DM-1086"
@@ -38757,17 +38780,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-01T15:46:30.021Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1353c70e237c5e2830545bef46d42dcd73f5671145840698d405b335807566a3",
       "ticketId": "tk_01m8fgjard3ma1k2qss06k9k90",
-      "updatedAt": "2026-12-01T15:46:30.021Z",
+      "updatedAt": "2026-12-01T16:43:47.491Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1086",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-01T16:44:23.623Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8s7wf67kfpsyyr6k6jfkd56",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:dedb04d05c78efd0ca20c77407d455f387d5ffda8fd78a2414a6284a60d00257",
+      "ticketId": "tk_01m8fgjardc3e5vjprw8c52n7p",
+      "updatedAt": "2026-12-01T16:44:53.230Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1087",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
