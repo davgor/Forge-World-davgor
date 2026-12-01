@@ -38403,21 +38403,177 @@
       "createdAt": "2026-12-01T12:14:20.354Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 270411,
+            "height": 768,
+            "id": "im_01m8rtx8570nesbwvr912zm4v2",
+            "label": "antics-bubble-1024: bubble over a dooder in the floor band",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3d0698e2e58c7f25d8699cc656a4c11d39e8d54de95928b9a79dd820a506a9ed",
+            "width": 1024
+          },
+          {
+            "bytes": 434241,
+            "height": 900,
+            "id": "im_01m8rtyed497m8fpgym3dt4a98",
+            "label": "antics-bubble-1440: bubble over a dooder in the floor band",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "42cac0e4d5ceddd32bbbfd6323d811106d243c3bf4e1d047ea5c824e847d7f7e",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "30/30 locally",
+            "name": "npx vitest run src/renderer/src/antics/bubbles.test.ts src/renderer/src/antics/AnticsBubble.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "src/renderer/src/antics/, theme.contrast.test.ts, styles.test.ts, scripts/antics/check-atlas.test.mjs, src/shared/agents/secretMask.test.ts: 13 files/321 tests; antics + scripts/capture-agent-chat.test.mjs: 10 files/345 tests",
+            "name": "npx vitest run (targeted related tests)",
+            "status": "passed"
+          },
+          {
+            "detail": "PASS; bubble fill --antics-bubble worst --muted 5.95; set worst 4.50 at alpha 0.86 (unchanged)",
+            "name": "node scripts/antics/check-atlas.mjs --contrast-set",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 projects, exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Clean locally on 37e66dc1. The first CI dispatch (run 46651041427, cancelled) failed lint: the preview's bubbleObservations had complexity 18 (limit 10). Fixed in 170153db, and CI run 46651700490 passed.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "four new dead exports un-exported; clean in CI",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "100 states, failures []; antics-bubble-1024/-1440 about 6.6 s each",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46651700490 on 170153db: success, first attempt (sharded tests, lint, typecheck/build, deadcode, fireguard shards)",
+            "name": "GitHub workflow dispatch pr-checks.yml",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full DoD sweep (whole suite, coverage, build, Fireguard)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "bubbles.test.ts and AnticsBubble.test.tsx: 30 tests passed locally and in CI run 46651700490. They cover: lines only from the right agent's assistant text (no user, tool-result, code, table or path lines); at_/ka_/dmg_ masked before the cut; the 60-code-point cut with astral-emoji cases at 59/60; the joke fallback and mix; the 4 s / 15 s / one-at-a-time rate on an injected clock; <script>, Markdown, URLs and images rendered as literal text in an aria-hidden, pointer-events:none layer. A Techmarine visitor, seed 42, picks 50 lines, all from TECHMARINE_LINES (14 lines, each at most 60 code points), and no other role ever uses that set. The API-key-shape test was dropped per rev 19."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "antics-bubble-1024 (im_01m8rtx8570nesbwvr912zm4v2) and antics-bubble-1440 (im_01m8rtyed497m8fpgym3dt4a98), captured by scripts/capture-agent-chat.mjs at 1b88e01b plus the DM-1085 changes. Both show an opaque bubble with a joke line over the Inquisitor standing in the floor band, above the transcript glass, inside the scene column, tail on the dooder. Observations: placed=true, speaker.inBand=true, layer z-index 1, aria-hidden, pointer-events none. I opened and inspected both images."
+          }
+        ],
+        "notes": "The rate gap counts from one bubble's end to the next one's start. The first bubble comes 6 s after the stage opens (BUBBLE_FIRST_MS, my choice). Bubbles keep coming under reduced motion, over the still frame, and pause while the page or stage is hidden. The bubble layer is z-index 1, so menus and dialogs with a higher z-index still cover it. The head anchor assumes the head starts 20% down the drawn sprite box (HEAD_INSET); in the captures it sits just above the hood. The capture reuses the fixture-cast seed, and the first bubble at both sizes was a joke from the Inquisitor. AnticsStage.tsx edits come before DM-1086 (its edge). The sprint tip had not moved since 1b88e01b."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8rrdzp1pa9p2tq07q6f3vpw",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "bubbles.ts",
+            "location": "src/renderer/src/antics/bubbles.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "jokes.ts",
+            "location": "src/renderer/src/antics/jokes.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "AnticsBubble.tsx",
+            "location": "src/renderer/src/antics/AnticsBubble.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI workflow dispatch pr-checks on 170153db: success",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46651700490",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1085",
+        "changedFiles": [
+          "docs/architecture.md",
+          "docs/design/palette.md",
+          "preview/epic-agent/agent.tsx",
+          "scripts/antics/check-atlas.mjs",
+          "scripts/antics/check-atlas.test.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/claudeProtocol.ts",
+          "src/main/agentChat/ompPrompts.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/pendingPrompts.ts",
+          "src/main/agentChat/todoLists.ts",
+          "src/main/agents/agentMailDesktop.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/browser/browserDispatch.ts",
+          "src/main/browser/browserDriver.ts",
+          "src/main/browser/browserHost.ts",
+          "src/main/browser/browserOwnership.ts",
+          "src/main/browser/originPolicy.ts",
+          "src/main/magos/arbiterPrompt.ts",
+          "src/main/magos/arbiterRunner.ts",
+          "src/main/notify/notifier.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/antics/AnticsBubble.test.tsx",
+          "src/renderer/src/antics/AnticsBubble.tsx",
+          "src/renderer/src/antics/AnticsStage.tsx",
+          "src/renderer/src/antics/anticsStage.css",
+          "src/renderer/src/antics/bubbles.test.ts",
+          "src/renderer/src/antics/bubbles.ts",
+          "src/renderer/src/antics/jokes.ts",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/styles.css",
+          "src/shared/agents/secretMask.test.ts",
+          "src/shared/agents/secretMask.ts",
+          "src/main/agentChat/secretMask.ts",
+          "src/main/agentChat/secretMask.test.ts"
+        ],
+        "commits": [
+          "37e66dc1ff05416eadd5d478de3dd6878b1f90ce",
+          "170153dbd990c4ff0bb59e4d5bef88b90e94f578"
+        ],
+        "summary": "Antics speech bubbles. bubbles.ts takes lines only from the speaker's own assistant_text: the lead from the chat thread, a sub-agent from its own threadId. It never reads user, tool, file, code, approval or error items. Each line is masked with maskAgentChatSecretsDeep first, then cut: fenced/indented code, tables, inline-code lines and path/file/URL sentences are dropped, and each line is clipped to 60 code points with a trailing ellipsis, never splitting a surrogate pair. jokes.ts has 41 original 40k/Necron jokes and 14 serious Techmarine lines. The Techmarine only ever uses its own set (as a visitor it has no own lines); every other dooder uses JOKES as fallback and in a 30% mix. AnticsBubble.tsx shows one plain-text bubble per stage: 4 s on screen, at least 15 s from one bubble's end to the next one's start, the first at 6 s, paused while the stage is hidden. It sits in an aria-hidden, pointer-events:none .antics-bubbles layer, the stage's next sibling at z-index 1, so it is above the glass. placeBubble anchors it to the speaker's drawn box on every frame, shifts it inside the scene column (never under the epic rail), flips it below the head at the top edge, and points the tail at the head. secretMask.ts moved to src/shared/agents with git mv; all 17 main importers were repointed, no copy. New token --antics-bubble #2e2419 (ink 12.22:1) is documented in docs/design/palette.md. check-atlas --contrast-set now uses it instead of the --panel-3 stand-in: PASS, worst --muted 4.50 at 0.86, unchanged. New capture state antics-bubble-1024/-1440 with BUBBLE_CHECKS; OVERALL_LIMIT_MS keeps its formula (100 states, 1515 s). AgentChat LiveChatStage and EpicAgentPanel EpicStage pass bubbleLines(items)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-01T13:39:27.658Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:722b580ffcf9e20bcaad2e6faffa7df3fb638be23e065d62d1e46d36b093ebf3",
       "ticketId": "tk_01m8fgjard9qbmav9zra3y4fss",
-      "updatedAt": "2026-12-01T12:15:14.821Z",
+      "updatedAt": "2026-12-01T13:39:27.658Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
