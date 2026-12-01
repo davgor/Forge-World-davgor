@@ -37922,8 +37922,41 @@
     },
     {
       "createdAt": "2026-11-29T17:24:45.266Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-01T02:49:51.075Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AnticsStage.test.tsx: first child behind the UI (z-index 0, pointer-events none), aria-hidden with nothing focusable, no frames while the page is hidden or the stage is unseen (IntersectionObserver), one still frame and no loop under reduced motion, loop cancelled on unmount, relayout debounced 150 ms (fake-timer test). Draws only on frames where a step ran."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures antics-stage-folder-1024 (im_01m8qnvgk5pm3n9j17sw6d4brj), -1440 (im_01m8qnybnnv7f51ct20a0tqh6c), antics-stage-epic-1024 (im_01m8qnzkeb25hyeg5xhawmc512), -1440 (im_01m8qp0vgqd94cq8ydf6xarfbs), inspected by worker and Inquisitor: scene behind the glass panes, text readable, 4 dooders drawn, mean frame cost 0.13-0.19 ms over 120 frames (worst 0.6-1.0 ms). Review fix: epic-agent-dialog-1024 (im_01m8qp1rthzvjv48732gggve6x) proves the tab-strip dialogs cover the run bar again (elementFromPoint hits the backdrop; fails on the a0647783 CSS)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "EpicAgentPanel.test.tsx: the epic stage follows the selected tab, including a Techmarine tab with its chat in the source folder (lead techmarine, role techmarine, repairing then fixed); data-antics-* reports actors, roles, states, lead, seed, step, paused and last-poke (AnticsStage.test.tsx:241, 251)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "sprite.ts mirrors per clip (clipFacing; centre clips never mirrored for either pose facing; sprite.test.ts:257, 275); the preview labels centre clips 'center'; the Vite build test (scripts/antics/art-build.mjs) emits every atlas.json image with matching sha256, including ../../magos/idle.png and speak.png. Chamber and cults tests pass."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "2cf84f985e2b7ebcf1dd4ae5feb1cac5d7bbf485",
+          "verification": "On sprint/agent-gui-s6 at 2cf84f98: src/renderer/src/antics, mascot, epic, agentChat, browser, cults, styles.test, capture-agent-chat.test, scripts/antics - 104 files 1718/1718; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatch 46558967482 on 97f281e0: success (all jobs, Fireguard shards included); 46296428508 on a0647783 success; 46294527796 on a11e9d96 failed on the BrowserPanel matchMedia stub, fixed in code."
+        },
+        "notes": "Tested a11e9d96/a0647783, then review fix 97f281e0; integrated as 2cf84f98. Inquisitor REJECT (P1: the isolation on .eap trapped the non-portaled tab-strip dialogs under the run bar) -> ACCEPT. Fixed locally: no isolation, stage at z-index 0, a zero-specificity position:relative rule on sibling panes; 16 preview states showed 0 layout differences. Known until DM-1084: every GUI chat shows the fixture horde. At epic 1024 the floor props are only a thin strip above the composer - for DM-1084/acceptance. The Antics on/off toggle and gradient look belong to DM-1087. A reviewer rate-limit pause (429) delayed this review.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -38013,22 +38046,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "AnticsStage.test.tsx: DOM order/first child + CSS z-index -1/isolate, aria-hidden, no rAF while hidden (visibilitychange and IntersectionObserver), reduced motion = 0 rAF and one still frame, time moves actors, unmount cancels loop"
+            "note": "AnticsStage.test.tsx: first child behind the UI (z-index 0, pointer-events none), aria-hidden with nothing focusable, no frames while the page is hidden or the stage is unseen (IntersectionObserver), one still frame and no loop under reduced motion, loop cancelled on unmount, relayout debounced 150 ms (fake-timer test). Draws only on frames where a step ran."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Attached antics-stage-folder-1024/-1440, antics-stage-epic-1024/-1440 (inspected: scene behind header/transcript/rail/composer glass, text readable). Observations: z-index -1, pointer-events none, 4 actors drawn, mean frame cost over 120 frames 0.15-0.16 ms (max 0.6-1.0 ms)"
+            "note": "Captures antics-stage-folder-1024 (im_01m8qnvgk5pm3n9j17sw6d4brj), -1440 (im_01m8qnybnnv7f51ct20a0tqh6c), antics-stage-epic-1024 (im_01m8qnzkeb25hyeg5xhawmc512), -1440 (im_01m8qp0vgqd94cq8ydf6xarfbs), inspected by worker and Inquisitor: scene behind the glass panes, text readable, 4 dooders drawn, mean frame cost 0.13-0.19 ms over 120 frames (worst 0.6-1.0 ms). Review fix: epic-agent-dialog-1024 (im_01m8qp1rthzvjv48732gggve6x) proves the tab-strip dialogs cover the run bar again (elementFromPoint hits the backdrop; fails on the a0647783 CSS)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "EpicAgentPanel.test.tsx \"the Antics stage follows the selected tab\": Magos then Techmarine tab (seed from SOURCE folder), data-antics-lead=techmarine, roles include techmarine, states repairing then fixed when fix available; AnticsStage.test observation-surface tests"
+            "note": "EpicAgentPanel.test.tsx: the epic stage follows the selected tab, including a Techmarine tab with its chat in the source folder (lead techmarine, role techmarine, repairing then fixed); data-antics-* reports actors, roles, states, lead, seed, step, paused and last-poke (AnticsStage.test.tsx:241, 251)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "sprite.test.ts \"per-clip facing\": centre clips unmirrored for both facings, left/right mirror; preview label uses clipFacing (center); AnticsStage.test \"a Vite build of the Antics art\" builds via scripts/antics/art-build.mjs and checks every atlas.json image (incl ../../magos/idle.png, speak.png) emitted with matching sha256"
+            "note": "sprite.ts mirrors per clip (clipFacing; centre clips never mirrored for either pose facing; sprite.test.ts:257, 275); the preview labels centre clips 'center'; the Vite build test (scripts/antics/art-build.mjs) emits every atlas.json image with matching sha256, including ../../magos/idle.png and speak.png. Chamber and cults tests pass."
           }
         ],
         "notes": "Fixture horde is shown in every app GUI chat until DM-1084 binds live sub-agents. Stage world is recreated on resize. Pane tint/blur untouched (DM-1087). Visual: under 16px blur the scene is subdued; at 1024 the epic stage is short so props near the floor are partly hidden by the composer.\nDiscoveries:\n- title: question-multi capture fails under a whole-run --viewport 1024x768\n  reason: reported by the orchestrator for later; not reproduced here.\n  ticket: DM-1083"
@@ -38090,17 +38123,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-11-29T19:05:55.160Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5a5d8d4febf31e4164816dafe6434da574a1a7ce7f38c39a89b361f148cbd3e0",
       "ticketId": "tk_01m8fgjard5s0xkj961vkytkq3",
-      "updatedAt": "2026-11-29T19:05:55.160Z",
+      "updatedAt": "2026-12-01T02:49:51.075Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1083",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-01T02:50:28.867Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8qr5h43byx24bp00carnax9",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:cfb7277fc318c1b1493ab490258345cd5f559e71338d21bd2db488846cfe5976",
+      "ticketId": "tk_01m8fgjardwj702r68fvm5nr9f",
+      "updatedAt": "2026-12-01T02:50:56.339Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1084",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
