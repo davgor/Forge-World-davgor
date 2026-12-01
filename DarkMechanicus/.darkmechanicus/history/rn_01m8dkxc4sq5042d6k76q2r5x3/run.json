@@ -38401,8 +38401,31 @@
     },
     {
       "createdAt": "2026-12-01T12:14:20.354Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-01T15:10:27.649Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "bubbles.test.ts + AnticsBubble.test.tsx (30 tests). Lines come only from the speaking dooder's own assistant_text (bubbles.ts:102) or the joke bank. They are masked with maskAgentChatSecretsDeep before a 60-code-point clip (bubbles.ts:88, :52-55), with tests for a token straddling position 60 and astral emoji at 59/60. Text is inert React text: <script>, markdown links and images render as text. Rate limits: first bubble at 6 s, 4 s shown, 15 s end-to-start gap, one bubble at a time; timers are cleared on unmount and chat change. The Techmarine speaks only its own 14 serious lines (jokes.ts:55-70, bankOf). The secret masker moved to src/shared/agents (92% rename; only an import path changed) and all 17 importers now use it."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Captures antics-bubble-1024 (im_01m8rtx8570nesbwvr912zm4v2) and -1440 (im_01m8rtyed497m8fpgym3dt4a98), inspected by the worker and the Inquisitor: a readable bubble over a dooder in the floor band, inside the scene column. Review fix: antics-bubble-menu-1024 (im_01m8rzjjp2jnwrz1ma2aysgs5b) proves an open model menu paints above the bubble layer. The elementFromPoint check passes for all 15 items and fails with the lift rule removed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "fcfae468981c442bd8998992a63c668d7457d604",
+          "verification": "On sprint/agent-gui-s6 at fcfae468: antics, shared/agents, main/agentChat, epic, agentChat, capture-agent-chat.test, styles.test, theme.contrast.test, scripts/antics - 113 files 2467/2467; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatches: 46651700490 on 170153db and 46665963650 on b241b054 both success (Inquisitor verified). check-atlas --contrast-set PASS with --antics-bubble (worst --muted 5.95:1)."
+        },
+        "notes": "Tested 37e66dc1/170153db, then review fix b241b054; integrated as fcfae468. Inquisitor ACCEPT with P2 (glass backdrop-filter stacking context trapped the ModelPicker menu under the bubble layer) -> fixed by lifting a glass pane with an open aria-haspopup popup (z-index 2) -> ACCEPT. New --antics-bubble token in palette.md replaces the --panel-3 stand-in in the contrast set. Choices: bubbles continue under reduced motion and stop while the stage or page is hidden; the bubble layer is at z-index 1 below dialogs.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -38477,12 +38500,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "bubbles.test.ts and AnticsBubble.test.tsx: 30 tests passed locally and in CI run 46651700490. They cover: lines only from the right agent's assistant text (no user, tool-result, code, table or path lines); at_/ka_/dmg_ masked before the cut; the 60-code-point cut with astral-emoji cases at 59/60; the joke fallback and mix; the 4 s / 15 s / one-at-a-time rate on an injected clock; <script>, Markdown, URLs and images rendered as literal text in an aria-hidden, pointer-events:none layer. A Techmarine visitor, seed 42, picks 50 lines, all from TECHMARINE_LINES (14 lines, each at most 60 code points), and no other role ever uses that set. The API-key-shape test was dropped per rev 19."
+            "note": "bubbles.test.ts + AnticsBubble.test.tsx (30 tests). Lines come only from the speaking dooder's own assistant_text (bubbles.ts:102) or the joke bank. They are masked with maskAgentChatSecretsDeep before a 60-code-point clip (bubbles.ts:88, :52-55), with tests for a token straddling position 60 and astral emoji at 59/60. Text is inert React text: <script>, markdown links and images render as text. Rate limits: first bubble at 6 s, 4 s shown, 15 s end-to-start gap, one bubble at a time; timers are cleared on unmount and chat change. The Techmarine speaks only its own 14 serious lines (jokes.ts:55-70, bankOf). The secret masker moved to src/shared/agents (92% rename; only an import path changed) and all 17 importers now use it."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "antics-bubble-1024 (im_01m8rtx8570nesbwvr912zm4v2) and antics-bubble-1440 (im_01m8rtyed497m8fpgym3dt4a98), captured by scripts/capture-agent-chat.mjs at 1b88e01b plus the DM-1085 changes. Both show an opaque bubble with a joke line over the Inquisitor standing in the floor band, above the transcript glass, inside the scene column, tail on the dooder. Observations: placed=true, speaker.inBand=true, layer z-index 1, aria-hidden, pointer-events none. I opened and inspected both images."
+            "note": "Captures antics-bubble-1024 (im_01m8rtx8570nesbwvr912zm4v2) and -1440 (im_01m8rtyed497m8fpgym3dt4a98), inspected by the worker and the Inquisitor: a readable bubble over a dooder in the floor band, inside the scene column. Review fix: antics-bubble-menu-1024 (im_01m8rzjjp2jnwrz1ma2aysgs5b) proves an open model menu paints above the bubble layer. The elementFromPoint check passes for all 15 items and fails with the lift rule removed."
           }
         ],
         "notes": "The rate gap counts from one bubble's end to the next one's start. The first bubble comes 6 s after the stage opens (BUBBLE_FIRST_MS, my choice). Bubbles keep coming under reduced motion, over the still frame, and pause while the page or stage is hidden. The bubble layer is z-index 1, so menus and dialogs with a higher z-index still cover it. The head anchor assumes the head starts 20% down the drawn sprite box (HEAD_INSET); in the captures it sits just above the hood. The capture reuses the fixture-cast seed, and the first bubble at both sizes was a joke from the Inquisitor. AnticsStage.tsx edits come before DM-1086 (its edge). The sprint tip had not moved since 1b88e01b."
@@ -38568,17 +38591,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-01T13:39:27.658Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:722b580ffcf9e20bcaad2e6faffa7df3fb638be23e065d62d1e46d36b093ebf3",
       "ticketId": "tk_01m8fgjard9qbmav9zra3y4fss",
-      "updatedAt": "2026-12-01T13:39:27.658Z",
+      "updatedAt": "2026-12-01T15:10:27.649Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1085",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-01T15:11:09.759Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8s2hrdzrrk3c1wpa88cpb7x",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1353c70e237c5e2830545bef46d42dcd73f5671145840698d405b335807566a3",
+      "ticketId": "tk_01m8fgjard3ma1k2qss06k9k90",
+      "updatedAt": "2026-12-01T15:11:09.759Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1086",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
