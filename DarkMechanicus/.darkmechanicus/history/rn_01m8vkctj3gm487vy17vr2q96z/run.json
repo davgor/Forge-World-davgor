@@ -1565,23 +1565,114 @@
     },
     {
       "createdAt": "2026-12-02T16:04:49.267Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T16:24:49.036Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "attachmentImport.test.ts 'exports a PDF and a Markdown file with sidecars under the epic, and re-import restores identical rows' (mime, sha256, bytes, NULL dims) plus recoveredAttachments.test.ts document round-trip. Passed on integrated 95b1ffcb (src/core/repo + attachments 1236 passed)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "attachmentImport.test.ts: a .pdf whose bytes are not a PDF is refused and the row stays missing; a .md holding a PDF is refused. Reviewed inspectDeclared: inspectAttachmentBytes result must equal the extension's declared mime."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "95b1ffcb41ee39d252ad390c18a10baa807a1213",
+          "verification": "Merged --no-ff cleanly; at 95b1ffcb: src/core/repo + src/core/attachments 66 files 1236 passed/1 skipped, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested revision c83676f32e85a3d2bb3b986e047fcbed934da8c8; integrated revision 95b1ffcb41ee39d252ad390c18a10baa807a1213. Decision on the worker's question: coverage:changed branch gaps in attachmentImport.ts/recoveredAttachments.ts/attachmentFiles.ts are in pre-existing defensive paths this ticket did not touch; accepted with that reason, and the full coverage gate runs at sprint acceptance. Sidecars never carried width/height, so migrationExport.ts/portable.ts needed no change.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run attachmentImport/attachmentFiles/recoveredAttachments/portable tests: 215 passed. All of src/core/repo: 64 files, 1201 passed, 1 skipped.",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck was clean at 3b40b57e; tsc -p tsconfig.node.json was clean at c83676f3.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 7 changed files: clean. A complexity-11 finding in verifyFile was fixed by extracting inspectDeclared.",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "No IPC, preload or shared types were touched.",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1. Lines/statements: attachmentFiles 94% (uncovered lines 115/147/159-160 are in code this change did not touch; the only change there is a regex), attachmentImport 97.9%, recoveredAttachments 99.3%, paths 100%. Branches: attachmentImport 90.2%, recoveredAttachments 89.2%, aggregate 91.6% (threshold 95%). Every uncovered branch is in a pre-existing defensive path (readSidecar, scan, cache and bounds paths), not a new line. The run also reported related test failures: the known macOS-only agentMail, sourceCheckoutIpc, storageMigration and skitariiDmClient tests (10 tests in 5 files).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/test/coverage/build (full)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "attachmentImport.test.ts 'exports a PDF and a Markdown file with sidecars under the epic, and re-import restores identical rows' (mime, sha256, bytes, NULL dims) plus recoveredAttachments.test.ts document round-trip. Passed on integrated 95b1ffcb (src/core/repo + attachments 1236 passed)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "attachmentImport.test.ts: a .pdf whose bytes are not a PDF is refused and the row stays missing; a .md holding a PDF is refused. Reviewed inspectDeclared: inspectAttachmentBytes result must equal the extension's declared mime."
+          }
+        ],
+        "notes": "Documents also go through portable recovery: recoveredAttachments.test.ts covers both pdf and md, plus a metadata-mismatch refusal. coverage:changed branch coverage is below 95% only on pre-existing defensive branches in the changed files."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vr0qfk58e79an4sbss0qby",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/job-hunt-dm-1138",
+        "changedFiles": [
+          "src/core/repo/attachmentFiles.ts",
+          "src/core/repo/attachmentFiles.test.ts",
+          "src/core/repo/attachmentImport.ts",
+          "src/core/repo/attachmentImport.test.ts",
+          "src/core/repo/paths.ts",
+          "src/core/repo/recoveredAttachments.ts",
+          "src/core/repo/recoveredAttachments.test.ts"
+        ],
+        "commits": [
+          "3b40b57e8abc553f00f83b21e5a463dada49bae7",
+          "c83676f32e85a3d2bb3b986e047fcbed934da8c8"
+        ],
+        "summary": "Repo-mode attachment folders now export and import PDF (.pdf) and Markdown (.md) documents. ATTACHMENT_FILE_NAME (attachmentFiles.ts, finalizer pruning) and the import FILE_NAME/EXTENSION_MIME accept pdf/md. Import re-inspects every file with inspectAttachmentBytes, passing text/markdown as the declaration only for .md, and refuses a type mismatch ('is a X file named as Y'). Documents verify with NULL width/height. Recovery archives (recoveredAttachments.ts) name files through the now-exported paths.ATTACHMENT_EXTENSIONS and verify through inspectAttachmentBytes; refs keep coming from attachmentRefOfColumns, so document refs and archives omit width and height. Sidecars never carried dimensions: they hold {id, sha256, createdBy, createdAt} and were already type-agnostic, so migrationExport.ts and portable.ts needed no change. One existing assertion changed: the message for a non-image file is now 'Unsupported attachment type' instead of 'Unsupported image type'."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T16:22:39.897Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d91b0ae19f15d6fab257b9dac2c37afdd71fe0af4631e6a114cfd0d0e9e13f0a",
       "ticketId": "tk_01m8j1mpyk6gzqp05q2b4qwe20",
-      "updatedAt": "2026-12-02T16:15:43.219Z",
+      "updatedAt": "2026-12-02T16:24:49.036Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -1610,7 +1701,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:bdf52bc4635dc5379721190b1b2b85ed627b973af5c46a851ca71e04c5ae6ed5",
       "ticketId": "tk_01m8j1mpykn8m7fz3wzxbmd78e",
-      "updatedAt": "2026-12-02T16:16:18.697Z",
+      "updatedAt": "2026-12-02T16:21:36.936Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1639,12 +1730,41 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a75e86d7093fbba7ab61cb39d8de365c1a34eb8f15e05f79ed99dc67b6d53124",
       "ticketId": "tk_01m8j1mpyktjvxse9esgs9wgxe",
-      "updatedAt": "2026-12-02T16:16:19.494Z",
+      "updatedAt": "2026-12-02T16:25:40.942Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
         "hostId": "omp",
         "label": "Acolyte:DM-1134",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T16:24:54.590Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vs5ghyvjv1y699k6zkferx",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8c9be9e941fcd0c41cc749493896ba942c06183d579346724355704ad1e7a77c",
+      "ticketId": "tk_01m8j1mpyk94q746jf8c312zyv",
+      "updatedAt": "2026-12-02T16:25:35.974Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1139",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, low).",
         "sessionId": null
@@ -1664,6 +1784,49 @@
   "pauseReason": null,
   "reports": [],
   "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+  "rowChecks": [
+    {
+      "checks": [
+        {
+          "detail": "npm run check:row at 5330058e (contains all row-1 tickets): exit 0",
+          "name": "test:contracts",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run check:row at 5330058e: AST gate passed",
+          "name": "fireguard:ast",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode at d781b48c: No new dead exports found",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck at d781b48c: exit 0",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "pr-checks workflow dispatch 46923461960 on d781b48c: lint, test (16 windows app shards + fireguard-unit), coverage, fireguard shards, harness-smoke all success",
+          "name": "ci:pr-checks",
+          "status": "passed"
+        },
+        {
+          "detail": "CI coverage job in run 46923461960 on d781b48c passed vitest.config.ts thresholds. Local coverage:changed (macOS) exited 1 only because 9 host-specific tests (agentMail multi-process, sourceCheckoutIpc, storageMigration guards/safety) fail on this Mac; those same tests pass on the CI shards.",
+          "name": "coverage",
+          "status": "passed"
+        }
+      ],
+      "commit": "d781b48c3b76886a3c31bab0f76d3244910b799f",
+      "createdAt": "2026-12-02T16:25:41.039Z",
+      "id": "rk_01m8vs6xxfdzc14jfqv0td0qge",
+      "number": 1,
+      "recordedBy": "dm CLI",
+      "row": 1,
+      "sprintId": "sp_01m8j190de3vtvvg5m8eewpr17"
+    }
+  ],
   "runId": "rn_01m8vkctj3gm487vy17vr2q96z",
   "skillVersion": "1.24.0",
   "startedAt": "2026-12-02T14:44:41.719Z",
