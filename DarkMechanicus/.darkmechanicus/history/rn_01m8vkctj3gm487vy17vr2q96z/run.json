@@ -2401,23 +2401,187 @@
     },
     {
       "createdAt": "2026-12-02T17:30:41.012Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T18:29:04.911Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultJobExport.test.ts with a fake runner and fake PDF renderer: two ready jobs -> exactly 4 uploadAttachment calls, then createEpic, getPlan, updatePlanDraft (one ticket per job with both attachments, posting URL reference, both criteria, tag job-application, size micro; acceptance node covers each), then savePlan. Passed on integrated 8dbeeedc (52 files 986/986)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultJobExport.test.ts: an already-exported job refused already_exported with the earlier epic id; non-ready, unknown job/run, untracked folder and tampered resume copy refused before any command runs."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultJobExport.test.ts: savePlan failing once returns the error carrying the epic id and records the export (saved_at NULL); the retry does not call createEpic and saves the same epic."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Run on macOS (darwin arm64), not Windows, per the recorded epic decision. scripts/export-cult-jobs.mjs exported a fixture run through the real project utility process and real renderResumePdf into a temporary database-mode folder: saved epic ep_01m8w03mh28z3aktcg9c2hsc22; get_ticket showed JA-2 with PDF 49,970 B + MD 410 B + URL https://acme.example/jobs/42 and JA-3 with PDF + MD + posting URL; a second export refused already_exported. The Windows-host run remains for sprint acceptance c19."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "8dbeeedcc54362f8cf1001cab18fdb18644d1816",
+          "verification": "Merged --no-ff resolving 3 additive conflicts with DM-1135 (CULT_CHANNELS and test channel list keep 'jobs', 'exportJobs', 'exports'; test import keeps both types). At 8dbeeedc: main/shared/renderer cults + appDatabase + preload 52 files 986/986, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911."
+        },
+        "notes": "Tested revision 7f293497b07cb1cc467bd65715571e5e35dfa4a5 (branched from 995c677b); integrated revision 8dbeeedcc54362f8cf1001cab18fdb18644d1816. savePlan confirmed as a desktop command; no bypass. PDFs render from the stored immutable resume copy after a sha256 recheck. coverage:changed flags only bootstrap.ts/preload wiring lines; new modules at 100%. A retry past createEpic re-uploads files; first-attempt uploads stay staged until the 7-day prune, as specified.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/cults/cultJobExport.test.ts src/main/desktop/appDatabase.test.ts src/main/cults/cultStore.test.ts src/main/cults/cultHandlers.test.ts: 4 files and 128 tests passed at acfde1e3. cultJobExport.test.ts at 7f293497: 9/9 passed.",
+            "name": "named tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck reported no errors at acfde1e3; tsc -p tsconfig.node.json was clean after 7f293497.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 911 tests passed.",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on every changed .ts/.mjs file exited 0, including the 50-line function limit.",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Base sprint/job-hunt-cult-s1. cultJobExport.ts, cultHandlers.ts, cultRecords.ts and appDatabase.ts are at 100% on every metric. bootstrap.ts is BELOW (58.8% statements, 32.9% branches); it is the desktop wiring file, which has no unit coverage on the base either, and this ticket adds 7 wiring lines to it. preload/index.ts is BELOW only on branches (15/16); the uncovered branch is an existing one, since the two lines added are plain invoke arrows. The aggregate is BELOW because of bootstrap.ts.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "node scripts/export-cult-jobs.mjs on darwin arm64 passed: real utility workspace, real renderResumePdf, dm get_ticket read-back, second export refused already_exported.",
+            "name": "c4 Electron export proof (macOS)",
+            "status": "passed"
+          },
+          {
+            "detail": "Whole-tree lint left to the acceptance node.",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "Full suite left to the acceptance node.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "Full coverage gate left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultJobExport.test.ts with a fake runner and fake PDF renderer: two ready jobs -> exactly 4 uploadAttachment calls, then createEpic, getPlan, updatePlanDraft (one ticket per job with both attachments, posting URL reference, both criteria, tag job-application, size micro; acceptance node covers each), then savePlan. Passed on integrated 8dbeeedc (52 files 986/986)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultJobExport.test.ts: an already-exported job refused already_exported with the earlier epic id; non-ready, unknown job/run, untracked folder and tampered resume copy refused before any command runs."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultJobExport.test.ts: savePlan failing once returns the error carrying the epic id and records the export (saved_at NULL); the retry does not call createEpic and saves the same epic."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Run on macOS (darwin arm64), not Windows, per the recorded epic decision. scripts/export-cult-jobs.mjs exported a fixture run through the real project utility process and real renderResumePdf into a temporary database-mode folder: saved epic ep_01m8w03mh28z3aktcg9c2hsc22; get_ticket showed JA-2 with PDF 49,970 B + MD 410 B + URL https://acme.example/jobs/42 and JA-3 with PDF + MD + posting URL; a second export refused already_exported. The Windows-host run remains for sprint acceptance c19."
+          }
+        ],
+        "notes": "c4 was verified on macOS arm64, not on the Windows host named in the ticket; the orchestrator authorized this. The export runs as the person through desktopWorkspace(registry, pool): it uses the Folders registry, never the sanctum-aware gates, so a sanctum folder is never a target. After a failure past createEpic, a retry rebuilds the recorded epic's sprint 1: it removes the leftover work tickets and re-adds them with the new uploads. The orphaned uploads from the failed attempt stay staged and are pruned after 7 days, as the ticket specifies. coverage:changed fails only on bootstrap.ts (desktop wiring with no unit coverage) and on an existing preload branch; every new module is at 100%.\nDiscoveries:\n- title: Give bootstrap.ts wiring a changed-file coverage exemption or an integration test\n  reason: npm run coverage:changed flags src/main/desktop/bootstrap.ts BELOW (58.8% statements, 32.9% branches) for any ticket that adds a line of wiring there, so every cult IPC ticket shows a failing aggregate that is unrelated to its change.\n  ticket: DM-1141"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vwxyfmpt4beh7x537tc0ss",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "cultJobExport service",
+            "location": "src/main/cults/cultJobExport.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultJobExport tests (fake runner + fake PDF renderer)",
+            "location": "src/main/cults/cultJobExport.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "c4 Electron export proof script",
+            "location": "scripts/export-cult-jobs.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1141",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1141",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1141",
+        "changedFiles": [
+          "scripts/export-cult-jobs.mjs",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultJobExport.test.ts",
+          "src/main/cults/cultJobExport.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/__mocks__/idleCults.ts",
+          "src/shared/cults/cultApi.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "acfde1e39ea9db39ee6e169285bfe87541f48d1a",
+          "7f293497b07cb1cc467bd65715571e5e35dfa4a5"
+        ],
+        "summary": "Exports a Job hunt run's ready jobs to a new saved epic of a tracked folder. savePlan is confirmed as a desktop command: it is in DESKTOP_COMMANDS in src/shared/desktop/api.ts, so there is no bypass. App DB V11 adds cult_job_exports(id cx_, run_id FK ON DELETE CASCADE, folder_path, epic_id, job_ids_json, created_at, saved_at). The new src/main/cults/cultJobExport.ts holds createJobExporter({db, cults, folders, workspaceFor, renderPdf}), with exportJobs and exports. exportJobs first checks that the folder is tracked (folder_not_tracked), that the run and jobs exist (not_found), that every job is ready (invalid_state, with details {jobId, state}), and that no saved export holds a job (already_exported, with details {jobId, epicId}). For each job it reads the latest resume revision's stored immutable copy (the DM-1131 path), checks its sha256 again, and renders the PDF from it. It uploads the PDF and the MD (mime text/markdown) as reference attachments labelled 'Resume - <Company> - <Title>.pdf|.md'. It then calls createEpic with the default title 'Job applications - <cult> - <YYYY-MM-DD>' (or the given title), an intent naming the cult, the run date and how the jobs were vetted, and the one success criterion. It records the export row at once. Next comes getPlan(draft), then one updatePlanDraft on sprint 1. That call removes any leftover work tickets and sets the goal to 'Apply to N vetted jobs' with a deploymentVerification. It adds one ticket per job: title 'Apply: <Title> at <Company>', and a body with the company, title, link, location/remote, salary, source, match rationale, evidence, recruiter reason, fact-check findings and resume change summary. Each ticket also gets a url reference to the posting, both attachments, the two criteria, the tag job-application, size micro and a test case. The same call sets acceptance-node criteria that cover each ticket. Then savePlan runs and saved_at is set. A failure after createEpic is rethrown with details.epicId. The row stays with saved_at NULL, so a retry reuses that epic and does not call createEpic again; a failure before createEpic leaves only staged uploads. While one export of a run is in progress, a second one is refused busy. IPC: cults:exportJobs takes a strict zod schema (runId, folderPath, jobIds 1-100 unique ids, optional title); cults:exports(runId) lists exports. Both are wired in bootstrap through desktopWorkspace(registry, pool) and the real renderResumePdf, and added to the preload and the renderer mocks. The error code already_exported is added to DOMAIN_ERROR_CODES. scripts/export-cult-jobs.mjs is the c4 proof under Electron: it bundles the real workspaceOwner, syncLaneWorker and dm CLI with esbuild, plus a ?raw loader. UI is out of scope (DM-1142)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T18:26:53.603Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c29d20c43bd02d50a65dec2954627b031b415e1b9b814e8d8eedb3bf8f78548b",
       "ticketId": "tk_01m8j1mpykj67kdydjq1cfprf2",
-      "updatedAt": "2026-12-02T18:04:31.900Z",
+      "updatedAt": "2026-12-02T18:29:04.911Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -2937,6 +3101,35 @@
         "effort": "low",
         "hostId": "omp",
         "label": "Acolyte:DM-1133",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T18:29:16.904Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8w097z8e3a3rjef0rtxmtrh",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e74f4e57091655e70e15a9d6d2d1bf43c48d3c9028a9e82befa3a6bcb72227be",
+      "ticketId": "tk_01m8j1mpyk90jekh9vp6qcqsmr",
+      "updatedAt": "2026-12-02T18:29:53.626Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1142",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, low).",
         "sessionId": null
