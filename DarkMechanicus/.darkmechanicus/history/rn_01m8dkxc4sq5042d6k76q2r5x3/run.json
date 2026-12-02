@@ -39669,21 +39669,131 @@
       "createdAt": "2026-12-02T03:13:44.772Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "rubric.docs, experiments, orchestratorStart, loginTerminals, terminalLoginSpec, terminalSessions.kickoff/lifecycle/oldChats/paste/signedOut, skills, TerminalPane.earlier, ticketForm: 13 files, 384 tests passed locally at 8c69ca09 (docs unchanged after)",
+            "name": "npx vitest run (13 docs-reading test files incl. src/core/space/rubric.docs.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "10/10 after the harness fix",
+            "name": "npx vitest run scripts/spike/forge-performance.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 8c69ca09 and again after the harness fix",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "135 relative links and anchors in the 7 docs resolve (script check of files and GitHub heading slugs); release URLs point at antics-art-originals-s6 as in art-originals.md",
+            "name": "link check of new and changed docs",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46808256466 on 8744f6ca: 44/44 jobs success. Earlier run 46802889275 on 8c69ca09 failed harness-smoke (EPERM rename, not a rerun-to-green: root-caused and fixed in 8744f6ca)",
+            "name": "CI Checks workflow dispatch",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/antics.md (binding table section: Techmarine lead of repair chats per rootCallsignOf/leadOf, Techmarine visitor in the caller scene per visitorState and crowd() in useAnticsCast.ts), docs/antics/README.md (links sprites-techmarine.md, art-originals.md, downscale), docs/architecture.md (module row, GUI chats Antics paragraph, 0010 bullet), docs/design/chat-shells.md (Antics paragraph), docs/mascot-sprites.md (pipeline link). Every number was spot-checked against the code at d1b99e6a: CAST_CAP 12, ARRIVE_MS 3000, EXIT_MS 15000, STATUS_STATES, ROLE_OF_CHIP, LEADS (useAnticsCast.ts/cast.ts); FLOOR_GAP 8, HEAD_GAP 8, MIN_TRANSCRIPT 240, RELAYOUT_MS 150, STILL_STEPS 240, snappedTransform (AnticsStage.tsx); MAX_STAGE_HEIGHT 1080, STATION_GAP 80, layoutShift (sceneMap.ts); STEP_MS 1000/30, MAX_STEPS_PER_ADVANCE 5 (world.ts); claimStation tier (behaviors.ts); tint 0.86 and blur 4px (styles.css); bubble constants (bubbles.ts); HIT_RADIUS 48, POKE_SLOP 6 (poke.ts); CPU_WINDOW_MS 10000, CPU_ROUNDS 3, ThreadTime, budget 5 (e2e-agent-chat.mjs). Reviewer check of the binding table vs useAnticsCast.ts is the ticket test case."
+          }
+        ],
+        "notes": "Test case (links resolve; table matches useAnticsCast.ts): links checked by script (135, all resolve); the binding table was written from useAnticsCast.ts, cast.ts and callsign.ts rootCallsignOf; reviewer confirmation pending. Counts: ImageGen totals are summed from the per-role provenance docs (probe 5g+2e, masters 4, Magos 5+1e, Lexmechanic 8, Inquisitor 11, Servitor 11, Techmarine 10, scene 19, wave 3+1e). Bench numbers re-measured on this host (engine mean 0.00067 ms, behaviours 0.00359 ms). antics-cpu 4.3 points is DM-1089's accepted measurement, not re-run here. Decision 0010 records the size rule as 'no LFS, display-size copies, originals on the release, DM-1174 20 MB check, 26.26 MB approved'; I found no separate written 'no-LFS size rule' text beyond sprites-scene.md and art-originals.md, so 0010 states it from those. No visible UI change, so no screenshots. Metrics: not reported by me (left to the orchestrator's session read).\nDiscoveries:\n- title: Harden other Windows renames in the profiler harness and test scripts against busy refusals\n  reason: CI run 46802889275 harness-smoke failed with EPERM when scripts/spike/forge-performance-main.ts renamed a temp file over a live epic state.json on windows-latest; fixed there in 8744f6ca with replaceForgeFile. Other plain renameSync calls in harness code that write over records the live desktop reads may hit the same intermittent refusal.\n  ticket: DM-1090"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8tbwva4pptrtpg48ryw0ex2",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Antics design doc",
+            "location": "docs/design/antics.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Antics art index and pipeline",
+            "location": "docs/antics/README.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Decision 0010 Antics art",
+            "location": "docs/decisions/0010-antics-art.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CI Checks dispatch on 8744f6ca (44/44 success)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46808256466",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "CI Checks dispatch on 8c69ca09 (harness-smoke EPERM failure, fixed in 8744f6ca)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46802889275",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1090",
+        "changedFiles": [
+          "docs/design/antics.md",
+          "docs/antics/README.md",
+          "docs/decisions/0010-antics-art.md",
+          "docs/architecture.md",
+          "docs/design/chat-shells.md",
+          "docs/design/README.md",
+          "docs/mascot-sprites.md",
+          "scripts/spike/forge-performance-main.ts"
+        ],
+        "commits": [
+          "8c69ca09f9c64a8d4ed46b1029a984ba6ab2a3d2",
+          "8744f6ca19b162fd3f877a0a2a9757f1833ce84c"
+        ],
+        "summary": "Documented the shipped Antics at sprint tip d1b99e6a from the code. New docs/design/antics.md: surfaces and the Antics/Gradient Appearance setting (main-owned appearanceSettings, data-backdrop pending/antics/gradient, Gradient mounts no stage/art/band); the stage (aria-hidden, no pointer events, z-index model, data-antics-* observation surface, scene column on .eap-centre); the floor band (DOODER_RISE*unit+FLOOR_GAP+HEAD_GAP, collapses when the transcript would drop under MIN_TRANSCRIPT 240 px, 0 without a stage); relayout (floor-only layoutShift shifts the running scene by dy, any other relayout carries dooders over via carriedScene, cast changes via syncCast); scene map (sceneUnit capped at 1.2 via MAX_STAGE_HEIGHT 1080/designHeight 900, spread, drop-never-squeeze, STATION_GAP 80); engine (30 Hz fixed step, MAX_STEPS_PER_ADVANCE 5, MAX_ACTORS 12, Dijkstra pathing and speeds, FNV-1a seed, bench numbers re-measured here); behaviours table, work actions per role, floor-first station preference, lead herding; the binding table (lead per chat role incl. Techmarine for repair chats, callsign chip -> dooder, AgentStatus -> state, Techmarine visitor states repairing/fixed/idle/leave in the caller's scene, CAST_CAP ranking, ARRIVE_MS/EXIT_MS); drawing (2D translate snapped to device pixels, no per-actor layer, and why: DM-1089's translate3d/will-change attempt 347f0d02 resampled the pixel art soft, reverted in 55a151a7); reduced motion; bubbles (privacy: only the agent's own assistant_text, masked with maskAgentChatSecretsDeep, code/paths/URLs dropped, 60 code points; JOKES 41 and TECHMARINE_LINES 14; rate constants; above-glass layer and popup lift); poke and fling rules (never steals a UI click); glass tint 0.86 and blur 4 px and the blurred-display max contrast rule via contrast.mjs blurredDisplay / check-atlas --contrast-set / sceneContrast.test.ts; verification incl. the antics-cpu ThreadTime 3-alternating-window median check (4.3 of 5 points). New docs/antics/README.md index (art bible, ImageGen probe, art-originals, every sprites-*.md incl. sprites-techmarine.md, Acolyte type/wave in mascot-sprites.md), the pipeline (imagegen.mjs discovery and containment, provenance, downscale --apply/--report/--pack, the antics-art-originals-s6 release, check-atlas --originals/--scene/--contrast-set) and the generation budget (180 ceiling; 76 generations + 4 edits from the provenance docs). New decision docs/decisions/0010-antics-art.md (next free number; one identity per role, generation budget, no-LFS size rule with display-size copies and archived originals, Codex discovery and containment flags, C2PA check). architecture.md: module-table row, an 'Antics behind the chat' paragraph in GUI chats, and a decisions bullet for 0010; chat-shells.md: Antics paragraph linking the design; mascot-sprites.md: link to the Antics pipeline; docs/design/README.md: link. CI fix: the first CI Checks dispatch (run 46802889275) failed harness-smoke with EPERM renaming state.json.profiler.tmp over a live epic record on the Windows runner (scripts/spike/forge-performance-main.ts stagePortableChange); it now uses the product's replaceForgeFile (busy refusals asked again with bounded pauses, then thrown). The second dispatch on 8744f6ca (run 46808256466) passed 44/44. No skills or guide text changed, so SKILLS_VERSION is untouched."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T04:51:19.081Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d0503a00c528786051200510b27e5687e42f2c3017c717a42f66339773b551a9",
       "ticketId": "tk_01m8fgjard3q8vxv39g92c5raf",
-      "updatedAt": "2026-12-02T03:14:12.459Z",
+      "updatedAt": "2026-12-02T04:51:19.081Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
