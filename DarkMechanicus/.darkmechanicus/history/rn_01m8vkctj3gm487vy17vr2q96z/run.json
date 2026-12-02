@@ -102,8 +102,41 @@
     },
     {
       "createdAt": "2026-12-02T14:50:04.329Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T15:34:35.693Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts: V8 db with a cult, two slots and a running run opens at version 9 intact; asserts version 9. Passed on integrated c6e4fef4."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultDocuments.test.ts: PDF/DOCX/TXT/MD/PNG/JPEG accepted; MZ renamed .pdf, ZIP without word/document.xml, invalid UTF-8, 10 MiB+1 refused with typed codes; 21st doc and symlink refused; staging prune. Passed on integrated c6e4fef4."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultStore.test.ts/cultHandlers.test.ts: documents and folders round-trip create/update/get (store and IPC); delete removes rows and cult-documents/<cultId>. Reviewed cultRuns.ts: rows written in the cult tx, files settled after commit."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultStore.test.ts: changing documents/folders with an active run refused run_active inside the tx; both documents remain on disk and in db."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "c6e4fef4cc4cb905f7a388eda1a6fc12a36ff651",
+          "verification": "Merged --no-ff; at c6e4fef4: the 4 ticket test files + resumePdf + capture tests 170/170, npm run typecheck passed, npm run test:contracts 905/905."
+        },
+        "notes": "Tested revision 41f42ed50aeef28be41789aacc83163284df77df; integrated revision c6e4fef4cc4cb905f7a388eda1a6fc12a36ff651. coverage:changed flagged bootstrap.ts wiring and one preload branch below threshold (wiring without unit tests) - accepted, full coverage gate runs at acceptance. 9 related failures (agentMail multi-process, sourceCheckoutIpc, storageMigration) reproduced by the orchestrator on the sprint base 06e4839c BEFORE this merge: pre-existing on this macOS host, not caused by this ticket; tracked for the acceptance node. Risk noted: crash between commit and file move leaves a listed document with no file; DM-1126 must tolerate it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -161,22 +194,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "appDatabase.test.ts 'upgrading an app.sqlite at v8 (DM-1124)': a cult with two slots and a running run at V8 opens at user_version 9 with the cult, both slots and the run intact, documents_json null, new tables with their CHECKs and cascades. The fresh-db test asserts version 9 and the new tables."
+            "note": "appDatabase.test.ts: V8 db with a cult, two slots and a running run opens at version 9 intact; asserts version 9. Passed on integrated c6e4fef4."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "cultDocuments.test.ts 'sniffing (c2)': PDF, DOCX, TXT, MD/.markdown, PNG, JPG/JPEG accepted with the sniffed mime. Refused with document_type and nothing staged: an MZ executable named setup.pdf, a ZIP without word/document.xml, a ZIP without [Content_Types].xml, a truncated or malformed ZIP, invalid UTF-8, text with NUL, a mismatched extension, an empty file. 10 MiB + 1 is refused with document_too_large (exactly 10 MiB is accepted). Also covered: the 21st document refused with document_limit; symlink, directory, missing and unopenable files refused with document_unreadable."
+            "note": "cultDocuments.test.ts: PDF/DOCX/TXT/MD/PNG/JPEG accepted; MZ renamed .pdf, ZIP without word/document.xml, invalid UTF-8, 10 MiB+1 refused with typed codes; 21st doc and symlink refused; staging prune. Passed on integrated c6e4fef4."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "cultStore.test.ts 'founding documents and portfolio folders (DM-1124)': documents and folders round-trip in order through create, get, listCults and update (omitted keeps them, reorder/removal works, files no longer referenced are removed). Delete removes the cult_documents and cult_portfolio_folders rows and userData/cult-documents/<cultId> (temp userData root). cultHandlers.test.ts covers the same round-trip over real IPC (pickDocuments → create → get) with no path in the staged answer. cultDocuments.test.ts 'storage' checks the 0700 directory and 0600 file, content addressing, a location outside userData/cults, and startup pruning of staging."
+            "note": "cultStore.test.ts/cultHandlers.test.ts: documents and folders round-trip create/update/get (store and IPC); delete removes rows and cult-documents/<cultId>. Reviewed cultRuns.ts: rows written in the cult tx, files settled after commit."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "cultStore.test.ts: a cult with two documents and an active run; update with one document removed → run_active, and update adding a portfolio folder → run_active. Both documents remain in rows and on disk. Restating the same lists during a run is allowed; after the run ends the change goes through."
+            "note": "cultStore.test.ts: changing documents/folders with an active run refused run_active inside the tx; both documents remain on disk and in db."
           }
         ],
         "notes": "Verified on macOS arm64 (darwin) with the repo's Node/Electron toolchain, not Windows. Windows-specific: the 0700/0600 mode assertions are skipped on win32, and the unopenable-file case expects success on win32, since Windows has no unreadable mode bit. Design choices: the store takes an optional `documents` dependency in StoreContext; a store without one refuses a cult listing documents with `internal` (tests and other callers that don't pass it are unaffected). The IPC pick channels take an optional `held` count so a pick never takes the cult past 20. The ticket says nothing about ordering between file moves and a crash: files move after commit, so a crash between commit and move leaves a row without a file, and the staged copy is pruned at the next start. The rules ticket (s1-docrules) should tolerate a missing file. Project DB migrations.ts was not touched.\n\nDiscoveries:\n- title: Fix pre-existing failing tests on the sprint base (agentMail child processes, sourceCheckoutIpc, storageMigration guards/safety)\n  reason: npm run coverage:changed runs `vitest related` and reports 9 failures that also fail on the unchanged sprint/job-hunt-cult-s1 base on this macOS host (verified via git stash). agentMail.test.ts children fail with 'does not provide an export named openWorkspace' from src/core/workspace.ts; sourceCheckoutIpc.test.ts fails with 'Path is a directory'; workspace.storageMigration.guards/safety fail on assertions. As a result, every ticket's coverage:changed in this sprint reports a related-test failure.\n  ticket: DM-1124"
@@ -235,12 +268,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T15:31:25.765Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f102f1b83c919b40cb17088c42cb94d17df71f473bbe58a062a261a031dfed93",
       "ticketId": "tk_01m8j1mpykc3581x7d33s9ehhg",
-      "updatedAt": "2026-12-02T15:31:25.765Z",
+      "updatedAt": "2026-12-02T15:34:35.693Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -606,20 +639,24 @@
       "decidedAt": null,
       "decision": null,
       "evidence": null,
-      "failure": null,
+      "failure": {
+        "details": "Lease expired ~15:34Z (worker heartbeat lapsed during long reads). Uncommitted partial layout.ts change kept in worktree dm-1127 for attempt 2.",
+        "reason": "lease expired",
+        "retryable": true
+      },
       "fencingToken": 1,
       "id": "at_01m8vmm0cfdmrbvcxvvn71tfc3",
       "kind": "work",
       "number": 1,
       "outputs": null,
-      "reconciledAt": null,
+      "reconciledAt": "2026-12-02T15:36:22.351Z",
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
+      "state": "lease_expired",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
       "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
-      "updatedAt": "2026-12-02T15:19:07.236Z",
+      "updatedAt": "2026-12-02T15:36:22.351Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -648,7 +685,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:46e574daf5d041bf3189a905571f8d9c23dce669d9d43d48d4df9a9713e2f6c8",
       "ticketId": "tk_01m8j1mpykbe7va9q0ms6qqqfp",
-      "updatedAt": "2026-12-02T15:31:11.672Z",
+      "updatedAt": "2026-12-02T15:32:38.006Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -656,6 +693,64 @@
         "label": "Acolyte:DM-1137",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, high); attempt 1 lost its lease (heartbeat lapse), continuing its uncommitted worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T15:34:57.702Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vpa1x6wfyamy9a8w0h048j",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4acac36be47b29b08a52d3e27e6ec67fc64bc96f137ef0562ef2fda1174c0d78",
+      "ticketId": "tk_01m8j1mpykxys848efbfx6cb8s",
+      "updatedAt": "2026-12-02T15:35:45.817Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1129",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T15:35:07.153Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vpab4hqj1bxdrp32g145yt",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:05c52d233db453be7f7a71e514994fbed38d1fec1880d3c3626dca7ccbc2f0b9",
+      "ticketId": "tk_01m8j1mpykrj0n023r1qw3mxwf",
+      "updatedAt": "2026-12-02T15:35:47.080Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1126",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
         "sessionId": null
       }
     }
