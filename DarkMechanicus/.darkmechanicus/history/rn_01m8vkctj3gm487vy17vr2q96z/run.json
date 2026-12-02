@@ -870,23 +870,183 @@
     },
     {
       "createdAt": "2026-12-02T15:34:57.702Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T16:08:58.998Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts: V9 file with a Plan Forge cult, 6 slots, ended run, member, event, document and portfolio folder upgrades to V10 with every row unchanged; FKs back on, cascades work; foreign_key_check guard leaves file at V9 on dangling refs. Passed on integrated 050de8be."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "archetypes.test.ts: job_hunt preset returns job_hunter, disgruntled_recruiter, outsourcing_recruiter (required) and fact_checker (optional) in order; supplied slots ignored."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cult.test.ts/cultStore.test.ts: job_hunt with no/empty documents refused resume_required on create and on an emptying edit."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "jobs.test.ts: every jobState value; resume rev 1 verified then rev 2 -> fact_check_pending; recruiter reject then keep -> rejected (reject final)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "050de8beb2131a2229452e3885925a91030a6bef",
+          "verification": "Merged --no-ff resolving 2 additive conflicts (cultStore.ts imports kept both; cultStore.test.ts describe name kept sprint's); at 050de8be: shared/cults + main/cults + appDatabase + windows tests 29 files 573/573, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911."
+        },
+        "notes": "Tested revision e4d1b4fa6ca8c917d4f8c5afd45a1be44f9faffd (branched from c6e4fef4, before the CI fix); integrated revision 050de8beb2131a2229452e3885925a91030a6bef. Worker's deadcode failure was the pre-CI-fix base; deadcode passes on the integrated head. FK-off migration window limited to files at V5+; reviewed.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run jobs.test.ts archetypes.test.ts cult.test.ts appDatabase.test.ts cultStore.test.ts cultHandlers.test.ts: 6 files, 152 tests passed, single run",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (all 5 projects) clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 905 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 17 changed files: no errors (max-lines-per-function fixed, including 2 pre-existing over-long describes in touched test files)",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode reports no export from this ticket. It still exits 1 on predecessor exports already on the sprint base: cult.ts CULT_DOCUMENT_MIMES, cultApi.ts StagedDocumentView, cultDocuments.ts OpenDialog, cultDocuments.test.ts zipOf/SAMPLES, cultRecords.ts cultDocuments (DM-1124), resumePdf.ts ResumePdfRequest/ResumePdfOptions (DM-1140)",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: all 10 changed source files meet thresholds; aggregate statements 99.82%, branches 99.29%, functions 100%, lines 100% (appDatabase.ts 100/100/100/100, jobs.ts 100%). The command still exits 1 on the known pre-existing host failures only: agentMail (5), sourceCheckoutIpc (2), storageMigration guards (1) and safety (1)",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts: V9 file with a Plan Forge cult, 6 slots, ended run, member, event, document and portfolio folder upgrades to V10 with every row unchanged; FKs back on, cascades work; foreign_key_check guard leaves file at V9 on dangling refs. Passed on integrated 050de8be."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "archetypes.test.ts: job_hunt preset returns job_hunter, disgruntled_recruiter, outsourcing_recruiter (required) and fact_checker (optional) in order; supplied slots ignored."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cult.test.ts/cultStore.test.ts: job_hunt with no/empty documents refused resume_required on create and on an emptying edit."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "jobs.test.ts: every jobState value; resume rev 1 verified then rev 2 -> fact_check_pending; recruiter reject then keep -> rejected (reject final)."
+          }
+        ],
+        "notes": "Packet test cases: (1) V9 Plan Forge cult + past run -> V10 unchanged: appDatabase.test.ts. (2) kept, rev1 verified, rev2 recorded -> fact_check_pending: jobs.test.ts. (3) recruiter reject then keep -> rejected: jobs.test.ts. Design: SQLite cannot switch foreign_keys inside a transaction, and migrate() wraps every migration in one, so openAppDatabase toggles it around migrate for v5+ files. The ticket's 'V7 pattern' (create _vN, copy, drop, rename) is used; with FKs off, the DROP does not cascade and the RENAME keeps child references by name (verified by the row-for-row test and foreign_key_check). Environment constraint 'windows' not exercised: this host is macOS arm64. Packaged build and Fireguard were not run.\nDiscoveries:\n- title: Baseline or remove dead exports from DM-1124/DM-1140\n  reason: npm run deadcode on the sprint base fails on CULT_DOCUMENT_MIMES (cult.ts), StagedDocumentView (cultApi.ts), OpenDialog (cultDocuments.ts), zipOf/SAMPLES (cultDocuments.test.ts), cultDocuments (cultRecords.ts), ResumePdfRequest/ResumePdfOptions (resumePdf.ts); none from DM-1129\n  ticket: DM-1129"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vpa1x6wfyamy9a8w0h048j",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "jobs.ts",
+            "location": "src/shared/cults/jobs.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "jobs.test.ts",
+            "location": "src/shared/cults/jobs.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultJobs.ts",
+            "location": "src/main/cults/cultJobs.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1129",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1129",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1129",
+        "changedFiles": [
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultJobs.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/shared/cults/archetypes.test.ts",
+          "src/shared/cults/archetypes.ts",
+          "src/shared/cults/cult.test.ts",
+          "src/shared/cults/cult.ts",
+          "src/shared/cults/cultApi.ts",
+          "src/shared/cults/jobs.test.ts",
+          "src/shared/cults/jobs.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "e4d1b4fa6ca8c917d4f8c5afd45a1be44f9faffd"
+        ],
+        "summary": "Added the job_hunt archetype (fixed preset of four custom slots: job_hunter, disgruntled_recruiter and outsourcing_recruiter required; fact_checker 'Fact Checker (on demand)' optional; default cap 6; supplied slots ignored like Plan Forge). cultInputSchema refuses a job_hunt cult with no founding documents (either scope allowed); the store maps that issue to the new domain error code resume_required. App DB V10: cults rebuilt with 'job_hunt' in the archetype CHECK via a Migration.data step (rebuildCults); openAppDatabase turns foreign_keys OFF around migrate for files at v5+ (pragma cannot change inside a tx) and back ON after; rebuildCults refuses to run with FKs on while cults exist and runs PRAGMA foreign_key_check before commit, failing (rolling back, file stays v9) on any dangling reference. V4 and older files still migrate with FKs on because V4's agents rebuild relies on the cascade. New tables cult_jobs (cj_ ids, remote CHECK), cult_job_verdicts (kind/verdict CHECKs), cult_job_resumes (UNIQUE(job_id, revision)), all cascading. New src/shared/cults/jobs.ts: zod input schemas (job, verdict discriminated by kind, resume), view types and pure jobState (withdrawn > rejected (final) > candidate > resume_pending > fact_check_pending > refuted/ready, judged on the latest resume revision's sha256; the newest check on that sha decides). CultRunDetail gains jobs: CultJobDetail[] read by new store listJobs (src/main/cults/cultJobs.ts). Reviewer note: the V10 rebuild keeps V9's cult_documents/cult_portfolio_folders/cult_runs.documents_json intact (asserted row-for-row). Lint fixes also split two pre-existing over-50-line describe blocks in cultStore.test.ts and cultHandlers.test.ts that oxlint flagged on these changed files."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T16:05:25.012Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4acac36be47b29b08a52d3e27e6ec67fc64bc96f137ef0562ef2fda1174c0d78",
       "ticketId": "tk_01m8j1mpykxys848efbfx6cb8s",
-      "updatedAt": "2026-12-02T16:04:36.974Z",
+      "updatedAt": "2026-12-02T16:08:58.998Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1214,21 +1374,152 @@
       "createdAt": "2026-12-02T15:49:16.065Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 743824,
+            "height": 1600,
+            "id": "im_01m8vr5bk6xg5m1zhntfpmkmhj",
+            "label": "Found a cult dialog: Documents list with names, types, sizes and 2 / 20 (1280x800)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8e9b7f41c1b1ad190a320454eceb56a691890f3d31c71061fde4ce389baa72ae",
+            "width": 2560
+          },
+          {
+            "bytes": 757070,
+            "height": 1600,
+            "id": "im_01m8vr5rfjfak2q8k508cj31d4",
+            "label": "Found a cult dialog: inline document_too_large refusal, list unchanged at 2 / 20 (1280x800)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ba0cda4805dac733bd7499b4f329f8b0a396c8248ecf20b4d152312e9474af91",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run FoundCultDialog.test.tsx foundCultForm.test.ts useCults.test.tsx sidebar/CultsSection.test.tsx preload/index.test.ts: 83/83 passed, single run",
+            "name": "named tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean (node, web, integration-ui, preview, fireguard)",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 10 changed TS/TSX files: 0 errors (the long describe was split to stay under 50 lines)",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode still lists 7 dead exports, all in files this ticket does not touch (pre-existing on the sprint branch from DM-1124/DM-1140): cultDocuments.test.ts zipOf/SAMPLES, cultDocuments.ts OpenDialog, cultRecords.ts cultDocuments, resumePdf.ts ResumePdfRequest/ResumePdfOptions, cult.ts CULT_DOCUMENT_MIMES. This ticket adds no new dead export, and its FakeCults use made StagedDocumentView live.",
+            "name": "deadcode",
+            "status": "failed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: aggregate statements 98.92%, branches 99.29%, functions 98.10%, lines 98.96%; FoundingFiles.tsx 100% on all four; FoundCultDialog.tsx branches 100%; foundCultForm.ts branches 100%; useCults.ts 100%; CultsSection.tsx branches 97.37%",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "no IPC/preload/shared type change (the preload already exposed both channels from DM-1124)",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "full coverage gate left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx 'adds two documents and a folder, then saves their ids and the folder in order': create gets documents [resume, cover] staged ids in order and portfolioFolders ['/home/u/portfolio']; pickCalls held counts asserted. Removal is covered by 'removes a document and a folder…' and foundCultForm.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx 'shows a refused file inline, lists nothing for it, and clears the message on the next pick': a document_too_large message shows as an inline alert in the Documents section and the list stays at the one earlier document; plus 'shows a refused folder inline' for portfolio_refused."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx 'disables both sections with the stop-the-run note while the cult has an active run': the note 'Stop the run to change documents.' shows and Add documents…, Add folder… and both Remove buttons are disabled; CultsSection derives locked from the cult's non-ended run."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "node scripts/capture-cult-page.mjs --states found-documents,found-documents-error --viewports 1280x800 at commit 6ff8b1a2. Opened and inspected both. found-documents@1280x800.png (im_01m8vr5bk6xg5m1zhntfpmkmhj): 'Documents 2 / 20' with 'David Gorden resume.pdf · PDF · 180.0 KB · Remove' and 'cover-letter.md · Markdown · 3.3 KB · Remove', Add documents…, Portfolio folders 0 / 20 with the read-only help and Add folder…. found-documents-error@1280x800.png (im_01m8vr5rfjfak2q8k508cj31d4): the same two rows and 2 / 20, with the red inline error 'portfolio-reel.pdf is over 10 MiB.' below Add documents…. No clipping or overlap."
+          }
+        ],
+        "notes": "Captures are Electron preview at commit 6ff8b1a2, scale 2 (2560x1600 PNG for the 1280x800 viewport); the dialog is scrolled to the Documents section. Deadcode failures are pre-existing on the sprint branch, not from this ticket. Did not call record_attempt_metrics, per the orchestrator.\n\nDiscoveries:\n- title: Remove the dead exports left by DM-1124 and DM-1140\n  reason: npm run deadcode on sprint/job-hunt-cult-s1 lists zipOf, SAMPLES (cultDocuments.test.ts), OpenDialog (cultDocuments.ts), cultDocuments (cultRecords.ts), ResumePdfRequest, ResumePdfOptions (resumePdf.ts) and CULT_DOCUMENT_MIMES (cult.ts); the deadcode gate fails until they are unexported or used.\n  ticket: DM-1125"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vq48516zs95cvekz7m13wc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "FoundingFiles.tsx",
+            "location": "src/renderer/src/cults/FoundingFiles.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1125",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1125",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1125",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/cults/FoundCultDialog.test.tsx",
+          "src/renderer/src/cults/FoundCultDialog.tsx",
+          "src/renderer/src/cults/FoundingFiles.tsx",
+          "src/renderer/src/cults/cults.css",
+          "src/renderer/src/cults/foundCultForm.test.ts",
+          "src/renderer/src/cults/foundCultForm.ts",
+          "src/renderer/src/cults/useCults.test.tsx",
+          "src/renderer/src/cults/useCults.ts",
+          "src/renderer/src/sidebar/CultsSection.tsx"
+        ],
+        "commits": [
+          "6ff8b1a2b85ab915a41cee91cfd822169a2b3cf8"
+        ],
+        "summary": "Added Documents and Portfolio folders sections to the Found a cult / Edit cult dialog. They live in the new FoundingFiles.tsx, rendered below the Charter. Documents shows each file's name, type badge (PDF/DOCX/Text/Markdown/PNG/JPEG), size (B/KB/MB) and Remove, a mono `n / 20` count, and Add documents… (cults:pickDocuments(held)). Portfolio folders shows each path with Remove, an `n / 20` count, the read-only help text and Add folder… (cults:pickPortfolioFolder(held)); a cancelled pick or a folder already listed is ignored. A typed refusal (document_too_large and the other codes) shows main's message inline as role=alert under its section, and the list is unchanged. The next pick or a removal clears it. Add is disabled at 20. foundCultForm: the draft carries documents (CultDocumentView) and portfolioFolders; newDraft starts empty, draftOf copies the stored ones, and definitionOf sends `documents` (ids in order) and `portfolioFolders`. useCults exposes `pickers` (pickDocuments/pickPortfolioFolder). CultsSection passes the pickers and `locked`: the edited cult has a non-ended run, computed from the live model state. While locked, both sections are disabled with the note 'Stop the run to change documents.'. The preload already exposed both channels (DM-1124), so preload is untouched. FakeCults gained scripted documentPicks/folderPicks and pickCalls. The preview adds states found-documents and found-documents-error (it opens the sidebar + dialog and picks two staged documents; the error state then gets a document_too_large refusal). Reviewer note: saves now always send documents/portfolioFolders, the dialog's current lists (empty for a new cult); main keeps them unchanged when they equal the stored ones."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T16:08:01.948Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:77a805c740c21b5a616f1b28cd7e6c66998fdc067445a17c8e22380238202a10",
       "ticketId": "tk_01m8j1mpyk6rah0j9mvzjyykd9",
-      "updatedAt": "2026-12-02T16:04:45.133Z",
+      "updatedAt": "2026-12-02T16:08:01.948Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1252,12 +1543,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:d91b0ae19f15d6fab257b9dac2c37afdd71fe0af4631e6a114cfd0d0e9e13f0a",
       "ticketId": "tk_01m8j1mpyk6gzqp05q2b4qwe20",
-      "updatedAt": "2026-12-02T16:04:49.267Z",
+      "updatedAt": "2026-12-02T16:07:55.751Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
