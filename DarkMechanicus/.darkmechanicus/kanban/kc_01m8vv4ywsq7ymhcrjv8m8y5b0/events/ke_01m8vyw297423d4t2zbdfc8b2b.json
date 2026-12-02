@@ -1,0 +1,162 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8vvcy2jkhwev6sf80g0mxrw",
+  "cardId": "kc_01m8vv4ywsq7ymhcrjv8m8y5b0",
+  "createdAt": "2026-12-02T18:04:36.519Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8vyw297423d4t2zbdfc8b2b",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "179/179 on 5a5ab811 (first run failed one builtin.test token-budget case; fixed by shortening the fact text, no limit raised)",
+          "name": "skills.test, builtin.test, workflow-checkout.test",
+          "status": "passed"
+        }
+      ],
+      "criteria": [],
+      "learning": {
+        "dispositions": [
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1089 attempt 1: the worker's background heartbeat loop stopped after its first beat and nobody noticed, so the lease expired at 19:00Z and submit_attempt was refused expired_claim; the orchestrator had to reconcile finished, pushed work (tip 88c6c2e4). No active learning exists (list_learnings active/retired both empty). Pending drafts DM-1023 ('Heartbeat a claim from a background loop') and DM-1060 ('Pass heartbeat progress as an object', log each response so a refused call is seen) require a loop and logging of refusals, not detection of a loop that silently stops. Cited by the heartbeat-liveness draft. Its antics-cpu margin note is a product discovery, not a rule.",
+            "sourceId": "at_01m8servy30g5x8nv6qvdn3c54"
+          },
+          {
+            "disposition": "learning",
+            "kind": "failed_acceptance_check",
+            "reason": "DM-1067 attempt 1 recorded 'Security Audit' with status failed for run 46832937606 on 51618aae, although 2d667fdd fixed the advisories and run 46840509611 passed on the increment 70e8d13a. Recording a fixed earlier failure as the status is the pattern retro action 4 targets (the checkpoint gate read attempt 1 as failed; revision 25 amended DM-1067). Cited by the increment-revision draft. The advisory cause itself (newly published cross-spawn/glob/minimatch/tar advisories) is external; see retro.actions/3.",
+            "sourceId": "at_01m8tprfv3c9cbf6zd1g3e2dtt/evidence.checks/11"
+          },
+          {
+            "disposition": "learning",
+            "kind": "failed_acceptance_check",
+            "reason": "DM-1067 attempt 1 recorded the DoD check 'test' as failed for run 46824634865 on 0412d98a (fireguard-shards 9/18 lost a lazy blob:none fetch from github.com), fixed in d583fc51 and passing afterwards (46826824378, 46840509462, 46845967584). Two lessons: grading jobs must not check out with blob:none, and the status of a check on the increment must not be an earlier fixed failure (the gate read this check as failed at checkpoint). Cited by the blob:none and increment-revision drafts.",
+            "sourceId": "at_01m8tprfv3c9cbf6zd1g3e2dtt/evidence.checks/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: worker heartbeat loops died and DM-1089's lease expired; corroborated by reconciled attempt at_01m8servy30g5x8nv6qvdn3c54. Recurrent: Sprint 1 attempts (DM-820, DM-821) also expired on missed heartbeats. Nothing active or pending requires checking that a loop is still beating. Cited by the heartbeat-liveness draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.wentPoorly/0"
+          },
+          {
+            "disposition": "duplicate",
+            "kind": "retro_went_poorly",
+            "reason": "A worker re-dispatched CI on the same SHA (DM-1084). Already covered by the shipped guardrail 'Flakes and timeouts are failures ... Never rerun CI or a test to get green' in skills/worker.md (Rules that always apply), skills/reviewer.md and fact orchestrator.flakes, pinned by src/mcp/skills.test.ts since SKILLS_VERSION 1.9.0 ('moved past 1.8.0 when the guides started treating flaky and timed-out checks as failures'). The rule worked here: the re-dispatched run was not counted and the cause (expired signed NSIS link) was fixed in scripts/prepareInstallerTests.mjs. No new rule.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.wentPoorly/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "DM-1089's first evidence came from a build older than its final commit. worker.md Images only says to record 'the source revision or build'; nothing requires building from the committed tip before capturing or has the reviewer compare build time with the last edit. Pending DM-1066 'Reverify the whole targeted set and full typecheck on the commit you hand back' covers tests and typecheck after a merge, not built-app evidence. Cited by the fresh-build draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.wentPoorly/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "CI failed twice at delivery on non-product causes. The blob:none half is reusable: d583fc51 fixed it in pr-checks.yml, and DM-1067 filed the discovery 'Audit workflows for lazy blob:none fetches during grading' because the pattern may recur; the fireguard merge job still uses blob:none, so a future edit could copy it to a job that reads blobs. Cited by the blob:none draft. The advisory half is external and is handled under retro.actions/3.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.wentPoorly/3"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "retro_went_poorly",
+            "reason": "Reviewer rate limits (HTTP 429) and one policy refusal after a reviewer read transcripts (InquisitorDM1084) are provider-side conditions; the run recovered by splitting the review. No repository or role rule prevents a provider rate limit, and one refusal is too little evidence for a rule about what reviewers may read.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.wentPoorly/4"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: workers commit, rebuild from that commit, then capture evidence; the reviewer compares build time with the last edit. Addresses retro.wentPoorly/2 and is not covered by any active or pending learning. Codified in skills/worker.md (Images) and skills/reviewer.md on learnings/DM-1177/root. Cited by the fresh-build draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.actions/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: heartbeat loops must log, and the orchestrator checks them at each alarm. Pending DM-1060 logs responses so a refused call is seen, but nothing has anyone read the log or check heartbeatAt, which is how a loop that died after its first beat (DM-1089) goes unnoticed. Codified in skills/worker.md and skills/orchestrator.md. Cited by the heartbeat-liveness draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.actions/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: checkout steps that read diffs must not use blob:none. Cost: a failed delivery CI run on record that the checkpoint gate read as a failed check. Guarded by the new scripts/workflow-checkout.test.mjs. Cited by the blob:none draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.actions/2"
+          },
+          {
+            "disposition": "not_reusable",
+            "kind": "retro_action",
+            "reason": "Retro action: run the Security Audit on a schedule against main. This is a one-time change to .github/workflows/security-audit.yml (today it runs on pull_request only), not a prevention rule an agent role can follow at an event, and the evidence is a single failure fixed the same day (2d667fdd; gh run list shows every other Security Audit run passing). Recommend a Kanban card for the schedule instead of a learning.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.actions/3"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: record each DoD check on the increment revision of record, with fixed earlier failures in the details only. DM-1067 attempt 1 recorded 'test' and 'Security Audit' as failed for superseded revisions, the checkpoint gate read it as failed, and revision 25 had to amend the ticket. worker.md said only 'Record each check under its exact Definition of Done name'. Codified in skills/worker.md (Verify) and fact orchestrator.final-validation-ci. Cited by the increment-revision draft.",
+            "sourceId": "rp_01m8vv3mg1v3dct1ckfemws0fr/retro.actions/4"
+          }
+        ],
+        "draftsHash": "sha256:1dd1a95755a719895ee0fc65b4167c00875ff786e8849b4fb4e71feb2d01bc8d",
+        "manifests": [
+          {
+            "base": "70e8d13a592bd3001670bd7a9fdd89398681cd83",
+            "branch": "learnings/DM-1177/root",
+            "checks": [
+              {
+                "detail": "Covers the increment 70e8d13 of the repository.",
+                "name": "Manifest covers a recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Base 70e8d13 is the recorded increment.",
+                "name": "Names the recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Names learnings/DM-1177/root.",
+                "name": "Names the isolated branch",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 5a5ab81 exists.",
+                "name": "Commit exists",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit 5a5ab81 descends from 70e8d13.",
+                "name": "Descends from the base",
+                "status": "passed"
+              },
+              {
+                "detail": "learnings/DM-1177/root points at 5a5ab81.",
+                "name": "Matches the branch tip",
+                "status": "passed"
+              }
+            ],
+            "commit": "5a5ab8119bd24a52399bc8056d226dfe8ccd0dc6",
+            "passed": true,
+            "repo": null
+          }
+        ],
+        "snapshotHash": "sha256:21845834a55c35583bde37fc92912ee344390e245d42b8445c522594176f1b3b"
+      },
+      "notes": "Worktree C:/Users/davgo/dmwork/lc-1177 from base 70e8d13a. Nothing merged or pushed beyond learnings/DM-1177/root. Orchestrator note: the server recomputes the evidence snapshot at submit; after revision 25 superseded DM-1067 attempt 1 and report revision 2 was submitted, several item hashes differed from the packet snapshot, so citations use the server-reported stored hashes for the same kind and sourceId.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [],
+      "branch": "learnings/DM-1177/root",
+      "changedFiles": [],
+      "commits": [
+        "5a5ab8119bd24a52399bc8056d226dfe8ccd0dc6"
+      ],
+      "summary": "Sprint 6 learning card: 13 snapshot items dispositioned (10 learning, 1 duplicate, 2 not_reusable); 4 prevention rules drafted (heartbeat liveness proof, Definition of Done recorded on the increment revision, commit-rebuild-capture order, no blob:none on CI jobs that read file contents). Guide text in skills/worker.md, orchestrator.md, reviewer.md and the final-validation-ci fact; SKILLS_VERSION bumped; guardrail test scripts/workflow-checkout.test.mjs fails any pr-checks.yml job that diffs or reads files under filter: blob:none."
+    }
+  }
+}
