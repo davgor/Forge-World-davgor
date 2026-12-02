@@ -3309,12 +3309,146 @@
     },
     {
       "createdAt": "2026-12-02T18:39:31.396Z",
+      "decidedAt": "2026-12-02T18:43:19.818Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/runbooks/cults.md: Found a cult (types PDF/DOCX/TXT/MD/PNG/JPEG, 10 MiB, 20 per cult, read-only portfolio folders, run_active), Job hunt end to end (four roles, Ready rule, rejects final, jobs_unsettled, no apply/login/contact), Export to epic (exact PII warning, ticket contents, already_exported). Orchestrator grep-checked the terms on integrated 74128002."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/design/cults.md: App database versions table v9/v10/v11 (lines ~279-316) plus the v42 project-schema note; Commands with each operation and its slot; Founding documents (cult-documents/<cultId>, outside the sanctum, frozen documents_json); Chamber > Viewscreen box (>= 0.5W when W/H <= 1.9, else >= 0.45 floorY, no prop overlap)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/architecture.md Document attachments bullet (PDF and Markdown, 10 MiB, attachments:openExternal) and ADR 0006's existing DM-1137 superseding note extended with the system-viewer line."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "741280021f4f38d90590a798bcabe42a5d5bc743",
+          "verification": "Merged --no-ff cleanly onto 9687115c (docs only: 4 files). Orchestrator grep-verified the constants, error codes and schema versions against the shipped source names."
+        },
+        "notes": "Tested revision d4b96061aec977e1b2a9d7d47c0b99d53a592315; integrated revision 741280021f4f38d90590a798bcabe42a5d5bc743. Docs-only ticket; DoD checks left to the acceptance node.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "cult-documents, jobs_unsettled, cult_record_fact_check, Export to epic, application/pdf all present in docs; error codes confirmed in src/shared/domain/errors.ts",
+            "name": "ticket test: agent grep",
+            "status": "passed"
+          },
+          {
+            "detail": "docs only / left to the acceptance node",
+            "name": "tests",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs only / left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs only / left to the acceptance node",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs only / left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs only / left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "docs/runbooks/cults.md: Found a cult (types PDF/DOCX/TXT/MD/PNG/JPEG, 10 MiB, 20 per cult, read-only portfolio folders, run_active), Job hunt end to end (four roles, Ready rule, rejects final, jobs_unsettled, no apply/login/contact), Export to epic (exact PII warning, ticket contents, already_exported). Orchestrator grep-checked the terms on integrated 74128002."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "docs/design/cults.md: App database versions table v9/v10/v11 (lines ~279-316) plus the v42 project-schema note; Commands with each operation and its slot; Founding documents (cult-documents/<cultId>, outside the sanctum, frozen documents_json); Chamber > Viewscreen box (>= 0.5W when W/H <= 1.9, else >= 0.45 floorY, no prop overlap)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "docs/architecture.md Document attachments bullet (PDF and Markdown, 10 MiB, attachments:openExternal) and ADR 0006's existing DM-1137 superseding note extended with the system-viewer line."
+          }
+        ],
+        "notes": "Docs only, no code touched. The runbook intentionally avoids the internal path cult-documents (it is in the design record)."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8w0w024088086sn8dq1ztx5",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Runbook",
+            "location": "docs/runbooks/cults.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Design record",
+            "location": "docs/design/cults.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1128",
+        "changedFiles": [
+          "docs/runbooks/cults.md",
+          "docs/design/cults.md",
+          "docs/architecture.md",
+          "docs/decisions/0006-image-attachments.md"
+        ],
+        "commits": [
+          "d4b96061aec977e1b2a9d7d47c0b99d53a592315"
+        ],
+        "summary": "Docs-only pass for Sprint 1. Runbook docs/runbooks/cults.md: Found a cult gains Documents/Portfolio folders (types, 10 MiB, 20 per cult, read-only folders, run_active, provider exposure); The Shrine describes the larger viewscreen; Job hunt archetype row; new sections 'Job hunt, end to end' and 'Export to epic'; troubleshooting entry. Design docs/design/cults.md: architecture rows and IPC channels (jobs, pickDocuments, pickPortfolioFolder, exportJobs, exports), job_hunt archetype row, board/export error codes, new sections 'Founding documents', 'Export to epic' (incl. resume PDF rendering with non-data: requests cancelled), 'App database versions' (v9/v10/v11, project v42 note), Chamber 'Viewscreen box', security bullets. Attachments: docs/architecture.md 'Document attachments' bullet; ADR 0006 existing DM-1137 superseding note extended with the openExternal line (no duplicate note). Every constant/code checked by rg against source (cult.ts, cultDocuments.ts, errors.ts, archetypes.ts, cultJobExport.ts, resumePdf.ts, layout.ts/layout.test.ts, JobExportDialog.tsx, appDatabase.ts, cultHandlers.ts)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "accepted",
+      "submittedAt": "2026-12-02T18:42:47.562Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:bbde23e0e2f2a02b341b46e8a52394ed831d830ae7865641e9d9294ec83671cf",
+      "ticketId": "tk_01m8j1mpykqn46314h565w78hc",
+      "updatedAt": "2026-12-02T18:43:19.818Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1128",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T18:43:58.720Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8w0w024088086sn8dq1ztx5",
+      "id": "at_01m8w14540dqvjgkgc1d2ewtdb",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -3323,16 +3457,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:bbde23e0e2f2a02b341b46e8a52394ed831d830ae7865641e9d9294ec83671cf",
-      "ticketId": "tk_01m8j1mpykqn46314h565w78hc",
-      "updatedAt": "2026-12-02T18:40:06.180Z",
+      "ticketContentHash": "sha256:e361da833c872810f56dc6a2dd2221dba99834f6afda514f23d7b2dc4471fed6",
+      "ticketId": "tk_01m8j190deg752g1zq0zkbe810",
+      "updatedAt": "2026-12-02T18:44:23.626Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
-        "effort": "low",
+        "effort": "medium",
         "hostId": "omp",
-        "label": "Acolyte:DM-1128",
+        "label": "Acolyte:DM-1119",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "rationale": "recommended by match_capabilities (opus-5-5); sprint 1 acceptance node, orchestrator keeps the claim token and submits.",
         "sessionId": null
       }
     }
