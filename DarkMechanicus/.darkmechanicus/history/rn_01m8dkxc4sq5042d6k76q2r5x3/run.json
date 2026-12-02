@@ -42500,8 +42500,36 @@
     },
     {
       "createdAt": "2026-12-02T17:15:02.486Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T19:16:52.409Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "One shared OptionList (PendingPromptCard.tsx ~219-235) renders checkbox and radio groups in the one-form card and the single-question card. Each option is one line with its native input first, with no border or fill (pendingPrompt.css:181-207; styles.test asserts the old grid and card rules are gone). Approval Allow/Deny buttons and OriginPromptCard are unchanged. Screenshots im_01m8w1v84b3qhm026damsnbvt3 (form) and im_01m8w1q28b842sg01sh5796dsy (single) were inspected by the worker and the reviewer."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Labels are clipped at 300 characters (was 120) and covered by a test. The question-radio-list capture shows 180-189 character labels wrapping to 2 lines with no ellipsis and Other last, indented (im_01m8w1kc416zj59eqp511q0bx9 1024, im_01m8w1mnvk0w73xhaec8na5awz 1440)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Defaults, typing selecting Other, optional groups, the answered count, one Submit and the shared radio name are tested. The capture proves the last text question is reachable by scrolling, enabled and focusable. polish-multiquestion and polish-multiselect each passed once with zero retries on a build of the tip, one response each (im_01m8w1ybp7syrnjcq4chdbwyvx, im_01m8w1zc2qkj2bc25qhxcccpwn). CI 46943355652 succeeded."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "780c753f4797f60311b9d1d0a07c3eba21821c32",
+          "verification": "Tested 20b4a183. That is the submitted 8a839e47 plus CI-timeout fixes at the cause (GIT_TEST_FSYNC=0 in two git-heavy tests; an optional SQLite synchronous setting used only by the cult test rig and the concurrent-CLI test) and the scrolled last-text-box capture check. The worker's resubmit was refused as stale_claim, so its final evidence is recorded here. Integrated on sprint/agent-gui-s7 at 780c753f; the capture-agent-chat.test.mjs conflict with DM-1176 was resolved to 129 states and 1_950_000 ms. Integration checks: 38 files, 955 passed and 1 skipped (agentChat, antics, styles, capture and e2e harnesses, forgeGit, approveLearningCard, cultHandlers, projectContention.concurrent, appDatabase); typecheck 0; lint 0; deadcode clean. CI: 46933701106 (9e6f39b1) and 46934516727 (8a839e47) FAILED on 15 s timeouts, fixed at the cause; 46943355652 on 20b4a183 succeeded on its first attempt. InquisitorDM1178: ACCEPT."
+        },
+        "notes": "Orchestrator decision: a single question without a form is now a radio list with one Submit instead of one-click buttons, to be told to the person at the S7 checkpoint. Discoveries: the capture run fails Antics frame waits on this host, now addressed by DM-1176's reduced-motion emulation; other git- and SQLite-heavy tests stall on contended runners (cultShrine 41.7 s, uploadAttachment 9.9 s, fakeAgentShim 6.6 s). Final attachments: im_01m8w1kc416zj59eqp511q0bx9, im_01m8w1mnvk0w73xhaec8na5awz, im_01m8w1nvhdp9deeted28yw839k, im_01m8w1q28b842sg01sh5796dsy, im_01m8w1r5m354bm5j5s3z5hfxcr, im_01m8w1v84b3qhm026damsnbvt3, im_01m8w1wa6k0f50havr70x4qg9g, im_01m8w1xctyyxdsf85b4cvvq84a, im_01m8w1ybp7syrnjcq4chdbwyvx, im_01m8w1zc2qkj2bc25qhxcccpwn",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -42666,17 +42694,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "One OptionList renders checkbox and radio lists (ul.agent-prompt-checklist, one li per option, native input first) with no option border or fill. Shown in PendingPromptCard.test.tsx (\"renders a form's checkbox and radio groups as lists sharing one structure…\", \"shows a single question as a radio list with one Submit…\") and styles.test.ts (no border, background or outline on .agent-prompt-check; no :has(input:checked) rule; no .agent-prompt-field .agent-prompt-choices grid). Screenshots question-form-1440 (im_01m8vy9qmcx4bycrv0fk232g42) and question-single-1440 (im_01m8vy6zg43kshncc39b9494md)."
+            "note": "One shared OptionList (PendingPromptCard.tsx ~219-235) renders checkbox and radio groups in the one-form card and the single-question card. Each option is one line with its native input first, with no border or fill (pendingPrompt.css:181-207; styles.test asserts the old grid and card rules are gone). Approval Allow/Deny buttons and OriginPromptCard are unchanged. Screenshots im_01m8w1v84b3qhm026damsnbvt3 (form) and im_01m8w1q28b842sg01sh5796dsy (single) were inspected by the worker and the reviewer."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Labels are clipped at 300. The test \"wraps option labels of up to 300 characters in full…\" checks labels of 160/300/155/151 characters, no ellipsis anywhere, the description right after the label, and Other last. The question-radio-list capture observations show labels of 189/189/180 characters on 2 lines each, clipped:false, Other box otherIndent 0 and otherLast true, at 1024 (im_01m8vy3k93h1c1aqa3mab46br6) and 1440 (im_01m8vy4n55cn253s59qqw62yt8). I opened and inspected both PNGs."
+            "note": "Labels are clipped at 300 characters (was 120) and covered by a test. The question-radio-list capture shows 180-189 character labels wrapping to 2 lines with no ellipsis and Other last, indented (im_01m8w1kc416zj59eqp511q0bx9 1024, im_01m8w1mnvk0w73xhaec8na5awz 1440)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "PendingPromptCard tests cover defaults, Other-typing selecting Other, optional groups, the \"N of M answered\" count, one Submit, and radios sharing one name (native arrow-key navigation); all form tests pass. e2e polish-multiquestion and polish-multiselect each ran once with ok:true and no retries, and each answer arrived as one response (screenshots im_01m8vye4bxkcd18xcp2qbv55t7, im_01m8vyfjrhfwgzea4fj7wqh1ps)."
+            "note": "Defaults, typing selecting Other, optional groups, the answered count, one Submit and the shared radio name are tested. The capture proves the last text question is reachable by scrolling, enabled and focusable. polish-multiquestion and polish-multiselect each passed once with zero retries on a build of the tip, one response each (im_01m8w1ybp7syrnjcq4chdbwyvx, im_01m8w1zc2qkj2bc25qhxcccpwn). CI 46943355652 succeeded."
           }
         ],
         "notes": "Visual inspection on the cap4 run (build of 8a839e47): question-radio-list-1440 shows both radio groups one option per line, with long labels wrapped onto two lines, muted descriptions below, no borders, the accent dot on the checked radio, and the Other box last and aligned under the labels. At 1024 the fields scroll inside the card with the first question and its default in view. question-single shows Question 1 of 2, the heading, a 239-character label wrapped (2 lines at 1440, 3 at 1024), Other with its box last, and one Submit. question-form and question-checklist-long: the checklists look unchanged. Behaviour change: a non-form single question used to answer in one click. It now needs a radio pick and Submit (the e2e dockedPrompt probe reads .agent-prompt-options only for approvals, so it is unaffected). Radio Other box: its accessible name is \"Other answer\" via aria-label, with no visible label because the Other radio row above already names it. Final-tip CI failed on unrelated timeouts; see the checks.\n\nDiscoveries:\n- title: Fix 15 s Vitest timeouts in git/CLI-concurrency tests on CI shards\n  reason: On pr-checks dispatches for this branch, tests in files this ticket does not touch timed out at 15000 ms. 9e6f39b1: src/main/desktop/forgeGit.test.ts (\"syncs every repository file…\", 16.5 s) and src/main/kanban/approveLearningCard.test.ts (\"resumes from the durable plan…\", 15.1 s). 8a839e47: src/cli/projectContention.concurrent.test.ts (two tests) and src/main/cults/cultHandlers.test.ts (hook timeout). Nearly identical code at a781befe passed, so the timeouts are load-dependent and nondeterministic.\n  ticket: DM-1178\n- title: Fix the capture run's Antics frame waits\n  reason: Every capture-agent-chat.mjs run on this host (cap, cap2, cap3, cap4) failed all antics-* states and epic-agent-dialog-1024 with \"Timed out waiting for 120 Antics frames\" or \"no animation frame is waiting to run\", so the harness never exits 0 here. This ticket does not touch Antics.\n  ticket: DM-1178"
@@ -42735,12 +42763,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T17:59:31.247Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f28fc9f0f0d605c07786fade02a944dcff39a646feb6b69698f09edb2ea54d12",
       "ticketId": "tk_01m8vv8t9dqaxnnjd5n6zthyeq",
-      "updatedAt": "2026-12-02T17:59:31.247Z",
+      "updatedAt": "2026-12-02T19:16:52.409Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42798,7 +42826,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e9e308b40d20b56f6794799dd85387498ca0c1176dce3539bb0f1625bb2a0bd3",
       "ticketId": "tk_01m8frnmevq13y0x72tnwf0rbr",
-      "updatedAt": "2026-12-02T19:08:23.447Z",
+      "updatedAt": "2026-12-02T19:15:04.699Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42827,7 +42855,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T19:08:23.207Z",
+      "updatedAt": "2026-12-02T19:15:04.756Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
