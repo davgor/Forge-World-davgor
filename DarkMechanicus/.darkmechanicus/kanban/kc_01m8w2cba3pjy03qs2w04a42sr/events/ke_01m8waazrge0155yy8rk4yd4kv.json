@@ -1,0 +1,123 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m8w2cphedp9vemna86212j0h",
+  "cardId": "kc_01m8w2cba3pjy03qs2w04a42sr",
+  "createdAt": "2026-12-02T21:24:59.791Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m8waazrge0155yy8rk4yd4kv",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "PR CI run 46967942026 lint job on fb11ecdd; main CI run 46969609396 on 7a5c90d1",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Typecheck step of the CI build job (run 46967942026); the reviewer ran npm run typecheck locally at 9bf8496e (exit 0)",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "All 16 app test shards plus the Fireguard shards passed in CI run 46967942026 and in main run 46969609396; test:contracts 911/911",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI coverage gate (merged shard coverage against the vitest thresholds) passed in run 46967942026. Changed files are at or above threshold (aggregate branches 95.55%). Local coverage:changed exited 1 only because of pre-existing failures specific to this Mac (see notes).",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Dead Code Check run 46967942262 on fb11ecdd",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "CI build job in run 46967942026; Deploy run 46971041745 packaged mac and Windows for v0.101.0",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "src/core/services/epicStartCommit.test.ts (21 tests, real git) replays the incident: bad start 'ab3390114', paused run, 'After the base commit' fails with 'not found'; the correction then succeeds and the check passes. It also covers refusals and the folder path. 11 of the original 14 tests failed against the old epics.ts (reviewer confirmed)."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Independent reviewer approved 9bf8496e after two change rounds; its final P3 was applied in fb11ecdd. PR CI 46967942026, Dead Code 46967942262 and Security Audit 46967942317 all green on fb11ecdd. Squash-merged under branch protections as 7a5c90d1; main CI 46969609396 green."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Deploy run 46971041745 released v0.101.0 (release commit 2b621b1f, which contains 7a5c90d1). recover_tooling available was reported with version 0.101.0 and the caller's exact correction steps. No outcome or checkpoint approval was taken; the caller verifies in its runtime and then resumes."
+        }
+      ],
+      "merge": {
+        "branch": "main",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/46969609396",
+        "commit": "7a5c90d1a3a717e489183a6906bd11e4d94a199d",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/124"
+      },
+      "notes": "Merged revision on main: 7a5c90d1a3a717e489183a6906bd11e4d94a199d (PR #124). Release: v0.101.0. Closeout done: branch pushed, remote verified, worktree ~/src/dm-worktrees/dm-1179 removed, local and remote fix branches deleted, temp files removed.\n\nCI root causes:\n- Windows hook timeout: the slow runner plus a fixture already at 13.6s of its 15s budget on green main. Fixed by building the fixture with git fast-import, not by a retry or a longer timeout.\n- Knowledge budget: the facts reached 1802 of 1800 tokens. Fixed by trimming the text.\n- Audit: GHSA-xm6h-2993-3ch9 and GHSA-9hmx-4f52-v64x apply only via node-gyp's tar 7.x.\n\nDiscoveries:\n- title: Mac-local test failures on untouched main\n  reason: agentMail.test.ts (5 tests: openWorkspace export missing in [eval] children), sourceCheckoutIpc.test.ts (2: 'Path is a directory') and the storageMigration guards/safety tests fail on this Mac on origin/main but pass in CI. Because of them, local coverage:changed exits 1.\n  ticket: DM-1179\n- title: Windows agent-job warm-up timeout in vitest global setup\n  reason: In run 46963179444, shard 16 failed in src/test/warmAgentJob.ts:27 ('did not finish within 60 s') before any test ran. A later push superseded the run. Seen once in the last 40 failed runs; the cause was not diagnosed.\n  ticket: DM-1179\n- title: Other git-heavy fixtures near the 15s hook budget\n  reason: Fixtures that build history commit by commit could move to importGitRepo (src/test/gitRepo.ts) to avoid Windows hook timeouts.\n  ticket: DM-1179",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #124",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/124",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.101.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.101.0",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Regression tests",
+          "location": "src/core/services/epicStartCommit.test.ts",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "fix/dm-1179-epic-start-commit",
+      "changedFiles": [
+        "src/core/repo/git.ts",
+        "src/core/repo/types.ts",
+        "src/core/services/epics.ts",
+        "src/core/services/epicBranches.ts",
+        "src/core/commands/execution.ts",
+        "src/shared/domain/errors.ts",
+        "src/mcp/tools/authoring.ts",
+        "src/core/version.ts",
+        "skills/knowledge/orchestrator/acceptance-landing.md",
+        "scripts/security-audit.mjs",
+        "src/core/services/epicStartCommit.test.ts",
+        "src/core/repo/git.test.ts",
+        "src/test/gitRepo.test.ts",
+        "src/test/gitRepo.ts",
+        "src/test/repoEnv.ts",
+        "src/test/workspaceHarness.ts",
+        "src/core/repo/branchEpics.test.ts",
+        "src/core/workspace.forgeVerification.test.ts",
+        "src/main/git/learningCheckout.test.ts"
+      ],
+      "commits": [
+        "7a5c90d1a3a717e489183a6906bd11e4d94a199d"
+      ],
+      "summary": "Repaired set_epic_branch (incident af805902023da4f65d58a3e863d22a1c).\n- set_epic_branch now resolves startCommit through epicBranchGit, the repository that increment verification asks.\n- A startCommit git cannot resolve is refused with the new code start_commit_not_found. A short id is stored as the full sha. If git cannot be asked, the value is stored as given and flagged startCommitVerified:false.\n- While a run is active (including paused), one change is allowed: correcting the startCommit, same name and repository, when the recorded start does not resolve and git confirms the new one.\n- Also allowed mid-run: an identical repeat is a no-op, and a short id can be normalized to its own full sha (prefix-checked, so a ref named like the id cannot move it). Every other change gets active_run_exists.\n- Folders of repositories apply the same rules to repository_branches_json.\n- CI fixes needed to reach green: the Windows fixture hook timeout (git fast-import fixture builder), the acceptance.claimed knowledge budget (with a SKILLS_VERSION bump to 1.25.1), and two new node-gyp-only tar advisories.\nMerged to main as 7a5c90d1 (PR #124) and released as v0.101.0. Reported available to the caller."
+    }
+  }
+}
