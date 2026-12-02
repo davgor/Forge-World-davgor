@@ -41412,8 +41412,36 @@
     },
     {
       "createdAt": "2026-12-02T17:12:50.659Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T17:59:25.247Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "codexLocator.test.ts covers PATH, then MSIX (highest version, missing exe skipped), then recipe; currentCodexPath re-resolution and the never-stale-path error; Find connecting without a dialog after the --version probe; npm codex.cmd shim followed; stdioAgentProgram refuses non-npm shims (terminalLaunchSpec, agentHandlers, terminalSessions.codexPath tests)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "On this Windows host with no codex on PATH, locateCodex() returned source msix at C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe in 725 ms; --version printed codex-cli 0.171.0-alpha.13.2 (worker evidence; the MSIX package's presence was also seen by the orchestrator)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Tests assert the absolute %SystemRoot% powershell.exe path, the fixed argv, the 5 s bound, and no spawn on non-Windows; runProcess uses shell:false and kills the process tree on timeout (agentProbeNode.ts)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "4a804833ec2dfb3a930705b886fb7911771d2e2b",
+          "verification": "Tested a3397248; integrated on sprint/agent-gui-s7 at 4a804833 (merged over DM-1095 with no conflicts). Integration checks: 67 files, 1293 passed and 22 skipped (desktop/codexLocator, terminals, agentChat launch and sessions, arbiterLaunch, ompModels, agentAuth, agentHandlers, shared/agents); typecheck 0; lint 0; deadcode clean. CI 46933617075 on 5c76d9c8 FAILED (an extra await before checkAuth broke 3 terminalSessions tests); fixed in code in a3397248, and CI 46934253565 on a3397248 succeeded on its first attempt. InquisitorDM1093: ACCEPT."
+        },
+        "notes": "Review P3 notes for follow-up: currentCodexPath keeps the old version after re-resolving and can re-upsert a row removed during an in-flight check; loginTerminals.ts:226 still uses the stored path. Discoveries: SHIM_HELP names claude.exe for OMP; the Agents page shows a stale Codex version after re-resolution.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [],
         "checks": [
@@ -41462,17 +41490,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "codexLocator.test.ts (PATH->MSIX->recipe order, relative PATH ignored, missing InstallLocation, timeout, non-zero exit/spawn failure, highest version, version change between calls, non-Windows no spawn, currentCodexPath update/no-op/clear error/other rows), terminalLaunchSpec.test.ts \"Codex npm shims and the Desktop app\" (npm codex.cmd followed, no viaShim for stdio, non-npm .cmd still in terminal, stdio refusal with Codex help, resolved path launched), terminalSessions.codexPath.test.ts (stale WindowsApps row re-resolved and upserted before auth, launch uses current path; not found -> failed with CODEX_DESKTOP_MISSING and nothing spawned), agentHandlers.test.ts \"findAgent finds Codex without a dialog\" (hit -> connected, no dialog; miss/refused -> dialog; connected row never replaced). All pass locally and in CI run 46934253565."
+            "note": "codexLocator.test.ts covers PATH, then MSIX (highest version, missing exe skipped), then recipe; currentCodexPath re-resolution and the never-stale-path error; Find connecting without a dialog after the --version probe; npm codex.cmd shim followed; stdioAgentProgram refuses non-npm shims (terminalLaunchSpec, agentHandlers, terminalSessions.codexPath tests)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Host output (tsx, worktree C:/Users/davgo/dmwork/dm2-1093 at base 59dc82d5 + DM-1093 changes; `where codex` -> \"INFO: Could not find files\"): locateCodex() = {\"path\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\\\app\\\\resources\\\\codex.exe\",\"source\":\"msix\"} (725 ms); locateCodexDesktop() = same path; \"<that path>\" --version => codex-cli 0.171.0-alpha.13.2"
+            "note": "On this Windows host with no codex on PATH, locateCodex() returned source msix at C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe in 725 ms; --version printed codex-cli 0.171.0-alpha.13.2 (worker evidence; the MSIX package's presence was also seen by the orchestrator)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "APPX_QUERY_ARGS is a const in codexLocator.ts and the file is built from environment.systemRoot only. codexLocator.test.ts asserts the exact absolute PowerShell path, argv, the 5_000 ms bound and that non-Windows starts no process. The AgentHandlers API accepts only a kind, so the renderer cannot supply any part of the command."
+            "note": "Tests assert the absolute %SystemRoot% powershell.exe path, the fixed argv, the 5 s bound, and no spawn on non-Windows; runProcess uses shell:false and kills the process tree on timeout (agentProbeNode.ts)."
           }
         ],
         "notes": "No visible UI change, so no screenshots were taken. Find keeps its button; detection runs in main. Decisions: (1) currentCodexPath uses only the MSIX step. Re-resolving a Desktop row never switches it to a PATH or npm codex the person did not pick. (2) When detection finds something that fails the probe, Find falls back to the dialog. (3) On a path change the row keeps its stored version; nothing re-probes it. (4) GUI runStart still accepts only claude/omp; the resolver is wired ahead of the later Codex GUI ticket. (5) Every Desktop-row auth/launch spawns PowerShell (~0.6-0.7 s); there is no caching.\n\nDiscoveries:\n- title: SHIM_HELP names Claude Code for an OMP .cmd that is not an npm shim\n  reason: terminalLaunchSpec.ts windowsProgram throws SHIM_HELP (\"cannot launch Claude Code ... Connect claude.exe\") for omp too, so an OMP user gets Claude advice. Left unchanged as out of scope.\n  ticket: DM-1093\n- title: Stored agent version is not refreshed when a Codex Desktop path is re-resolved\n  reason: currentCodexPath upserts only the path; the Agents page keeps showing the old codex-cli version until the next Find.\n  ticket: DM-1093"
@@ -41536,12 +41564,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T17:49:29.001Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aae13861ac13ebb0064ed01be62a018fad70beb34c82090e62d697a6b45d9f22",
       "ticketId": "tk_01m8frnmetjtt6x2a5kk8931b8",
-      "updatedAt": "2026-12-02T17:49:29.001Z",
+      "updatedAt": "2026-12-02T17:59:25.247Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41570,7 +41598,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:519ca34ed62ca2ac845bf158e0721970623fe188221a4b0e6443c886399963ab",
       "ticketId": "tk_01m8frnmet6p9mkhbv915ewbw0",
-      "updatedAt": "2026-12-02T17:49:01.325Z",
+      "updatedAt": "2026-12-02T17:59:05.896Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -41756,7 +41784,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e3329898f5d9cc9be5d184899b66aed4a320018f42f31afbe61f2d0c0af7d820",
       "ticketId": "tk_01m8vssxgxxhffc5neeg0h90by",
-      "updatedAt": "2026-12-02T17:48:59.597Z",
+      "updatedAt": "2026-12-02T17:59:04.103Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41771,21 +41799,245 @@
       "createdAt": "2026-12-02T17:15:02.486Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 162516,
+            "height": 768,
+            "id": "im_01m8vy3k93h1c1aqa3mab46br6",
+            "label": "DM-1178 question-radio-list-1024 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "29052eece46373f0ae9abdabcb69ec61d1cd8510f53e510469cb9f38693ff821",
+            "width": 1024
+          },
+          {
+            "bytes": 248797,
+            "height": 900,
+            "id": "im_01m8vy4n55cn253s59qqw62yt8",
+            "label": "DM-1178 question-radio-list-1440 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a640e5e27a98904c03b4dfc172513f61f819affd9bfdf6a5bdc9087fd71d4cf7",
+            "width": 1440
+          },
+          {
+            "bytes": 158210,
+            "height": 768,
+            "id": "im_01m8vy5pga6cxnzhaxy77bcmz4",
+            "label": "DM-1178 question-single-1024 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2319d61bb1b1b24290674f67d37c57260ff495a359f749301f87689573311a8e",
+            "width": 1024
+          },
+          {
+            "bytes": 209328,
+            "height": 900,
+            "id": "im_01m8vy6zg43kshncc39b9494md",
+            "label": "DM-1178 question-single-1440 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9bb80f15a98b011729dc85171bceca6f4c85e28e58a1662ffed8d3c6af45b956",
+            "width": 1440
+          },
+          {
+            "bytes": 178434,
+            "height": 768,
+            "id": "im_01m8vy8azk9c5drgcc292x0bdy",
+            "label": "DM-1178 question-form-1024 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b66490f109c7063192d480a5a8b9cb4e4462da6f2f05e8eecd563a88e7cdc612",
+            "width": 1024
+          },
+          {
+            "bytes": 184621,
+            "height": 900,
+            "id": "im_01m8vy9qmcx4bycrv0fk232g42",
+            "label": "DM-1178 question-form-1440 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1182bd1c64ae77a89d4dd4faeabc52a3f0f05b66f8299c7e5e6280f663cbe21e",
+            "width": 1440
+          },
+          {
+            "bytes": 153336,
+            "height": 768,
+            "id": "im_01m8vyb5pf32zn7kg1axd8gy8j",
+            "label": "DM-1178 question-checklist-long-1024 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c23340d7069425ed6209082723fa080fa7a2d932fd544add2789fe6ec724e000",
+            "width": 1024
+          },
+          {
+            "bytes": 190508,
+            "height": 900,
+            "id": "im_01m8vycreqdq5b6ex90jf4s00e",
+            "label": "DM-1178 question-checklist-long-1440 (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a8f2a0e68868db29a914d74a34278cc88273c250add955576811bd7087112fc2",
+            "width": 1440
+          },
+          {
+            "bytes": 243451,
+            "height": 1152,
+            "id": "im_01m8vye4bxkcd18xcp2qbv55t7",
+            "label": "DM-1178 e2e-polish-multiquestion (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "2773599540d71cc3db983470faec1212405a6196b3c920e683a288a8349e521a",
+            "width": 1536
+          },
+          {
+            "bytes": 287867,
+            "height": 1152,
+            "id": "im_01m8vyfjrhfwgzea4fj7wqh1ps",
+            "label": "DM-1178 e2e-polish-multiselect (build 8a839e47)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1e7727a7e6f249a8f702eea7d81c1fa00055b2ec34fa7663c59c68fce64b6f33",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "In the 4-file targeted run: 4 files passed, 325 tests passed, 1 skipped, 0 failed (final code)",
+            "name": "npx vitest run src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "Part of the same targeted run",
+            "name": "npx vitest run src/renderer/src/styles.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "capture test re-run after the last fixture edit: 136/136",
+            "name": "npx vitest run scripts/capture-agent-chat.test.mjs scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0; tsc -p tsconfig.preview.json re-run after the last preview edit: exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Full run caught max-lines-per-function in preview observe(); fixed it, then oxlint on the touched files was clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No exports added or removed (all new functions are module-private)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "node scripts/e2e-agent-chat.mjs --steps polish-picker,polish-multiselect, run once, verdict ok:true, no retries. Built-app build at 11:26:47 from 4862d698 (committed 11:26:17); later commits touch no src/ file.",
+            "name": "e2e polish-multiselect",
+            "status": "passed"
+          },
+          {
+            "detail": "Run once on the same build, verdict ok:true, no retries. The fake echoed all three answers in one response and the summary matched.",
+            "name": "e2e polish-multiquestion",
+            "status": "passed"
+          },
+          {
+            "detail": "capture-agent-chat.mjs from 8a839e47 (preview built 11:46:02, last edit 11:45:50): every question-* state passed its observations. The run exits 1 only on 23 pre-existing antics-* and epic-agent-dialog-1024 \"Antics frames\" page errors, also seen in the earlier runs.",
+            "name": "capture question-radio-list / question-single / question-form / question-checklist-long",
+            "status": "passed"
+          },
+          {
+            "detail": "One dispatch per SHA. Passed: 4862d698 (run 46933380004) and a781befe (run 46934220109). Failed: 9e6f39b1 (run 46933701106; 15 s timeouts in src/main/desktop/forgeGit.test.ts and kanban/approveLearningCard.test.ts) and the final tip 8a839e47 (run 46934516727; 15 s timeouts in src/cli/projectContention.concurrent.test.ts and src/main/cults/cultHandlers.test.ts). None of these files is touched. a781befe and 8a839e47 differ only by one preview fixture string and one capture test fixture. Not rerun.",
+            "name": "CI pr-checks workflow_dispatch",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node",
+            "name": "npm test (full) / coverage / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "One OptionList renders checkbox and radio lists (ul.agent-prompt-checklist, one li per option, native input first) with no option border or fill. Shown in PendingPromptCard.test.tsx (\"renders a form's checkbox and radio groups as lists sharing one structure…\", \"shows a single question as a radio list with one Submit…\") and styles.test.ts (no border, background or outline on .agent-prompt-check; no :has(input:checked) rule; no .agent-prompt-field .agent-prompt-choices grid). Screenshots question-form-1440 (im_01m8vy9qmcx4bycrv0fk232g42) and question-single-1440 (im_01m8vy6zg43kshncc39b9494md)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Labels are clipped at 300. The test \"wraps option labels of up to 300 characters in full…\" checks labels of 160/300/155/151 characters, no ellipsis anywhere, the description right after the label, and Other last. The question-radio-list capture observations show labels of 189/189/180 characters on 2 lines each, clipped:false, Other box otherIndent 0 and otherLast true, at 1024 (im_01m8vy3k93h1c1aqa3mab46br6) and 1440 (im_01m8vy4n55cn253s59qqw62yt8). I opened and inspected both PNGs."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "PendingPromptCard tests cover defaults, Other-typing selecting Other, optional groups, the \"N of M answered\" count, one Submit, and radios sharing one name (native arrow-key navigation); all form tests pass. e2e polish-multiquestion and polish-multiselect each ran once with ok:true and no retries, and each answer arrived as one response (screenshots im_01m8vye4bxkcd18xcp2qbv55t7, im_01m8vyfjrhfwgzea4fj7wqh1ps)."
+          }
+        ],
+        "notes": "Visual inspection on the cap4 run (build of 8a839e47): question-radio-list-1440 shows both radio groups one option per line, with long labels wrapped onto two lines, muted descriptions below, no borders, the accent dot on the checked radio, and the Other box last and aligned under the labels. At 1024 the fields scroll inside the card with the first question and its default in view. question-single shows Question 1 of 2, the heading, a 239-character label wrapped (2 lines at 1440, 3 at 1024), Other with its box last, and one Submit. question-form and question-checklist-long: the checklists look unchanged. Behaviour change: a non-form single question used to answer in one click. It now needs a radio pick and Submit (the e2e dockedPrompt probe reads .agent-prompt-options only for approvals, so it is unaffected). Radio Other box: its accessible name is \"Other answer\" via aria-label, with no visible label because the Other radio row above already names it. Final-tip CI failed on unrelated timeouts; see the checks.\n\nDiscoveries:\n- title: Fix 15 s Vitest timeouts in git/CLI-concurrency tests on CI shards\n  reason: On pr-checks dispatches for this branch, tests in files this ticket does not touch timed out at 15000 ms. 9e6f39b1: src/main/desktop/forgeGit.test.ts (\"syncs every repository file…\", 16.5 s) and src/main/kanban/approveLearningCard.test.ts (\"resumes from the durable plan…\", 15.1 s). 8a839e47: src/cli/projectContention.concurrent.test.ts (two tests) and src/main/cults/cultHandlers.test.ts (hook timeout). Nearly identical code at a781befe passed, so the timeouts are load-dependent and nondeterministic.\n  ticket: DM-1178\n- title: Fix the capture run's Antics frame waits\n  reason: Every capture-agent-chat.mjs run on this host (cap, cap2, cap3, cap4) failed all antics-* states and epic-agent-dialog-1024 with \"Timed out waiting for 120 Antics frames\" or \"no animation frame is waiting to run\", so the harness never exits 0 here. This ticket does not touch Antics.\n  ticket: DM-1178"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vw19ypfj94a2dk0amxys9g",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "8a839e4760c7f02bef65944200bb7212bbc5f1ab",
+            "label": "Shared option list + radio list UI",
+            "location": "src/renderer/src/agentChat/PendingPromptCard.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": "8a839e4760c7f02bef65944200bb7212bbc5f1ab",
+            "label": "Merged list styles",
+            "location": "src/renderer/src/agentChat/pendingPrompt.css",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture PNGs + observations.json (question-radio-list/single/form/checklist-long, build of 8a839e47)",
+            "location": "C:/Users/davgo/dmwork/ev1178/cap4",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "e2e verdicts polish-multiselect / polish-multiquestion",
+            "location": "C:/Users/davgo/dmwork/ev1178/e2e-multiselect/verdict.json ; C:/Users/davgo/dmwork/ev1178/e2e-multiquestion/verdict.json (Git Bash path C:/c/Users/...)",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1178",
+        "changedFiles": [
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/pendingPrompt.css",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/styles.test.ts",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "preview/epic-agent/agent.tsx"
+        ],
+        "commits": [
+          "4862d6985ec823297b3acbeaa2cf83592b6ce1f6",
+          "9e6f39b16c3b9f5793e7a31eb6e3bf1bbe53ef39",
+          "a781befe71a0672fbd0baf87508870dc6a8e6b40",
+          "8a839e4760c7f02bef65944200bb7212bbc5f1ab"
+        ],
+        "summary": "Form and single-question cards now show single-choice options as a list, built from the same structure and styles as the checklist. One OptionList component (ul.agent-prompt-checklist role=list, one li per option, the native input first) now renders checkboxes and radios. FormFieldset radios use it, and the radio Other line (an OtherRadio row with its \"Other answer\" box, indented to the labels) comes last. A non-form single question (SingleChoice) is now a radio list with one Submit instead of a row of one-click buttons. A free-text-only question shows just its box. Approvals (ApprovalChoice) still use buttons, and OriginPromptCard is unchanged. Option labels are clipped at 300 characters (was 120), and descriptions keep their 300-character clip in muted text. CSS: the option-row rules are merged into one list style with no border, pill or fill, a hover tint and a focus ring on the input. Removed: the auto-fill 180px grid for radios, the bordered/filled row rules, and the dead .agent-prompt-field .agent-prompt-other rules. Tests updated: PendingPromptCard (radio lists, Other-typing, 300-character labels, a shared radio name for arrow keys), styles.test, and the e2e checklistProblems check, which now requires radio groups to be lists too. Capture: new preview states question-radio-list and question-single at 1024 and 1440. The question-form 1440 view check now accepts the last (text) question below the fold, because radios now stack one per line. Behaviour change for the reviewer: a single non-form question now needs a radio pick plus Submit instead of one click; this follows c1, which names the single-question card."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T17:59:31.247Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f28fc9f0f0d605c07786fade02a944dcff39a646feb6b69698f09edb2ea54d12",
       "ticketId": "tk_01m8vv8t9dqaxnnjd5n6zthyeq",
-      "updatedAt": "2026-12-02T17:48:58.239Z",
+      "updatedAt": "2026-12-02T17:59:31.247Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
