@@ -41428,7 +41428,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:aae13861ac13ebb0064ed01be62a018fad70beb34c82090e62d697a6b45d9f22",
       "ticketId": "tk_01m8frnmetjtt6x2a5kk8931b8",
-      "updatedAt": "2026-12-02T17:29:26.695Z",
+      "updatedAt": "2026-12-02T17:39:30.039Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41457,7 +41457,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:519ca34ed62ca2ac845bf158e0721970623fe188221a4b0e6443c886399963ab",
       "ticketId": "tk_01m8frnmet6p9mkhbv915ewbw0",
-      "updatedAt": "2026-12-02T17:28:57.648Z",
+      "updatedAt": "2026-12-02T17:42:20.258Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -41470,8 +41470,31 @@
     },
     {
       "createdAt": "2026-12-02T17:13:56.766Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T17:42:42.334Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pickChatAgent.ts:9 DEFAULT_GUI_ORDER omp>claude>codex, independent of registry order (it.each in reversed and mixed orders; claude+codex picks claude); agentChat.ts:11 GUI_PROTOCOL_KINDS includes codex; arbitrationRules.ts:52 ARBITRABLE_KINDS=['claude'] with a codex unsupported_kind test on win32 and linux."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatRecords.ts:165 gives a new codex chat GUI (tested); ChatHeader.tsx:29 offers the toggle (claude/omp/codex it.each; negatives for cursor, autonomous, custom, undefined); mailbox stays omp-only (tested); screenshots im_01m8vwjtc6g8mq69evf2m3dx79 and im_01m8vwm07q0hdnmsrx78acwwqc inspected."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "7e570c82cf60704b61123f9462b2be699d909a36",
+          "verification": "Tested ad47c9ac; integrated on sprint/agent-gui-s7 at 7e570c82, whose tree equals ad47c9ac. Integration checks: 12 test files, 689 passed (shared/agents, arbitrationRules, ChatHeader, chatRecords, agentChatSessions, ChatPane); typecheck exit 0; lint exit 0. CI dispatch 46933151730 on ad47c9ac: every job succeeded (InquisitorDM1095 verified it). InquisitorDM1095: ACCEPT."
+        },
+        "notes": "Sequencing note from the review: until the codex app-server tickets (DM-1096/1097/1099) replace the claude||omp gates in agentChatSessions.ts:924 and agentChatLaunch.ts:97-98 and update agentChatLaunch.test.ts:236, a codex-only person would get a GUI codex chat that fails to start. That must be closed before the sprint ships; DM-1102's e2e covers it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -41536,12 +41559,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "pickChatAgent.test.ts \"keeps omp > claude > codex whatever the list order\" (omp+claude+codex, claude+codex, codex only, reversed lists) and \"prefers signed-in Codex on the GUI surface\"; agentChat.test.ts pins [omp, claude, codex]; arbitrationRules.test.ts \"never arbitrates a Codex approval in a Magos chat that Claude would get arbitrated\" (win32+linux: claude null, codex unsupported_kind). Command passed locally and in CI run 46933151730."
+            "note": "pickChatAgent.ts:9 DEFAULT_GUI_ORDER omp>claude>codex, independent of registry order (it.each in reversed and mixed orders; claude+codex picks claude); agentChat.ts:11 GUI_PROTOCOL_KINDS includes codex; arbitrationRules.ts:52 ARBITRABLE_KINDS=['claude'] with a codex unsupported_kind test on win32 and linux."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chatRecords.test.ts: codex defaults to gui (surface table), codex Forge setup stays terminal, \"gives a new Codex GUI chat no Skitarii mailbox\" (hasMailbox false for codex, true for omp). ChatHeader.test.tsx: codex chat and codex Techmarine chat on terminal offer GUI; cursor/autonomous/custom/unknown do not. ChatPane.test.tsx: codex terminal chat shows GUI button. GUI view always offers Terminal (AgentChat). Screenshots im_01m8vwjtc6g8mq69evf2m3dx79 (1024x768) and im_01m8vwm07q0hdnmsrx78acwwqc (1440x900): preview/epic-agent techmarine-gui state with the folder ChatHeader temporarily fed a codex terminal chat (\"Fix the build\", Codex) shows the GUI switch; observations guiSwitch=true. Temporary preview edit not committed."
+            "note": "chatRecords.ts:165 gives a new codex chat GUI (tested); ChatHeader.tsx:29 offers the toggle (claude/omp/codex it.each; negatives for cursor, autonomous, custom, undefined); mailbox stays omp-only (tested); screenshots im_01m8vwjtc6g8mq69evf2m3dx79 and im_01m8vwm07q0hdnmsrx78acwwqc inspected."
           }
         ],
         "notes": "Visual evidence: captured with the repo capture-agent-chat.electron.cjs entry over a built preview/epic-agent at ad47c9ac7b9a3511654cf82b1efb91cd63909853 plus a throwaway one-line preview change (ChatHeader chat/agentKind set to codex) that was reverted; both PNGs inspected: header reads \"Fix the build\" / Codex / Running with the GUI button beside the title. Token/usage metrics not self-reported (left to the orchestrator reading host session files)."
@@ -41586,12 +41609,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T17:31:31.557Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:44b082cc66235fb3ae148c123a884f980619810697899942c25c9c46b6167e80",
       "ticketId": "tk_01m8frnmet22094bc3wbdfh6y7",
-      "updatedAt": "2026-12-02T17:31:31.557Z",
+      "updatedAt": "2026-12-02T17:42:42.334Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -41620,7 +41643,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e3329898f5d9cc9be5d184899b66aed4a320018f42f31afbe61f2d0c0af7d820",
       "ticketId": "tk_01m8vssxgxxhffc5neeg0h90by",
-      "updatedAt": "2026-12-02T17:28:55.964Z",
+      "updatedAt": "2026-12-02T17:42:18.609Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41649,7 +41672,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:f28fc9f0f0d605c07786fade02a944dcff39a646feb6b69698f09edb2ea54d12",
       "ticketId": "tk_01m8vv8t9dqaxnnjd5n6zthyeq",
-      "updatedAt": "2026-12-02T17:28:55.265Z",
+      "updatedAt": "2026-12-02T17:42:17.379Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
