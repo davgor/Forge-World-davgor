@@ -114,7 +114,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:f102f1b83c919b40cb17088c42cb94d17df71f473bbe58a062a261a031dfed93",
       "ticketId": "tk_01m8j1mpykc3581x7d33s9ehhg",
-      "updatedAt": "2026-12-02T14:50:54.519Z",
+      "updatedAt": "2026-12-02T15:00:54.282Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -310,28 +310,195 @@
     },
     {
       "createdAt": "2026-12-02T14:56:11.658Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T15:05:15.944Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "resumePdf.test.ts 12/12 on integrated sprint branch 06e4839c: <script>/raw HTML escaped as text; no src=/href= or external resource; CSP default-src 'none'. Reviewed resumeHtml: every text node goes through escapeHtml, links/images print as text+URL."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Worker ran scripts/render-resume-pdf.mjs on macOS arm64 (not Windows, epic decision): 49,649-byte file starting %PDF-1.4. Orchestrator independently read the PDF: headings Jane Doe / Experience / Acme Corp — Senior Engineer / Skills, the bullets and list items present, <script> and <img> shown as plain text."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Request log $TMPDIR/dm1140-render.log: normal run makes only a data: request (builder turns the image into text, so no request); --raw-html run (no builder/CSP) logs 'request cancelled http://x/', proving the partition cancels a remote image on its own."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "06e4839cfb46a5b265d98ad7413378969b90b3b5",
+          "verification": "Merged --no-ff into sprint/job-hunt-cult-s1; resumePdf.test.ts 12/12 and npm run typecheck (all five projects) passed at 06e4839c."
+        },
+        "notes": "Tested revision 3cc2ccfc523c37ba78e99df5cc0a2188aee36bad (work/job-hunt-dm-1140); integrated revision 06e4839cfb46a5b265d98ad7413378969b90b3b5. Decision on c3: accepting the --raw-html diagnostic mode as the evidence that the partition itself cancels a remote image, since the escaping builder never issues the request. renderResumePdf has no production caller until DM-1141; deadcode may flag it until then.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "12/12 passed on the first run, at head 3cc2ccfc",
+            "name": "test (ticket: npx vitest run src/main/cults/resumePdf.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0. I ran only the node project because the change touches only src/main and scripts. The full npm run typecheck is left to the acceptance node.",
+            "name": "typecheck (tsc -p tsconfig.node.json)",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint resumePdf.ts resumePdf.test.ts render-resume-pdf.mjs: no findings",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1 at cd47268c: resumePdf.ts statements 100% (60/60), branches 97.44% (38/39), functions 100% (22/22), lines 100% (55/55); aggregate meets thresholds. Not re-run after 3cc2ccfc, which only made one constant module-local.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "Not applicable: no commands, capabilities, MCP tools, IPC, preload, read models or shared domain types changed",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "resumePdf.test.ts 12/12 on integrated sprint branch 06e4839c: <script>/raw HTML escaped as text; no src=/href= or external resource; CSP default-src 'none'. Reviewed resumeHtml: every text node goes through escapeHtml, links/images print as text+URL."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Worker ran scripts/render-resume-pdf.mjs on macOS arm64 (not Windows, epic decision): 49,649-byte file starting %PDF-1.4. Orchestrator independently read the PDF: headings Jane Doe / Experience / Acme Corp — Senior Engineer / Skills, the bullets and list items present, <script> and <img> shown as plain text."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Request log $TMPDIR/dm1140-render.log: normal run makes only a data: request (builder turns the image into text, so no request); --raw-html run (no builder/CSP) logs 'request cancelled http://x/', proving the partition cancels a remote image on its own."
+          }
+        ],
+        "notes": "Host: macOS arm64 (darwin) with the repo's own Electron, not Windows, per the orchestrator's recorded decision. Windows coverage comes from windows-latest PR CI at sprint acceptance, and only the unit test runs there. Captured script output (both modes): `request allowed data:… / wrote 49649 bytes / … starts with %PDF-` and `mode: --raw-html … / request allowed data:… / request cancelled http://x/ / wrote 21613 bytes / … starts with %PDF-`. Design notes: main now imports src/renderer/src/markdown/parse.ts, which is pure and has no imports, the same pattern as src/core/plan/retroExperiments.test.ts. It is reused instead of duplicated, as the ticket allows. Because the parser already turns images into links, a remote image never becomes an <img>. That is why the cancellation for c3 is shown with --raw-html, the defence-in-depth path. The deadline uses the Promise executor because tsconfig.node.json's lib has no Promise.withResolvers. Nothing calls renderResumePdf in production yet; a later ticket in this epic will. Deadcode may flag it, and that is left to the acceptance node."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vm32caedbv5qef2na1v4r2",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "resumePdf module",
+            "location": "src/main/cults/resumePdf.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "resumePdf tests",
+            "location": "src/main/cults/resumePdf.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "render script",
+            "location": "scripts/render-resume-pdf.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "fixture resume (Jane Doe, bullets, <img src=http://x>, <script>)",
+            "location": "src/main/cults/__fixtures__/resume.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1140",
+        "changedFiles": [
+          "src/main/cults/resumePdf.ts",
+          "src/main/cults/resumePdf.test.ts",
+          "scripts/render-resume-pdf.mjs",
+          "src/main/cults/__fixtures__/resume.md"
+        ],
+        "commits": [
+          "cd47268c0400c0ac431b102d7b3ace2cbbf6b2ea",
+          "3cc2ccfc523c37ba78e99df5cc0a2188aee36bad"
+        ],
+        "summary": "Added src/main/cults/resumePdf.ts. resumeHtml(markdown) reuses the renderer's pure parser (src/renderer/src/markdown/parse.ts has no imports and never emits HTML) and escapes every text node, including & < > \" '. Links print as label (URL), autolinks and mailto print once, and a Markdown image prints as alt text (URL). The output has no src/href attributes. The page carries fixed print CSS (@page Letter, 0.6in margins, system serif body and sans headings, no url()/@import) and a CSP of default-src 'none'; style-src 'unsafe-inline'. printHtmlToPdf/renderResumePdf open a BrowserWindow with show:false, sandbox:true, javascript:false, contextIsolation:true and nodeIntegration:false, on the in-memory partition 'dm-resume-pdf'. The partition's webRequest.onBeforeRequest cancels every non-data: request and reports each request through an optional onRequest callback; permission requests are denied. The page loads from a base64 data: URL and prints with printToPDF({pageSize:'Letter', printBackground:false}), racing a 20 s timeout; the window is destroyed in finally. Added scripts/render-resume-pdf.mjs [--raw-html] <in.md> <out.pdf>: it bundles resumePdf.ts with the repo's esbuild (electron external) into a temp folder, runs it under the repo's Electron with a temp profile, prints a request log line per request ('request allowed|cancelled <url>'), checks the %PDF- header and cleans up. With --raw-html it prints the file as unescaped HTML (no builder, no CSP) through the same window, which shows the partition itself cancelling a remote <img>. No new dependency. Verified on macOS arm64 with the repo's Electron 42, not on Windows."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T15:04:01.865Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fa8dfbfade3b02ce73fa9c3ea6198bb40bed09b275e500ea0933bcabb2f5602d",
       "ticketId": "tk_01m8j1mpykz7x02k1gs83an4ht",
-      "updatedAt": "2026-12-02T14:56:46.918Z",
+      "updatedAt": "2026-12-02T15:05:15.944Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-1140",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium); host verified macOS not Windows, recorded on the epic.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T15:05:26.671Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vmm0cfdmrbvcxvvn71tfc3",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
+      "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
+      "updatedAt": "2026-12-02T15:05:26.671Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1127",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, medium); host verified macOS not Windows, recorded on the epic.",
         "sessionId": null
