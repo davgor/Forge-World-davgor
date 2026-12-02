@@ -4030,6 +4030,187 @@
         "rationale": "recommended by match_capabilities (opus-5-5); sprint 1 acceptance node, orchestrator keeps the claim token and submits.",
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-12-02T23:01:58.961Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wfwjhh30aky279d7w0zpxz",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e96f770cc123700a5e9e2dd097400bf7fb2a872f2b9ace23d4694cb03c755b1a",
+      "ticketId": "tk_01m8j1mpykcey4xs0a6m0ewak4",
+      "updatedAt": "2026-12-02T23:03:12.615Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1144",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, high); only per-call model this host approves; macOS host, not Windows (recorded decision).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T23:02:04.732Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wfwr5ww2s5g543myyxvx6d",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0769cfb631fe892cd5995052f8b6fd0cfab28c0a9849f4ce2e52dbe7a53e7d89",
+      "ticketId": "tk_01m8j1mpykv5p9eagdga4ydr74",
+      "updatedAt": "2026-12-02T23:04:50.322Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1147",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T23:02:10.297Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Run 46991110043, job 143858044782, windows-latest. All steps succeeded on the first attempt, with no rerun.",
+            "name": "electron-scripts-windows (CI)",
+            "status": "passed"
+          },
+          {
+            "detail": "No TS changed (workflow YAML only). The full run is left to the acceptance node.",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "No JS/TS changed, so oxlint had nothing to check. The full run is left to the acceptance node.",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "The ticket's only named test is the CI job itself, which passed. The full suite is left to the acceptance node.",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "No commands, IPC, preload or shared types were touched.",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "No exports changed. The full run is left to the acceptance node.",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "No source files changed (workflow YAML only), so there is no coverage to measure.",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "pr-checks.yml now has the `electron-scripts-windows` job (runs-on: windows-latest), commit f0a5d347. Its bash steps run render-resume-pdf.mjs and export-cult-jobs.mjs under pipefail, so a non-zero exit fails the job. The PDF and logs are uploaded with if: always()."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Run 46991110043 is a dispatch of the ticket branch, which is based on sprint/job-hunt-cult-s2 6efec951. In it, job electron-scripts-windows passed. Downloaded with `gh run download 46991110043 -n electron-scripts-windows`: resume.pdf is 51946 bytes and its first bytes are `%PDF-1.4`. render-resume-pdf.log says: 'request allowed data:…', 'wrote 51946 bytes', 'D:\\a\\_temp\\electron-scripts\\resume.pdf starts with %PDF-'. The only request is data:, with no http(s) request. The in-job grep step that requires no http(s) request also passed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "From export-cult-jobs.log (artifact of run 46991110043), on platform win32 x64: 'ok: the first export saved its epic' (epicId ep_01m8wg1v1pseg587gh94r4zh02, savedAt 2026-12-02T23:04:51.569Z); 'second export: {\"ok\":false,\"error\":{\"code\":\"already_exported\",\"message\":\"Job cj_01m8wg1tcjvh74agjs6fpg076w was already exported to epic ep_01m8wg1v1pseg587gh94r4zh02.\"...}}'; 'ok: the refusal names the earlier epic'; 'get_ticket JA-2 ... references:[{kind:url, location:https://acme.example/jobs/42}], attachments: application/pdf 52278 bytes \"Resume - Acme - Staff Engineer.pdf\", text/markdown 434 bytes'; 'ok: JA-2 lists one PDF and one Markdown attachment'; 'ok: JA-2 references its posting URL'; the same for JA-3 Globex (PDF 52343 bytes, MD 436 bytes, https://globex.example/jobs/42); 'ok: JA-1 covers both tickets'; 'export proof passed'."
+          }
+        ],
+        "notes": "The windows-latest job passed on its first dispatch, so no Windows defect needed fixing. When I submitted, the other jobs in run 46991110043 (shards, fireguard and so on) were still running; this ticket covers only the new job. The render log starts with 'Downloading Electron binary...', so on the runner Electron's binary is fetched on its first launch rather than during npm ci. The job still finished in about 49 s. c2 asks for 'a CI run of the sprint branch': the run is a dispatch of the ticket branch, which is sprint/job-hunt-cult-s2 plus this one workflow commit, because the job does not exist on the sprint branch until integration."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wfwxksf89bcje8csqk2a6z",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "CI run 46991110043 (workflow dispatch of pr-checks.yml on work/job-hunt-dm-1180 @ f0a5d347)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46991110043",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "electron-scripts-windows artifact (resume.pdf, render-resume-pdf.log, export-cult-jobs.log)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46991110043",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1180",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml"
+        ],
+        "commits": [
+          "f0a5d3478e5213db428208a7c00fe423b7656167"
+        ],
+        "summary": "Added the windows-latest `electron-scripts-windows` job to .github/workflows/pr-checks.yml. It runs `node scripts/render-resume-pdf.mjs src/main/cults/__fixtures__/resume.md $RUNNER_TEMP/electron-scripts/resume.pdf`, then checks that the PDF starts with %PDF- and that the request log has no `request allowed|cancelled http(s)` line, then runs `node scripts/export-cult-jobs.mjs`. Each step uses bash with -eo pipefail and tee, so a non-zero exit fails the job. The PDF and both logs are uploaded as the `electron-scripts-windows` artifact even when a step fails. The job runs with no xvfb because Windows needs no virtual display. It passed on the first dispatch (run 46991110043, job 143858044782), and no Windows defect showed up, so no script or source change was needed."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "submitted",
+      "submittedAt": "2026-12-02T23:05:40.640Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:93397eb9aec45be29973b876c8a56dadd66250c486ebeb302e57e94a27a57315",
+      "ticketId": "tk_01m8wcnsr2n6frr11wcd3az9b2",
+      "updatedAt": "2026-12-02T23:05:40.640Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1180",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [
