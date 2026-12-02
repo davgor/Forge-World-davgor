@@ -42963,8 +42963,31 @@
     },
     {
       "createdAt": "2026-12-02T18:54:30.257Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T21:05:08.720Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "fakeCodex.test.ts, fakeAgentCli.test.ts, fakeAgentShim.test.ts and the __fixtures__ tests pass (224 locally; also in CI 46966395619). Codex-mode coverage: login status signed in and out on stderr; --version codex-cli 0.171.0-alpha.13.2; response ids echoed; a fresh thread id per thread/start and the given id on resume, with a turn on an unknown thread refused; turn_text streamed frame for frame; blocking approvals from id 0 where accept completes and decline or cancel refuse on the held item (cancel interrupts); a file decline sends no diff; interrupt; model/list; containment overrides reflected in config/read, plugin/list and mcpServerStatus/list; the DM-1097 resume argv read past -m."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Every client frame is appended to FAKE_AGENT_CONTROL_LOG as {pid, at, frame}. Tests assert the exact initialize, thread/start, turn/start, accept, decline and turn/interrupt frames, both in process and from a real process."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "6fbd16c2a8333e617e7eb5bfa5d505adaf828057",
+          "verification": "Tested 6264df39 (the submitted 47e111c2 plus review fixes a86a6834, a merge of sprint cd8036d5, and the CI-timeout fix 6264df39). Integrated on sprint/agent-gui-s7 at 6fbd16c2. Integration checks: agentChat, terminals and sceneContrast, 85 files, 1931 passed and 22 skipped; typecheck 0; lint 0; deadcode clean. CI: 46948464259 on d5be9724 FAILED (Fireguard F, code not imported), fixed by moving the code into fakeCodex.mjs; 46957038009 passed; 46963778445 on a86a6834 FAILED (sceneContrast test at 71 s against 60 s), fixed at the cause with a single contrast pass, bound and timeout unchanged; 46966395619 on 6264df39 passed (Fireguard A 99). InquisitorDM1098 first REJECTED (decline item id, -m parsing, file decline, cancel), then ACCEPTED all fixes."
+        },
+        "notes": "6264df39 also changed sceneContrast.test.ts (outside the ticket) to fix a CI timeout at its cause; the reviewer confirmed it loses no coverage. Discoveries: sceneContrast tests sit near their 60 s CI bound; Fireguard cannot grade fakeAgentCli.mjs, so logic belongs in imported modules; codexLocator does not find fake-codex.cmd on PATH, so the e2e must connect it by path.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -43017,12 +43040,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The c1 vitest command (plus fakeCodex.test.ts) passes 222/222. Codex cases: login status signed in/out and --version codex-cli (fakeAgentCli.test.ts \"codex ... answers as Codex does\", fakeCodex.test.ts codexRun cases, fakeAgentShim.test.ts fake-codex launcher); response-id rewriting (\"answers each request with the id it was sent\" / \"answers initialize...\", model/list id 42); fresh thread per thread/start and echoed on resume (\"makes a fresh thread id per thread/start...\"); streaming turn_text frame-for-frame (\"streams turn_text...\"); blocking approval (\"blocks on a command approval until the client answers\" - test case: turn/start with [approval] emits item/commandExecution/requestApproval id 0, a later model/list answer arrives with no turn/completed, accept completes the turn); interrupt (\"holds an [interrupt] turn until turn/interrupt\"); model/list. CI run 46957038009 green."
+            "note": "fakeCodex.test.ts, fakeAgentCli.test.ts, fakeAgentShim.test.ts and the __fixtures__ tests pass (224 locally; also in CI 46966395619). Codex-mode coverage: login status signed in and out on stderr; --version codex-cli 0.171.0-alpha.13.2; response ids echoed; a fresh thread id per thread/start and the given id on resume, with a turn on an unknown thread refused; turn_text streamed frame for frame; blocking approvals from id 0 where accept completes and decline or cancel refuse on the held item (cancel interrupts); a file decline sends no diff; interrupt; model/list; containment overrides reflected in config/read, plugin/list and mcpServerStatus/list; the DM-1097 resume argv read past -m."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "CodexAppServer.receive appends {pid,at,frame} for every client frame to FAKE_AGENT_CONTROL_LOG before handling it. fakeCodex.test.ts \"records every frame it receives to FAKE_AGENT_CONTROL_LOG exactly as sent\" asserts the exact initialize/thread/start/turn/start/decline/initialized frames; fakeAgentCli.test.ts asserts the accept and decline frames ([accept, decline]) and the turn/interrupt frame from a real process."
+            "note": "Every client frame is appended to FAKE_AGENT_CONTROL_LOG as {pid, at, frame}. Tests assert the exact initialize, thread/start, turn/start, accept, decline and turn/interrupt frames, both in process and from a real process."
           }
         ],
         "notes": "No visible UI change, so no screenshots. Scenario is chosen per turn/start from that turn`s text keywords (covers the first turn/start; later turns may pick other scenarios, which the e2e Allow-then-Deny journey needs). Assumed contracts for siblings: DM-1097 launches codex with containment -c args before/after `app-server`; the fake reads them for config/read/plugin/list/mcpServerStatus/list. turn/steer when no steer is recorded answers {turnId} without changing the replay; interrupt while held at an approval drops the approval. login status prints on stderr as real codex does (agentAuth.ts reads it).\nDiscoveries:\n- title: Fireguard cannot reach fakeAgentCli.mjs changes\n  reason: fakeAgentCli.mjs is only spawned as a process by its tests, so Fireguard reports it with 0 importing tests and every changed-line mutant survives (run 46948464259 graded F). Future edits to it should move logic into imported sibling modules (as nativeBrowser.mjs and now fakeCodex.mjs) or Fireguard should treat __fixtures__ CLIs as test fixtures.\n  ticket: DM-1098\n- title: codexLocator does not find a fake-codex.cmd shim on PATH\n  reason: codexLocator.ts onPath only looks for codex.exe/codex.cmd, while the ticket names the shim fake-codex.cmd; an e2e relying on PATH discovery needs a codex.cmd copy or to connect the shim by path.\n  ticket: DM-1098"
@@ -43072,12 +43095,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T20:02:01.723Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T20:02:01.723Z",
+      "updatedAt": "2026-12-02T21:05:08.720Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
