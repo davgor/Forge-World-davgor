@@ -41414,21 +41414,134 @@
       "createdAt": "2026-12-02T17:12:50.659Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "Local on a3397248: codexLocator, terminalLaunchSpec, agentHandlers, terminalSessions.codexPath, terminalSessions(.test/.quit/.signedOut), agentChatSessions: 8 files 400 tests passed. Earlier, on 5c76d9c8: agentChatLaunch, arbiterLaunch, ompModels, agentAuth also passed (10 files 479 tests).",
+            "name": "npx vitest run <touched test files>",
+            "status": "passed"
+          },
+          {
+            "detail": "Clean on a3397248.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean on a3397248 (the first run hit complexity errors, which are now fixed).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (three helper exports made module-private).",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 46934253565 on a3397248: success. The earlier run 46933617075 on 5c76d9c8 FAILED: test-shards app 7/16 and 8/16 (terminalSessions.quit and terminalSessions.test expected steps [auth] while a held sign-in check was pending). Cause: a default async resolver added a step before checkAuth. Fixed in code, not by rerun.",
+            "name": "workflow-dispatch CI (pr-checks.yml)",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node (CI shards ran it on a3397248).",
+            "name": "npm test (full)",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "codexLocator.test.ts (PATH->MSIX->recipe order, relative PATH ignored, missing InstallLocation, timeout, non-zero exit/spawn failure, highest version, version change between calls, non-Windows no spawn, currentCodexPath update/no-op/clear error/other rows), terminalLaunchSpec.test.ts \"Codex npm shims and the Desktop app\" (npm codex.cmd followed, no viaShim for stdio, non-npm .cmd still in terminal, stdio refusal with Codex help, resolved path launched), terminalSessions.codexPath.test.ts (stale WindowsApps row re-resolved and upserted before auth, launch uses current path; not found -> failed with CODEX_DESKTOP_MISSING and nothing spawned), agentHandlers.test.ts \"findAgent finds Codex without a dialog\" (hit -> connected, no dialog; miss/refused -> dialog; connected row never replaced). All pass locally and in CI run 46934253565."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Host output (tsx, worktree C:/Users/davgo/dmwork/dm2-1093 at base 59dc82d5 + DM-1093 changes; `where codex` -> \"INFO: Could not find files\"): locateCodex() = {\"path\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\\\app\\\\resources\\\\codex.exe\",\"source\":\"msix\"} (725 ms); locateCodexDesktop() = same path; \"<that path>\" --version => codex-cli 0.171.0-alpha.13.2"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "APPX_QUERY_ARGS is a const in codexLocator.ts and the file is built from environment.systemRoot only. codexLocator.test.ts asserts the exact absolute PowerShell path, argv, the 5_000 ms bound and that non-Windows starts no process. The AgentHandlers API accepts only a kind, so the renderer cannot supply any part of the command."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots were taken. Find keeps its button; detection runs in main. Decisions: (1) currentCodexPath uses only the MSIX step. Re-resolving a Desktop row never switches it to a PATH or npm codex the person did not pick. (2) When detection finds something that fails the probe, Find falls back to the dialog. (3) On a path change the row keeps its stored version; nothing re-probes it. (4) GUI runStart still accepts only claude/omp; the resolver is wired ahead of the later Codex GUI ticket. (5) Every Desktop-row auth/launch spawns PowerShell (~0.6-0.7 s); there is no caching.\n\nDiscoveries:\n- title: SHIM_HELP names Claude Code for an OMP .cmd that is not an npm shim\n  reason: terminalLaunchSpec.ts windowsProgram throws SHIM_HELP (\"cannot launch Claude Code ... Connect claude.exe\") for omp too, so an OMP user gets Claude advice. Left unchanged as out of scope.\n  ticket: DM-1093\n- title: Stored agent version is not refreshed when a Codex Desktop path is re-resolved\n  reason: currentCodexPath upserts only the path; the Agents page keeps showing the old codex-cli version until the next Find.\n  ticket: DM-1093"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vvx973xebg3q9fs7fyfmka",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "a3397248e60f1601e322f6bf1f9d52686a6cfc8c",
+            "label": "Codex locator",
+            "location": "src/main/desktop/codexLocator.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "a3397248e60f1601e322f6bf1f9d52686a6cfc8c",
+            "label": "Codex locator tests",
+            "location": "src/main/desktop/codexLocator.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "a3397248e60f1601e322f6bf1f9d52686a6cfc8c",
+            "label": "Terminal start re-resolution test",
+            "location": "src/main/terminals/terminalSessions.codexPath.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "a3397248e60f1601e322f6bf1f9d52686a6cfc8c",
+            "label": "workflow-dispatch CI run (success) on a3397248",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46934253565",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1093",
+        "changedFiles": [
+          "src/main/desktop/codexLocator.ts",
+          "src/main/desktop/codexLocator.test.ts",
+          "src/main/terminals/terminalSessions.codexPath.test.ts",
+          "src/main/desktop/agentHandlers.ts",
+          "src/main/desktop/agentHandlers.test.ts",
+          "src/main/desktop/agentAuth.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/agentExecutable.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/ompModels.ts",
+          "src/main/magos/arbiterLaunch.ts",
+          "src/test/idleAgents.ts"
+        ],
+        "commits": [
+          "5c76d9c85ead76a246864c12673e09000eaaff74",
+          "a3397248e60f1601e322f6bf1f9d52686a6cfc8c"
+        ],
+        "summary": "New src/main/desktop/codexLocator.ts: locateCodex() tries codex.exe/codex.cmd on absolute PATH folders, then (Windows only) the OpenAI.Codex MSIX via %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe with fixed argv -NoProfile -NonInteractive -Command \"(Get-AppxPackage -Name OpenAI.Codex).InstallLocation\", bounded to 5 s, newest package first, <InstallLocation>\\app\\resources\\codex.exe, then the install recipe bin. currentCodexPath(agent) re-resolves a codex row under \\WindowsApps\\OpenAI.Codex_ (MSIX step only, so it never silently swaps to a PATH codex), upserts the row when the folder changed, and throws CODEX_DESKTOP_MISSING (\"Codex Desktop app not found: ...\") rather than run a stale path. Wiring: Find for Codex (agents:find) calls locateCodex first and connects via probeAgent with no dialog, only when no codex row exists (an existing row is never replaced by detection); a miss or a refused probe opens the dialog as before. currentCodexPath runs before checkAuth in terminal starts and exit sign-in checks (terminalSessions), GUI starts and pause checks (agentChatSessions), agents:status, Start-run planner auth and forge resolver auth (getCurrentAgentAuthStatus; a not-found is reported as unknown with the clear reason). It is an optional dep: when unwired, no extra async step is added (this fixed CI shards 7/16 and 8/16 on the first dispatch). Shims: windowsProgram follows npm shims for codex too; a non-npm codex .cmd still runs in a terminal (viaShim); new stdioAgentProgram (used by agentChatLaunch, arbiterLaunch, ompModels) refuses viaShim with the new CODEX_SHIM_HELP for codex. Launch builders stay pure/synchronous and receive the resolved path. No visible UI change (Find is the existing button; no renderer edits)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T17:49:29.001Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aae13861ac13ebb0064ed01be62a018fad70beb34c82090e62d697a6b45d9f22",
       "ticketId": "tk_01m8frnmetjtt6x2a5kk8931b8",
-      "updatedAt": "2026-12-02T17:39:30.039Z",
+      "updatedAt": "2026-12-02T17:49:29.001Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41457,7 +41570,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:519ca34ed62ca2ac845bf158e0721970623fe188221a4b0e6443c886399963ab",
       "ticketId": "tk_01m8frnmet6p9mkhbv915ewbw0",
-      "updatedAt": "2026-12-02T17:42:20.258Z",
+      "updatedAt": "2026-12-02T17:49:01.325Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -41643,7 +41756,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e3329898f5d9cc9be5d184899b66aed4a320018f42f31afbe61f2d0c0af7d820",
       "ticketId": "tk_01m8vssxgxxhffc5neeg0h90by",
-      "updatedAt": "2026-12-02T17:42:18.609Z",
+      "updatedAt": "2026-12-02T17:48:59.597Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -41672,7 +41785,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:f28fc9f0f0d605c07786fade02a944dcff39a646feb6b69698f09edb2ea54d12",
       "ticketId": "tk_01m8vv8t9dqaxnnjd5n6zthyeq",
-      "updatedAt": "2026-12-02T17:42:17.379Z",
+      "updatedAt": "2026-12-02T17:48:58.239Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
