@@ -85,7 +85,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:46e574daf5d041bf3189a905571f8d9c23dce669d9d43d48d4df9a9713e2f6c8",
       "ticketId": "tk_01m8j1mpykbe7va9q0ms6qqqfp",
-      "updatedAt": "2026-12-02T14:49:33.287Z",
+      "updatedAt": "2026-12-02T14:53:16.350Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -109,12 +109,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:f102f1b83c919b40cb17088c42cb94d17df71f473bbe58a062a261a031dfed93",
       "ticketId": "tk_01m8j1mpykc3581x7d33s9ehhg",
-      "updatedAt": "2026-12-02T14:50:04.329Z",
+      "updatedAt": "2026-12-02T14:50:54.519Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -129,21 +129,147 @@
       "createdAt": "2026-12-02T14:50:09.540Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1825873,
+            "height": 1600,
+            "id": "im_01m8vm09d3axmsmxtq58j6zhpj",
+            "label": "Cult page shrine-html @1280x800 (macOS capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c7de8695a66f442f2d86c459d8958e7f6faec281d213c3799a0ff61993233ff2",
+            "width": 2560
+          },
+          {
+            "bytes": 1317515,
+            "height": 1600,
+            "id": "im_01m8vm0esa29jdzjvftvcnpth1",
+            "label": "Cult page petitions @1280x800 (macOS capture)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ea012307272009c692823b73524dd0b1b5ca429ffe70a67dd988bb01ffc7b321",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "25/25 passed",
+            "name": "vitest scripts/capture-cult-page.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: 0 changed source files under coverage (only .mjs scripts plus a test); nothing measured",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "clean after the complexity split in b7976d5",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "no TS types changed",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "no commands/IPC/shared types touched",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Verified on macOS arm64 with the repo's Electron, not Windows (orchestrator decision). `node scripts/capture-cult-page.mjs --states idle,shrine-html,petitions` exited 0 in about 37 s. It wrote 6 PNGs (each state at 1280x800 and 1920x1080) and manifest.json. Every entry has room and viewscreen rects (room width 604.8/988.8, viewscreen 100.3/164), and petitions rects for the petitions captures. I opened shrine-html@1280x800 (fixture shrine in the viewscreen) and petitions@1280x800 (three petition cards over the room) and attached both: im_01m8vm09d3axmsmxtq58j6zhpj, im_01m8vm0esa29jdzjvftvcnpth1"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "`--states idle --viewports 1280x800 --deadline-ms 1000` exited 1 with 'idle @ 1280x800: #root[data-ready] never appeared (not ready within 1000 ms)'. `--states nope` exited 2 in 0.04 s with 'Unknown state: nope (known: ...)'. The never-ready logic is covered by captureFailures tests."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "npx vitest run scripts/capture-cult-page.test.mjs: 25 passed"
+          }
+        ],
+        "notes": "Host: macOS arm64, not Windows. The first run downloaded the Electron binary. Each state takes about 5 s because page.tsx waits 4 s for the chamber to settle. add_attachment refuses <worktree>/out paths as outside the allowed folders, so I attached copies from the system temp folder.\nDiscoveries:\n- title: Allow add_attachment from worktree out/ capture folders\n  reason: add_attachment refused /Users/davidgorden/src/dm-jobhunt-rn-01m8vkct/dm-1123/out/cult-captures/*.png as outside the allowed folders, even though it is inside the worker's worktree; I had to copy the files to the temp folder\n  ticket: DM-1123"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8vkr0r49bzfc9pev1yf1cng",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "scripts/capture-cult-page.mjs",
+            "location": "scripts/capture-cult-page.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "scripts/capture-cult-page.electron.cjs",
+            "location": "scripts/capture-cult-page.electron.cjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "scripts/capture-cult-page.test.mjs",
+            "location": "scripts/capture-cult-page.test.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1123",
+        "changedFiles": [
+          "scripts/capture-cult-page.mjs",
+          "scripts/capture-cult-page.electron.cjs",
+          "scripts/capture-cult-page.test.mjs",
+          "package.json"
+        ],
+        "commits": [
+          "bd74b22afe33b1dc69da18b7e2f9a9cd5bb54fe4",
+          "b7976d507d3a662d39c65509b031a6cd2e15fdae"
+        ],
+        "summary": "Added scripts/capture-cult-page.mjs + .electron.cjs (copying the capture-agent-chat pattern) and npm script capture:cults. It builds preview/cults-page with Vite, serves it, and opens each ?state= at each viewport (default 1280x800,1920x1080) in the repo's own Electron (hidden offscreen windows, scale 1). It waits up to 20 s for #root[data-ready], writes <out>/<state>@<w>x<h>.png and <out>/manifest.json with the .cult-room, .cc-viewscreen-window and .cult-petitions rects. Flags: --out (default out/cult-captures, which is gitignored), --states, --viewports, plus --deadline-ms. The state list comes from page.tsx (idle plus every state === '<name>'), so adding a state needs no script change. A test-only `startsWith` state such as order-all* is not listed. dm-shrine: is served with a fixture under the real CSPs. An unknown state exits 2 and names it; a state that never becomes ready exits 1 and names it. The Cult page itself was not changed. Ran on macOS arm64, not Windows."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T14:55:02.128Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8cddeecc11ec760750c878a38654f0120a28bdbc809c306b55a8ba10ffc8adb6",
       "ticketId": "tk_01m8j1mpyjdrmmhny5gmqvvpyv",
-      "updatedAt": "2026-12-02T14:50:09.540Z",
+      "updatedAt": "2026-12-02T14:55:02.128Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
