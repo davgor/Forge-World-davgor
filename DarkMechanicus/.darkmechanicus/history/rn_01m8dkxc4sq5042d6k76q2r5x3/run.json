@@ -42812,21 +42812,117 @@
       "createdAt": "2026-12-02T18:53:49.537Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "3 files, 149 tests passed locally (plus agentChatSessions.test.ts: 4 files 321 tests passed)",
+            "name": "npx vitest run src/main/agentChat/agentChatLaunch.test.ts src/main/terminals/terminalLaunchSpec.test.ts src/main/terminals/terminalEnv.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfigs clean on b2a8054a",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (CodexThreadSpec kept module-private; consumers use NonNullable<AgentChatLaunchSpec[\"codexThread\"]>)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46947574596 on b2a8054a: success, deadcode/build/lint/test shards/fireguard 26 shards/test/coverage all success, first and only dispatch",
+            "name": "CI Checks (pr-checks.yml workflow_dispatch)",
+            "status": "passed"
+          },
+          {
+            "detail": "see notes; codex-cli 0.171.0-alpha.13.2 MSIX, no model turn",
+            "name": "Live containment proof (throwaway Node script, codex app-server)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node (CI test shards passed)",
+            "name": "npm test (full)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI build passed)",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (CI coverage passed)",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The three named vitest files pass (149 tests). agentChatLaunch.test.ts \"the Codex GUI launch\": argv exactly [app-server, ...CODEX_CONTAINMENT_ARGS], no bypass/danger/auto_review, OPENAI_API_KEY/CODEX_API_KEY removed in any case, DM_SESSION_TOKEN in env and never in argv, instructions text/path never in argv, codexThread carries approvalsReviewer user + disabledPluginIds, resume sets excludeTurns. terminalLaunchSpec.test.ts: codex rows new/resumed carry CODEX_CONTAINMENT_ARGS + --no-daemon on darwin and win32, plus the \"contains every Codex terminal\" test (no bypass, grant env-only, keys removed). terminalEnv.test.ts: codex headless/non-headless env drops API keys, keeps grant."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Throwaway script %TEMP%/dm1097/prove-containment.mjs (outside repo) imported CODEX_CONTAINMENT_ARGS from the worktree, spawned the MSIX codex.exe app-server with exactly that argv, no turn. Output in notes: config/read sessionFlags layer has the four plugins enabled=false, node_repl.enabled=false, default_app_access=deny, notify=[]; plugin/list (marketplaceKinds local) shows the four plugins enabled=false; mcpServerStatus/list after thread/start: codex_app disabled, codex_apps (person connectors), node_repl disabled 0 tools, no cua_repl; filter over 298 tool names matched only two reply_* false positives."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/agentChat/codexContainment.ts header cites the s12 decision (desktop control is Skitarii-only: border, physical-ESC kill, controls lock) and docs/reports/codex-app-server.md Final containment list; the constant is element-for-element that list (unquoted keys, correction 1), and the live proof argv equals the report argv line 100."
+          }
+        ],
+        "notes": "Live proof output (codex app-server, 2026-12-02, curated not-installed plugin rows elided):\ncodex: C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe\nversion: codex-cli 0.171.0-alpha.13.2\nargv: [\"app-server\",\"-c\",\"plugins.computer-use@openai-bundled.enabled=false\",\"-c\",\"plugins.unified-computer-use@openai-bundled.enabled=false\",\"-c\",\"plugins.browser@openai-bundled.enabled=false\",\"-c\",\"plugins.chrome@openai-bundled.enabled=false\",\"-c\",\"mcp_servers.node_repl.enabled=false\",\"-c\",\"computer_use.default_app_access=\\\"deny\\\"\",\"-c\",\"notify=[]\"]\nenv API keys present: []\n\n# config/read\ntop layer name: {\"type\":\"sessionFlags\"}\ntop layer config: {\"plugins\":{\"computer-use@openai-bundled\":{\"enabled\":false},\"unified-computer-use@openai-bundled\":{\"enabled\":false},\"browser@openai-bundled\":{\"enabled\":false},\"chrome@openai-bundled\":{\"enabled\":false}},\"mcp_servers\":{\"node_repl\":{\"enabled\":false}},\"computer_use\":{\"default_app_access\":\"deny\"},\"notify\":[]}\neffective plugins (the four): {\"computer-use@openai-bundled\":{\"enabled\":false},\"unified-computer-use@openai-bundled\":{\"enabled\":false},\"browser@openai-bundled\":{\"enabled\":false},\"chrome@openai-bundled\":{\"enabled\":false}}\neffective mcp_servers.node_repl.enabled: false\neffective computer_use: {\"default_app_access\":\"deny\",\"macos\":null,\"windows\":null}\neffective notify: []\nquoted plugin keys present: []\n\n# plugin/list {marketplaceKinds:[local]}\ndocuments@openai-primary-runtime enabled=true installed=true\npdf@openai-primary-runtime enabled=true installed=true\nspreadsheets@openai-primary-runtime enabled=true installed=true\npresentations@openai-primary-runtime enabled=true installed=true\ntemplate-creator@openai-primary-runtime enabled=true installed=true\ncodex-app-tools@openai-bundled enabled=true installed=true\nbrowser@openai-bundled enabled=false installed=true\nunified-computer-use@openai-bundled enabled=false installed=true\nchrome@openai-bundled enabled=false installed=true\ncomputer-use@openai-bundled enabled=false installed=true\nlatex@openai-bundled enabled=false installed=false\nvisualize@openai-bundled enabled=true installed=true\n\n# mcpServerStatus/list {threadId}\ncodex_app plugin=codex-app-tools@openai-bundled runtime=disabled tools=0\ncodex_apps plugin=- runtime=starting tools=298\nnode_repl plugin=- runtime=disabled tools=0\nservers: codex_app, codex_apps, node_repl\ncua_repl present: false\nnode_repl tools: 0\ntool-name filter over 298 tools matched: [\"codex_apps/github.reply_to_review_comment\",\"codex_apps/chatgpt_space.reply_page_comment\"]\n\nno model turn was started (no turn/start sent)\n\n\nContracts for siblings: AgentChatLaunchSpec.protocol now includes codex; spec.codexThread (optional) is the thread/start|thread/resume param source for DM-1096 (disabledPluginIds/approvalsReviewer go on every turn/start; model/effort are the stored values, null = Codex default; effort only for minimal/low/medium/high/xhigh). agentChatLaunch treats any stored UUID thread id on a codex chat as resume regardless of sessionStarted. agentChatSessions runStart still gates GUI chats to claude/omp (DM-1099 widens it and must set codex sessionStarted/thread-id storage).\nBehaviour change: a codex.cmd that is not an npm shim used to start in a terminal through cmd.exe; it is now refused with a Connect codex.exe message, because the proven containment list contains a double quote that shimLaunch rightly refuses; launching it uncontained would break the ticket outcome.\nMetrics: not self-reported (host session files are read by the orchestrator).\n\nDiscoveries:\n- title: Drop OPENAI_API_KEY/CODEX_API_KEY from the Codex sign-in terminal env too\n  reason: terminalLoginEnv (src/main/terminals/terminalEnv.ts) still passes main API-key vars to the codex login terminal; out of DM-1097 scope (chat launches only) but a sign-in run could pick API-key auth instead of ChatGPT auth.\n  ticket: DM-1097"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8w1p6317npeb40vvs5d9ean",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "b2a8054a765f58d97f1771fc447f5c9491cf121b",
+            "label": "Codex containment constant",
+            "location": "src/main/agentChat/codexContainment.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "b2a8054a765f58d97f1771fc447f5c9491cf121b",
+            "label": "CI Checks workflow_dispatch run on b2a8054a (success, all jobs)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46947574596",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1097",
+        "changedFiles": [
+          "src/main/agentChat/codexContainment.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/terminals/terminalEnv.ts",
+          "src/main/terminals/terminalEnv.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts"
+        ],
+        "commits": [
+          "b2a8054a765f58d97f1771fc447f5c9491cf121b"
+        ],
+        "summary": "New src/main/agentChat/codexContainment.ts exports CODEX_CONTAINMENT_ARGS (exactly the unquoted list proven in docs/reports/codex-app-server.md), CODEX_DISABLED_PLUGIN_IDS and CODEX_REMOVED_ENV. GUI: agentChatLaunch accepts codex (protocol type widened), argv = app-server + CODEX_CONTAINMENT_ARGS, cwd repairCheckout ?? folder, headless terminalEnv with DM_SESSION_TOKEN and OPENAI_API_KEY/CODEX_API_KEY removed in any case; new optional spec field codexThread {threadId, excludeTurns, cwd, sandbox:workspace-write, approvalPolicy:on-request, approvalsReviewer:user, developerInstructions (read from the instructions file, never argv), disabledPluginIds, model, effort}; a stored UUID thread id means resume with excludeTurns:true. Terminal: codexLaunch adds CODEX_CONTAINMENT_ARGS and --no-daemon (new: -C folder ...; resume: resume ... <id>), and refuses a non-npm codex.cmd (viaShim) because the containment list holds a quote one cmd.exe parse cannot carry (Codex never starts uncontained). terminalEnv strips the API-key vars for kind codex. agentChatSessions: Entry.protocol widened to the spec protocol; startFiles writes no OMP/Claude files for codex. No shell_environment_policy override: report observation 14 shows DM_SESSION_TOKEN reaches commands by default. The agentChatSessions runStart gate (claude/omp) is left for DM-1099 as the binding notes say."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T19:28:19.907Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e9e308b40d20b56f6794799dd85387498ca0c1176dce3539bb0f1625bb2a0bd3",
       "ticketId": "tk_01m8frnmevq13y0x72tnwf0rbr",
-      "updatedAt": "2026-12-02T19:15:04.699Z",
+      "updatedAt": "2026-12-02T19:28:19.907Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42855,7 +42951,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T19:15:04.756Z",
+      "updatedAt": "2026-12-02T19:25:06.479Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
