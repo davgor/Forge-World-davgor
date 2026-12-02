@@ -671,21 +671,160 @@
       "createdAt": "2026-12-02T15:10:32.666Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run on intake.test.ts, intake.branches.test.ts, migrations.test.ts, commands/attachments.test.ts, uploadAttachment.test.ts, services/attachments.test.ts, ticketAttachments.test.ts, schemas.test.ts and repo/attachmentImport.test.ts: all pass. A wider set of 111 attachment/skills-related test files also passed (4306 passed, 2 skipped) at 198718cc.",
+            "name": "named ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck (node, web, integration-ui, preview, fireguard) is clean.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 905 tests passed.",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on every changed .ts file at db7172d5: exit 0, no warnings. Test bodies were split to stay under the 50-line function limit.",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode at db7172d5: 'No new dead exports found'. The isMarkdownPath export was inlined.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base sprint/job-hunt-cult-s1 at 1e845272 exited 1. Aggregate over 23 changed sources: statements 99.18%, branches 95.43%, functions 100%, lines 99.40%, all above the thresholds. Files flagged BELOW: browser.ts lines 96.08% (the uncovered lines 64/72 are not in this diff; one changed line), attachmentImport.ts branches 89.63%, recoveredAttachments.ts branches 91.84%, ticketAttachments.ts branches 93.33% (the uncovered branches are untouched `?? 'record'`/`?? fail` fallbacks). The tool also flagged related-test failures: 16 tests in 6 files (agentMail, arbiterRunner, skitariiDmClient, storageMigration guards/safety, sourceCheckoutIpc). They reproduce identically on the sprint base 06e4839c without this change (macOS /private/var tmp paths, child-process eval), so they are not caused by this ticket.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "migrations.test.ts 'schema v42 document attachments' upgrades a v41 DB holding a PNG and a JPEG row. Every column, plus hex(data) and typeof(width/height), is identical after migrate, and the schema equals a clean install. This is the ticket's V39->V40, which is V41->V42 on this base (orchestrator decision). ticketAttachments.test.ts 'recomputes a saved image-ticket bundle to its stored hash' checks src/test/fixtures/image-ticket-bundle.json (generated before the code change): its hash stays sha256:54168e5b…159a both raw and after planBundle.parse."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "commands/attachments.test.ts 'adding and reading a document' runs add_attachment on resume.pdf and charter.md from the repo root, and checks that cut.pdf (no %%EOF) and nul.md are refused with invalid_input. intake.test.ts covers the same cases at intake level, including the .markdown extension, an undeclared .txt and %%EOF only before the last 1 KiB."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ticketAttachments.test.ts 'document references on tickets' puts a staged PDF and a staged Markdown reference on a draft ticket and saves. Both are claimed with owner_kind 'ticket' and NULL width/height, the saved bundle lists both mimes, and the saved contentHash matches. A document staged as evidence is refused on a ticket."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "commands/attachments.test.ts 'reads a PDF or Markdown document back as a byte-identical .pdf or .md temp file': get_attachment as file returns <sha256>.pdf and <sha256>.md with bytes equal to the originals. This is the packet test case 'resume.pdf in the repo root'."
+          }
+        ],
+        "notes": "Ticket V40 maps to V42 on this base (V40 and V41 already exist), per the orchestrator decision; the V39->V40 test case is implemented as V41->V42. An image ref keeps its exact shape. A document ref has no width or height keys, and the DB holds NULL for both. uploadAttachment takes the optional mime 'text/markdown' only. A PNG or PDF sent with that hint is still typed from its bytes. Markdown uploaded without a label defaults to 'Pasted document'. Repo-mode export/import of documents is DM-1138's scope: paths.ts maps pdf/md and attachmentImport/recoveredAttachments carry NULL dimensions, but recovered-attachment verification is still image-only (inspectImageBytes). No UI changed, so there is no visual evidence.\nDiscoveries:\n- title: Fix macOS-only failures in agentMail, arbiterRunner, skitariiDmClient, storageMigration and sourceCheckoutIpc tests\n  reason: On this macOS host, 16 tests in 6 files fail identically on sprint base 06e4839c (for example skitariiDmClient expects /var/folders but gets /private/var/folders; 'Path is a directory' in sourceCheckoutIpc; child eval cannot import openWorkspace in agentMail/storageMigration.safety). npm run coverage:changed reports them as related-test failures, so the tool fails for any ticket touching core attachments.\n  ticket: DM-1137\n- title: Recovered-attachment verification and repo-mode export/import for PDF and Markdown documents\n  reason: src/core/repo/recoveredAttachments.ts verifyBytes and attachmentImport.ts restore checks still call inspectImageBytes, so a document would be refused there; this is the planned DM-1138 scope.\n  ticket: DM-1137"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8vmxb6txppaexkhb74twcdp",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Saved image-ticket bundle fixture (pre-change hash)",
+            "location": "src/test/fixtures/image-ticket-bundle.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ADR 0006 superseding note",
+            "location": "docs/decisions/0006-image-attachments.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1137",
+        "changedFiles": [
+          "docs/decisions/0006-image-attachments.md",
+          "skills/knowledge/orchestrator/attachments.md",
+          "skills/planner.md",
+          "skills/worker.md",
+          "src/core/attachments/intake.test.ts",
+          "src/core/attachments/intake.ts",
+          "src/core/attachments/refs.ts",
+          "src/core/attachments/tempFile.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/attachments.test.ts",
+          "src/core/commands/attachments.ts",
+          "src/core/commands/browser.ts",
+          "src/core/commands/uploadAttachment.test.ts",
+          "src/core/db/migrations.test.ts",
+          "src/core/db/migrations.ts",
+          "src/core/repo/attachmentImport.test.ts",
+          "src/core/repo/attachmentImport.ts",
+          "src/core/repo/paths.ts",
+          "src/core/repo/recoveredAttachments.ts",
+          "src/core/schemas.test.ts",
+          "src/core/schemas.ts",
+          "src/core/services/attachments.test.ts",
+          "src/core/services/attachments.ts",
+          "src/core/services/ticketAttachments.test.ts",
+          "src/core/services/ticketAttachments.ts",
+          "src/core/version.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/agents/kanbanKickoff.ts",
+          "src/mcp/tools/attachments.ts",
+          "src/mcp/tools/authoring.ts",
+          "src/mcp/tools/comments.ts",
+          "src/mcp/tools/kanban.ts",
+          "src/mcp/tools/planning.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/views.ts",
+          "src/test/fixtures/image-ticket-bundle.json",
+          "src/test/images.ts"
+        ],
+        "commits": [
+          "42eab1ec3d9e8f08b8165c3734082c028b2a6bd8",
+          "078badf03e331f4559dccf610ddb47c4852eb867",
+          "198718cc31ab090f960b72772ec9231aff5594f6",
+          "1e8452728074a9781e3e6f399c0fd28c6fdae1fb",
+          "db7172d5762c4f2436a80622112aa248e7572c43"
+        ],
+        "summary": "PDF (application/pdf) and Markdown (text/markdown) attachments are now accepted in the core. Project schema v42 rebuilds `attachments` the way v22 did: the mime CHECK admits both types, width and height are nullable, and CHECK ((mime LIKE 'image/%') = (width IS NOT NULL AND height IS NOT NULL)) holds. The ticket's V40 is V42 on this base because V40 and V41 already exist (orchestrator decision), so its V39->V40 test case is V41->V42. attachmentRef width and height are now optional, with a refine: images need both and documents need neither. Image refs keep their exact key order and shape through a shared attachmentRefOfColumns (src/core/attachments/refs.ts), so saved plan hashes do not change. On intake, inspectAttachmentBytes(bytes, declaredMime?) works like this: PNG, JPEG and PDF are sniffed from their bytes, and a PDF needs %PDF- at the start and %%EOF in its last 1 KiB. Markdown is accepted only when declared (a .md/.markdown path, or the uploadAttachment mime 'text/markdown'), and then only as valid UTF-8 with no NUL. The 10 MiB limit applies to every type. add_attachment uses readAttachmentFile. The browser screenshot path stays image-only (readImageFile via imagesOnly). Documents store NULL dimensions and their refs/views omit the width and height keys. The temp file map adds .pdf and .md. repo/paths ATTACHMENT_EXTENSIONS was widened only enough to typecheck, and recoveredAttachments/attachmentImport now carry NULL dimensions. Repo-mode export/import of documents is not tested here (DM-1138's scope). Agent-facing text now says 'image or document' in the MCP descriptions (attachments, authoring, planning, kanban, comments), cliInstructions, kanbanKickoff, skills/worker.md, skills/planner.md and the orchestrator attachments fact. SKILLS_VERSION goes from 1.24.0 to 1.25.0, and ADR 0006 has a superseding note. Attempt 1's uncommitted work was reviewed and kept, including the bundle fixture it generated before any code change."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T15:47:35.923Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:46e574daf5d041bf3189a905571f8d9c23dce669d9d43d48d4df9a9713e2f6c8",
       "ticketId": "tk_01m8j1mpykbe7va9q0ms6qqqfp",
-      "updatedAt": "2026-12-02T15:32:38.006Z",
+      "updatedAt": "2026-12-02T15:47:35.923Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -714,7 +853,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4acac36be47b29b08a52d3e27e6ec67fc64bc96f137ef0562ef2fda1174c0d78",
       "ticketId": "tk_01m8j1mpykxys848efbfx6cb8s",
-      "updatedAt": "2026-12-02T15:35:45.817Z",
+      "updatedAt": "2026-12-02T15:47:49.456Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -727,23 +866,137 @@
     },
     {
       "createdAt": "2026-12-02T15:35:07.153Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T15:48:50.225Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultRules.test.ts (Magos + acolyte list JSON-quoted name, mime, absolute path; folders marked read-only; quote/newline name case) and cultLauncher.test.ts (actual cult-rules.md of Magos and a summoned acolyte in the cult rig). Reviewed foundingSection in cultRules.ts. Passed on integrated 16a46803."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultRules.test.ts compares rules for a cult with no documents/folders to text captured from the base commit: identical for both roles (foundingSection returns [])."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts: documents frozen into cult_runs.documents_json in the startRun tx; edits after start refused run_active, and direct row edits do not change a later acolyte's rules or runFounding."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "16a46803b376d91975600cc67d181335731a2355",
+          "verification": "Merged --no-ff; at 16a46803: cultRules/cultLauncher/cultStore/cultDocuments tests 110/110, npm run typecheck passed, oxlint clean on the 8 changed files."
+        },
+        "notes": "Tested revision 9aac6770def93db880809abe6394c6077a4ff7d3; integrated revision 16a46803b376d91975600cc67d181335731a2355. coverage:changed cultLauncher.ts 96.73% statements / 96.25% lines: orchestrator measured identical coverage on the pre-merge base c6e4fef4 (same 3 uncovered lines, shifted by one), so the shortfall predates this ticket; the full coverage gate at acceptance uses aggregate thresholds. Missing-file tolerance (DM-1124 risk) covered: path null, run still starts. createCultDocuments split under 50 lines here (also fixes one CI lint error).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run cultRules.test.ts cultLauncher.test.ts cultStore.test.ts cultDocuments.test.ts: 110/110 passed",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: 0 errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "no errors on the 8 changed files",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode exits 1 on both base and branch; the report is identical, so no new unused exports (FoundingDocument kept internal)",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "aggregate stmts 98.68% branches 98.01% funcs 99.48% lines 99.34%; cultLauncher.ts stmts 96.74% lines 96.25% below 97% (3 uncovered statements, not in the 2 changed lines, which the new tests execute); every other file ok",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "no IPC/preload/shared types/commands touched",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/test/coverage/deadcode/build full",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultRules.test.ts (Magos + acolyte list JSON-quoted name, mime, absolute path; folders marked read-only; quote/newline name case) and cultLauncher.test.ts (actual cult-rules.md of Magos and a summoned acolyte in the cult rig). Reviewed foundingSection in cultRules.ts. Passed on integrated 16a46803."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultRules.test.ts compares rules for a cult with no documents/folders to text captured from the base commit: identical for both roles (foundingSection returns [])."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLauncher.test.ts: documents frozen into cult_runs.documents_json in the startRun tx; edits after start refused run_active, and direct row edits do not change a later acolyte's rules or runFounding."
+          }
+        ],
+        "notes": "Pre-existing host failures were not run. The coverage shortfall in cultLauncher.ts is in code this ticket did not change. I inferred this and did not measure the base."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vpab4hqj1bxdrp32g145yt",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "cultRules.ts",
+            "location": "src/main/cults/cultRules.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1126",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1126",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1126",
+        "changedFiles": [
+          "src/main/cults/cultDocuments.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRules.test.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultStore.ts"
+        ],
+        "commits": [
+          "9aac6770def93db880809abe6394c6077a4ff7d3"
+        ],
+        "summary": "startRun now freezes the cult's founding documents [{name, mime, path}] and portfolio folders into cult_runs.documents_json inside the run's insert transaction. A document whose stored file is missing (the DM-1124 crash window between db commit and file move) is frozen with path null and shown as 'its file is missing and cannot be read'; the run still starts. The new CultStore.runFounding reads the frozen list (an older run with NULL gives empty lists). The launcher's runContext passes it as CultRunContext.founding. magosRules and acolyteRules gain a '### Founding documents' section: JSON-quoted names, mime type, JSON-quoted absolute path, portfolio folders marked (read-only), the read-only read-tool instruction, and the amended other-folder rule (reading the listed portfolio folders needs no petition; writing to them or working in any other folder still needs folder_access). The section is omitted when there are no documents and no folders, so those rules are byte-identical to the pre-change text (asserted against literal constants captured from the base). CultDocuments.storedFile(cultId, meta) locates a stored file. createCultDocuments was split (portfolioFolderOutside, storedFiles) to meet the 50-line lint limit, which it already exceeded on the base (82 lines)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T15:47:08.234Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:05c52d233db453be7f7a71e514994fbed38d1fec1880d3c3626dca7ccbc2f0b9",
       "ticketId": "tk_01m8j1mpykrj0n023r1qw3mxwf",
-      "updatedAt": "2026-12-02T15:35:47.080Z",
+      "updatedAt": "2026-12-02T15:48:50.225Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -751,6 +1004,35 @@
         "label": "Acolyte:DM-1126",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T15:49:01.596Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m8vq3t0w5v7aytm8ncemab7n",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
+      "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
+      "updatedAt": "2026-12-02T15:49:01.596Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1127",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium); attempt 1 lost its lease, attempt 2 continues its uncommitted worktree.",
         "sessionId": null
       }
     }
