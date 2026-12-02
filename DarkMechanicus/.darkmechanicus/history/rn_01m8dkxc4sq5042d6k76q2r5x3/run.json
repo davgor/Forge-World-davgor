@@ -39382,8 +39382,31 @@
     },
     {
       "createdAt": "2026-12-01T18:44:45.635Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T03:13:04.362Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "e2e steps on the built app (r11, 81a6afb7), zero retries:\n- antics-cast: lead plus Acolyte, Inquisitor and Servitor; the Acolyte waves on approval; each sub-agent walks out at the door (x 69), a single removal with no scene restart and the lead drawn.\n- antics-poke: a scanned empty point next to a dooder; poke-seq goes 0 to 1; the drag, composer and Send presses are not taken.\n- antics-hidden: the stage pauses while minimized and its step counter freezes.\n- antics-toggle: Gradient removes the stage and floor band, survives a quit and relaunch, and Antics comes back live.\n- antics-cpu: ThreadTime over 3 alternating windows; Antics median 4.4 against Gradient 0.1, +4.3 against the 5-point budget.\n- antics-techmarine: repairs at cogitator-c on the Magos stage, becomes the tab lead, then fixed and saluting, then walks out at its door after resume.\nThe verdict and 17 e2e PNGs are attached and were inspected by the worker and the Inquisitor."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "npx vitest run scripts/e2e-agent-chat.test.mjs passes (103 passed, 1 pre-existing skip), locally and in CI run 46793587811."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s6",
+          "commit": "d1b99e6a3203b95ab6f3d76de143f5c17b2672cf",
+          "verification": "Tested revision 81a6afb7 (app rebuilt from that commit; out/ newer than src/). Integrated on sprint/agent-gui-s6 at d1b99e6a: antics, agentChat, epic, e2e-agent-chat.test, capture-agent-chat.test, scripts/antics, styles - 81 files 1511 passed/1 pre-existing skip; typecheck exit 0; lint exit 0; deadcode clean. Worker CI dispatches: 46793587811 on 81a6afb7 success (earlier 46786902436, 46777377923, 46774690060, 46767022544, 46752263013, 46734827870 success). e2e r11 on the 81a6afb7 build: verdict ok, 25/25 steps, zero retries."
+        },
+        "notes": "Product fixes made under this ticket, authorized by the orchestrator, each reviewed:\n(1) The scene no longer restarts when the floor moves. A floor-only shift keeps the engine; any other relayout carries every dooder over (placeActor, carryDooder, carriedFlagsOf), so leavers actually walk out instead of vanishing on every card dock or undock.\n(2) The fling cap follows the shifted floor.\n(3) New data-antics-poke-seq attribute.\n(4) Rendering cost: dooders move by a 2D translate snapped to whole device pixels, with no layer of their own (sprite sharpness 0.991-1.011 against the left/top reference; the translate3d plus will-change attempt blurred sprites to 0.77-0.93 and was reverted). Styles are written only on change, and placeBubble runs only while a bubble is shown.\n(5) antics-cpu measures CDP ThreadTime over 3 alternating windows (median); the old wall-clock TaskDuration was flaky. Corrected measurements: r8 +5.3 before the rendering fix; r11 +4.3 on the final build.\nThe worker's lease expired mid-ticket; the orchestrator reconciled and resubmitted.\nRisk for the acceptance gate and retro: the antics-cpu margin is 0.7 points with a spread of 0.8 (samples 4.4, 4.4, 3.6).\nCapture on the final build: 117 states, no failures; three attached (im_01m8tb5bd3hdm0xjkf4ad3dnma, im_01m8tb88cvq40nzpnjnr1rbcch, im_01m8tb88zgv2mt0yapyy82cb5f). All attachments: im_01m8tb5bd3hdm0xjkf4ad3dnma, im_01m8tb88cvq40nzpnjnr1rbcch, im_01m8tb88zgv2mt0yapyy82cb5f, im_01m8tb96cteggg1nea726dh8zr, im_01m8tbabmb687bk0xyenxrant4, im_01m8tbbjrghbdbq8bgyzye5e0d, im_01m8tbcgnet3q4xrd9x8g05gvy, im_01m8tbdg08y1aad1z5pbd4m3g9, im_01m8tbekcayq600814w92e9xm4, im_01m8tbfnh7026qkpg7h9rzkspq, im_01m8tbgn2tb876de60enb8f0dh, im_01m8tbht9q6tdke4rq9syzbr7v, im_01m8tbjqxg41e50e7wb3m24jhf, im_01m8tbkmj1jscgc6xxv7vherr7, im_01m8tbmtmywfbjhde3jg2s1ft1, im_01m8tbnw2g4kxm1n4g4ssz2m42, im_01m8tbpzqh16y9n150ap4eb9b4, im_01m8tbr3z0dmrpk9318da5xch1, im_01m8tbs2pk920baj67s4jap20t, im_01m8tbsyz2hbw84s3s3x4zhahe",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -39593,12 +39616,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "antics-cast, antics-poke, antics-toggle, antics-hidden and antics-techmarine (plus the rev-19 antics-cpu step) passed on the built app with zero retries (verdict ok 25/25); verdict and screenshots inspected by the worker and attached"
+            "note": "e2e steps on the built app (r11, 81a6afb7), zero retries:\n- antics-cast: lead plus Acolyte, Inquisitor and Servitor; the Acolyte waves on approval; each sub-agent walks out at the door (x 69), a single removal with no scene restart and the lead drawn.\n- antics-poke: a scanned empty point next to a dooder; poke-seq goes 0 to 1; the drag, composer and Send presses are not taken.\n- antics-hidden: the stage pauses while minimized and its step counter freezes.\n- antics-toggle: Gradient removes the stage and floor band, survives a quit and relaunch, and Antics comes back live.\n- antics-cpu: ThreadTime over 3 alternating windows; Antics median 4.4 against Gradient 0.1, +4.3 against the 5-point budget.\n- antics-techmarine: repairs at cogitator-c on the Magos stage, becomes the tab lead, then fixed and saluting, then walks out at its door after resume.\nThe verdict and 17 e2e PNGs are attached and were inspected by the worker and the Inquisitor."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "scripts/e2e-agent-chat.test.mjs passes locally (97 passed, 1 pre-existing skip) and in CI run 46734827870"
+            "note": "npx vitest run scripts/e2e-agent-chat.test.mjs passes (103 passed, 1 pre-existing skip), locally and in CI run 46793587811."
           }
         ],
         "notes": "Reconciled by the orchestrator: the worker finished and pushed, but its background heartbeat loop stopped after the first beat, so the lease expired at 19:00Z before submit_attempt (refused expired_claim). The outputs and evidence above are the worker's report, verified against origin (tip 88c6c2e4, diff limited to the two e2e files, CI 46734827870 success). Discovery: the antics-cpu margin is thin (4.3 of 5 points on a loaded host); profile the engine/renderer cost before this step gates CI."
@@ -39626,17 +39649,46 @@
       },
       "reconciledAt": "2026-12-01T20:59:22.992Z",
       "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-01T20:59:22.992Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7b59c36404d8f92c4384ffe9ee524cb8199d04d383deffb991c98a58a76b1bca",
       "ticketId": "tk_01m8fgjard1web4qpv6wmwwctt",
-      "updatedAt": "2026-12-01T20:59:22.992Z",
+      "updatedAt": "2026-12-02T03:13:04.362Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1089",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T03:13:44.772Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8tbwva4pptrtpg48ryw0ex2",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8jzzwxwkrkjgsk5b48bga02",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d0503a00c528786051200510b27e5687e42f2c3017c717a42f66339773b551a9",
+      "ticketId": "tk_01m8fgjard3q8vxv39g92c5raf",
+      "updatedAt": "2026-12-02T03:14:12.459Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1090",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
