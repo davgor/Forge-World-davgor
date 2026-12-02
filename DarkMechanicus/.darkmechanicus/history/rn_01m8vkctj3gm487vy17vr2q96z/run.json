@@ -2417,7 +2417,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c29d20c43bd02d50a65dec2954627b031b415e1b9b814e8d8eedb3bf8f78548b",
       "ticketId": "tk_01m8j1mpykj67kdydjq1cfprf2",
-      "updatedAt": "2026-12-02T17:31:40.766Z",
+      "updatedAt": "2026-12-02T17:48:23.710Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -2432,21 +2432,156 @@
       "createdAt": "2026-12-02T17:30:49.260Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 2077304,
+            "height": 1600,
+            "id": "im_01m8vybgdwgrac3ak2cmjh54qz",
+            "label": "DM-1135 jobs-board @1280x800: Jobs tab with Ready/In progress/Rejected/Withdrawn groups and reasons",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "ccba819b28a71ce3e5c2d6dde2c5b0ab8e2e19fd193cd66b6355f47bfb716c73",
+            "width": 2560
+          },
+          {
+            "bytes": 2118671,
+            "height": 1600,
+            "id": "im_01m8vybgfge1eeercz9rjmdht6",
+            "label": "DM-1135 jobs-board-expanded @1280x800: ready job details with verdicts, fact check and Markdown resume",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c04582eb77c48e084ad9aafa367afad1595ff8fa43cd9ba97d967b206eef1734",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run JobBoard.test.tsx CultPage.test.tsx cultHandlers.test.ts: 3 files, 82 tests passed (single run, macOS arm64). CultPage.edges/chamber also pass (56 with CultPage).",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: 0 errors (node, web, integration-ui, preview, fireguard).",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run test:contracts: 9 files, 911 tests passed.",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 14 changed .ts/.tsx files: no findings.",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base sprint/job-hunt-cult-s1: aggregate statements 99.83%, branches 98.74%, functions 99.74%, lines 99.80% (pass). Per file: cultHandlers.ts 100/100/100/100; JobBoard.tsx 100/98.11/100/100; CultComms.tsx 100/97.83/100/100; CultPage.tsx 98.68/100/97.44/97.92; PastRunsDrawer.tsx 100%; cultApi.ts 100%. src/preload/index.ts flagged BELOW at branches 93.75% (15/16): the uncovered branch is pre-existing (agentChat onEvent unsubscribe, lines 143-146/192); my change there is one branchless line (jobs: invoke 'cults:jobs'), which is covered.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "JobBoard.test.tsx 'JobBoard grouping (c1)': fixture with one job in each of the 7 states renders regions Ready, In progress, Rejected, Withdrawn with counts 1/4/1/1 and the correct titles; the rejected job shows 'Recruiter: Onsite five days a week…' and the withdrawn job its reason."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "JobBoard.test.tsx 'JobBoard expanded details (c2)': the expanded ready job shows match rationale, evidence, 'Kept: …' recruiter verdict, 'Verified: …' fact-check findings, change summary and the Markdown resume (heading, strong, link via openExternal). A resume with <script>alert(1)</script>, <img onerror> and <b> renders those as literal text, and document.querySelector('script, img, b') is null. Main side: cultHandlers.test.ts 'the Job hunt board (DM-1135)' checks resumeText comes from the stored copy at runs/<runId>/resumes/<sha256>.md and is null once that copy is gone."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "CultPage.test.tsx 'CultPage Jobs tab (DM-1135 c3)': delivery and general cults show only [Magos, Pipeline]; a job_hunt cult shows Jobs after Pipeline with counts, opening the run's board; past runs of a job_hunt cult offer a read-only Jobs board loaded when opened."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Captured with node scripts/capture-cult-page.mjs --states jobs-board,jobs-board-expanded --viewports 1280x800 at commit 8677dfbb (macOS arm64, Electron capture of preview/cults-page). Opened and inspected both. jobs-board (im_01m8vybgdwgrac3ak2cmjh54qz): Jobs tab with 1/4/1/1 badges, scrolled to show In progress rows (state badges), Rejected with 'Recruiter: …' and Withdrawn with 'Withdrawn: The posting was taken down.', all legible. jobs-board-expanded (im_01m8vybgfge1eeercz9rjmdht6): the ready Acme job expanded with labelled rationale, evidence, recruiter, fact check and change summary, and the resume rendered as Markdown (heading, bold, bullet list, link), all legible."
+          }
+        ],
+        "notes": "Host is macOS arm64, not Windows (orchestrator decision: verified here and reported as macOS). The coverage:changed flag on src/preload/index.ts comes from a pre-existing uncovered branch in agentChat onEvent, not from this ticket's line. Merge note for DM-1141: both tickets append to the CULT_CHANNELS list in cultHandlers.ts and to CHANNELS in cultHandlers.test.ts; the merge needs both entries."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vwy6hcn14hvv17bpegtt46",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "jobs-board@1280x800.png capture",
+            "location": "im_01m8vybgdwgrac3ak2cmjh54qz",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "jobs-board-expanded@1280x800.png capture",
+            "location": "im_01m8vybgfge1eeercz9rjmdht6",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1135",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/__mocks__/fakeJobs.ts",
+          "src/renderer/src/__mocks__/idleCults.ts",
+          "src/renderer/src/cults/CultComms.tsx",
+          "src/renderer/src/cults/CultPage.test.tsx",
+          "src/renderer/src/cults/CultPage.tsx",
+          "src/renderer/src/cults/JobBoard.test.tsx",
+          "src/renderer/src/cults/JobBoard.tsx",
+          "src/renderer/src/cults/PastRunsDrawer.tsx",
+          "src/renderer/src/cults/jobBoard.css",
+          "src/shared/cults/cultApi.ts"
+        ],
+        "commits": [
+          "8677dfbb97a3af48f8fdb6ddd9a6bc8824dac89e"
+        ],
+        "summary": "Adds the Job hunt board to the Cult page. New IPC cults:jobs(runId) (cultApi CultJobBoardEntry, cultHandlers jobs handler + channel, preload, idle/fake cults) answers each job with state, verdicts, resumes and resumeText read from the latest resume's stored immutable copy (resume row path under cult-documents/<cultId>/runs/<runId>/resumes/<sha256>.md; null when unreadable; not_found for an unknown run). New JobBoard.tsx: groups Ready / In progress (candidate, resume_pending, fact_check_pending, refuted) / Rejected (recruiter reason) / Withdrawn (reason); rows show title at company, location/remote, salary text, source and an Open posting link via SafeLink -> window.dm.openExternal; Show details expands match rationale, evidence, recruiter verdict, fact-check verdict+findings for the latest revision, change summary and the resume rendered via Markdown.tsx (raw HTML stays literal). A cults:event snapshot whose jobs change reloads the live board. CultComms gets a Jobs tab after Pipeline only when cult.archetype === 'job_hunt', its label carrying per-group counts. PastRunsDrawer shows a read-only Jobs board per past run of a Job hunt cult, loaded once when opened. Preview states jobs-board and jobs-board-expanded with a fixture job in every state (src/renderer/src/__mocks__/fakeJobs.ts). DM-1141 note: my cultApi/cultHandlers additions are one interface method, one type, one handler line, one channel-list entry and two private helpers (storedResumeText, jobBoard); the CHANNELS list in cultHandlers.ts/.test.ts will need both 'jobs' and 'exportJobs' on merge."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T17:56:57.780Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c835e5e9f5a079095d556cdcd69676b480b3dfde73ed0c64c0458be7a44a9a1b",
       "ticketId": "tk_01m8j1mpykcfb9h40seqj05xf7",
-      "updatedAt": "2026-12-02T17:31:41.103Z",
+      "updatedAt": "2026-12-02T17:56:57.780Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -2475,7 +2610,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:48e3e15b3987a3097f79aa18ce3e1c9261f0f93e3ba6e3b896b6c2bfdcd0a595",
       "ticketId": "tk_01m8j1mpyk6vjy0w5atv6cbf9m",
-      "updatedAt": "2026-12-02T17:31:41.445Z",
+      "updatedAt": "2026-12-02T17:54:26.324Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
