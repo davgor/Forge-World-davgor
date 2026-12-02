@@ -42242,8 +42242,41 @@
     },
     {
       "createdAt": "2026-12-02T17:14:30.120Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T19:09:47.573Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The floor line sits 4 px above the top of the composer or a docked card in all 8 capture cells, both surfaces and both sizes (observations.json). .turn-activity is no longer a floor edge (AnticsStage.tsx:49). Docking moves only the floor: same dooders, and the step counter keeps going."
+          },
+          {
+            "criterionId": "c2",
+            "met": false,
+            "note": "Zero overlap against standing floor props (every floor-layer prop except ladders) and dooders in the folder chat at 1024 and 1440 and the epic tab at 1440 (tier props). NOT MET for the epic Agent tab at 1024x768: about 85 px of room against a door about 150 px tall, so the band falls back to the dooder tier and the pane covers 81 px of the door (0 px of dooders). A docked card on the epic tab also falls back (closed at 1024, dooders at 1440). MIN_TRANSCRIPT 240 is kept and tested. This is the orchestrator's approved trade-off, to be taken to the person at the S7 checkpoint."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The turn-activity line stays over the scene on an Antics-only glass plate. sceneContrast.test proves --muted, the stalled --accent, and the Stop button's --ink at 4.5:1 or better. Stalled-line captures im_01m8w1gmg64ak72p9txzw0dx1z and im_01m8w1hkabm5jpwnhmk33dt8y5 were inspected. Gradient is unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "npx vitest run src/renderer/src/antics passes (296 tests, sceneContrast included). The six e2e antics steps passed once with zero retries (verdict C:/Users/davgo/AppData/Local/Temp/dm1176/e2e-verdict-770b7bee.json; antics-cpu +3.3 of 5; techmarine repairing passed with the band open). docs/design/antics.md describes the tiers, the 4 px gap and the epic 1024 fallback."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "653bc3b4be6f680e201ce6cfc742ee597561851c",
+          "verification": "Tested f711dae4: the submitted f1f8eb33 plus the review fixes (Stop button on the glass plate with its --ink contrast proven; floor-prop rule named in the docs). Integrated on sprint/agent-gui-s7 at 653bc3b4: antics, agentChat, capture and e2e harness tests and styles, 33 files 843 passed and 1 skipped; typecheck 0; lint 0; deadcode clean. CI 46944750338 on f711dae4: success. Capture of all 125 states at the default 1280x800 on a build of f711dae4: exit 0. The e2e antics steps passed once with zero retries on a build of 770b7bee (antics-cpu +3.3 points). Stalled-line captures from a build of f711dae4 were inspected. InquisitorDM1176: ACCEPT (P2 and P3 fixed)."
+        },
+        "notes": "The capture harness and e2e emulate prefers-reduced-motion: no-preference for running Antics states, because this host has OS reduced motion on; antics-still keeps reduce, and product code is untouched. Existing capture failures that also happen on base a4147000: question-multi at 1024x768 (the DM-1114 discovery) and settings-appearance blank at a forced 1440x900 (new discovery). Attachments: im_01m8w1gmg64ak72p9txzw0dx1z, im_01m8w1hkabm5jpwnhmk33dt8y5, im_01m8vzm4y879sx4xfx1stsjpq4, im_01m8vzn9c7n14gb6a8wqv31dry, im_01m8vzpd81eky3mwax2frt1a8h, im_01m8vzqjne3eh8epjmyye2f5ag, im_01m8vzrh19a8kp7ga3c7pdwtay, im_01m8vzse8ctp1a8c6mgt79h0vb, im_01m8vztcv5r3xfr2fr0zdj83me, im_01m8vzva5r92edtr7jpak8vtj1",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -42378,22 +42411,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "observations.json: floorEdge - floorLine = 4 px in every Antics cell on both surfaces/sizes (e.g. folder 1024 657/661, epic 1440 745/749, docked folder 1024 525/529 on the card); images antics-floor-anchor-*.png"
+            "note": "The floor line sits 4 px above the top of the composer or a docked card in all 8 capture cells, both surfaces and both sizes (observations.json). .turn-activity is no longer a floor edge (AnticsStage.tsx:49). Docking moves only the floor: same dooders, and the step counter keeps going."
           },
           {
             "criterionId": "c2",
             "met": false,
-            "note": "Zero overlap vs standing props (tier props) in folder 1024 and 1440 and epic 1440 (antics-floor-anchor, -epic-1440). UNMET cell: epic tab 1024 falls back to the DM-1084 dooder band (tier dooders, overlap 81 px vs the door, dooderOverlap 0): about 85 px of room over the floor while keeping 240 px of pane, against a door about 150 px tall. Band still collapses under 240 px (AnticsStage.test.tsx tier fallback test). Ladders excluded from floor props per orchestrator decision."
+            "note": "Zero overlap against standing floor props (every floor-layer prop except ladders) and dooders in the folder chat at 1024 and 1440 and the epic tab at 1440 (tier props). NOT MET for the epic Agent tab at 1024x768: about 85 px of room against a door about 150 px tall, so the band falls back to the dooder tier and the pane covers 81 px of the door (0 px of dooders). A docked card on the epic tab also falls back (closed at 1024, dooders at 1440). MIN_TRANSCRIPT 240 is kept and tested. This is the orchestrator's approved trade-off, to be taken to the person at the S7 checkpoint."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agentChat.css: activity text on an Antics-only --glass-bg plate with blur(var(--glass-blur)); sceneContrast.test.ts proves --muted and stalled --accent >= 4.5:1 under the blurred-display rule (accent worst 5.67); antics-off (Gradient) capture passes unchanged"
+            "note": "The turn-activity line stays over the scene on an Antics-only glass plate. sceneContrast.test proves --muted, the stalled --accent, and the Stop button's --ink at 4.5:1 or better. Stalled-line captures im_01m8w1gmg64ak72p9txzw0dx1z and im_01m8w1hkabm5jpwnhmk33dt8y5 were inspected. Gradient is unchanged."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "vitest antics passes (above); e2e antics steps all pass with zero retries on the built commit, antics-cpu +3.3 points; docs/design/antics.md floor band section describes the new geometry and tiers"
+            "note": "npx vitest run src/renderer/src/antics passes (296 tests, sceneContrast included). The six e2e antics steps passed once with zero retries (verdict C:/Users/davgo/AppData/Local/Temp/dm1176/e2e-verdict-770b7bee.json; antics-cpu +3.3 of 5; techmarine repairing passed with the band open). docs/design/antics.md describes the tiers, the 4 px gap and the epic 1024 fallback."
           }
         ],
         "notes": "Docked cells: docked folder 1024/1440 stay tier props with 0 overlap; docked epic 1024 is tier closed and docked epic 1440 tier dooders (the card takes the room); anchorDock shows the same dooder elements and step carried on in all 4 (no restart). The DM-1084 antics-techmarine-repairing band-open check passes at 1024 via tier dooders and at 1440 via tier props, and in e2e. Harness change: capture mediaOf and e2e attach emulate prefers-reduced-motion: no-preference for running Antics states because this host OS has animations off (every running state failed before); the person's settings are never changed. question-form-1440 capture now waits for the floor to settle on the docked form.\n\nDiscoveries:\n- title: Fit the Antics scene props on the epic Agent tab at 1024x768\n  reason: With the tab strip, header and run bar the epic pane keeps 240 px only with ~85 px of room over the floor, so the door (~150 px) and cogitators stay behind the glass there (capture antics-floor-anchor-epic-1024, overlap 81 px). Needs a product decision (smaller props on short stages, or a lower MIN_TRANSCRIPT).\n  ticket: DM-1176"
@@ -42449,12 +42482,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T18:22:11.548Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e3329898f5d9cc9be5d184899b66aed4a320018f42f31afbe61f2d0c0af7d820",
       "ticketId": "tk_01m8vssxgxxhffc5neeg0h90by",
-      "updatedAt": "2026-12-02T18:22:11.548Z",
+      "updatedAt": "2026-12-02T19:09:47.573Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42731,12 +42764,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
+      "state": "lease_expired",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:986d67d584a218598dac7aeb261d3c3eec66de0b973ebb3a31c6ac31ef013858",
       "ticketId": "tk_01m8frnmetx57q2n7e7wvxv4hn",
-      "updatedAt": "2026-12-02T18:55:01.987Z",
+      "updatedAt": "2026-12-02T19:10:02.866Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -42765,7 +42798,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e9e308b40d20b56f6794799dd85387498ca0c1176dce3539bb0f1625bb2a0bd3",
       "ticketId": "tk_01m8frnmevq13y0x72tnwf0rbr",
-      "updatedAt": "2026-12-02T18:55:01.062Z",
+      "updatedAt": "2026-12-02T19:08:23.447Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42794,7 +42827,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T18:54:59.850Z",
+      "updatedAt": "2026-12-02T19:08:23.207Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
