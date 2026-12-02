@@ -1372,8 +1372,41 @@
     },
     {
       "createdAt": "2026-12-02T15:49:16.065Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T16:14:58.193Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx 'adds two documents and a folder, then saves their ids and the folder in order': definition carries documents (cd_ ids) and portfolioFolders. Passed on integrated d781b48c (renderer cults + preload + shared cults 478/478)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx: document_too_large refusal shows inline, list unchanged; portfolio_refused folder case too."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx: with an active run both sections disabled (Add and Remove) with 'Stop the run to change documents.'"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Orchestrator opened found-documents-error@1280x800.png: Documents 2 / 20, 'David Gorden resume.pdf PDF 180.0 KB', 'cover-letter.md Markdown 3.3 KB', inline 'portfolio-reel.pdf is over 10 MiB.', Portfolio folders 0 / 20 with read-only help. macOS host. Evidence im_01m8vr5bk6xg5m1zhntfpmkmhj, im_01m8vr5rfjfak2q8k508cj31d4."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "d781b48c3b76886a3c31bab0f76d3244910b799f",
+          "verification": "Merged --no-ff at efa5d9e4; typecheck then failed because the CI fix had un-exported StagedDocumentView, which DM-1125's fake imports. Re-exported it in d781b48c. At d781b48c: typecheck passed, deadcode 'No new dead exports found', renderer cults + preload + shared cults 27 files 478/478, whole-tree oxlint 0. CI dispatched for d781b48c."
+        },
+        "notes": "Tested revision 6ff8b1a2b85ab915a41cee91cfd822169a2b3cf8; integrated revision d781b48c3b76886a3c31bab0f76d3244910b799f (includes the orchestrator's one-line re-export integration fix). Worker's deadcode failure list was the pre-CI-fix base; it passes on the integrated head.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -1453,22 +1486,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "FoundCultDialog.test.tsx 'adds two documents and a folder, then saves their ids and the folder in order': create gets documents [resume, cover] staged ids in order and portfolioFolders ['/home/u/portfolio']; pickCalls held counts asserted. Removal is covered by 'removes a document and a folder…' and foundCultForm.test.ts."
+            "note": "FoundCultDialog.test.tsx 'adds two documents and a folder, then saves their ids and the folder in order': definition carries documents (cd_ ids) and portfolioFolders. Passed on integrated d781b48c (renderer cults + preload + shared cults 478/478)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "FoundCultDialog.test.tsx 'shows a refused file inline, lists nothing for it, and clears the message on the next pick': a document_too_large message shows as an inline alert in the Documents section and the list stays at the one earlier document; plus 'shows a refused folder inline' for portfolio_refused."
+            "note": "FoundCultDialog.test.tsx: document_too_large refusal shows inline, list unchanged; portfolio_refused folder case too."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "FoundCultDialog.test.tsx 'disables both sections with the stop-the-run note while the cult has an active run': the note 'Stop the run to change documents.' shows and Add documents…, Add folder… and both Remove buttons are disabled; CultsSection derives locked from the cult's non-ended run."
+            "note": "FoundCultDialog.test.tsx: with an active run both sections disabled (Add and Remove) with 'Stop the run to change documents.'"
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "node scripts/capture-cult-page.mjs --states found-documents,found-documents-error --viewports 1280x800 at commit 6ff8b1a2. Opened and inspected both. found-documents@1280x800.png (im_01m8vr5bk6xg5m1zhntfpmkmhj): 'Documents 2 / 20' with 'David Gorden resume.pdf · PDF · 180.0 KB · Remove' and 'cover-letter.md · Markdown · 3.3 KB · Remove', Add documents…, Portfolio folders 0 / 20 with the read-only help and Add folder…. found-documents-error@1280x800.png (im_01m8vr5rfjfak2q8k508cj31d4): the same two rows and 2 / 20, with the red inline error 'portfolio-reel.pdf is over 10 MiB.' below Add documents…. No clipping or overlap."
+            "note": "Orchestrator opened found-documents-error@1280x800.png: Documents 2 / 20, 'David Gorden resume.pdf PDF 180.0 KB', 'cover-letter.md Markdown 3.3 KB', inline 'portfolio-reel.pdf is over 10 MiB.', Portfolio folders 0 / 20 with read-only help. macOS host. Evidence im_01m8vr5bk6xg5m1zhntfpmkmhj, im_01m8vr5rfjfak2q8k508cj31d4."
           }
         ],
         "notes": "Captures are Electron preview at commit 6ff8b1a2, scale 2 (2560x1600 PNG for the 1280x800 viewport); the dialog is scrolled to the Documents section. Deadcode failures are pre-existing on the sprint branch, not from this ticket. Did not call record_attempt_metrics, per the orchestrator.\n\nDiscoveries:\n- title: Remove the dead exports left by DM-1124 and DM-1140\n  reason: npm run deadcode on sprint/job-hunt-cult-s1 lists zipOf, SAMPLES (cultDocuments.test.ts), OpenDialog (cultDocuments.ts), cultDocuments (cultRecords.ts), ResumePdfRequest, ResumePdfOptions (resumePdf.ts) and CULT_DOCUMENT_MIMES (cult.ts); the deadcode gate fails until they are unexported or used.\n  ticket: DM-1125"
@@ -1514,12 +1547,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T16:08:01.948Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:77a805c740c21b5a616f1b28cd7e6c66998fdc067445a17c8e22380238202a10",
       "ticketId": "tk_01m8j1mpyk6rah0j9mvzjyykd9",
-      "updatedAt": "2026-12-02T16:08:01.948Z",
+      "updatedAt": "2026-12-02T16:14:58.193Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1548,12 +1581,70 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d91b0ae19f15d6fab257b9dac2c37afdd71fe0af4631e6a114cfd0d0e9e13f0a",
       "ticketId": "tk_01m8j1mpyk6gzqp05q2b4qwe20",
-      "updatedAt": "2026-12-02T16:07:55.751Z",
+      "updatedAt": "2026-12-02T16:15:30.679Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
         "hostId": "omp",
         "label": "Acolyte:DM-1138",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T16:15:23.999Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vrm3azvpmrjf30b8dtskba",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:bdf52bc4635dc5379721190b1b2b85ed627b973af5c46a851ca71e04c5ae6ed5",
+      "ticketId": "tk_01m8j1mpykn8m7fz3wzxbmd78e",
+      "updatedAt": "2026-12-02T16:15:23.999Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1130",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T16:15:31.720Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vrmaw8k7regf821m66args",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a75e86d7093fbba7ab61cb39d8de365c1a34eb8f15e05f79ed99dc67b6d53124",
+      "ticketId": "tk_01m8j1mpyktjvxse9esgs9wgxe",
+      "updatedAt": "2026-12-02T16:15:31.720Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1134",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, low).",
         "sessionId": null
