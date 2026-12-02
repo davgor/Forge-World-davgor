@@ -104,21 +104,143 @@
       "createdAt": "2026-12-02T14:50:04.329Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run cultDocuments.test.ts cultStore.test.ts appDatabase.test.ts cultHandlers.test.ts: 4 files, 133 tests passed (macOS arm64 host, not Windows)",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 905 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1. ok: cultDocuments.ts 97.97/95.35/100/100, cultHandlers 100%, cultRecords 100%, cultRuns 99.37/97.80/100/100, cultStore 100%, appDatabase 100%, cult.ts/cultApi.ts/errors.ts 100%. BELOW: bootstrap.ts 58.9% stmts/32.9% branches (Electron wiring with no unit test, low before this change too); preload/index.ts branches 93.75% (15/16, one existing branch; this ticket added none). The script also reported a failing related test: those 9 failures (agentMail.test.ts x5, sourceCheckoutIpc.test.ts x2, workspace.storageMigration guards/safety x2) fail the same way on the unchanged base (verified with git stash), so they are not caused by this change.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "src/renderer/src/cults + CultsSection + App.cults: 20 files, 297 tests passed after the CultsApi/fake updates",
+            "name": "renderer cult tests",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts 'upgrading an app.sqlite at v8 (DM-1124)': a cult with two slots and a running run at V8 opens at user_version 9 with the cult, both slots and the run intact, documents_json null, new tables with their CHECKs and cascades. The fresh-db test asserts version 9 and the new tables."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultDocuments.test.ts 'sniffing (c2)': PDF, DOCX, TXT, MD/.markdown, PNG, JPG/JPEG accepted with the sniffed mime. Refused with document_type and nothing staged: an MZ executable named setup.pdf, a ZIP without word/document.xml, a ZIP without [Content_Types].xml, a truncated or malformed ZIP, invalid UTF-8, text with NUL, a mismatched extension, an empty file. 10 MiB + 1 is refused with document_too_large (exactly 10 MiB is accepted). Also covered: the 21st document refused with document_limit; symlink, directory, missing and unopenable files refused with document_unreadable."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultStore.test.ts 'founding documents and portfolio folders (DM-1124)': documents and folders round-trip in order through create, get, listCults and update (omitted keeps them, reorder/removal works, files no longer referenced are removed). Delete removes the cult_documents and cult_portfolio_folders rows and userData/cult-documents/<cultId> (temp userData root). cultHandlers.test.ts covers the same round-trip over real IPC (pickDocuments → create → get) with no path in the staged answer. cultDocuments.test.ts 'storage' checks the 0700 directory and 0600 file, content addressing, a location outside userData/cults, and startup pruning of staging."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultStore.test.ts: a cult with two documents and an active run; update with one document removed → run_active, and update adding a portfolio folder → run_active. Both documents remain in rows and on disk. Restating the same lists during a run is allowed; after the run ends the change goes through."
+          }
+        ],
+        "notes": "Verified on macOS arm64 (darwin) with the repo's Node/Electron toolchain, not Windows. Windows-specific: the 0700/0600 mode assertions are skipped on win32, and the unopenable-file case expects success on win32, since Windows has no unreadable mode bit. Design choices: the store takes an optional `documents` dependency in StoreContext; a store without one refuses a cult listing documents with `internal` (tests and other callers that don't pass it are unaffected). The IPC pick channels take an optional `held` count so a pick never takes the cult past 20. The ticket says nothing about ordering between file moves and a crash: files move after commit, so a crash between commit and move leaves a row without a file, and the staged copy is pruned at the next start. The rules ticket (s1-docrules) should tolerate a missing file. Project DB migrations.ts was not touched.\n\nDiscoveries:\n- title: Fix pre-existing failing tests on the sprint base (agentMail child processes, sourceCheckoutIpc, storageMigration guards/safety)\n  reason: npm run coverage:changed runs `vitest related` and reports 9 failures that also fail on the unchanged sprint/job-hunt-cult-s1 base on this macOS host (verified via git stash). agentMail.test.ts children fail with 'does not provide an export named openWorkspace' from src/core/workspace.ts; sourceCheckoutIpc.test.ts fails with 'Path is a directory'; workspace.storageMigration.guards/safety fail on assertions. As a result, every ticket's coverage:changed in this sprint reports a related-test failure.\n  ticket: DM-1124"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8vkqvn9w86hjsf9ambcy60b",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "cultDocuments.ts",
+            "location": "src/main/cults/cultDocuments.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultDocuments.test.ts",
+            "location": "src/main/cults/cultDocuments.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1124",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1124",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1124",
+        "changedFiles": [
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/cultDocuments.test.ts",
+          "src/main/cults/cultDocuments.ts",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/__mocks__/idleCults.ts",
+          "src/shared/cults/cult.ts",
+          "src/shared/cults/cultApi.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "41f42ed50aeef28be41789aacc83163284df77df"
+        ],
+        "summary": "Founding documents and portfolio folders on a cult. App DB V9 (APP_MIGRATIONS) adds cult_documents (cd_ ids, mime CHECK over the 6 types, bytes 1..10485760, sha256, position, cascade), cult_portfolio_folders (cascade) and nullable cult_runs.documents_json. New main-only intake src/main/cults/cultDocuments.ts: native dialogs (cults:pickDocuments multi-select, cults:pickPortfolioFolder), lstat + O_NOFOLLOW read capped at 10 MiB, content sniffing (%PDF-, ZIP central directory needing word/document.xml and [Content_Types].xml, PNG/JPEG signatures, strict UTF-8 without NUL with .md/.markdown → markdown) checked against the extension, typed refusals document_type / document_too_large / document_limit / document_unreadable / portfolio_refused (also >20 folders, realpath inside or containing userData). Staged files live in realpath(userData)/cult-documents/staging (pruned when createCultDocuments runs at startup) and move after the store transaction commits to cult-documents/<cultId>/<sha256>.<ext> (dir 0700, file 0600, never rewritten); unreferenced files are removed on update, and the directory on delete. create/update take documents (ids, in order) and portfolioFolders in cultInputSchema, CultDefinitionInput and the strict IPC definitionSchema; omitted keeps them on update; a changed list while a run is active is refused with run_active (new domain error codes added). CultView gains documents {id,name,mime,bytes}[] and portfolioFolders. The renderer never supplies a path: only staged cd_ ids. bootstrap wires the intake with dialog.showOpenDialog and passes it to the store and handlers; preload gains the two channels. UI and member rules not touched (out of scope). Project DB migrations.ts not touched."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T15:31:25.765Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f102f1b83c919b40cb17088c42cb94d17df71f473bbe58a062a261a031dfed93",
       "ticketId": "tk_01m8j1mpykc3581x7d33s9ehhg",
-      "updatedAt": "2026-12-02T15:10:24.695Z",
+      "updatedAt": "2026-12-02T15:31:25.765Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -497,7 +619,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
       "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
-      "updatedAt": "2026-12-02T15:06:07.364Z",
+      "updatedAt": "2026-12-02T15:19:07.236Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -526,7 +648,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:46e574daf5d041bf3189a905571f8d9c23dce669d9d43d48d4df9a9713e2f6c8",
       "ticketId": "tk_01m8j1mpykbe7va9q0ms6qqqfp",
-      "updatedAt": "2026-12-02T15:11:10.422Z",
+      "updatedAt": "2026-12-02T15:31:11.672Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
