@@ -4078,7 +4078,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:0769cfb631fe892cd5995052f8b6fd0cfab28c0a9849f4ce2e52dbe7a53e7d89",
       "ticketId": "tk_01m8j1mpykv5p9eagdga4ydr74",
-      "updatedAt": "2026-12-02T23:04:50.322Z",
+      "updatedAt": "2026-12-02T23:06:32.648Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -4091,8 +4091,36 @@
     },
     {
       "createdAt": "2026-12-02T23:02:10.297Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T23:07:23.058Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Reviewed pr-checks.yml: windows-latest job electron-scripts-windows runs render-resume-pdf.mjs and export-cult-jobs.mjs under bash -eo pipefail with tee, so a non-zero exit fails the job; artifacts uploaded always."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CI run 46991426434 on sprint/job-hunt-cult-s2 @ d533b297, job 143859158915 success. Orchestrator downloaded the artifact: resume.pdf 51,946 B starting %PDF-1.4; render log only 'request allowed data:…', no http(s) request."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Same run, export-cult-jobs.log on win32: saved epic ep_01m8wg5jp1tnb64ngctx3va4e5; JA-2 and JA-3 each list one PDF and one Markdown attachment and reference their posting URL; JA-1 covers both; second export refused already_exported naming the earlier epic; 'export proof passed'."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "d533b29766e4e2501605cb8234e66a30dca96417",
+          "verification": "Merged --no-ff (workflow file only); dispatched pr-checks 46991426434 on d533b297; electron-scripts-windows passed and its artifacts were inspected."
+        },
+        "notes": "Tested revision f0a5d3478e5213db428208a7c00fe423b7656167 (worker run 46991110043); integrated d533b297. This closes Sprint 1's Windows gap for c19/DM-1140 with a real Electron run on windows-latest.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -4150,17 +4178,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "pr-checks.yml now has the `electron-scripts-windows` job (runs-on: windows-latest), commit f0a5d347. Its bash steps run render-resume-pdf.mjs and export-cult-jobs.mjs under pipefail, so a non-zero exit fails the job. The PDF and logs are uploaded with if: always()."
+            "note": "Reviewed pr-checks.yml: windows-latest job electron-scripts-windows runs render-resume-pdf.mjs and export-cult-jobs.mjs under bash -eo pipefail with tee, so a non-zero exit fails the job; artifacts uploaded always."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Run 46991110043 is a dispatch of the ticket branch, which is based on sprint/job-hunt-cult-s2 6efec951. In it, job electron-scripts-windows passed. Downloaded with `gh run download 46991110043 -n electron-scripts-windows`: resume.pdf is 51946 bytes and its first bytes are `%PDF-1.4`. render-resume-pdf.log says: 'request allowed data:…', 'wrote 51946 bytes', 'D:\\a\\_temp\\electron-scripts\\resume.pdf starts with %PDF-'. The only request is data:, with no http(s) request. The in-job grep step that requires no http(s) request also passed."
+            "note": "CI run 46991426434 on sprint/job-hunt-cult-s2 @ d533b297, job 143859158915 success. Orchestrator downloaded the artifact: resume.pdf 51,946 B starting %PDF-1.4; render log only 'request allowed data:…', no http(s) request."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "From export-cult-jobs.log (artifact of run 46991110043), on platform win32 x64: 'ok: the first export saved its epic' (epicId ep_01m8wg1v1pseg587gh94r4zh02, savedAt 2026-12-02T23:04:51.569Z); 'second export: {\"ok\":false,\"error\":{\"code\":\"already_exported\",\"message\":\"Job cj_01m8wg1tcjvh74agjs6fpg076w was already exported to epic ep_01m8wg1v1pseg587gh94r4zh02.\"...}}'; 'ok: the refusal names the earlier epic'; 'get_ticket JA-2 ... references:[{kind:url, location:https://acme.example/jobs/42}], attachments: application/pdf 52278 bytes \"Resume - Acme - Staff Engineer.pdf\", text/markdown 434 bytes'; 'ok: JA-2 lists one PDF and one Markdown attachment'; 'ok: JA-2 references its posting URL'; the same for JA-3 Globex (PDF 52343 bytes, MD 436 bytes, https://globex.example/jobs/42); 'ok: JA-1 covers both tickets'; 'export proof passed'."
+            "note": "Same run, export-cult-jobs.log on win32: saved epic ep_01m8wg5jp1tnb64ngctx3va4e5; JA-2 and JA-3 each list one PDF and one Markdown attachment and reference their posting URL; JA-1 covers both; second export refused already_exported naming the earlier epic; 'export proof passed'."
           }
         ],
         "notes": "The windows-latest job passed on its first dispatch, so no Windows defect needed fixing. When I submitted, the other jobs in run 46991110043 (shards, fireguard and so on) were still running; this ticket covers only the new job. The render log starts with 'Downloading Electron binary...', so on the runner Electron's binary is fetched on its first launch rather than during npm ci. The job still finished in about 49 s. c2 asks for 'a CI run of the sprint branch': the run is a dispatch of the ticket branch, which is sprint/job-hunt-cult-s2 plus this one workflow commit, because the job does not exist on the sprint branch until integration."
@@ -4196,17 +4224,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T23:05:40.640Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:93397eb9aec45be29973b876c8a56dadd66250c486ebeb302e57e94a27a57315",
       "ticketId": "tk_01m8wcnsr2n6frr11wcd3az9b2",
-      "updatedAt": "2026-12-02T23:05:40.640Z",
+      "updatedAt": "2026-12-02T23:07:23.058Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-1180",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T23:07:28.888Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wg6mqr5f03t43j0wez0e1q",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:3e229aba6ea3ce01685d0b0ceafacc539cc6aab1f380a07eb3d1acfad84d0626",
+      "ticketId": "tk_01m8wcnstyey3m30xe4qhqj575",
+      "updatedAt": "2026-12-02T23:07:59.916Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1181",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, medium).",
         "sessionId": null
