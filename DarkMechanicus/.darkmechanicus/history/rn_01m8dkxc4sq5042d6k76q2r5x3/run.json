@@ -42810,8 +42810,36 @@
     },
     {
       "createdAt": "2026-12-02T18:53:49.537Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T19:51:18.017Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The three named test files pass and assert: exact argv on both launches, with --no-daemon on the terminal; no bypass, danger-full-access or auto_review; API keys removed in any letter case; the grant only in env and the instructions never in argv; codexThread carrying approvalsReviewer 'user' and disabledPluginIds; excludeTurns on resume; effort low..max reaching codexThread."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Server-side proof against the MSIX codex 0.171.0-alpha.13.2 with the imported constant and no model turn: config/read sessionFlags shows the four plugins enabled=false, node_repl false, app access deny and notify=[]; plugin/list (marketplaceKinds local) shows the four plugins disabled; mcpServerStatus/list has node_repl disabled with 0 tools and no cua_repl. The output is in the attempt's evidence notes, and the reviewer matched it to %TEMP%/dm1097/proof-output.txt."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "codexContainment.ts:27-32 is the one shared constant used by the GUI (agentChatLaunch.ts:156) and terminal launches, matching probe.mjs:18-30 and report :42-56. Its header comment cites the s12 Skitarii-only desktop-control decision."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "cd8036d58b5921942f9a01e16e365879ac609a6e",
+          "verification": "Tested 3fd0d9bb, which is the submitted b2a8054a plus the review's P2 fix (CODEX_EFFORTS low..max from report observation 11). Integrated on sprint/agent-gui-s7 at cd8036d5 with no conflicts. Integration: 84 files, 1899 passed and 22 skipped (agentChat, terminals, codexLocator); typecheck 0; lint 0; deadcode clean. CI: 46947574596 on b2a8054a and 46954441224 on 3fd0d9bb, both succeeded. InquisitorDM1097: ACCEPT; it also verified the quoting round trip through a real Windows child process."
+        },
+        "notes": "Behaviour change, agreed by the review: a non-npm codex.cmd is now refused, because the contained argv cannot cross cmd.exe. Discovery: the Codex sign-in terminal (terminalLoginEnv) still passes API keys. Left for DM-1099: the runStart gate, codex thread id persistence, and sessionStarted.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -42864,17 +42892,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The three named vitest files pass (149 tests). agentChatLaunch.test.ts \"the Codex GUI launch\": argv exactly [app-server, ...CODEX_CONTAINMENT_ARGS], no bypass/danger/auto_review, OPENAI_API_KEY/CODEX_API_KEY removed in any case, DM_SESSION_TOKEN in env and never in argv, instructions text/path never in argv, codexThread carries approvalsReviewer user + disabledPluginIds, resume sets excludeTurns. terminalLaunchSpec.test.ts: codex rows new/resumed carry CODEX_CONTAINMENT_ARGS + --no-daemon on darwin and win32, plus the \"contains every Codex terminal\" test (no bypass, grant env-only, keys removed). terminalEnv.test.ts: codex headless/non-headless env drops API keys, keeps grant."
+            "note": "The three named test files pass and assert: exact argv on both launches, with --no-daemon on the terminal; no bypass, danger-full-access or auto_review; API keys removed in any letter case; the grant only in env and the instructions never in argv; codexThread carrying approvalsReviewer 'user' and disabledPluginIds; excludeTurns on resume; effort low..max reaching codexThread."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Throwaway script %TEMP%/dm1097/prove-containment.mjs (outside repo) imported CODEX_CONTAINMENT_ARGS from the worktree, spawned the MSIX codex.exe app-server with exactly that argv, no turn. Output in notes: config/read sessionFlags layer has the four plugins enabled=false, node_repl.enabled=false, default_app_access=deny, notify=[]; plugin/list (marketplaceKinds local) shows the four plugins enabled=false; mcpServerStatus/list after thread/start: codex_app disabled, codex_apps (person connectors), node_repl disabled 0 tools, no cua_repl; filter over 298 tool names matched only two reply_* false positives."
+            "note": "Server-side proof against the MSIX codex 0.171.0-alpha.13.2 with the imported constant and no model turn: config/read sessionFlags shows the four plugins enabled=false, node_repl false, app access deny and notify=[]; plugin/list (marketplaceKinds local) shows the four plugins disabled; mcpServerStatus/list has node_repl disabled with 0 tools and no cua_repl. The output is in the attempt's evidence notes, and the reviewer matched it to %TEMP%/dm1097/proof-output.txt."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/agentChat/codexContainment.ts header cites the s12 decision (desktop control is Skitarii-only: border, physical-ESC kill, controls lock) and docs/reports/codex-app-server.md Final containment list; the constant is element-for-element that list (unquoted keys, correction 1), and the live proof argv equals the report argv line 100."
+            "note": "codexContainment.ts:27-32 is the one shared constant used by the GUI (agentChatLaunch.ts:156) and terminal launches, matching probe.mjs:18-30 and report :42-56. Its header comment cites the s12 Skitarii-only desktop-control decision."
           }
         ],
         "notes": "Live proof output (codex app-server, 2026-12-02, curated not-installed plugin rows elided):\ncodex: C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe\nversion: codex-cli 0.171.0-alpha.13.2\nargv: [\"app-server\",\"-c\",\"plugins.computer-use@openai-bundled.enabled=false\",\"-c\",\"plugins.unified-computer-use@openai-bundled.enabled=false\",\"-c\",\"plugins.browser@openai-bundled.enabled=false\",\"-c\",\"plugins.chrome@openai-bundled.enabled=false\",\"-c\",\"mcp_servers.node_repl.enabled=false\",\"-c\",\"computer_use.default_app_access=\\\"deny\\\"\",\"-c\",\"notify=[]\"]\nenv API keys present: []\n\n# config/read\ntop layer name: {\"type\":\"sessionFlags\"}\ntop layer config: {\"plugins\":{\"computer-use@openai-bundled\":{\"enabled\":false},\"unified-computer-use@openai-bundled\":{\"enabled\":false},\"browser@openai-bundled\":{\"enabled\":false},\"chrome@openai-bundled\":{\"enabled\":false}},\"mcp_servers\":{\"node_repl\":{\"enabled\":false}},\"computer_use\":{\"default_app_access\":\"deny\"},\"notify\":[]}\neffective plugins (the four): {\"computer-use@openai-bundled\":{\"enabled\":false},\"unified-computer-use@openai-bundled\":{\"enabled\":false},\"browser@openai-bundled\":{\"enabled\":false},\"chrome@openai-bundled\":{\"enabled\":false}}\neffective mcp_servers.node_repl.enabled: false\neffective computer_use: {\"default_app_access\":\"deny\",\"macos\":null,\"windows\":null}\neffective notify: []\nquoted plugin keys present: []\n\n# plugin/list {marketplaceKinds:[local]}\ndocuments@openai-primary-runtime enabled=true installed=true\npdf@openai-primary-runtime enabled=true installed=true\nspreadsheets@openai-primary-runtime enabled=true installed=true\npresentations@openai-primary-runtime enabled=true installed=true\ntemplate-creator@openai-primary-runtime enabled=true installed=true\ncodex-app-tools@openai-bundled enabled=true installed=true\nbrowser@openai-bundled enabled=false installed=true\nunified-computer-use@openai-bundled enabled=false installed=true\nchrome@openai-bundled enabled=false installed=true\ncomputer-use@openai-bundled enabled=false installed=true\nlatex@openai-bundled enabled=false installed=false\nvisualize@openai-bundled enabled=true installed=true\n\n# mcpServerStatus/list {threadId}\ncodex_app plugin=codex-app-tools@openai-bundled runtime=disabled tools=0\ncodex_apps plugin=- runtime=starting tools=298\nnode_repl plugin=- runtime=disabled tools=0\nservers: codex_app, codex_apps, node_repl\ncua_repl present: false\nnode_repl tools: 0\ntool-name filter over 298 tools matched: [\"codex_apps/github.reply_to_review_comment\",\"codex_apps/chatgpt_space.reply_page_comment\"]\n\nno model turn was started (no turn/start sent)\n\n\nContracts for siblings: AgentChatLaunchSpec.protocol now includes codex; spec.codexThread (optional) is the thread/start|thread/resume param source for DM-1096 (disabledPluginIds/approvalsReviewer go on every turn/start; model/effort are the stored values, null = Codex default; effort only for minimal/low/medium/high/xhigh). agentChatLaunch treats any stored UUID thread id on a codex chat as resume regardless of sessionStarted. agentChatSessions runStart still gates GUI chats to claude/omp (DM-1099 widens it and must set codex sessionStarted/thread-id storage).\nBehaviour change: a codex.cmd that is not an npm shim used to start in a terminal through cmd.exe; it is now refused with a Connect codex.exe message, because the proven containment list contains a double quote that shimLaunch rightly refuses; launching it uncontained would break the ticket outcome.\nMetrics: not self-reported (host session files are read by the orchestrator).\n\nDiscoveries:\n- title: Drop OPENAI_API_KEY/CODEX_API_KEY from the Codex sign-in terminal env too\n  reason: terminalLoginEnv (src/main/terminals/terminalEnv.ts) still passes main API-key vars to the codex login terminal; out of DM-1097 scope (chat launches only) but a sign-in run could pick API-key auth instead of ChatGPT auth.\n  ticket: DM-1097"
@@ -42917,12 +42945,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T19:28:19.907Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e9e308b40d20b56f6794799dd85387498ca0c1176dce3539bb0f1625bb2a0bd3",
       "ticketId": "tk_01m8frnmevq13y0x72tnwf0rbr",
-      "updatedAt": "2026-12-02T19:28:19.907Z",
+      "updatedAt": "2026-12-02T19:51:18.017Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -42951,7 +42979,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T19:25:06.479Z",
+      "updatedAt": "2026-12-02T19:48:30.482Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
