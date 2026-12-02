@@ -886,7 +886,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4acac36be47b29b08a52d3e27e6ec67fc64bc96f137ef0562ef2fda1174c0d78",
       "ticketId": "tk_01m8j1mpykxys848efbfx6cb8s",
-      "updatedAt": "2026-12-02T15:51:57.786Z",
+      "updatedAt": "2026-12-02T16:01:56.040Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1042,23 +1042,164 @@
     },
     {
       "createdAt": "2026-12-02T15:49:01.596Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T16:04:28.504Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "layout.test.ts: across 10 room sizes x both prop sets x 1/6/24 acolytes, window >= 0.5W when W/H<=1.9 (else >= 0.45*floorY), inside the room, no overlap with door/consoles/pad/helm. Passed on integrated 5330058e (cults tests 295/295). Geometry per orchestrator decision comment (criterion binding over the body's centre-60% box)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CultPage.chamber.test.tsx: run with a pending petition and an HTML Shrine renders banners not intersecting .cc-viewscreen-window."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator inspected the manifest: viewscreen/room = 388/605 and 635/989 (0.642) for shrine-html, shrine-image, petitions at 1280x800 and 1920x1080; petitions rect top 313.75/489.6 is below the window bottom 305.7/481.5, so they do not intersect. Opened shrine-html@1280x800 ('Gerry's Shrine' legible, uncovered) and petitions@1280x800 (banners below window). macOS host. Evidence im_01m8vqwdk9amnd06277qfapcz4, im_01m8vqwdjs58jt2przg3wr2wmb."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "5330058e160ead961da5b8a7c8df972b407e7f53",
+          "verification": "Merged --no-ff; at 5330058e: src/renderer/src/cults 18 files 295/295, npm run typecheck passed, whole-tree oxlint 0 errors."
+        },
+        "notes": "Tested revision 0294957d385031296f9ca433de3fe465312ad39e; integrated revision 5330058e160ead961da5b8a7c8df972b407e7f53. Preview rooms are near-square, so captures show the banners placed below the window; the top-left placement for wide rooms is covered by layout.test.ts at 1920x800 only. Attempt 1 lost its lease; partial layout.ts was carried forward.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1857915,
+            "height": 1600,
+            "id": "im_01m8vqwdk9amnd06277qfapcz4",
+            "label": "DM-1127 shrine-html@1280x800 after: window 388x188 = 0.64 room width",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "98939f447d6b30da044c978eefe0f2aa823c6b2af1cc9500b1fc15c64eecda55",
+            "width": 2560
+          },
+          {
+            "bytes": 1435189,
+            "height": 1600,
+            "id": "im_01m8vqwdjs58jt2przg3wr2wmb",
+            "label": "DM-1127 petitions@1280x800 after: banners below the window, not over it",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "bcf54b57d402f54c448369e0e3a23eb85e646bf20dd82c571bf0a00803fbdbf6",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run src/renderer/src/cults/ : 295 passed, including layout.test.ts, CultChamber.test.tsx, CultPage.chamber.test.tsx, CultPage.test.tsx and CultPage.edges.test.tsx",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 5 changed TS/TSX files: clean. Whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: CultPage.tsx 100% branches; CultChamber.tsx 100%; layout.ts 96.43% branches (54/56), 100% lines; aggregate 98.94% branches. PASS",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "no IPC, preload or shared types touched",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "layout.test.ts: across 10 room sizes x both prop sets x 1/6/24 acolytes, window >= 0.5W when W/H<=1.9 (else >= 0.45*floorY), inside the room, no overlap with door/consoles/pad/helm. Passed on integrated 5330058e (cults tests 295/295). Geometry per orchestrator decision comment (criterion binding over the body's centre-60% box)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CultPage.chamber.test.tsx: run with a pending petition and an HTML Shrine renders banners not intersecting .cc-viewscreen-window."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator inspected the manifest: viewscreen/room = 388/605 and 635/989 (0.642) for shrine-html, shrine-image, petitions at 1280x800 and 1920x1080; petitions rect top 313.75/489.6 is below the window bottom 305.7/481.5, so they do not intersect. Opened shrine-html@1280x800 ('Gerry's Shrine' legible, uncovered) and petitions@1280x800 (banners below window). macOS host. Evidence im_01m8vqwdk9amnd06277qfapcz4, im_01m8vqwdjs58jt2przg3wr2wmb."
+          }
+        ],
+        "notes": "The body's 'centre 60%' box is superseded by the orchestrator decision recorded in the ticket comment. Known pre-existing macOS-only failures (agentMail, arbiterRunner, skitariiDmClient, sourceCheckoutIpc, storageMigration) were not run here and are not touched by this change."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m8vq3t0w5v7aytm8ncemab7n",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "layout.ts",
+            "location": "src/renderer/src/cults/chamber/layout.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "layout.test.ts",
+            "location": "src/renderer/src/cults/chamber/layout.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CultPage.chamber.test.tsx",
+            "location": "src/renderer/src/cults/CultPage.chamber.test.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1127",
+        "changedFiles": [
+          "src/renderer/src/cults/chamber/layout.ts",
+          "src/renderer/src/cults/chamber/layout.test.ts",
+          "src/renderer/src/cults/chamber/CultChamber.tsx",
+          "src/renderer/src/cults/chamber/chamber.css",
+          "src/renderer/src/cults/CultPage.tsx",
+          "src/renderer/src/cults/CultPage.chamber.test.tsx",
+          "src/renderer/src/cults/cultPage.css"
+        ],
+        "commits": [
+          "0294957d385031296f9ca433de3fe465312ad39e"
+        ],
+        "summary": "viewscreenRect no longer depends on propScale. I kept attempt 1's layout.ts edit: the largest frame with opaque width at most 0.9W, nearest the centre and gap-clear of the door, consoles, pad and helm. It is raised past the ceiling only as far as needed, and the window stays at least 8px inside the room. chamberLayout gains a `banners` rect: top-left beside the window when at least 260px fits there, otherwise below the window, left-aligned. CultChamber renders the petitions there in a .cc-banners div (CultPage passes PetitionBanners as a `banners` prop), so .cult-petitions is no longer absolute and centred over the room. .cc-viewscreen-window has z-index 1 and .cc-banners z-index 2, both above sprites, bubbles and shade. Per the orchestrator decision (ticket comment), the acceptance criterion (>=0.5W when W/H<=1.9, else height-limited >=0.45*floorY, no prop overlap) governs over the body's 'centre 60%' box; props keep their scale and position. Captures: in the 1280x800 and 1920x1080 previews the room is about 605x487 and 989x892 (W/H<1.2), which puts the petitions below the window there; the top-left placement applies in wider rooms (tested at 1920x800)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T16:02:51.370Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
       "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
-      "updatedAt": "2026-12-02T15:51:33.064Z",
+      "updatedAt": "2026-12-02T16:04:28.504Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1087,7 +1228,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:77a805c740c21b5a616f1b28cd7e6c66998fdc067445a17c8e22380238202a10",
       "ticketId": "tk_01m8j1mpyk6rah0j9mvzjyykd9",
-      "updatedAt": "2026-12-02T15:50:14.608Z",
+      "updatedAt": "2026-12-02T16:04:04.926Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
