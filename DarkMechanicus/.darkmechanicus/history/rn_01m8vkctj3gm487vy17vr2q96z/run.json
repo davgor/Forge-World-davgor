@@ -1685,8 +1685,41 @@
     },
     {
       "createdAt": "2026-12-02T16:15:23.999Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T16:53:15.934Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultCommands.test.ts and cultControl.test.ts (over the real control pipe): job_hunter records a job, disgruntled_recruiter records keep/reject; the same calls from any other slot, including the Magos, are refused unauthorized; invalid_state outside job_hunt. Passed on integrated b3775dc9 (30 files 692/692)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultCommands.test.ts: after a reject, a later verdict is job_rejected and cult_list_jobs reports the job rejected; job_duplicate and verdict_exists covered."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Each record writes its cult_events row in the same transaction (a trigger blocking the event insert rolls back the job/verdict/withdrawal write); the pipeline lists the events."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skitariiCultTools.test.ts / skitariiMessaging.test.ts: acolytes get record-job, record-verdict, list-jobs (main enforces the slot); the Magos gets withdraw-job and list-jobs."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "b3775dc99862140d437c4d400bdf61899b63b8fd",
+          "verification": "Merged --no-ff cleanly onto 035c46d9; at b3775dc9: cult/shared/core-commands/skitarii tests 30 files 692/692, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911."
+        },
+        "notes": "Tested revision 1f0843c4e097385c601184e9ea8b482f0bbd1283 (branched from d781b48c); integrated revision b3775dc99862140d437c4d400bdf61899b63b8fd. coverage:changed: every changed file at threshold; related failures are the known macOS-only ones. docs/design/cults.md commands section updated.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -1744,22 +1777,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "cultCommands.test.ts 'the Job hunt board is the right of one slot (DM-1130 c1)': the job_hunter records a job and the disgruntled_recruiter keeps or rejects it. A record_job from the recruiter, the outsourcer or the Magos is refused unauthorized and leaves no row (packet testCase 1); a verdict from the hunter, the outsourcer or the Magos is refused unauthorized and records no verdict. Outside job_hunt every board op is invalid_state. The same checks run through the real pipe with bound grants in cultControl.test.ts 'the Job hunt board through the pipe (DM-1130)'."
+            "note": "cultCommands.test.ts and cultControl.test.ts (over the real control pipe): job_hunter records a job, disgruntled_recruiter records keep/reject; the same calls from any other slot, including the Magos, are refused unauthorized; invalid_state outside job_hunt. Passed on integrated b3775dc9 (30 files 692/692)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "cultCommands.test.ts 'makes a reject final': after a reject, keep and reject both fail with job_rejected, and cult_list_jobs returns state 'rejected' with the recruiter reject verdict (packet testCase 2). Also covered: job_duplicate on a repeated URL with one row kept (packet testCase 3), and verdict_exists on a second keep. The pipe test repeats the reject finality and adds snapshot jobCounts.rejected=1."
+            "note": "cultCommands.test.ts: after a reject, a later verdict is job_rejected and cult_list_jobs reports the job rejected; job_duplicate and verdict_exists covered."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "cultCommands.test.ts 'each board write is one transaction with its pipeline event (DM-1130 c3)': job_recorded, job_kept, job_rejected and job_withdrawn rows are written and createCultPipeline.page lists them in order. A TEMP trigger that aborts job_* event inserts rolls back the job, verdict and withdrawal writes, proving one transaction."
+            "note": "Each record writes its cult_events row in the same transaction (a trigger blocking the event insert rolls back the job/verdict/withdrawal write); the pipeline lists the events."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "skitariiCultTools.test.ts 'registers the Job hunt board tools by role (DM-1130 c4)': an acolyte gets cult_record_job, cult_record_verdict and cult_list_jobs; the Magos gets cult_withdraw_job and cult_list_jobs, never the record tools. Argument checks pass and refuse before anything runs. skitariiMessaging.test.ts checks the full registered tool lists per role."
+            "note": "skitariiCultTools.test.ts / skitariiMessaging.test.ts: acolytes get record-job, record-verdict, list-jobs (main enforces the slot); the Magos gets withdraw-job and list-jobs."
           }
         ],
         "notes": "Tested revision: 1f0843c4 on base d781b48c. Sprint origin is now 95b1ffcb (DM-1138); HEAD is its ancestor, so the merge should be clean, but it was not merged or tested on that head. cult_withdraw_job has no guard on ready or exported jobs yet (sprint 3), per the ticket. The record tools are visible to every acolyte by design; main enforces the slot. The board ops are not in LONG_TEXT_OPERATIONS: the largest record_job request (2x4000-char texts plus fields) fits the 32 KiB request bound."
@@ -1831,12 +1864,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T16:50:52.632Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:bdf52bc4635dc5379721190b1b2b85ed627b973af5c46a851ca71e04c5ae6ed5",
       "ticketId": "tk_01m8j1mpykn8m7fz3wzxbmd78e",
-      "updatedAt": "2026-12-02T16:50:52.632Z",
+      "updatedAt": "2026-12-02T16:53:15.934Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1849,23 +1882,152 @@
     },
     {
       "createdAt": "2026-12-02T16:15:31.720Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T16:56:33.917Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "foundCultForm.test.ts / FoundCultDialog.test.tsx: choosing Job hunt with an empty charter fills JOB_HUNT_CHARTER_TEMPLATE; a non-empty charter is unchanged and Insert template appends it. Passed on integrated 57eaf91c (renderer cults + shared cults 24 files 450/450)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx: Save without a document shows 'Add your resume (PDF, DOCX, TXT or Markdown).' and makes no create call; foundCultForm.test.ts checks the same refusal in checkDraft."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured found-job-hunt@1280x800 from integrated 57eaf91c and inspected it: eight-line charter template (salary, location/remote, roles, seniority, industries, exclusions, target count, links), read-only four-slot roster ending 'Fact Checker (on demand)' with note 'The roster cannot be changed', Documents 0 / 20 with Add documents. macOS host. Worker evidence im_01m8vtnd9apdxhrmpmfdc08ecc."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "57eaf91c30b07375359f5f47cd479c8b92e4e5b8",
+          "verification": "Merged --no-ff cleanly onto b3775dc9; at 57eaf91c: renderer cults + shared cults 24 files 450/450, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', found-job-hunt capture inspected."
+        },
+        "notes": "Tested revision bfbe3b481065b3a5801bfa03eb4373a2c40ad748; integrated revision 57eaf91c30b07375359f5f47cd479c8b92e4e5b8. JOB_HUNT_CHARTER_TEMPLATE was added here as a minimal template because DM-1133 (which owns it) is not done; DM-1133 refines it in place. Choosing Job hunt resets the workspace to No folder, as the ticket asks. The first worker on this claim hung in its first heartbeat and was replaced on the same live claim.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 816476,
+            "height": 1600,
+            "id": "im_01m8vtnd9apdxhrmpmfdc08ecc",
+            "label": "DM-1134 found-job-hunt @1280x800: charter template, four-slot read-only roster with on demand, Documents section",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "04c97808d19658aadf6eba307fdde4deef4f95f298c05d26d7a6e1805cc75f05",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run foundCultForm.test.ts FoundCultDialog.test.tsx: 2 files, 55 tests passed. Related cult suites (src/renderer/src/cults, src/shared/cults, src/main/cults, appDatabase): 46 files, 882 tests passed.",
+            "name": "named tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on 7 changed files: exit 0",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Base sprint/job-hunt-cult-s1. Aggregate: stmts 99.06%, branches 100%, funcs 98.28%, lines 99.23%. FoundCultDialog.tsx br 100%; RosterEditor.tsx 100% on all metrics; foundCultForm.ts br 100%; archetypes.ts 100%. The script also reported 'a related test failed', but those failures were only the known macOS-only agentMail, sourceCheckoutIpc and storageMigration tests, not ours.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "foundCultForm.test.ts / FoundCultDialog.test.tsx: choosing Job hunt with an empty charter fills JOB_HUNT_CHARTER_TEMPLATE; a non-empty charter is unchanged and Insert template appends it. Passed on integrated 57eaf91c (renderer cults + shared cults 24 files 450/450)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx: Save without a document shows 'Add your resume (PDF, DOCX, TXT or Markdown).' and makes no create call; foundCultForm.test.ts checks the same refusal in checkDraft."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured found-job-hunt@1280x800 from integrated 57eaf91c and inspected it: eight-line charter template (salary, location/remote, roles, seniority, industries, exclusions, target count, links), read-only four-slot roster ending 'Fact Checker (on demand)' with note 'The roster cannot be changed', Documents 0 / 20 with Add documents. macOS host. Worker evidence im_01m8vtnd9apdxhrmpmfdc08ecc."
+          }
+        ],
+        "notes": "JOB_HUNT_CHARTER_TEMPLATE is a minimal placeholder added here because DM-1133 has not landed. DM-1133 owns and refines it, and merging the two will conflict on this constant in src/shared/cults/archetypes.ts. Choosing Job hunt sets folderPath to null (No folder) even if a folder was selected before. The person can change it afterwards."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vrmaw8k7regf821m66args",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "found-job-hunt@1280x800 capture",
+            "location": "im_01m8vtnd9apdxhrmpmfdc08ecc",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1134",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/renderer/src/cults/FoundCultDialog.test.tsx",
+          "src/renderer/src/cults/FoundCultDialog.tsx",
+          "src/renderer/src/cults/RosterEditor.tsx",
+          "src/renderer/src/cults/foundCultForm.test.ts",
+          "src/renderer/src/cults/foundCultForm.ts",
+          "src/shared/cults/archetypes.ts"
+        ],
+        "commits": [
+          "bfbe3b481065b3a5801bfa03eb4373a2c40ad748"
+        ],
+        "summary": "Job hunt in Found a cult. chooseArchetype('job_hunt') fills an EMPTY charter with JOB_HUNT_CHARTER_TEMPLATE and sets the workspace to No folder (null). A written charter is kept, and the dialog shows an 'Insert template' button (offersTemplate/insertTemplate) that appends the template. checkDraft refuses a job_hunt draft with no documents: errors.documents = 'Add your resume (PDF, DOCX, TXT or Markdown).', shown as an alert under the Documents section, and no create call is made. RosterEditor shows the 4 fixed read-only slots with a Job hunt note ('Four fixed slots; the Fact Checker joins on demand...'); the Fact Checker label from DM-1129 is 'Fact Checker (on demand)'. Added the preview state found-job-hunt. JOB_HUNT_CHARTER_TEMPLATE did not exist yet (owned by DM-1133), so I added it to src/shared/cults/archetypes.ts as a minimal template: target salary, location/remote rules, roles, seniority, industries, exclusions, target job count, links to job postings. DM-1133 refines it. I also added two clicks to an existing Custom-roster test (move down/up) so RosterEditor reaches 100% changed-file coverage."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T16:54:43.605Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a75e86d7093fbba7ab61cb39d8de365c1a34eb8f15e05f79ed99dc67b6d53124",
       "ticketId": "tk_01m8j1mpyktjvxse9esgs9wgxe",
-      "updatedAt": "2026-12-02T16:50:42.978Z",
+      "updatedAt": "2026-12-02T16:56:33.917Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -2038,6 +2200,35 @@
         "label": "Acolyte:DM-1139",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, low).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T16:53:29.896Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vtsvn88pdx97tz469mmddn",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7e2c2569be52db82a6ad17ee0558c1df2ea52689af75b9ae419b7a0a387ef150",
+      "ticketId": "tk_01m8j1mpyknrrx6zby7shhzvcn",
+      "updatedAt": "2026-12-02T16:54:07.600Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1131",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
         "sessionId": null
       }
     }
