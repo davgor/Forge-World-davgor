@@ -669,8 +669,41 @@
     },
     {
       "createdAt": "2026-12-02T15:10:32.666Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T15:52:57.501Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Migration is V41->V42 on this base (orchestrator decision commented: V40/V41 already shipped). migrations.test.ts: PNG+JPEG rows byte-identical (incl. blob hex) after V42; rebuild recreates attachments_owner (only index). ticketAttachments.test.ts: fixture image-ticket-bundle.json generated before code changes hashes to sha256:54168e5b…159a raw and after bundle-schema parse. Reviewed refs.ts: image refs keep key order, documents omit dims."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "commands/attachments.test.ts adds resume.pdf and charter.md from an allowed root; PDF without %%EOF and Markdown with NUL refused; intake.test.ts covers the same at intake level."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ticketAttachments.test.ts: draft ticket with PDF and Markdown reference attachments saves; both claimed owner_kind 'ticket' with NULL dimensions."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "get_attachment as file returns <sha256>.pdf and <sha256>.md temp paths with matching bytes (tempFile map)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "592324de45d948225c65d51c2dcf8ebc68dd6f5f",
+          "verification": "Merged --no-ff; at 592324de: 9 attachment/migration/schema test files 808/808, npm run typecheck passed, test:contracts 911/911, oxlint whole tree 0 errors, npm run deadcode 'No new dead exports found'."
+        },
+        "notes": "Tested revision db7172d5762c4f2436a80622112aa248e7572c43; integrated revision 592324de45d948225c65d51c2dcf8ebc68dd6f5f. SKILLS_VERSION 1.25.0. coverage:changed flagged browser.ts lines (outside diff), attachmentImport/recoveredAttachments/ticketAttachments branches (untouched fallbacks; repo-mode document handling is DM-1138's scope); aggregate passed; full coverage gate at acceptance. Attempt 1 lost its lease; its uncommitted work was carried into this attempt.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -728,22 +761,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "migrations.test.ts 'schema v42 document attachments' upgrades a v41 DB holding a PNG and a JPEG row. Every column, plus hex(data) and typeof(width/height), is identical after migrate, and the schema equals a clean install. This is the ticket's V39->V40, which is V41->V42 on this base (orchestrator decision). ticketAttachments.test.ts 'recomputes a saved image-ticket bundle to its stored hash' checks src/test/fixtures/image-ticket-bundle.json (generated before the code change): its hash stays sha256:54168e5b…159a both raw and after planBundle.parse."
+            "note": "Migration is V41->V42 on this base (orchestrator decision commented: V40/V41 already shipped). migrations.test.ts: PNG+JPEG rows byte-identical (incl. blob hex) after V42; rebuild recreates attachments_owner (only index). ticketAttachments.test.ts: fixture image-ticket-bundle.json generated before code changes hashes to sha256:54168e5b…159a raw and after bundle-schema parse. Reviewed refs.ts: image refs keep key order, documents omit dims."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "commands/attachments.test.ts 'adding and reading a document' runs add_attachment on resume.pdf and charter.md from the repo root, and checks that cut.pdf (no %%EOF) and nul.md are refused with invalid_input. intake.test.ts covers the same cases at intake level, including the .markdown extension, an undeclared .txt and %%EOF only before the last 1 KiB."
+            "note": "commands/attachments.test.ts adds resume.pdf and charter.md from an allowed root; PDF without %%EOF and Markdown with NUL refused; intake.test.ts covers the same at intake level."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "ticketAttachments.test.ts 'document references on tickets' puts a staged PDF and a staged Markdown reference on a draft ticket and saves. Both are claimed with owner_kind 'ticket' and NULL width/height, the saved bundle lists both mimes, and the saved contentHash matches. A document staged as evidence is refused on a ticket."
+            "note": "ticketAttachments.test.ts: draft ticket with PDF and Markdown reference attachments saves; both claimed owner_kind 'ticket' with NULL dimensions."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "commands/attachments.test.ts 'reads a PDF or Markdown document back as a byte-identical .pdf or .md temp file': get_attachment as file returns <sha256>.pdf and <sha256>.md with bytes equal to the originals. This is the packet test case 'resume.pdf in the repo root'."
+            "note": "get_attachment as file returns <sha256>.pdf and <sha256>.md temp paths with matching bytes (tempFile map)."
           }
         ],
         "notes": "Ticket V40 maps to V42 on this base (V40 and V41 already exist), per the orchestrator decision; the V39->V40 test case is implemented as V41->V42. An image ref keeps its exact shape. A document ref has no width or height keys, and the DB holds NULL for both. uploadAttachment takes the optional mime 'text/markdown' only. A PNG or PDF sent with that hint is still typed from its bytes. Markdown uploaded without a label defaults to 'Pasted document'. Repo-mode export/import of documents is DM-1138's scope: paths.ts maps pdf/md and attachmentImport/recoveredAttachments carry NULL dimensions, but recovered-attachment verification is still image-only (inspectImageBytes). No UI changed, so there is no visual evidence.\nDiscoveries:\n- title: Fix macOS-only failures in agentMail, arbiterRunner, skitariiDmClient, storageMigration and sourceCheckoutIpc tests\n  reason: On this macOS host, 16 tests in 6 files fail identically on sprint base 06e4839c (for example skitariiDmClient expects /var/folders but gets /private/var/folders; 'Path is a directory' in sourceCheckoutIpc; child eval cannot import openWorkspace in agentMail/storageMigration.safety). npm run coverage:changed reports them as related-test failures, so the tool fails for any ticket touching core attachments.\n  ticket: DM-1137\n- title: Recovered-attachment verification and repo-mode export/import for PDF and Markdown documents\n  reason: src/core/repo/recoveredAttachments.ts verifyBytes and attachmentImport.ts restore checks still call inspectImageBytes, so a document would be refused there; this is the planned DM-1138 scope.\n  ticket: DM-1137"
@@ -819,12 +852,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T15:47:35.923Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:46e574daf5d041bf3189a905571f8d9c23dce669d9d43d48d4df9a9713e2f6c8",
       "ticketId": "tk_01m8j1mpykbe7va9q0ms6qqqfp",
-      "updatedAt": "2026-12-02T15:47:35.923Z",
+      "updatedAt": "2026-12-02T15:52:57.501Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -853,7 +886,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4acac36be47b29b08a52d3e27e6ec67fc64bc96f137ef0562ef2fda1174c0d78",
       "ticketId": "tk_01m8j1mpykxys848efbfx6cb8s",
-      "updatedAt": "2026-12-02T15:47:49.456Z",
+      "updatedAt": "2026-12-02T15:51:57.786Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1020,12 +1053,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:8b0b7a24b15209d92ae8b1036fc9da2cda6c627ec8bbaaf31b3c9bf1341cf310",
       "ticketId": "tk_01m8j1mpyk5kfgby6yndsrxna1",
-      "updatedAt": "2026-12-02T15:49:01.596Z",
+      "updatedAt": "2026-12-02T15:51:33.064Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1033,6 +1066,35 @@
         "label": "Acolyte:DM-1127",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, medium); attempt 1 lost its lease, attempt 2 continues its uncommitted worktree.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T15:49:16.065Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vq48516zs95cvekz7m13wc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:77a805c740c21b5a616f1b28cd7e6c66998fdc067445a17c8e22380238202a10",
+      "ticketId": "tk_01m8j1mpyk6rah0j9mvzjyykd9",
+      "updatedAt": "2026-12-02T15:50:14.608Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1125",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
         "sessionId": null
       }
     }
