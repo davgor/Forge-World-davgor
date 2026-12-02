@@ -43206,23 +43206,103 @@
     },
     {
       "createdAt": "2026-12-02T21:22:41.779Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T23:04:26.252Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts codex cases: ready only after the thread response; streaming; approval round trip without the arbiter; questions; steer with expectedTurnId; Stop with the active turn id, before the turn id exists, and with no turn; resume with excludeTurns, the pinned-error fallback and the kept id; the legacy switch asking first; the codex-only start; disposal on quit, untrack, agent removal and chat deletion, where a fake app-server that ignores EOF and its grandchild both end (real PID checks)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "No omp or claude expectation was edited. Only the rig and app helper signatures were widened, and the existing cases pass (reviewer verified)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "354c17069b0aa633b88625747416d3add412f111",
+          "verification": "Tested 4a3813b0, which fast-forwards from sprint 74e4ff2d. Integrated on sprint/agent-gui-s7 at 354c1706. Integration checks: agentChat, desktop and terminals, 154 files, 3292 tests passed and 26 skipped; typecheck 0; lint 0; deadcode clean. CI 46984233571 on 4a3813b0 passed 44/44. InquisitorDM1099: ACCEPT on all 9 checks."
+        },
+        "notes": "Accepted after reconciliation; the lease expired because the heartbeat note was over 280 characters. This closes the DM-1095 sequencing gap: a codex-only person can now start a GUI codex chat.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "sessions, wiring, chatImages, agentChatIpc and agentChatLaunch: 301 tests",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "The first run failed on complexity and max-params; the worker refactored and the final run is clean.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "The first run flagged an unused export; the worker removed it and the final run is clean.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "46984233571 on 4a3813b0, 44/44 jobs",
+            "name": "CI",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts codex cases: ready only after the thread response; streaming; approval round trip without the arbiter; questions; steer with expectedTurnId; Stop with the active turn id, before the turn id exists, and with no turn; resume with excludeTurns, the pinned-error fallback and the kept id; the legacy switch asking first; the codex-only start; disposal on quit, untrack, agent removal and chat deletion, where a fake app-server that ignores EOF and its grandchild both end (real PID checks)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "No omp or claude expectation was edited. Only the rig and app helper signatures were widened, and the existing cases pass (reviewer verified)."
+          }
+        ],
+        "notes": "Reconciled by the orchestrator. The lease expired because the background heartbeat loop sent a note over 280 characters, every heartbeat was refused, and the refusals went unnoticed. The worker made no dm writes after the expiry. The only visible change is the native dialog text, verified through an injected showMessageBox; no screenshot was taken.\n\nDiscoveries:\n- title: A heartbeat note over 280 characters is refused silently inside a background loop\n  reason: heartbeat_attempt returned invalid_input on every call and the lease expired unnoticed.\n  ticket: DM-1099\n- title: Pass the app's version to sessions built outside bootstrap\n  reason: AgentChatSessionsDeps now requires appVersion.\n  ticket: DM-1099"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8wa6rzkqxqbgqefjymekdsp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
-      "reconciledAt": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "CI run on 4a3813b0",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46984233571",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1099",
+        "changedFiles": [],
+        "commits": [
+          "4a3813b05ae892a04617f41fad65a0f0ec19f616"
+        ],
+        "summary": "Codex GUI chats now run in the session manager. They use the DM-1096 translator and the DM-1097 launch spec, with a per-process id namespace. The chat is admitted only after the thread is ready, and the thread id is persisted as sessionId with sessionStarted set. Resume falls back to a new thread only on the pinned not-found error and keeps the stored id on any other error. Messages during a turn steer it. Stop sends turn/interrupt within the existing timer, including a Stop pressed before the turn id exists. Prompts are held, replayed and answered without the arbiter. Images are sent by stored path through chatImages.path(), which is traversal-safe. A legacy terminal codex chat asks before switching to the GUI. The runStart GUI gate now uses GUI_PROTOCOL_KINDS. Disposal on quit, untrack, agent removal and chat deletion kills the codex process tree."
+      },
+      "reconciledAt": "2026-12-02T23:03:42.597Z",
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "lease_expired",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T23:03:42.597Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aa2cee3d93e87c9287da3ac86ed780f0f034ee6d9a5e5d68fbad1838796b4206",
       "ticketId": "tk_01m8frnmevczedx1d12hgaqq2h",
-      "updatedAt": "2026-12-02T21:38:10.382Z",
+      "updatedAt": "2026-12-02T23:04:26.252Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
