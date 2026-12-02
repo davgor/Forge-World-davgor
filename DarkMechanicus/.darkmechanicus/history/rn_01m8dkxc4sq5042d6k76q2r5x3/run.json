@@ -42783,21 +42783,86 @@
       "createdAt": "2026-12-02T18:52:29.256Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "2 files, 66 tests on 11e03e51",
+            "name": "codexProtocol + codex fixtures tests",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no new dead exports",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "46969288268 on 11e03e51, 43/43. Earlier failures, each fixed at its cause and never rerun: 46953455959 (forge-performance warm-history test 17.4 s), 46962908037 (forgeProvisioningWork 16.8 s), 46966396786 (sceneContrast Stop-plate test 88 s).",
+            "name": "CI",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "codexProtocol.test.ts replays all 11 goldens with explicit assertions and checks every event against agentChatEventSchema. Encoded frames match the recorded .in lines. approval_command: holds an approval, and Allow writes {id:0,result:{decision:'accept'}}."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Every written frame is validated against the committed schema bundle, covering command and file accept/decline/acceptForSession, humanCommand without acceptForSession, permissions with turn/session scope and Deny, multi-question answers, and JSON-RPC errors."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Codex security tests: tokens masked across split deltas, in output, errors, JSON-RPC errors and stderr, including at the output cap. Secret questions are never shown. Elicitation is declined. Legacy and unknown server requests get an error and no prompt. Nothing is auto-approved."
+          }
+        ],
+        "notes": "Reconciled by the orchestrator: the worker's background heartbeat died when its shell was reset, the lease expired at 18:55Z, and the worker made no dm writes afterwards. InquisitorDM1096 first rejected (stranded queue after a failed turn/start, unbounded output, CodexThreadSpec type), then accepted. Contract for DM-1099: a per-process id namespace; write the returned lines; state.ready and state.threadId; resume fallback and steer queuing already live in the translator.\n\nDiscoveries:\n- title: Make the worker heartbeat loop survive shell resets\n  reason: The nohup loop died when the shell reset; DM-1089 and DM-1096 both lost their leases this way.\n  ticket: DM-1096\n- title: Remove forced flushes from disposable Forge test fixtures\n  reason: Forge writers flush every write; forgeService*.test.ts likely stalls the same way on loaded runners.\n  ticket: DM-1096\n- title: Record the probe-only approvalPolicy override in the codex goldens' provenance\n  reason: approval_command, approval_file and plan_diff .in.jsonl carry approvalPolicy:'untrusted', a probe device that replay tests have to strip.\n  ticket: DM-1096"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8w1kqp88p2t2sg1hkef291b",
       "kind": "work",
       "number": 1,
-      "outputs": null,
-      "reconciledAt": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "CI run on 11e03e51",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46969288268",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1096",
+        "changedFiles": [],
+        "commits": [
+          "36d72cf914d4e026e212095357a1ebf8f6004cda",
+          "c66d3edb7c0ed74d0da739cf1dd07232bd3fc1d2",
+          "c206a435585b95a3d1fe11f1b8d800b3f3961f12",
+          "11e03e513d586070b926ac9d7bf4e7f68c27bebe"
+        ],
+        "summary": "codexProtocol.ts translates codex app-server JSON-RPC into chat items, events and prompts and encodes DM's answers back. It reuses the JSONL framing. Startup sends initialize, then initialized, then thread/start or thread/resume (excludeTurns), consuming DM-1097's codexThread. Every turn/start carries disabledPluginIds and approvalsReviewer:'user'. A message during a turn steers it, with a refused steer queued. Stop pressed before the turn id is known is sent once the id arrives. A failed turn/start drains the queue. Command, file and permission approvals and requestUserInput questions are held for the person. Secret questions are answered empty, MCP elicitation is declined, and any other server request gets a JSON-RPC error. All events are masked, and stored command output is bounded. The work also fixed three CI timeouts at their cause: forge-performance with GIT_TEST_FSYNC=0; forgeProvisioningWork with a per-file mock that keeps writes but skips the flush; contrast-set with decode and blur reuse, giving identical results."
+      },
+      "reconciledAt": "2026-12-02T21:21:26.048Z",
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "lease_expired",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T21:21:26.048Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:986d67d584a218598dac7aeb261d3c3eec66de0b973ebb3a31c6ac31ef013858",
       "ticketId": "tk_01m8frnmetx57q2n7e7wvxv4hn",
-      "updatedAt": "2026-12-02T19:10:02.866Z",
+      "updatedAt": "2026-12-02T21:21:26.048Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
