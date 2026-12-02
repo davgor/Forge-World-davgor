@@ -2430,8 +2430,41 @@
     },
     {
       "createdAt": "2026-12-02T17:30:49.260Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T17:59:28.249Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "JobBoard.test.tsx: four groups Ready/In progress/Rejected/Withdrawn with counts 1/4/1/1, each rejected job with its recruiter reason. Passed on integrated 7febb402 (renderer cults + cultHandlers + preload 23 files 405/405)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "JobBoard.test.tsx: expanded ready job shows verdicts, fact-check findings, change summary and Markdown resume; a <script> resume renders as text with no script/img/b elements. cults:jobs reads the stored immutable copy (reviewed cultHandlers.ts jobBoard)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "CultPage.test.tsx: no Jobs tab for Delivery/General cults; Jobs tab after Pipeline for job_hunt."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Orchestrator recaptured jobs-board and jobs-board-expanded at 1280x800 from integrated 7febb402 and inspected jobs-board-expanded: Jobs tab with group counts, 'Staff Engineer at Acme' row with location/salary/source/Open posting, match rationale, evidence, recruiter keep reason, fact check verified, change summary and the rendered Markdown resume. macOS host. Worker evidence im_01m8vybgdwgrac3ak2cmjh54qz, im_01m8vybgfge1eeercz9rjmdht6."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "7febb40207274b7738ff85bcfb84c5eb8a1012a7",
+          "verification": "Merged --no-ff cleanly onto 995c677b; at 7febb402: renderer cults + cultHandlers + preload 23 files 405/405, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911, captures produced and inspected."
+        },
+        "notes": "Tested revision 8677dfbb97a3af48f8fdb6ddd9a6bc8824dac89e; integrated revision 7febb40207274b7738ff85bcfb84c5eb8a1012a7. coverage:changed: only preload/index.ts at 15/16 branches from a pre-existing agent-chat branch; aggregate passes. Merge note: DM-1141 must keep both 'jobs' and 'exportJobs' in CULT_CHANNELS.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -2511,22 +2544,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "JobBoard.test.tsx 'JobBoard grouping (c1)': fixture with one job in each of the 7 states renders regions Ready, In progress, Rejected, Withdrawn with counts 1/4/1/1 and the correct titles; the rejected job shows 'Recruiter: Onsite five days a week…' and the withdrawn job its reason."
+            "note": "JobBoard.test.tsx: four groups Ready/In progress/Rejected/Withdrawn with counts 1/4/1/1, each rejected job with its recruiter reason. Passed on integrated 7febb402 (renderer cults + cultHandlers + preload 23 files 405/405)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "JobBoard.test.tsx 'JobBoard expanded details (c2)': the expanded ready job shows match rationale, evidence, 'Kept: …' recruiter verdict, 'Verified: …' fact-check findings, change summary and the Markdown resume (heading, strong, link via openExternal). A resume with <script>alert(1)</script>, <img onerror> and <b> renders those as literal text, and document.querySelector('script, img, b') is null. Main side: cultHandlers.test.ts 'the Job hunt board (DM-1135)' checks resumeText comes from the stored copy at runs/<runId>/resumes/<sha256>.md and is null once that copy is gone."
+            "note": "JobBoard.test.tsx: expanded ready job shows verdicts, fact-check findings, change summary and Markdown resume; a <script> resume renders as text with no script/img/b elements. cults:jobs reads the stored immutable copy (reviewed cultHandlers.ts jobBoard)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "CultPage.test.tsx 'CultPage Jobs tab (DM-1135 c3)': delivery and general cults show only [Magos, Pipeline]; a job_hunt cult shows Jobs after Pipeline with counts, opening the run's board; past runs of a job_hunt cult offer a read-only Jobs board loaded when opened."
+            "note": "CultPage.test.tsx: no Jobs tab for Delivery/General cults; Jobs tab after Pipeline for job_hunt."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Captured with node scripts/capture-cult-page.mjs --states jobs-board,jobs-board-expanded --viewports 1280x800 at commit 8677dfbb (macOS arm64, Electron capture of preview/cults-page). Opened and inspected both. jobs-board (im_01m8vybgdwgrac3ak2cmjh54qz): Jobs tab with 1/4/1/1 badges, scrolled to show In progress rows (state badges), Rejected with 'Recruiter: …' and Withdrawn with 'Withdrawn: The posting was taken down.', all legible. jobs-board-expanded (im_01m8vybgfge1eeercz9rjmdht6): the ready Acme job expanded with labelled rationale, evidence, recruiter, fact check and change summary, and the resume rendered as Markdown (heading, bold, bullet list, link), all legible."
+            "note": "Orchestrator recaptured jobs-board and jobs-board-expanded at 1280x800 from integrated 7febb402 and inspected jobs-board-expanded: Jobs tab with group counts, 'Staff Engineer at Acme' row with location/salary/source/Open posting, match rationale, evidence, recruiter keep reason, fact check verified, change summary and the rendered Markdown resume. macOS host. Worker evidence im_01m8vybgdwgrac3ak2cmjh54qz, im_01m8vybgfge1eeercz9rjmdht6."
           }
         ],
         "notes": "Host is macOS arm64, not Windows (orchestrator decision: verified here and reported as macOS). The coverage:changed flag on src/preload/index.ts comes from a pre-existing uncovered branch in agentChat onEvent, not from this ticket's line. Merge note for DM-1141: both tickets append to the CULT_CHANNELS list in cultHandlers.ts and to CHANNELS in cultHandlers.test.ts; the merge needs both entries."
@@ -2576,12 +2609,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T17:56:57.780Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c835e5e9f5a079095d556cdcd69676b480b3dfde73ed0c64c0458be7a44a9a1b",
       "ticketId": "tk_01m8j1mpykcfb9h40seqj05xf7",
-      "updatedAt": "2026-12-02T17:56:57.780Z",
+      "updatedAt": "2026-12-02T17:59:28.249Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -2594,12 +2627,175 @@
     },
     {
       "createdAt": "2026-12-02T17:30:54.527Z",
+      "decidedAt": "2026-12-02T18:01:28.422Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "jobHuntCouncil.test.ts: refusal jobs_unsettled for each of candidate, resume_pending, fact_check_pending, refuted with up to 20 {jobId,state}, oldest first; cultControl.test.ts end-to-end dispatch test. Passed on integrated 94dfa186 (main/shared cults 28 files 577/577)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "jobHuntCouncil.test.ts: conclusion succeeds with every job ready/rejected/withdrawn and with zero jobs; run moves to shutting_down with its chronicle."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "No existing test modified (one new test added in cultControl.test.ts); Plan Forge and generic conclusion tests pass unchanged on 94dfa186."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "94dfa18656a2c82187dcb777611d72bf3394fec5",
+          "verification": "Merged --no-ff cleanly onto 7febb402; at 94dfa186: src/main/cults + src/shared/cults 28 files 577/577, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911."
+        },
+        "notes": "Tested revision fe1082107c085bdd26df9300c9b5ddeafa39039a; integrated revision 94dfa18656a2c82187dcb777611d72bf3394fec5. Decision accepted: reports_missing also counts active Magos-created required types (closes the gap the ticket names, matching Plan Forge). CouncilCoverage.tsx unchanged (Plan Forge only), as the ticket allows.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/cults/jobHuntCouncil.test.ts: 9/9 passed. npx vitest run src/main/cults: 22 files, 435 tests passed, including the unmodified planForgeCouncil, dynamicWorkerTypes and cultCommands tests and the new cultControl dispatch test. Run on macOS arm64, not Windows.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck: no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 911 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 6 changed TS files: clean after splitting councilStatus out of status (complexity)",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: jobHuntCouncil.ts 100% on all metrics; cultCommands.ts branches 98.44%; cultControl.ts 100%; errors.ts 100%; aggregate statements 99.32%, branches 98.69%, functions 98.89%, lines 99.58%. All thresholds met. The run's related-test sweep failed 9 tests in 4 files, all on the known macOS-only list: agentMail.test.ts (child: workspace.ts does not provide openWorkspace), sourceCheckoutIpc.test.ts, workspace.storageMigration.guards/safety.test.ts. None touch the changed files.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "whole-tree lint left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "full coverage gate left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "jobHuntCouncil.test.ts: refusal jobs_unsettled for each of candidate, resume_pending, fact_check_pending, refuted with up to 20 {jobId,state}, oldest first; cultControl.test.ts end-to-end dispatch test. Passed on integrated 94dfa186 (main/shared cults 28 files 577/577)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "jobHuntCouncil.test.ts: conclusion succeeds with every job ready/rejected/withdrawn and with zero jobs; run moves to shutting_down with its chronicle."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "No existing test modified (one new test added in cultControl.test.ts); Plan Forge and generic conclusion tests pass unchanged on 94dfa186."
+          }
+        ],
+        "notes": "Verified on macOS arm64 by orchestrator decision; the ticket names Windows. The Job hunt council is built inside createCultDispatcher by default (optional dep `jobHunt`), so bootstrap.ts and cultRig need no wiring. CouncilCoverage.tsx was not extended: it renders only plan_forge slot/type coverage, and CultRunDetail carries no job counts, so job counts are left to s2-board as the ticket allows. The sprint branch moved to 7febb402 after my base 995c677b; git merge-tree shows a clean merge. One deviation from the ticket wording: reports_missing also counts active Magos-created required types. The ticket says the generic gate 'ignores required Magos-created worker types' is an observed gap, so the Job hunt council closes it, as Plan Forge does."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vwybnzd52wyd5y2yhccyc7",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Job hunt council",
+            "location": "src/main/cults/jobHuntCouncil.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Job hunt council tests",
+            "location": "src/main/cults/jobHuntCouncil.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1132",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1132",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1132",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/jobHuntCouncil.test.ts",
+          "src/main/cults/jobHuntCouncil.ts",
+          "src/shared/cults/cultControl.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "fe1082107c085bdd26df9300c9b5ddeafa39039a"
+        ],
+        "summary": "Added src/main/cults/jobHuntCouncil.ts (createJobHuntCouncil: governs/bind/status/assertConclusion/recordSynthesis, same shape as planForgeCouncil). assertConclusion throws NamingControlError reports_missing {missingFixed, missingCreated} when a required slot (job_hunter, disgruntled_recruiter, outsourcing_recruiter; the optional fact_checker never gates) or an active Magos-created required type has no report, then jobs_unsettled {unsettledJobs: up to 20 {jobId, state}, oldest first} while any job is candidate/resume_pending/fact_check_pending/refuted. A board of ready/rejected/withdrawn jobs, or no jobs at all, concludes. bind is a no-op; recordSynthesis is invalid_state. status returns {missingFixed, missingCreated, jobCounts} (countJobs). cultCommands: new optional dep `jobHunt` (createCultDispatcher defaults it to createJobHuntCouncil over deps.cults, so bootstrap.ts needs no change); concludeRun picks the governing council from [council, jobHunt], else the unchanged assertReportsIn; cult_status gains `jobHunt` (null outside job_hunt). Shared: jobHuntStatusSchema + `jobHunt` field in cultStatusResultSchema, new error code jobs_unsettled (CULT_ERROR_CODES, CULT_ERROR_MESSAGES, DOMAIN_ERROR_CODES), unsettledJobs in cultErrorDetailsSchema. docs/design/cults.md: component row, error list, new 'Job hunt council' section. CouncilCoverage.tsx left unchanged: it is wired to plan_forge only and renders slot/type coverage, not job counts, so job counts are left to s2-board as the ticket allows. Existing Plan Forge and generic tests are unmodified and pass. Branch is based on sprint head 995c677b; it merges cleanly (git merge-tree) with the current sprint head 7febb402."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "accepted",
+      "submittedAt": "2026-12-02T17:58:22.554Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:48e3e15b3987a3097f79aa18ce3e1c9261f0f93e3ba6e3b896b6c2bfdcd0a595",
+      "ticketId": "tk_01m8j1mpyk6vjy0w5atv6cbf9m",
+      "updatedAt": "2026-12-02T18:01:28.422Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1132",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T17:57:20.444Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8vwybnzd52wyd5y2yhccyc7",
+      "id": "at_01m8vyerdwew5q53jf90cenyt3",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -2608,16 +2804,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:48e3e15b3987a3097f79aa18ce3e1c9261f0f93e3ba6e3b896b6c2bfdcd0a595",
-      "ticketId": "tk_01m8j1mpyk6vjy0w5atv6cbf9m",
-      "updatedAt": "2026-12-02T17:54:26.324Z",
+      "ticketContentHash": "sha256:4cb05771cbaf007e5b9c9786a8963cdd6664b5a5e5d4f35a92242e9cb84e2afd",
+      "ticketId": "tk_01m8j1mpykms94zef9a1ra1vmp",
+      "updatedAt": "2026-12-02T17:59:37.281Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
-        "effort": "medium",
+        "effort": "low",
         "hostId": "omp",
-        "label": "Acolyte:DM-1132",
+        "label": "Acolyte:DM-1133",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "rationale": "recommended by match_capabilities (opus-5-5, low).",
         "sessionId": null
       }
     }
