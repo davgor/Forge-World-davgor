@@ -2205,8 +2205,41 @@
     },
     {
       "createdAt": "2026-12-02T16:53:29.896Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T17:30:20.835Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultCommands.test.ts: an unrecorded hash, revision 1's hash after revision 2 exists, and a random hash are each refused resume_stale; no fact check stored. Passed on integrated 995c677b (cult/shared/commands/skitarii 30 files 704/704)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultCommands.test.ts: verified on revision 1's hash -> cult_list_jobs reports ready; recording revision 2 -> fact_check_pending."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultCommands.test.ts with a temp work dir: a junction/symlink to an outside folder, '..', an absolute outside path and a file symlink are refused resume_refused; candidate and rejected jobs refused job_not_kept. Reviewed cultResumeFile.ts: realpath of root and file, isInside check, .md only, O_NOFOLLOW open, size and UTF-8 checks."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "cultCommands.test.ts / cultDocuments.test.ts: stored copy at cult-documents/<cultId>/runs/<runId>/resumes/<sha256>.md hashes to the recorded sha256 and stays equal after the work-dir file is edited; file 0600, dirs 0700; written once (wx)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "995c677b02cb85bb7f604307ace63bff17dc690a",
+          "verification": "Merged --no-ff at 34fa1a82; whole-tree oxlint then flagged the storage describe in cultDocuments.test.ts at 51 lines (merge of this ticket's test with the CI-fix split). Split into two describes in 995c677b. At 995c677b: oxlint 0, cultDocuments tests 29/29; at 34fa1a82 the cult/shared/commands/skitarii tests 704/704, typecheck passed, deadcode clean, test:contracts 911/911."
+        },
+        "notes": "Tested revision d32b2284f9394256d9dac40ff6f966891e078ba6 (based on b3775dc9); integrated revision 995c677b02cb85bb7f604307ace63bff17dc690a, which includes the orchestrator's test-split lint fix. retain() now spares the runs/ folder so editing founding documents never deletes stored resumes: reviewed and agreed. The resume row's path is the immutable stored copy. coverage:changed misses only the O_NOFOLLOW-undefined fallback (Windows) and pre-existing cultShrine.ts gaps.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2264,22 +2297,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "cultCommands.test.ts 'refuses a fact check of any sha256 but the latest revision's with resume_stale, recording nothing': a sha with no resume recorded, rev 1's sha after rev 2 exists, and an arbitrary sha each give resume_stale and leave no fact_check row; the latest sha is accepted."
+            "note": "cultCommands.test.ts: an unrecorded hash, revision 1's hash after revision 2 exists, and a random hash are each refused resume_stale; no fact check stored. Passed on integrated 995c677b (cult/shared/commands/skitarii 30 files 704/704)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "cultCommands.test.ts 'makes a job ready on a verified check of rev 1, and a new revision returns it to fact_check_pending': cult_list_jobs reports fact_check_pending after rev 1, ready after a verified check naming rev 1's sha, then fact_check_pending with resume revision 2 after a new revision (the old verdict is listed with rev 1's resumeSha256 but no longer counts). These cover packet testCases 1 and 2."
+            "note": "cultCommands.test.ts: verified on revision 1's hash -> cult_list_jobs reports ready; recording revision 2 -> fact_check_pending."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "cultCommands.test.ts 'refuses a symlink and a .. out of the work dir with resume_refused': a junction (no privilege needed on Windows) from the work dir to an outside folder holding win.ini covers the C:/Windows/win.ini testCase on a Windows-safe temp fixture, plus a junctioned .md, '../outside/secret.md' and an absolute outside path; a separate non-Windows test covers a file symlink. 'refuses a resume for a job without a keep with job_not_kept...' covers candidate and rejected jobs (job_not_kept) and a withdrawn job (invalid_state). Also covered: a missing file, a folder, a .txt, invalid UTF-8, >256 KiB and an unreadable file give resume_refused; exactly 256 KiB .MD is accepted."
+            "note": "cultCommands.test.ts with a temp work dir: a junction/symlink to an outside folder, '..', an absolute outside path and a file symlink are refused resume_refused; candidate and rejected jobs refused job_not_kept. Reviewed cultResumeFile.ts: realpath of root and file, isInside check, .md only, O_NOFOLLOW open, size and UTF-8 checks."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "cultCommands.test.ts 'keeps an immutable 0600 copy named by the recorded sha256...': the stored path is realpath(userData)/cult-documents/<cultId>/runs/<runId>/resumes/<sha>.md, sha256(stored bytes) equals the recorded sha256 and still does after the work-dir file is edited, and the modes are 0600 file / 0700 dir. cultDocuments.test.ts also checks storeResume is write-once and that retain() spares it."
+            "note": "cultCommands.test.ts / cultDocuments.test.ts: stored copy at cult-documents/<cultId>/runs/<runId>/resumes/<sha256>.md hashes to the recorded sha256 and stays equal after the work-dir file is edited; file 0600, dirs 0700; written once (wx)."
           }
         ],
         "notes": "Design choices: (1) The resume revision row's `path` is the stored copy's path, not the work-dir path, so exports read the hashed bytes. (2) A fact check on a rejected job is job_rejected and on a withdrawn one invalid_state, and a resume on a withdrawn job is invalid_state, matching the existing board refusals. (3) retain() in cultDocuments.ts now skips the cult dir's `runs/` entry; without this, editing a cult's founding documents would delete every stored resume. (4) Events: resume_recorded, fact_check_verified, fact_check_refuted were added to CULT_EVENT_KINDS. Windows: the symlink-out test uses a junction like cultShrine.test.ts; the file-symlink and unreadable-file tests are skipped on win32 (and the unreadable one under root). Not verified on Windows locally (macOS host). The sprint branch has advanced past b3775dc9 since I branched; my commit is on b3775dc9 and has not been merged into the sprint branch."
@@ -2350,17 +2383,104 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T17:28:20.803Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7e2c2569be52db82a6ad17ee0558c1df2ea52689af75b9ae419b7a0a387ef150",
       "ticketId": "tk_01m8j1mpyknrrx6zby7shhzvcn",
-      "updatedAt": "2026-12-02T17:28:20.803Z",
+      "updatedAt": "2026-12-02T17:30:20.835Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-1131",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T17:30:41.012Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vwxyfmpt4beh7x537tc0ss",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c29d20c43bd02d50a65dec2954627b031b415e1b9b814e8d8eedb3bf8f78548b",
+      "ticketId": "tk_01m8j1mpykj67kdydjq1cfprf2",
+      "updatedAt": "2026-12-02T17:31:40.766Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1141",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); ticket effort high.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T17:30:49.260Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vwy6hcn14hvv17bpegtt46",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c835e5e9f5a079095d556cdcd69676b480b3dfde73ed0c64c0458be7a44a9a1b",
+      "ticketId": "tk_01m8j1mpykcfb9h40seqj05xf7",
+      "updatedAt": "2026-12-02T17:31:41.103Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1135",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T17:30:54.527Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vwybnzd52wyd5y2yhccyc7",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:48e3e15b3987a3097f79aa18ce3e1c9261f0f93e3ba6e3b896b6c2bfdcd0a595",
+      "ticketId": "tk_01m8j1mpyk6vjy0w5atv6cbf9m",
+      "updatedAt": "2026-12-02T17:31:41.445Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1132",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, medium).",
         "sessionId": null
