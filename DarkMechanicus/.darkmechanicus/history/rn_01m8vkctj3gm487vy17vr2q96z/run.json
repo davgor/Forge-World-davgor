@@ -1701,7 +1701,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:bdf52bc4635dc5379721190b1b2b85ed627b973af5c46a851ca71e04c5ae6ed5",
       "ticketId": "tk_01m8j1mpykn8m7fz3wzxbmd78e",
-      "updatedAt": "2026-12-02T16:21:36.936Z",
+      "updatedAt": "2026-12-02T16:39:54.715Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1730,7 +1730,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a75e86d7093fbba7ab61cb39d8de365c1a34eb8f15e05f79ed99dc67b6d53124",
       "ticketId": "tk_01m8j1mpyktjvxse9esgs9wgxe",
-      "updatedAt": "2026-12-02T16:25:40.942Z",
+      "updatedAt": "2026-12-02T16:41:30.036Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -1743,23 +1743,159 @@
     },
     {
       "createdAt": "2026-12-02T16:24:54.590Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T16:41:30.108Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AttachmentGallery tests: PNG renders <img>, PDF renders a chip with 'Resume.pdf', '84 KB', 'PDF'; Open calls openAttachment(folderKey,id) -> attachments:openExternal. Passed on integrated 035c46d9 (7 files 96/96)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "attachmentOpenIpc.test.ts: PNG id refused and nothing opened; PDF id writes a .pdf temp file with identical bytes and opens it. Reviewed attachmentOpenIpc.ts: id/key validated, mime allowlist PDF/MD only, no renderer path."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured gallery-documents@1280x800 from integrated 035c46d9 and inspected: readable chips 'PDF Resume.pdf 84 KB Open' and 'MD cover-letter.… 3 KB Open' (MD name truncated at chip width, full name on hover). macOS host. Worker evidence im_01m8vsp5q9hscnt3ak9tpsz5cq."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "035c46d98b4d3a039b31b9817faee4f5ee2291d0",
+          "verification": "Merged --no-ff cleanly; at 035c46d9: attachments/attachmentOpenIpc/StorageCard/preload tests 96/96, typecheck passed, whole-tree oxlint 0, deadcode 'No new dead exports found', test:contracts 911/911."
+        },
+        "notes": "Tested revision d6f59afa3d06a02072fc1979558ed9445a29331a; integrated revision 035c46d98b4d3a039b31b9817faee4f5ee2291d0. coverage:changed: new files at 100%; bootstrap.ts wiring and one preload branch below thresholds as before (no unit tests for Electron wiring); sourceCheckoutIpc failures are the known macOS-only ones. The gallery-documents preview overlays the Cult page because the capture harness requires the room/viewscreen rects.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1566953,
+            "height": 1600,
+            "id": "im_01m8vsp5q9hscnt3ak9tpsz5cq",
+            "label": "DM-1139 gallery-documents 1280x800: PDF and MD chips",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a703891f50dbdc61e154f7549f7d077fd24293cc3da12a2e2d4d5f80cf64be89",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run AttachmentGallery.test.tsx attachmentOpenIpc.test.ts StorageCard.test.tsx: 48/48 passed",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 911 tests passed; the preload contract registers attachments:openExternal",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the changed ts/tsx files: exit 0",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s1: attachmentOpenIpc.ts 100/100/100/100, AttachmentGallery.tsx 100/100/100/100, StorageCard.tsx branches 96.77, api.ts ok. BELOW: bootstrap.ts (Electron composition root, existing low coverage; my change only rewires startAttachmentProtocol) and preload/index.ts branches 15/16 (the missed branch is not in my added line, which has no branch). The related-test failure is 2 tests in src/main/desktop/sourceCheckoutIpc.test.ts, which the orchestrator lists as a known macOS-only failure.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AttachmentGallery tests: PNG renders <img>, PDF renders a chip with 'Resume.pdf', '84 KB', 'PDF'; Open calls openAttachment(folderKey,id) -> attachments:openExternal. Passed on integrated 035c46d9 (7 files 96/96)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "attachmentOpenIpc.test.ts: PNG id refused and nothing opened; PDF id writes a .pdf temp file with identical bytes and opens it. Reviewed attachmentOpenIpc.ts: id/key validated, mime allowlist PDF/MD only, no renderer path."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured gallery-documents@1280x800 from integrated 035c46d9 and inspected: readable chips 'PDF Resume.pdf 84 KB Open' and 'MD cover-letter.… 3 KB Open' (MD name truncated at chip width, full name on hover). macOS host. Worker evidence im_01m8vsp5q9hscnt3ak9tpsz5cq."
+          }
+        ],
+        "notes": "The gallery-documents state is an overlay on the Cult page, because capture-cult-page.mjs fails any state without .cult-room/.cc-viewscreen-window rects. The PNG thumbnail in the capture shows 'Image missing' because the Vite preview does not serve dm-attachment:. That is expected for this preview host."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vs5ghyvjv1y699k6zkferx",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "gallery-documents 1280x800 capture",
+            "location": "attachment:im_01m8vsp5q9hscnt3ak9tpsz5cq",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1139",
+        "changedFiles": [
+          "preview/cults-page/page.tsx",
+          "src/main/desktop/attachmentOpenIpc.ts",
+          "src/main/desktop/attachmentOpenIpc.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/attachments/AttachmentGallery.tsx",
+          "src/renderer/src/attachments/AttachmentGallery.test.tsx",
+          "src/renderer/src/attachments/attachments.css",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/renderer/src/home/StorageCard.tsx",
+          "src/renderer/src/home/StorageCard.test.tsx",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "d6f59afa3d06a02072fc1979558ed9445a29331a"
+        ],
+        "summary": "AttachmentGallery now shows PDF/MD attachments as chips (type icon + PDF/MD, label, size such as '84 KB', Open). Images are unchanged, and the lightbox cycles images only. Open calls window.dm.openAttachment, which goes to the new main IPC attachments:openExternal(folderKey, attachmentId) in src/main/desktop/attachmentOpenIpc.ts. That IPC validates the key and id, reads through the same lookup as dm-attachment:, refuses image mimes, writes the bytes with writeAttachmentTempFile and runs shell.openPath. It is wired in bootstrap startAttachmentProtocol. There is no inline viewer and no CSP change. The StorageCard row now reads 'Attachments'. The new preview state gallery-documents overlays a ticket-attachments panel (PNG, PDF, MD) on the Cult page, so the capture harness's room/viewscreen rect checks still pass. In the preview, the PNG thumbnail shows its missing placeholder because the preview host does not serve dm-attachment:."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T16:39:24.834Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8c9be9e941fcd0c41cc749493896ba942c06183d579346724355704ad1e7a77c",
       "ticketId": "tk_01m8j1mpyk94q746jf8c312zyv",
-      "updatedAt": "2026-12-02T16:25:35.974Z",
+      "updatedAt": "2026-12-02T16:41:30.108Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
