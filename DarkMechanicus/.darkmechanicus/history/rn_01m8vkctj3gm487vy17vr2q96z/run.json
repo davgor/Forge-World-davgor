@@ -127,8 +127,36 @@
     },
     {
       "createdAt": "2026-12-02T14:50:09.540Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T14:55:55.476Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Inspected worker output out/cult-captures: 6 PNGs + manifest.json with room/viewscreen rects per capture (petitions rect on petitions states). Opened shrine-html@1280x800.png: Cult page with viewscreen fixture. Run on macOS arm64, not Windows (epic decision). Evidence im_01m8vm09d3axmsmxtq58j6zhpj, im_01m8vm0esa29jdzjvftvcnpth1."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Worker demonstrated --deadline-ms 1000 on idle exits 1 naming 'idle @ 1280x800: #root[data-ready] never appeared'; code path captureFailures names state+viewport; reviewed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "npx vitest run scripts/capture-cult-page.test.mjs: 25/25 passed on the integrated sprint branch a6e5914a."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s1",
+          "commit": "a6e5914ad81fdcb7a0127b4e0e5fac491523ada0",
+          "verification": "Merged --no-ff into sprint/job-hunt-cult-s1; scripts/capture-cult-page.test.mjs 25/25 passed and oxlint clean on the changed scripts at a6e5914a."
+        },
+        "notes": "Tested revision b7976d507d3a662d39c65509b031a6cd2e15fdae (work/job-hunt-dm-1123); integrated revision a6e5914ad81fdcb7a0127b4e0e5fac491523ada0. State list read from page.tsx source (prefix-only states not picked up). Worker discovery: add_attachment refuses worktree out/ paths.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -208,17 +236,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Verified on macOS arm64 with the repo's Electron, not Windows (orchestrator decision). `node scripts/capture-cult-page.mjs --states idle,shrine-html,petitions` exited 0 in about 37 s. It wrote 6 PNGs (each state at 1280x800 and 1920x1080) and manifest.json. Every entry has room and viewscreen rects (room width 604.8/988.8, viewscreen 100.3/164), and petitions rects for the petitions captures. I opened shrine-html@1280x800 (fixture shrine in the viewscreen) and petitions@1280x800 (three petition cards over the room) and attached both: im_01m8vm09d3axmsmxtq58j6zhpj, im_01m8vm0esa29jdzjvftvcnpth1"
+            "note": "Inspected worker output out/cult-captures: 6 PNGs + manifest.json with room/viewscreen rects per capture (petitions rect on petitions states). Opened shrine-html@1280x800.png: Cult page with viewscreen fixture. Run on macOS arm64, not Windows (epic decision). Evidence im_01m8vm09d3axmsmxtq58j6zhpj, im_01m8vm0esa29jdzjvftvcnpth1."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "`--states idle --viewports 1280x800 --deadline-ms 1000` exited 1 with 'idle @ 1280x800: #root[data-ready] never appeared (not ready within 1000 ms)'. `--states nope` exited 2 in 0.04 s with 'Unknown state: nope (known: ...)'. The never-ready logic is covered by captureFailures tests."
+            "note": "Worker demonstrated --deadline-ms 1000 on idle exits 1 naming 'idle @ 1280x800: #root[data-ready] never appeared'; code path captureFailures names state+viewport; reviewed."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "npx vitest run scripts/capture-cult-page.test.mjs: 25 passed"
+            "note": "npx vitest run scripts/capture-cult-page.test.mjs: 25/25 passed on the integrated sprint branch a6e5914a."
           }
         ],
         "notes": "Host: macOS arm64, not Windows. The first run downloaded the Electron binary. Each state takes about 5 s because page.tsx waits 4 s for the chamber to settle. add_attachment refuses <worktree>/out paths as outside the allowed folders, so I attached copies from the system temp folder.\nDiscoveries:\n- title: Allow add_attachment from worktree out/ capture folders\n  reason: add_attachment refused /Users/davidgorden/src/dm-jobhunt-rn-01m8vkct/dm-1123/out/cult-captures/*.png as outside the allowed folders, even though it is inside the worker's worktree; I had to copy the files to the temp folder\n  ticket: DM-1123"
@@ -264,12 +292,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T14:55:02.128Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8cddeecc11ec760750c878a38654f0120a28bdbc809c306b55a8ba10ffc8adb6",
       "ticketId": "tk_01m8j1mpyjdrmmhny5gmqvvpyv",
-      "updatedAt": "2026-12-02T14:55:02.128Z",
+      "updatedAt": "2026-12-02T14:55:55.476Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -277,6 +305,35 @@
         "label": "Acolyte:DM-1123",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "anthropic/claude-opus-5-5 is the only per-call model this OMP host's task tool approves (haiku refused at preflight, attempt 1 failed unstarted); keeping the ticket's low effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T14:56:11.658Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8vm32caedbv5qef2na1v4r2",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:fa8dfbfade3b02ce73fa9c3ea6198bb40bed09b275e500ea0933bcabb2f5602d",
+      "ticketId": "tk_01m8j1mpykz7x02k1gs83an4ht",
+      "updatedAt": "2026-12-02T14:56:46.918Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1140",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5, medium); host verified macOS not Windows, recorded on the epic.",
         "sessionId": null
       }
     }
