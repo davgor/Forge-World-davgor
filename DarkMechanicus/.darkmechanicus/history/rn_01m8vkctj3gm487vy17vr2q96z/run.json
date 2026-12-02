@@ -4049,7 +4049,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e96f770cc123700a5e9e2dd097400bf7fb2a872f2b9ace23d4694cb03c755b1a",
       "ticketId": "tk_01m8j1mpykcey4xs0a6m0ewak4",
-      "updatedAt": "2026-12-02T23:19:45.063Z",
+      "updatedAt": "2026-12-02T23:32:21.603Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -4358,21 +4358,109 @@
       "createdAt": "2026-12-02T23:07:28.888Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run on the 7 files on macOS: Test Files 7 passed, Tests 179 passed (179), 0 skipped. Before the fix: 16 failed (run1) + 7 failed (run2).",
+            "name": "ticket tests (six files + nodeFs.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 7 changed files: no findings",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base sprint/job-hunt-cult-s2 (with a trivial clock.ts comment, reverted): 440 test files passed, 8588 tests passed, 4 skipped (pre-existing), no related-test failure; nodeFs.ts 100% statements/branches/functions/lines; aggregate 100%; PASS.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 46993994317 on head 6a05b31a: completed success, all 45 jobs green (16 app test shards, 18 fireguard shards, lint, build, deadcode, coverage, windows jobs). Earlier run 46993077205 on c56f1c59 also completed success.",
+            "name": "pr-checks CI",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "full suite left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "macOS local `npx vitest run` of the six files (+ nodeFs.test.ts): 179 passed, 0 failed, no skip/exclusion added (diff adds none)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "coverage:changed on a one-line clock.ts change: 440 files / 8588 tests passed, no 'related test failed' line, PASS; change reverted, not committed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "pr-checks dispatch run 46993994317 on work/job-hunt-dm-1181 head 6a05b31a: success, all 45 jobs/shards green (Windows + Ubuntu). Run is on the ticket branch based on the sprint head d533b297, not yet on the sprint branch itself (integration is the orchestrator's)."
+          }
+        ],
+        "notes": "First coverage:changed run flagged nodeFs.ts branches 83% (an untestable win32-only branch on macOS); resolved by simplifying remove to unlink every link (commit 6a05b31a), after which coverage is 100% and CI on Windows passed. Root causes were Node 24.8.0/tsx behavior plus macOS temp realpath and CoreFoundation env; CI's newer Node 24 hides the first two."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8wg6mqr5f03t43j0wez0e1q",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/job-hunt-dm-1181",
+        "changedFiles": [
+          "src/core/repo/nodeFs.ts",
+          "src/core/repo/nodeFs.test.ts",
+          "src/core/commands/agentMail.test.ts",
+          "src/core/workspace.storageMigration.safety.test.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/magos/arbiterRunner.test.ts",
+          "src/main/terminals/skitariiDmClient.test.ts"
+        ],
+        "commits": [
+          "c56f1c59035281ec7cf02530ec55a9a5e3a51832",
+          "6a05b31a7222a6ac16f494dcbc1a76fd6207c10b"
+        ],
+        "summary": "Diagnosed and fixed every macOS-only failure in the six files; no skip, exclusion or retry added. Causes (each reproduced on Node 24.8.0 / tsx 4.23.12): (1) agentMail (5) and storageMigration.safety (1): child `node --import tsx --input-type=module -e` scripts statically imported openWorkspace from workspace.ts; tsx loads the package's .ts as CommonJS and the ESM loader exposes only default/module.exports there, so the named import fails ('does not provide an export named openWorkspace'). The 5th agentMail test failed as a consequence (holding child never reached the barrier). Fix: children load workspace.ts through createRequire(import.meta.url)(<file path>), which returns the exports object whether tsx emits CJS or ESM. (2) storageMigration.guards (1): nodeFs.remove used rmSync on a symlink to a directory, which Node 24.8 refuses ('Path is a directory'), so the switch left cleanupPending. Fix: nodeFs.remove unlinks any link (unlink also removes Windows directory links/junctions without touching the target), replacing the win32-only rmdir branch; new nodeFs test proves a directory link is removed and its target kept. (3) sourceCheckoutIpc (2): the test itself rmSync'd directory symlinks, same Node 24.8 refusal; now unlinkSync. (4) arbiterRunner (6) and skitariiDmClient (1, first half): temp roots came from tmpdir() (/var/...) while children report realpath cwd (/private/var/...); roots now go through realpathSync.native. (5) skitariiDmClient (second half): macOS CoreFoundation injects __CF_USER_TEXT_ENCODING into every process even with an empty env (shown with `env -i node`), so the env allowlist accepts it on darwin, as it already does for libuv's Windows names."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T23:32:47.293Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:3e229aba6ea3ce01685d0b0ceafacc539cc6aab1f380a07eb3d1acfad84d0626",
       "ticketId": "tk_01m8wcnstyey3m30xe4qhqj575",
-      "updatedAt": "2026-12-02T23:19:45.445Z",
+      "updatedAt": "2026-12-02T23:32:47.293Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -4401,7 +4489,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:18c1e124897d76dbbf7219b98a6bbad982de53daed8e7fe40a59b4a29123fc53",
       "ticketId": "tk_01m8wcnstyer517xpwdxz27e4a",
-      "updatedAt": "2026-12-02T23:19:45.837Z",
+      "updatedAt": "2026-12-02T23:30:59.872Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
