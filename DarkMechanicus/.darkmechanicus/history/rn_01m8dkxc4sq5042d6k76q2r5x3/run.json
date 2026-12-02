@@ -42965,21 +42965,119 @@
       "createdAt": "2026-12-02T18:54:30.257Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "With fakeCodex.test.ts added: 4 files, 222/222 passed on 47e111c2 (local, Windows).",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts src/main/agentChat/fakeAgentShim.test.ts src/main/agentChat/__fixtures__",
+            "status": "passed"
+          },
+          {
+            "detail": "20/20 in process (part of the 222 above).",
+            "name": "npx vitest run src/main/agentChat/fakeCodex.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on 47e111c2",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0 on 47e111c2",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "run 46957038009 on 47e111c2: success, 43 jobs, Fireguard A (score 98, mutation 115/117 killed, flake 100/100). Earlier run 46948464259 on d5be9724 FAILED Fireguard (grade F, mutation 40%): fixed by 47e111c2, not by rerun.",
+            "name": "CI Checks (workflow_dispatch)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The c1 vitest command (plus fakeCodex.test.ts) passes 222/222. Codex cases: login status signed in/out and --version codex-cli (fakeAgentCli.test.ts \"codex ... answers as Codex does\", fakeCodex.test.ts codexRun cases, fakeAgentShim.test.ts fake-codex launcher); response-id rewriting (\"answers each request with the id it was sent\" / \"answers initialize...\", model/list id 42); fresh thread per thread/start and echoed on resume (\"makes a fresh thread id per thread/start...\"); streaming turn_text frame-for-frame (\"streams turn_text...\"); blocking approval (\"blocks on a command approval until the client answers\" - test case: turn/start with [approval] emits item/commandExecution/requestApproval id 0, a later model/list answer arrives with no turn/completed, accept completes the turn); interrupt (\"holds an [interrupt] turn until turn/interrupt\"); model/list. CI run 46957038009 green."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "CodexAppServer.receive appends {pid,at,frame} for every client frame to FAKE_AGENT_CONTROL_LOG before handling it. fakeCodex.test.ts \"records every frame it receives to FAKE_AGENT_CONTROL_LOG exactly as sent\" asserts the exact initialize/thread/start/turn/start/decline/initialized frames; fakeAgentCli.test.ts asserts the accept and decline frames ([accept, decline]) and the turn/interrupt frame from a real process."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots. Scenario is chosen per turn/start from that turn`s text keywords (covers the first turn/start; later turns may pick other scenarios, which the e2e Allow-then-Deny journey needs). Assumed contracts for siblings: DM-1097 launches codex with containment -c args before/after `app-server`; the fake reads them for config/read/plugin/list/mcpServerStatus/list. turn/steer when no steer is recorded answers {turnId} without changing the replay; interrupt while held at an approval drops the approval. login status prints on stderr as real codex does (agentAuth.ts reads it).\nDiscoveries:\n- title: Fireguard cannot reach fakeAgentCli.mjs changes\n  reason: fakeAgentCli.mjs is only spawned as a process by its tests, so Fireguard reports it with 0 importing tests and every changed-line mutant survives (run 46948464259 graded F). Future edits to it should move logic into imported sibling modules (as nativeBrowser.mjs and now fakeCodex.mjs) or Fireguard should treat __fixtures__ CLIs as test fixtures.\n  ticket: DM-1098\n- title: codexLocator does not find a fake-codex.cmd shim on PATH\n  reason: codexLocator.ts onPath only looks for codex.exe/codex.cmd, while the ticket names the shim fake-codex.cmd; an e2e relying on PATH discovery needs a codex.cmd copy or to connect the shim by path.\n  ticket: DM-1098"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8w1qdvh7mfrg98p4tcjgw65",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "47e111c29905cabc7a4a89ba60043d76a3ddf402",
+            "label": "Fake Codex persona",
+            "location": "src/main/agentChat/__fixtures__/fakeCodex.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": "47e111c29905cabc7a4a89ba60043d76a3ddf402",
+            "label": "In-process fake Codex tests",
+            "location": "src/main/agentChat/fakeCodex.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": "47e111c29905cabc7a4a89ba60043d76a3ddf402",
+            "label": "CI Checks workflow_dispatch on 47e111c2 (success, Fireguard A 98%)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46957038009",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1098",
+        "changedFiles": [
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__fixtures__/fakeCodex.mjs",
+          "src/main/agentChat/__fixtures__/fakeCodex.d.mts",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/__mocks__/fakeAgentShim.ts",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/main/agentChat/fakeAgentShim.test.ts",
+          "src/main/agentChat/fakeCodex.test.ts"
+        ],
+        "commits": [
+          "d5be9724627f251d83c142bc29ab3651dadf6e02",
+          "47e111c29905cabc7a4a89ba60043d76a3ddf402"
+        ],
+        "summary": "Fake Codex persona for the fake agent CLI. New __fixtures__/fakeCodex.mjs (+ .d.mts) holds the Codex command line: `app-server` (mode codex), `login status` (stderr \"Logged in using ChatGPT\", exit 0; FAKE_AGENT_SIGNED_OUT=1 -> \"Not logged in\", exit 1), `--version` under the codex persona (codex-cli 0.171.0-alpha.13.2) and the terminal `resume --no-daemon <id>` with any -c args (fake-tui ready <id>). fakeAgentCli.mjs only dispatches (codexMode/codexPersona/codexRun); its launch log records persona codex. CodexAppServer: NDJSON both ways, no jsonrpc field, emittedAtMs stamped now; answers initialize, thread/start, thread/resume, model/list, config/read, plugin/list, mcpServerStatus/list, turn/start, turn/interrupt, turn/steer, unknown methods -32601; every response id is the incoming request id; fresh randomUUID thread per thread/start (+thread/started), thread/resume echoes the requested id, turn/start on an unknown thread refused (-32600 thread not found) so same-thread checks can fail; each turn gets a fresh turn id and replays the golden its keyword names ([approval] approval_command, declined/cancelled -> approval_decline tail; [approval_file]; [question]; [interrupt] holds until turn/interrupt; [steer] holds until turn/steer; [plan] plan_diff.synthetic; default turn_text), server requests numbered from 0 and blocking until the client answers (serverRequest/resolved rewritten), turn/interrupt on any running turn ends it interrupted as the golden did. config/read, plugin/list and mcpServerStatus/list are derived from the run`s -c overrides (unquoted containment keys disable the 4 bundled plugins, node_repl and cua_repl; quoted keys stay separate entries as codex 0.171 does), so DM-1097`s containment proof can fail. Every received client frame -> FAKE_AGENT_CONTROL_LOG as {pid,at,frame}. fakeAgentShim(dir, fixture, platform, kind=\"claude\"|\"codex\") writes npm-style fake-codex.cmd/.js (sets FAKE_AGENT_PERSONA=codex) or POSIX fake-codex; agentChatRig accepts kind \"codex\" and uses that shim. First commit d5be9724 had the persona inline in fakeAgentCli.mjs; CI Fireguard graded it F (fakeAgentCli.mjs is only spawned, no graded test imports it, 83 survivors); 47e111c2 moved it into fakeCodex.mjs with an in-process fakeCodex.test.ts (Fireguard A, 98%). Note: codexLocator looks for codex.cmd/codex.exe on PATH, the shim is named fake-codex.cmd per the ticket, so e2e connects it by path."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T20:02:01.723Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9a8c0a3fb775cc4cb14e5fada53e61c2fb1ddba44c721d9c7758c1824807f991",
       "ticketId": "tk_01m8frnmev1pfn7q429t90pcng",
-      "updatedAt": "2026-12-02T19:48:30.482Z",
+      "updatedAt": "2026-12-02T20:02:01.723Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
