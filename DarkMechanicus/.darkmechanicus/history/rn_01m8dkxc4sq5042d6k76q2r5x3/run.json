@@ -41582,8 +41582,31 @@
     },
     {
       "createdAt": "2026-12-02T17:13:23.142Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-02T18:51:50.273Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/codex-app-server.md covers observations 1-17 with frame excerpts and unresolved items marked UNPROVEN. It records the framing verdict (newline-delimited JSON), the token verdict (DM_SESSION_TOKEN reaches commands), the unknown-thread error pinned by message prefix, a server-side containment proof for the exact argv (unquoted plugin keys; disabledPluginIds on turn/start), and 12 of 12 turns within 46 of 60 minutes with start and end times."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "src/main/agentChat/__fixtures__/codex/ holds the schema bundle and golden pairs: turn_text, approval_command, approval_decline, approval_file, question, plan_diff (partly synthetic, labelled), interrupt, steer, resume, resume_errors and models, with paths as C:/fixture and no secrets (the reviewer grepped for them). fixtures.test.ts passes 24 tests, and scripts/spike/codex/probe.mjs is committed. The one-approval test case passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "a4147000f6de135907887caba765ffdee339316f",
+          "verification": "Tested 9df33355; integrated on sprint/agent-gui-s7 at a4147000 with no conflicts. Integration checks: codex fixtures plus codexLocator tests, 2 files 43/43; typecheck 0; lint 0; deadcode clean. CI dispatch 46937901439 on 9df33355: 26/26 jobs succeeded. InquisitorDM1094 verified the run and returned ACCEPT."
+        },
+        "notes": "P3 follow-ups: fixture test id correlation; a provenance sidecar for the synthetic frames; mask installationId; remove disabledPluginIds from probe startThread. Binding notes for DM-1096/1097/1098/1099/1101: s7-codex-notes.md (orchestrator).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -41636,12 +41659,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/codex-app-server.md: Observations 1-17 with frame excerpts; framing verdict (section 1: JSONL both ways); containment proof for the exact Node argv (config/read sessionFlags layer, plugin/list enabled=false x4, mcpServerStatus/list without cua_repl/node_repl tools, disabledPluginIds via thread/settings/updated, with correction that thread/start response returns []); DM_SESSION_TOKEN verdict (section 14: reaches commands by default); pinned unknown-thread error (section 15: -32600 no rollout found for thread id); turn log 12/12 with timestamps; start 17:19:18Z end 18:05:19Z (46 min); UNPROVEN items marked (7 plan, 16 elicitation/legacy, 17 permissions, requiredHumanApproval)."
+            "note": "docs/reports/codex-app-server.md covers observations 1-17 with frame excerpts and unresolved items marked UNPROVEN. It records the framing verdict (newline-delimited JSON), the token verdict (DM_SESSION_TOKEN reaches commands), the unknown-thread error pinned by message prefix, a server-side containment proof for the exact argv (unquoted plugin keys; disabledPluginIds on turn/start), and 12 of 12 turns within 46 of 60 minutes with start and end times."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Commit 9df33355: src/main/agentChat/__fixtures__/codex/schema/ (generate-json-schema --out), golden pairs turn_text, approval_command, approval_decline, approval_file, question, plan_diff (plan_diff.synthetic.out.jsonl labelled synthetic), interrupt, steer, resume, resume_errors, models; scripts/spike/codex/probe.mjs exports CODEX_DISABLED_PLUGIN_IDS/CODEX_CONTAINMENT_ARGS. npx vitest run src/main/agentChat/__fixtures__/codex/fixtures.test.ts: 24 passed locally and in CI run 46937901439."
+            "note": "src/main/agentChat/__fixtures__/codex/ holds the schema bundle and golden pairs: turn_text, approval_command, approval_decline, approval_file, question, plan_diff (partly synthetic, labelled), interrupt, steer, resume, resume_errors and models, with paths as C:/fixture and no secrets (the reviewer grepped for them). fixtures.test.ts passes 24 tests, and scripts/spike/codex/probe.mjs is committed. The one-approval test case passed."
           }
         ],
         "notes": "Test case (approval_command): approval arrived as item/commandExecution/requestApproval (id 0), accept ran the command (status completed, output set), frames recorded in approval_command.in/out.jsonl; excerpts in report section 5. Turn-budget notes: turns 2 (node not on PowerShell PATH) and 4 (read-only made the model refuse) were spent on failed attempts and re-run as turns 5 and 10; plan update and permissions request therefore stayed UNPROVEN. Containment: the ticket's candidate list was corrected as above; the first containment run (quoted keys) ran no model turn, and model turns started only after the corrected list was proven server-side. Schema bundle is the stable surface (no --experimental), matching the ticket's command; collaborationMode (needed for requestUserInput) is experimental and absent from it. One app-server process (turn 10) did not exit within 10 s of stdin EOF and was killed; cause UNPROVEN. Usage metrics: not self-reported (host session files are read by the orchestrator).\nDiscoveries:\n- title: Correct the Codex containment argv in DM-s7-launch to unquoted plugin keys and per-turn disabledPluginIds\n  reason: The planned -c plugins.\"<id>\".enabled=false leaves computer-use/browser plugins enabled (config/read shows a separate quoted key, plugin/list enabled=true, cua_repl connected); ThreadStartParams has no disabledPluginIds. See docs/reports/codex-app-server.md Corrections 1-2.\n  ticket: DM-1094\n- title: Codex terminal toggle must set a real TERM in the pty env\n  reason: codex resume --no-daemon with inherited TERM=dumb stops at a 'Continue anyway? [y/N]' prompt; with TERM=xterm-256color it opens the thread. Report section 12.\n  ticket: DM-1094\n- title: Never call plugin/list unfiltered from the app\n  reason: Without marketplaceKinds it took 120 s and returned one 57 MB stdout line, beyond agentProcess.ts's 8 MiB line cap; with marketplaceKinds ['local'] it took 0.9 s. Report containment section.\n  ticket: DM-1094\n- title: Codex launcher needs a kill fallback after stdin EOF\n  reason: One app-server process (approval_file turn 10) was still running 10 s after stdin closed and had to be terminated; others exited 0 within 50 ms. Report section 10.\n  ticket: DM-1094"
@@ -42044,12 +42067,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T18:38:58.884Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:519ca34ed62ca2ac845bf158e0721970623fe188221a4b0e6443c886399963ab",
       "ticketId": "tk_01m8frnmet6p9mkhbv915ewbw0",
-      "updatedAt": "2026-12-02T18:38:58.884Z",
+      "updatedAt": "2026-12-02T18:51:50.273Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -42690,6 +42713,35 @@
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1178",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-02T18:52:29.256Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8w1kqp88p2t2sg1hkef291b",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:986d67d584a218598dac7aeb261d3c3eec66de0b973ebb3a31c6ac31ef013858",
+      "ticketId": "tk_01m8frnmetx57q2n7e7wvxv4hn",
+      "updatedAt": "2026-12-02T18:52:29.256Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1096",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
