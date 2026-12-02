@@ -1687,21 +1687,156 @@
       "createdAt": "2026-12-02T16:15:23.999Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run cultCommands, cultControl, core cults, skitariiCultTools, skitariiMessaging, cultShrine, cultRules, jobs, cultSupervisor, cultHandlers, cultStore and cultPipeline tests: 12 files, 373 tests passed",
+            "name": "named tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 911 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all changed .ts files: no errors",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "--base d781b48c: all 14 changed source files ok; aggregate statements 99.38%, branches 99.36%, functions 99.44%, lines 99.38%. The run's related-test step reported 9 failures, all in agentMail.test.ts (5 tests, plus 1 unhandled child-process error), sourceCheckoutIpc.test.ts (2) and workspace.storageMigration guards/safety (2): the known macOS-only failures the orchestrator listed; none import changed code.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultCommands.test.ts 'the Job hunt board is the right of one slot (DM-1130 c1)': the job_hunter records a job and the disgruntled_recruiter keeps or rejects it. A record_job from the recruiter, the outsourcer or the Magos is refused unauthorized and leaves no row (packet testCase 1); a verdict from the hunter, the outsourcer or the Magos is refused unauthorized and records no verdict. Outside job_hunt every board op is invalid_state. The same checks run through the real pipe with bound grants in cultControl.test.ts 'the Job hunt board through the pipe (DM-1130)'."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultCommands.test.ts 'makes a reject final': after a reject, keep and reject both fail with job_rejected, and cult_list_jobs returns state 'rejected' with the recruiter reject verdict (packet testCase 2). Also covered: job_duplicate on a repeated URL with one row kept (packet testCase 3), and verdict_exists on a second keep. The pipe test repeats the reject finality and adds snapshot jobCounts.rejected=1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultCommands.test.ts 'each board write is one transaction with its pipeline event (DM-1130 c3)': job_recorded, job_kept, job_rejected and job_withdrawn rows are written and createCultPipeline.page lists them in order. A TEMP trigger that aborts job_* event inserts rolls back the job, verdict and withdrawal writes, proving one transaction."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "skitariiCultTools.test.ts 'registers the Job hunt board tools by role (DM-1130 c4)': an acolyte gets cult_record_job, cult_record_verdict and cult_list_jobs; the Magos gets cult_withdraw_job and cult_list_jobs, never the record tools. Argument checks pass and refuse before anything runs. skitariiMessaging.test.ts checks the full registered tool lists per role."
+          }
+        ],
+        "notes": "Tested revision: 1f0843c4 on base d781b48c. Sprint origin is now 95b1ffcb (DM-1138); HEAD is its ancestor, so the merge should be clean, but it was not merged or tested on that head. cult_withdraw_job has no guard on ready or exported jobs yet (sprint 3), per the ticket. The record tools are visible to every acolyte by design; main enforces the slot. The board ops are not in LONG_TEXT_OPERATIONS: the largest record_job request (2x4000-char texts plus fields) fits the 32 KiB request bound."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8vrm3azvpmrjf30b8dtskba",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "cultJobs.ts (board writes)",
+            "location": "src/main/cults/cultJobs.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultCommands.ts (HANDLERS, slot authorization)",
+            "location": "src/main/cults/cultCommands.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "cultTools.ts (extension tools)",
+            "location": "resources/skitarii/extension/cultTools.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "branch work/job-hunt-dm-1130",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work/job-hunt-dm-1130",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1130",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "resources/skitarii/extension/cultTools.ts",
+          "src/core/commandSchemas.ts",
+          "src/core/commands/capabilities.test.ts",
+          "src/core/commands/capabilities.ts",
+          "src/core/commands/cults.test.ts",
+          "src/core/commands/cults.ts",
+          "src/main/cults/cultCommands.test.ts",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/cultJobs.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/cultShrine.test.ts",
+          "src/main/cults/cultStore.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/terminals/skitariiCultTools.test.ts",
+          "src/main/terminals/skitariiMessaging.test.ts",
+          "src/mcp/server.test.ts",
+          "src/shared/cults/cult.ts",
+          "src/shared/cults/cultControl.ts",
+          "src/shared/cults/jobs.ts",
+          "src/shared/domain/api.ts",
+          "src/shared/domain/errors.ts",
+          "src/test/stubApi.ts"
+        ],
+        "commits": [
+          "1f0843c4e097385c601184e9ea8b482f0bbd1283"
+        ],
+        "summary": "Added the Job hunt board operations cult_record_job (slot job_hunter), cult_record_verdict (slot disgruntled_recruiter), cult_withdraw_job (Magos) and cult_list_jobs (any member), shared schemas in cultControl.ts, core dm commands, COMMAND_SCHEMAS and capabilities (cult.act), CULT_TOOLS names and the new error codes job_duplicate, job_rejected and verdict_exists (DOMAIN_ERROR_CODES + CULT_ERROR_CODES). Authorization: resolveCaller -> authorizeBoard refuses a board op outside a job_hunt run with invalid_state, and a record op from any caller outside its slot (SLOT_OPERATIONS) with unauthorized. Store writes (cultJobs.ts recordJob, recordVerdict, withdrawJob) each run in one db.tx with their cult_events row (new kinds job_recorded, job_kept, job_rejected, job_withdrawn). A reject is final (job_rejected), a second keep is verdict_exists, a withdrawn job takes no verdict (invalid_state), and writes require a running run. cult_list_jobs returns at most 30 jobs under a 24 KiB budget with state, latest recruiter and fact-check verdict, total and truncated. Extension tools registered by role: an acolyte gets record_job, record_verdict and list_jobs (main enforces the slot); the Magos gets withdraw_job and list_jobs. The cult_changed snapshot (CultRunSnapshot) gains jobCounts via countJobs. HANDLERS stays a flat op->handler map, so DM-1131 adds entries plus SLOT_OPERATIONS and JOB_HUNT_OPERATIONS rows. Base is d781b48c; origin sprint has since moved to 95b1ffcb (DM-1138), and HEAD is its ancestor. design doc cults.md updated."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8j2g2acacwj9mwh9s15vqxg",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-02T16:50:52.632Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:bdf52bc4635dc5379721190b1b2b85ed627b973af5c46a851ca71e04c5ae6ed5",
       "ticketId": "tk_01m8j1mpykn8m7fz3wzxbmd78e",
-      "updatedAt": "2026-12-02T16:39:54.715Z",
+      "updatedAt": "2026-12-02T16:50:52.632Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -1730,7 +1865,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a75e86d7093fbba7ab61cb39d8de365c1a34eb8f15e05f79ed99dc67b6d53124",
       "ticketId": "tk_01m8j1mpyktjvxse9esgs9wgxe",
-      "updatedAt": "2026-12-02T16:41:30.036Z",
+      "updatedAt": "2026-12-02T16:50:42.978Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
