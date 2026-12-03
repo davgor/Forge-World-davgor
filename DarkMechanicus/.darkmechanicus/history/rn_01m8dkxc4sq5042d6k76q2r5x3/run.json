@@ -43460,8 +43460,26 @@
     },
     {
       "createdAt": "2026-12-03T00:31:58.778Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-03T01:22:43.075Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Same thread both ways (report observation 12). GUI to terminal: the app-server stops first, then `resume <containment> --no-daemon -m <model> <threadId>` runs with TERM xterm-256color. Terminal to GUI: confirm, stop the terminal, then thread/resume on the same id with no second thread/start. Refusals while a turn runs or a prompt is pending, and Cancel. Covered by unit tests (agentChatSessions.test.ts:2245-2292, terminalLaunchSpec.test.ts:547-579) and the e2e codex-toggle step, which checks the fake's control log. Screenshots: im_01m8wpmgnv3m2zjj0sjz5j2jhk, im_01m8wpnvmb27fypkajqk4e82ge, im_01m8wppy3wjfg22wga6tksfenv, im_01m8wprbdrjhfb061pej83ppn4, im_01m8wpsf38k65rz3yqv1dgnrb9, im_01m8wptv48eww9encx9rhpqnkb, im_01m8wpw9efn1n13qc7v0ewx7fr."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "d79ae5b0d714233d4b27506cfb1bd6741cbe3b7c",
+          "verification": "Tested 910f57ee and integrated it on sprint/agent-gui-s7 at d79ae5b0 with no conflicts. Integration: terminalLaunchSpec, agentChatSessions, e2e-agent-chat and capture-agent-chat tests, 4 files, 547 passed and 1 skipped; typecheck 0; lint 0; deadcode clean. CI 47007789801 on 910f57ee passed. The e2e codex-toggle step ran once with zero retries on a build of 910f57ee. InquisitorDM1101: ACCEPT; it confirmed the product code at bad024d1 already toggles on the same thread, so this ticket adds tests and the e2e step only."
+        },
+        "notes": "Discoveries: the fake codex reuses golden item ids, so a second reply overwrites the first bubble (affects DM-1102 steps); the fake codex never names chats, so they stay at 'Naming chat…'. The harness keeps its own copy of the containment list, pinned to CODEX_CONTAINMENT_ARGS by a test.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -43586,7 +43604,7 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "terminalLaunchSpec.test.ts describe \"a Codex GUI chat toggled to its terminal (DM-1101)\" (resume <containment> --no-daemon -m <model> <threadId>, cwd, TERM) and agentChatSessions.test.ts describe \"codex GUI and terminal toggle on the same thread (DM-1101)\" (GUI->terminal, terminal->GUI thread/resume, idle/confirm rules) pass in the named vitest command; same-thread path, so no fallback. e2e codex-toggle verdict ok; screenshots attached (gui/terminal/back at 1024 and 1440, native dialog)."
+            "note": "Same thread both ways (report observation 12). GUI to terminal: the app-server stops first, then `resume <containment> --no-daemon -m <model> <threadId>` runs with TERM xterm-256color. Terminal to GUI: confirm, stop the terminal, then thread/resume on the same id with no second thread/start. Refusals while a turn runs or a prompt is pending, and Cancel. Covered by unit tests (agentChatSessions.test.ts:2245-2292, terminalLaunchSpec.test.ts:547-579) and the e2e codex-toggle step, which checks the fake's control log. Screenshots: im_01m8wpmgnv3m2zjj0sjz5j2jhk, im_01m8wpnvmb27fypkajqk4e82ge, im_01m8wppy3wjfg22wga6tksfenv, im_01m8wprbdrjhfb061pej83ppn4, im_01m8wpsf38k65rz3yqv1dgnrb9, im_01m8wptv48eww9encx9rhpqnkb, im_01m8wpw9efn1n13qc7v0ewx7fr."
           }
         ],
         "notes": "Same-thread outcome (observation 12), so s15/x4 as written are met by this path; no redraft needed. No product code changed: the toggle already worked on bad024d1 via DM-1097/1099; this ticket adds the tests and the e2e step. e2e scope: only a minimal codex seed + codex-toggle; codex-new-chat/stream/approval/question/stop/quit etc. remain DM-1102 (which extends AGENT_KINDS codex, seededAgents and the codex step flag landed here). Harness keeps a copy of CODEX_CONTAINMENT_ARGS (scripts cannot import TS) pinned to the app list by a unit test. Terminal screenshots show the chat title \"Naming chat...\" because the fake codex never names chats (FAKE_AGENT_NAME_CHATS is Claude/OMP only); cosmetic for the fake. Metrics: not self-reported; host session files are read by the orchestrator.\n\nDiscoveries:\n- title: Fake codex reuses the golden item ids on every turn\n  reason: fakeCodex.mjs liveLine rewrites only thread and turn ids, so a second turn re-emits the turn_text agentMessage id; the GUI then updates the first pong bubble instead of adding one (seen in e2e run at 58f54ba5: messages [hello codex, pong, again] with no second reply). DM-1102 steps that assert a reply per turn will hit this; the fake should mint fresh item ids per turn.\n  ticket: DM-1101\n- title: Fake codex does not name chats\n  reason: With FAKE_AGENT_NAME_CHATS=1 the codex persona never runs the dm naming line, so a codex chat keeps the pending title (\"Naming chat...\" in e2e-codex-toggle-terminal-*.png); a codex e2e quit/title assertion (DM-1102) would fail.\n  ticket: DM-1101"
@@ -43628,12 +43646,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-03T01:14:02.490Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ebb42699e4efb8a3a77db004f0e976385fc963eee4f57622c77654b1c402060e",
       "ticketId": "tk_01m8frnmeva740nj6scg8wnz35",
-      "updatedAt": "2026-12-03T01:14:02.490Z",
+      "updatedAt": "2026-12-03T01:22:43.075Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
@@ -43865,6 +43883,35 @@
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1103",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T01:23:24.370Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wqzh2jvspfd78ch6a39gqq",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:cf37852ce1cf6b63c103b57bb0b45dc6d2bb269364d627450c9cf2872bfea925",
+      "ticketId": "tk_01m8frnmevx46acwyhsyf2ys55",
+      "updatedAt": "2026-12-03T01:23:53.730Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1102",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
