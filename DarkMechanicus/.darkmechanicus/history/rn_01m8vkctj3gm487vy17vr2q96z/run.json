@@ -4969,12 +4969,172 @@
     },
     {
       "createdAt": "2026-12-03T00:00:54.928Z",
+      "decidedAt": "2026-12-03T00:58:42.998Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultMemberHost.test.ts 13/13 on integrated a515f704: start writes rules + instructions and a cultRole descriptor and sends the kickoff as the only first prompt; pidOf = child pid; generationOf increments per start; onExit fires once on child exit; endGracefully on a CLI ignoring stdin close kills after >=2.9 s and <5.5 s. resume() sends the rpc frame (probe decision)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts: setSurface on a chat with cultRunId refused cult_member_surface in both directions, nothing stopped, surface unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Existing agentChatSessions tests pass without assertion changes (one cult-member descriptor test now writes the member's rules first, since cult starts require them). CI 47005315414 on 8e5f8b44 success; integrated tree is identical to 8e5f8b44."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "a515f704fd4ecc660fe55dabb843080b64cc205f",
+          "verification": "Merged --no-ff cleanly onto ca1684db; tree identical to tested 8e5f8b44 (CI 47005315414 green). Locally at a515f704: cultMemberHost + agentChatSessions tests pass, typecheck passed, whole-tree oxlint 0, deadcode clean, test:contracts 912/912. fakeAgentCli/agentProcess tests fail locally (90) identically on the unchanged base ca1684db because the orchestrator shell runs inside an OMP session whose OMP_/PI_/DM_ env leaks into the fake CLI's logged env; they pass in CI."
+        },
+        "notes": "Tested revision 8e5f8b4402663e58b639a37aa14e8886260128e8; integrated a515f704. Windows pidOf returns the PowerShell job supervisor's pid, not omp's (ticket comment cm_01m8wntpcdndkrrk9xvftmevj5); ledger reconciles by command line. coverage:changed whole-file flags on agentChatSessions/ompProtocol/ompReducer are pre-existing; cultMemberHost.ts 100%.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "13/13 passed locally on 8e5f8b44, real fake-agent-CLI children. Covers rules file + instructions + cultRole descriptor, kickoff as the only first prompt, pid, a new generation per start, onExit once on a natural exit, graceful end <3 s, the stdin-ignoring CLI killed at >=2.9 s and <5.5 s with onExit once, immediate kill, rpc resume frame sent/refused/no session, grant attach/detach.",
+            "name": "ticket tests (cultMemberHost.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "agentChatSessions.test.ts + ompProtocol.test.ts + cultMemberHost.test.ts: 337 passed locally. One pre-existing DM-1118 test now writes the member's rules first, because a cult member start now requires them (the ticket's rule). The new cult_member_surface test is in the same file.",
+            "name": "agentChatSessions tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 912 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 8 changed files: 0 errors (functions split to <=50 lines)",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (CultMemberHost interface left unexported until DM-1146 imports it)",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Script reports BELOW, from whole-file metrics of pre-existing code: agentChatSessions.ts stmts 94.66/branches 90.86/fns 94.54; ompProtocol.ts 96.61/90.48; ompReducer.ts 92.03/89.49. These are the baseline gaps of the files I touched. cultMemberHost.ts 100/100/100/100 and errors.ts 100. A per-line check of my diff against sprint/job-hunt-cult-s2 found no uncovered changed statement, branch or function after commit 8e5f8b44.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "Run 47005315414 on 8e5f8b44: success (build, lint, deadcode, 16 test shards, coverage, electron-scripts-windows, harness-smoke, fireguard 18 shards). An earlier run, 47005090607 on 768acfdf, also passed.",
+            "name": "pr-checks (CI dispatch)",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node (the CI dispatch above ran them for this branch).",
+            "name": "full suite / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultMemberHost.test.ts 13/13 on integrated a515f704: start writes rules + instructions and a cultRole descriptor and sends the kickoff as the only first prompt; pidOf = child pid; generationOf increments per start; onExit fires once on child exit; endGracefully on a CLI ignoring stdin close kills after >=2.9 s and <5.5 s. resume() sends the rpc frame (probe decision)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts: setSurface on a chat with cultRunId refused cult_member_surface in both directions, nothing stopped, surface unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Existing agentChatSessions tests pass without assertion changes (one cult-member descriptor test now writes the member's rules first, since cult starts require them). CI 47005315414 on 8e5f8b44 success; integrated tree is identical to 8e5f8b44."
+          }
+        ],
+        "notes": "- Windows pid: pidOf returns AgentProcess.pid. On Windows, with the owned job (windowsAgentJob), that is the PowerShell job supervisor's pid, not omp's. Making it omp's needs the supervisor to report omp's ProcessId (probe option a), which is outside this ticket. The ledger can reconcile by command line or the job's KILL_ON_JOB_CLOSE (probe section 8). Recorded in ticket comment cm_01m8wntpcdndkrrk9xvftmevj5.\n- endChat by chat id still ends a member whose chat record is already gone.\n- Exit listeners are told once per process, synchronously when its exit is handled (before grant revocation settles), the same as the terminal's tellExit ordering.\n- Tests use real child processes with real-time waits for exit and the 3 s escalation; fake timers cannot drive child stdout and exit.\n\nDiscoveries:\n- title: Report omp's own pid from the Windows agent job supervisor\n  reason: windowsAgentJob.ts spawns powershell; AgentProcess.pid (and so CultMemberHost.pidOf) is the supervisor's, whose command line lacks --session-dir, so cultLedger endLeftover would refuse it (docs/reports/cult-gui-probe.md section 8)\n  ticket: DM-1145\n- title: Raise baseline coverage of agentChatSessions.ts, ompProtocol.ts and ompReducer.ts\n  reason: npm run coverage:changed flags these files below thresholds on pre-existing lines (e.g. ompReducer branches 89.49%), so any ticket touching them reports BELOW whatever its own diff covers\n  ticket: DM-1145"
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wk8fmgpk83ref6vspmspvj",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "CultMemberHost port",
+            "location": "src/main/cults/cultMemberHost.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "CultMemberHost tests",
+            "location": "src/main/cults/cultMemberHost.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "pr-checks dispatch on 8e5f8b44",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47005315414",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1145",
+        "changedFiles": [
+          "src/main/cults/cultMemberHost.ts",
+          "src/main/cults/cultMemberHost.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "768acfdf7c7f2a96cb0914f6252592c93cc84468",
+          "8e5f8b4402663e58b639a37aa14e8886260128e8"
+        ],
+        "summary": "Added the CultMemberHost port (src/main/cults/cultMemberHost.ts) over AgentChatSessions, following the DM-1144 probe and the orchestrator decision comment.\n- start(chat, {kickoff, cultRole, rules}): checks the chat is a member in that role, writes the rules (writeCultRules), and starts the GUI chat with the kickoff as its first prompt. Returns {state:'running', pid} or refused/signed_out/failed.\n- AgentChatSessions.startFiles appends the cult rules (readCultRules, the same as terminalSessions' cultRulesOf), so a missing rules file fails the start before any grant is issued. cultRole in the descriptor and skitariiMail were already right on the GUI path; the tests verify this rather than duplicating it.\n- endGracefully = AgentChatSessions.endChat(id,{force:false}) -> AgentProcess.stop(): closes stdin, tree-kills after 3 s, bounded at 5 s. kill = stop({force:true}). Nothing waits on the control-file shutdown.\n- resume(chatId) sends rpc {type:'resume'} as an awaited OMP request: true on success, false with no live session, rejects operation_unavailable when refused.\n- Each start mints a new launch generation. Also added generationOf, pidOf, isRunning, attachGrant/detachGrant (grants join entry.grantIds, so they are renewed and revoked with the launch), and onExit/onLaunch listeners. A listener that throws is isolated; exit is told once.\n- setSurface/assertSurfaceAllowed refuses any chat with cultRunId, in either direction, with new domain code cult_member_surface.\n- The fake agent CLI answers rpc resume, and with FAKE_AGENT_IGNORE_STDIN_CLOSE=1 it stays alive after stdin closes (for the escalation test).\nThe cult modules still use TerminalSessions; switching them is DM-1146."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "accepted",
+      "submittedAt": "2026-12-03T00:55:48.429Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ccfe3bff819ade25dc1611e9eb76e5df17151085c3f883906a7a82ca45226974",
+      "ticketId": "tk_01m8j1mpykex96jwyy65bm0am8",
+      "updatedAt": "2026-12-03T00:58:42.998Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1145",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); large GUI host port per the DM-1144 probe.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T00:58:54.883Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8wk8fmgpk83ref6vspmspvj",
+      "id": "at_01m8wpjp128ja7d7hjm1yv8737",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -4983,16 +5143,16 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:ccfe3bff819ade25dc1611e9eb76e5df17151085c3f883906a7a82ca45226974",
-      "ticketId": "tk_01m8j1mpykex96jwyy65bm0am8",
-      "updatedAt": "2026-12-03T00:01:21.117Z",
+      "ticketContentHash": "sha256:0dfe0e6b6134bbddef0323996e0bd11de77917da1cff37151d8eca32e0320d58",
+      "ticketId": "tk_01m8j1mpyktw1tzx2gkkdpyvqe",
+      "updatedAt": "2026-12-03T00:59:22.505Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
         "hostId": "omp",
-        "label": "Acolyte:DM-1145",
+        "label": "Acolyte:DM-1146",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (opus-5-5); large GUI host port per the DM-1144 probe.",
+        "rationale": "recommended by match_capabilities (opus-5-5); large cutover to CultMemberHost per the DM-1144 probe.",
         "sessionId": null
       }
     }
