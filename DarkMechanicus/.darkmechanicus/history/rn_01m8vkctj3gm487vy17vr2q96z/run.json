@@ -5314,7 +5314,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6cc6722641b67d2a9879f125c440cf4fe58cc2a15ede054d807fe5aae6bf317c",
       "ticketId": "tk_01m8j1mpykfx5k4em78k5crv5t",
-      "updatedAt": "2026-12-03T03:17:24.599Z",
+      "updatedAt": "2026-12-03T03:17:33.372Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -5327,23 +5327,98 @@
     },
     {
       "createdAt": "2026-12-03T03:16:43.457Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-03T03:19:22.492Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator ran `rg -n -i 'ctrl\\+d|watch terminal|open terminal' docs/runbooks/cults.md` at integrated 086cd7e0: no matches. Runbook describes the Magos interactive GUI chat, acolyte watch-only chats, Watch chat / Open chat, and cult_member_surface."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/design/cults.md names CultMemberHost, endGracefully (shutdown write, endGracefully at 2 s, kill at 5 s; stdin close then tree kill after 3 s, bounded 5 s), rpc resume, rpc-ui ledger reconcile, marks the terminal transport superseded and links docs/reports/cult-gui-probe.md (9 matching references)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "086cd7e078ff341d59253a7b3dfba83f724181e5",
+          "verification": "Merged --no-ff cleanly onto 15edd35b (docs only, 2 files); runbook grep clean."
+        },
+        "notes": "Tested revision 09d1f080f3ff772654704c7792999db83e6605c7; integrated 086cd7e0. Ctrl+D remains in the design record only in the superseded-transport paragraph and the historical DM-622 appendix.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "rg -n -i 'ctrl\\+d|watch terminal|open terminal' docs/runbooks/cults.md -> no matches (exit 1); rg -n -i terminal docs/runbooks/cults.md -> no matches (exit 1)",
+            "name": "grep runbook",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node (docs only)",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; ticket names no tests",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; no code changed",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator ran `rg -n -i 'ctrl\\+d|watch terminal|open terminal' docs/runbooks/cults.md` at integrated 086cd7e0: no matches. Runbook describes the Magos interactive GUI chat, acolyte watch-only chats, Watch chat / Open chat, and cult_member_surface."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/design/cults.md names CultMemberHost, endGracefully (shutdown write, endGracefully at 2 s, kill at 5 s; stdin close then tree kill after 3 s, bounded 5 s), rpc resume, rpc-ui ledger reconcile, marks the terminal transport superseded and links docs/reports/cult-gui-probe.md (9 matching references)."
+          }
+        ],
+        "notes": "Verified on macOS host. Ctrl+D remains in design appendix (historical DM-622 evidence) and in the 'superseded' paragraph, by intent."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8wyf0t1rb3nqrv44bzykf9a",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/job-hunt-dm-1150",
+        "changedFiles": [
+          "docs/runbooks/cults.md",
+          "docs/design/cults.md"
+        ],
+        "commits": [
+          "09d1f080f3ff772654704c7792999db83e6605c7"
+        ],
+        "summary": "Docs only. Runbook: comms pane opens on the Magos's interactive GUI chat; inspector 'Watch chat' (acolyte, watch-only: no composer/Stop/prompt answers) and 'Open chat' (Magos); no member window or surface switch (cult_member_surface); member end = shutdown, graceful end at 2 s, kill at 5 s; Magos 'chat process' exit. Removed Watch terminal, Ctrl+D and all 'terminal' wording (incl. troubleshooting 'in a terminal' -> 'from a shell'). Design: Launcher row names cultMemberHost.ts/CultMemberHost (rpc-ui GUI chats, its methods); Supervisor row; shutdown table/text: shutdown write, endGracefully at 2 s (stdin close, tree kill 3 s later, bounded 5 s), kill at 5 s, with probe mechanisms 3/7; resume = control-file resume + rpc resume (autoResumeSuppressed, probe mechanism 2); ledger reconcile by '--mode rpc-ui' command line naming the session dir; Member surface paragraph; 'Terminal transport: superseded' paragraph; links to docs/reports/cult-gui-probe.md; verification-status bullet and appendix note de-Ctrl+D'd. Each statement checked against cultMemberHost.ts, cultLauncher.ts (EXIT_KEYS_AFTER_MS=2000, GRACEFUL_EXIT_MS=5000, gracefulEnd), cultSupervisor.ts resume, cultLedger.ts RPC_UI, agentChatSessions.ts assertSurfaceAllowed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-03T03:18:52.985Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2efbffcfa38eedeecd5270f4b025fcfbf536c6895675b65b2f552c2b9ace860d",
       "ticketId": "tk_01m8j1mpykgyfmrdnv349n9jg3",
-      "updatedAt": "2026-12-03T03:17:24.951Z",
+      "updatedAt": "2026-12-03T03:19:22.492Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
