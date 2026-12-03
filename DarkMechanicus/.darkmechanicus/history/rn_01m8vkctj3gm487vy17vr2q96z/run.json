@@ -5595,23 +5595,364 @@
     },
     {
       "createdAt": "2026-12-03T04:25:36.819Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-03T06:15:44.908Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/cult-gui-probe.md gives GO/NO-GO with run-3 log evidence for all 8 mechanisms; S4 tickets follow it: CultMemberHost.resume sends rpc resume, endGracefully closes stdin then tree-kills at 3 s (bounded 5 s), startFiles passes the cult rules."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultMemberHost.test.ts passes (14/14 locally; green on all CI shards in 47046194792 @32ab1f2e, including the new full-5 s-bound test)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "`rg -n TerminalSessions src/main/cults src/main/desktop/cultWiring.ts` returns nothing; cultSupervisor (49), cultLedger (12), cultLauncher (28) tests pass; CI green @32ab1f2e."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "AgentChat.test.tsx watch-only tests pass (31/31 file); CI green @32ab1f2e."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Captures comms-magos-gui and comms-watch-gui @1280x800 inspected: Magos GUI chat with composer; acolyte tab 'watch only' with Watch only badge and no composer. im_01m8x8n29mx85q9tv5kp1hgrfm, im_01m8x8n7sr4sm3asgnh30z1a5r"
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Met on macOS (recorded decision), not a Windows host. Orchestrator ran scripts/e2e-cult-gui.mjs against the build of the final head 32ab1f2e: verdict PASS, 159 s, USD 0.0171, real omp 19.2.1 + claude-haiku-5-5; started, paused (countdown frozen), resumed, Shrine published, ended completed, 0 PTY spawns, empty ledger, temp profile removed. Screenshots inspected: im_01m8x8nd9pyjy1nv8ss9gxtmgf (Magos chat), im_01m8x8njr2h21z8gwb6v33w3gp (Scribe watch only, paused), im_01m8x8nrzn6pqh93rrktkksppr (Shrine)."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "docs/runbooks/cults.md describes the Magos GUI chat, watch-only acolyte chats, Watch chat/Open chat (no Ctrl+D/terminal wording); docs/design/cults.md describes CultMemberHost, the graceful end, rpc resume and the superseded terminal transport."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "electron-scripts-windows passed on the integrated build (job 144011645987 @10c443a1 artifact inspected: resume.pdf %PDF-1.4, no http(s) request, export proof passed with already_exported; and again green in 47046194792 @32ab1f2e)."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "The six formerly failing files pass on this Mac (177/177, scrubbed env); coverage:changed --base epic/job-hunt-cult at 10c443a1 reports no 'a related test failed' line (6336 tests passed)."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "Per revision 4: cultWiring.ts and preload/index.ts at 100% statements/branches/functions/lines by direct vitest coverage run; vitest.config.ts unchanged against epic/job-hunt-cult."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "epic/job-hunt-cult",
+          "commit": "591c3da6c730fd0064988f3d8d2d44a7dd52c9d2",
+          "verification": "Squash of sprint/job-hunt-cult-s2@32ab1f2e (identical tree) on epic/job-hunt-cult; increment verified passed; CI 47046194792 on 32ab1f2e all green; e2e-cult-gui PASS on macOS at 32ab1f2e."
+        },
+        "notes": "Acceptance worker AcolyteDM1122 verified c1-c10 at 10c443a1; the orchestrator re-ran the DoD in CI and the e2e on the final head 32ab1f2e after the Windows endGracefully fix (d62f3faa).",
+        "outcome": "accepted",
+        "reasons": [],
+        "requiredChecks": [
+          "lint",
+          "typecheck",
+          "test",
+          "coverage",
+          "deadcode",
+          "build"
+        ]
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 2173073,
+            "height": 1600,
+            "id": "im_01m8x8n29mx85q9tv5kp1hgrfm",
+            "label": "DM-1122 c5 comms-magos-gui@1280x800.png (macOS)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1ca82d780117c975745108b2c8084dd74526dedd8a8f8fca7f42258dddf33e66",
+            "width": 2560
+          },
+          {
+            "bytes": 2182546,
+            "height": 1600,
+            "id": "im_01m8x8n7sr4sm3asgnh30z1a5r",
+            "label": "DM-1122 c5 comms-watch-gui@1280x800.png (macOS)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9f4883cbaf85a6a0262791d06127c677b451d2552b73f3fb7fb57fb02bc0ff5b",
+            "width": 2560
+          },
+          {
+            "bytes": 2397315,
+            "height": 1600,
+            "id": "im_01m8x8nd9pyjy1nv8ss9gxtmgf",
+            "label": "DM-1122 c6 02-magos-chat.png (macOS)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "36f6a0d84fc121e46d7f4e89854dfaa843d29bd7ff5c9745ad3e6d8e47307d7b",
+            "width": 2560
+          },
+          {
+            "bytes": 1126497,
+            "height": 1600,
+            "id": "im_01m8x8njr2h21z8gwb6v33w3gp",
+            "label": "DM-1122 c6 03-acolyte-watch.png (macOS)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "95aeddf529e2483aed23e421583fee7d73358a39c603d7efab0a548fac38bae7",
+            "width": 2560
+          },
+          {
+            "bytes": 1105651,
+            "height": 1200,
+            "id": "im_01m8x8nrzn6pqh93rrktkksppr",
+            "label": "DM-1122 c6 07-viewscreen-shrine-closeup.png (macOS)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "504b0d9d64e127fc973f9d796e67b1552c9c5fe224a90ff8a8c264cdb70bbf82",
+            "width": 1208
+          }
+        ],
+        "checks": [
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, job lint; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, build job, typecheck step; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, 16 windows app shards, fireguard-unit, fireguard shards, fireguard merge; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, coverage job vs vitest.config.ts thresholds; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, deadcode job; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "pr-checks workflow dispatch 47046194792 on sprint/job-hunt-cult-s2 @ 32ab1f2e, build job, build step; harness-smoke and electron-scripts-windows also passed; first attempt, no reruns. Earlier run 47035829984 @10c443a1 failed test/coverage on a Windows endGracefully timing defect, fixed in d62f3faa (one owner of the 5 s stop bound) and validated once.",
+            "name": "build",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/cult-gui-probe.md gives GO/NO-GO with run-3 log evidence for all 8 mechanisms; S4 tickets follow it: CultMemberHost.resume sends rpc resume, endGracefully closes stdin then tree-kills at 3 s (bounded 5 s), startFiles passes the cult rules."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultMemberHost.test.ts passes (14/14 locally; green on all CI shards in 47046194792 @32ab1f2e, including the new full-5 s-bound test)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "`rg -n TerminalSessions src/main/cults src/main/desktop/cultWiring.ts` returns nothing; cultSupervisor (49), cultLedger (12), cultLauncher (28) tests pass; CI green @32ab1f2e."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "AgentChat.test.tsx watch-only tests pass (31/31 file); CI green @32ab1f2e."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "Captures comms-magos-gui and comms-watch-gui @1280x800 inspected: Magos GUI chat with composer; acolyte tab 'watch only' with Watch only badge and no composer. im_01m8x8n29mx85q9tv5kp1hgrfm, im_01m8x8n7sr4sm3asgnh30z1a5r"
+          },
+          {
+            "criterionId": "c6",
+            "met": true,
+            "note": "Met on macOS (recorded decision), not a Windows host. Orchestrator ran scripts/e2e-cult-gui.mjs against the build of the final head 32ab1f2e: verdict PASS, 159 s, USD 0.0171, real omp 19.2.1 + claude-haiku-5-5; started, paused (countdown frozen), resumed, Shrine published, ended completed, 0 PTY spawns, empty ledger, temp profile removed. Screenshots inspected: im_01m8x8nd9pyjy1nv8ss9gxtmgf (Magos chat), im_01m8x8njr2h21z8gwb6v33w3gp (Scribe watch only, paused), im_01m8x8nrzn6pqh93rrktkksppr (Shrine)."
+          },
+          {
+            "criterionId": "c7",
+            "met": true,
+            "note": "docs/runbooks/cults.md describes the Magos GUI chat, watch-only acolyte chats, Watch chat/Open chat (no Ctrl+D/terminal wording); docs/design/cults.md describes CultMemberHost, the graceful end, rpc resume and the superseded terminal transport."
+          },
+          {
+            "criterionId": "c8",
+            "met": true,
+            "note": "electron-scripts-windows passed on the integrated build (job 144011645987 @10c443a1 artifact inspected: resume.pdf %PDF-1.4, no http(s) request, export proof passed with already_exported; and again green in 47046194792 @32ab1f2e)."
+          },
+          {
+            "criterionId": "c9",
+            "met": true,
+            "note": "The six formerly failing files pass on this Mac (177/177, scrubbed env); coverage:changed --base epic/job-hunt-cult at 10c443a1 reports no 'a related test failed' line (6336 tests passed)."
+          },
+          {
+            "criterionId": "c10",
+            "met": true,
+            "note": "Per revision 4: cultWiring.ts and preload/index.ts at 100% statements/branches/functions/lines by direct vitest coverage run; vitest.config.ts unchanged against epic/job-hunt-cult."
+          }
+        ],
+        "notes": "Acceptance verified on macOS arm64; the DoD is judged in CI (windows-latest shards). c6's Windows gap: the Electron GUI cult path ran end to end on macOS only.\n\nDiscoveries:\n- title: Wake the Magos when an acolyte concludes its service\n  reason: In the DM-1149 e2e the Magos stayed idle after the acolyte concluded until the charter told it to poll cult_list_acolytes.\n  ticket: DM-1149\n- title: Refresh the sidebar cult list when a cult is founded outside the sidebar\n  reason: A cult created through window.dm.cults.create did not appear until a reload (DM-1149 e2e reloads after founding).\n  ticket: DM-1149\n- title: Show the paused notice in watch-only member chats\n  reason: The 'paused this cult' text did not appear in the watched acolyte chat during the e2e; only pipeline events show it.\n  ticket: DM-1149\n- title: Split the rest of bootstrap.ts into tested modules\n  reason: bootstrap.ts stays at ~59% statements because ~190 wiring closures have no tests, so coverage:changed flags it whenever touched.\n  ticket: DM-1182\n- title: Make capture-cult-page.mjs exit deterministically once captures are ready\n  reason: Two runs failed the 65 s overall limit although both images were ready in ~6 s; a third passed in 14.7 s.\n  ticket: DM-1122\n- title: Scrub inherited OMP_/PI_/DM_ env in fakeAgentCli and agentProcess tests\n  reason: 90 tests fail when run from a shell inside an OMP session; reproduced on the unchanged base; they pass in CI.\n  ticket: DM-1145\n- title: Fix capture-agent-chat question-form-1440 and antics-techmarine-lead-1440\n  reason: Both states fail on the unchanged sprint base d533b297 (fields not in view; scene not settled within 6000 steps).\n  ticket: DM-1147\n- title: Report omp's own pid from the Windows job supervisor\n  reason: pidOf returns the PowerShell job supervisor pid on Windows; the ledger relies on command-line lookup of children, tested only with a faked call.\n  ticket: DM-1145"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8x2d59k7bn1wrrcbczg83nc",
+      "increment": {
+        "base": {
+          "commit": "6efec9510bc0484b5c2f6f0109ba6e682317e083",
+          "kind": "previous_increment"
+        },
+        "branch": "epic/job-hunt-cult",
+        "checks": [
+          {
+            "detail": "Names the epic branch epic/job-hunt-cult.",
+            "name": "Epic branch",
+            "status": "passed"
+          },
+          {
+            "detail": "Commit 591c3da exists.",
+            "name": "Commit exists",
+            "status": "passed"
+          },
+          {
+            "detail": "Commit 591c3da is reachable from epic/job-hunt-cult.",
+            "name": "On the epic branch",
+            "status": "passed"
+          },
+          {
+            "detail": "Commit 591c3da is not part of the previous sprint's increment 6efec95.",
+            "name": "After the base commit",
+            "status": "passed"
+          },
+          {
+            "detail": "The sprint revision contains all recorded ticket commits.",
+            "name": "Integrated tickets",
+            "status": "passed"
+          }
+        ],
+        "commit": "591c3da6c730fd0064988f3d8d2d44a7dd52c9d2",
+        "parent": "6efec9510bc0484b5c2f6f0109ba6e682317e083",
+        "passed": true,
+        "reasons": [],
+        "verifiedAt": "2026-12-03T06:15:36.319Z"
+      },
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Epic branch increment",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/epic/job-hunt-cult",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "CI run",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47046194792",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "epic/job-hunt-cult",
+        "changedFiles": [
+          ".github/workflows/pr-checks.yml",
+          "docs/design/cults.md",
+          "docs/reports/cult-gui-probe.md",
+          "docs/reports/cult-gui-probe/results.json",
+          "docs/reports/cult-gui-probe/timeline.txt",
+          "docs/runbooks/cults.md",
+          "preview/cults-page/page.tsx",
+          "preview/epic-agent/agent.tsx",
+          "resources/skitarii/extension/dmClient.ts",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "scripts/e2e-cult-gui.mjs",
+          "scripts/e2e-cult-gui.test.mjs",
+          "scripts/spike/cult-rpc-ui-probe.mjs",
+          "src/core/commands/agentMail.test.ts",
+          "src/core/repo/nodeFs.test.ts",
+          "src/core/repo/nodeFs.ts",
+          "src/core/workspace.storageMigration.safety.test.ts",
+          "src/integration-ui/agentChatSessions.test.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/__mocks__/fakeMemberHost.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/cultControl.ts",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultLedger.test.ts",
+          "src/main/cults/cultLedger.ts",
+          "src/main/cults/cultMemberHost.test.ts",
+          "src/main/cults/cultMemberHost.ts",
+          "src/main/cults/cultSupervisor.test.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/cultUpgrades.ts",
+          "src/main/cults/cultWake.test.ts",
+          "src/main/cults/dynamicWorkerTypes.test.ts",
+          "src/main/cults/planForgeCouncil.test.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/cultWiring.test.ts",
+          "src/main/desktop/cultWiring.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/magos/arbiterRunner.test.ts",
+          "src/main/terminals/skitariiDmClient.test.ts",
+          "src/main/terminals/terminalSessions.cultHooks.test.ts",
+          "src/main/terminals/terminalSessions.lifecycle.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/preload/index.test.ts",
+          "src/renderer/src/App.cults.test.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/TurnActivityLine.tsx",
+          "src/renderer/src/agents/TerminalPane.test.tsx",
+          "src/renderer/src/agents/TerminalPane.tsx",
+          "src/renderer/src/agents/terminalView.ts",
+          "src/renderer/src/agents/useTerminal.ts",
+          "src/renderer/src/agents/xtermKit.test.ts",
+          "src/renderer/src/agents/xtermKit.ts",
+          "src/renderer/src/cults/CultComms.tsx",
+          "src/renderer/src/cults/CultPage.chamber.test.tsx",
+          "src/renderer/src/cults/CultPage.edges.test.tsx",
+          "src/renderer/src/cults/CultPage.test.tsx",
+          "src/renderer/src/cults/CultPage.tsx",
+          "src/renderer/src/cults/CultRoster.tsx",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "591c3da6c730fd0064988f3d8d2d44a7dd52c9d2",
+          "32ab1f2e2bf0adb40a666610bc947bf8d8086de1"
+        ],
+        "summary": "Sprint 2 acceptance: integrated sprint/job-hunt-cult-s2 @32ab1f2e passed the full Definition of Done in CI 47046194792; all 10 criteria verified (c6 on macOS); landed on epic/job-hunt-cult as one squashed commit 591c3da6 (tree identical to 32ab1f2e)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wyn4ff2546qte4k958hmmq",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-03T06:15:36.427Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:0d48266734fd2fe93c044bb5777bc1de7fce6dc2f00c1e0caa1808e6db01cfcf",
       "ticketId": "tk_01m8j1mpyjygarmk1cqzmfhvm2",
-      "updatedAt": "2026-12-03T04:26:05.764Z",
+      "updatedAt": "2026-12-03T06:15:44.908Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
