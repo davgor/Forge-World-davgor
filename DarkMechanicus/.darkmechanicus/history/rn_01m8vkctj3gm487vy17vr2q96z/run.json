@@ -5298,23 +5298,187 @@
     },
     {
       "createdAt": "2026-12-03T03:16:37.238Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-03T04:24:56.543Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Run on macOS (recorded decision), not Windows. scripts/e2e-cult-gui.mjs against the built app with the real signed-in omp 19.2.1 (claude-haiku-5-5): exit 0 in 159 s, USD 0.0092; log shows started (Magos GUI chat streaming), paused (countdown frozen, pipeline 'paused'), resumed, ended completed. Pause/resume notices asserted from pipeline events."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Script asserts ptySpawns 0 (app's own terminal-spawn counter), no non-rpc-ui omp process seen, and ledger {processes:[],grants:[]} at the end; cult, sanctum and temp profile removed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator opened /tmp/dm1149-evidence/03-acolyte-watch.png (Scribe 'watch only' tab, Watch only badge, no composer, run paused at 11m 56s) and 07-viewscreen-shrine-closeup.png ('Hello from the cult' in the viewscreen). Attached: im_01m8x26twb20z1k43k40sk5gwf (Magos chat), im_01m8x26twaz4n2p33np1c3924q (acolyte watch-only), im_01m8x26tvrj6t8w7cmkkk3wb3s (Shrine)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "d6d2c7bed5b599669daf070587aa3236b83111d4",
+          "verification": "Merged --no-ff cleanly onto 086cd7e0; at d6d2c7be: e2e helper, skitariiDmClient, bootstrap and cults tests 27 files 582/582, typecheck passed, whole-tree oxlint 0, deadcode clean, test:contracts 912/912."
+        },
+        "notes": "Tested revision 2313ddca42059b63daeb8aeb62bfa33c7949048a; integrated d6d2c7be. Two product defects found by the e2e and fixed with tests: cult_* dm calls now get the desktop pipe (dmClient.ts controlAddressFor), and agentChat IPC uses the sanctum-aware gates so acolyte watch tabs open in sanctum cults. Discoveries for the retro: Magos not woken when an acolyte concludes; sidebar cult list misses externally founded cults until reload; paused notice not shown in watch-only chats.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 2398239,
+            "height": 1600,
+            "id": "im_01m8x26twb20z1k43k40sk5gwf",
+            "label": "DM-1149 Magos interactive GUI chat streaming (evidence run)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7d9edde2534d9378ce158b1c76de81b3ba27a891535318e3927bb0e71b738dce",
+            "width": 2560
+          },
+          {
+            "bytes": 1198890,
+            "height": 1600,
+            "id": "im_01m8x26twaz4n2p33np1c3924q",
+            "label": "DM-1149 acolyte Scribe watch-only GUI chat, run paused (frozen countdown)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "1eeafe0d46ef00f22c2f0532a3d8b075244403444a6d2504a7baa04fee2bbfd6",
+            "width": 2560
+          },
+          {
+            "bytes": 1105813,
+            "height": 1200,
+            "id": "im_01m8x26tvrj6t8w7cmkkk3wb3s",
+            "label": "DM-1149 viewscreen Shrine showing hello.html",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "34947e7f75773285bf33a2daa626f2df5c0d206768c5cd0a6150f8da49d8e5ce",
+            "width": 1208
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run on the 3 files: 102 passed",
+            "name": "named ticket tests (scripts/e2e-cult-gui.test.mjs + skitariiDmClient.test.ts + bootstrap.test.ts)",
+            "status": "passed"
+          },
+          {
+            "detail": "Ran once on the final code: verdict PASS, exit 0, ended completed, 159 s, USD 0.0092 (macOS host)",
+            "name": "node scripts/e2e-cult-gui.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exit 0",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on all 6 changed files: clean",
+            "name": "oxlint changed files",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Its only changed source file is src/main/desktop/bootstrap.ts: statements 58.6%, branches 33.3%. That is the whole file's pre-existing coverage; my change is one argument (registry to gates), covered by the new bootstrap test. scripts/*.mjs and resources/ are outside the measured set.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node (npm run build was run locally for the e2e)",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Run on macOS (recorded decision), not Windows. scripts/e2e-cult-gui.mjs against the built app with the real signed-in omp 19.2.1 (claude-haiku-5-5): exit 0 in 159 s, USD 0.0092; log shows started (Magos GUI chat streaming), paused (countdown frozen, pipeline 'paused'), resumed, ended completed. Pause/resume notices asserted from pipeline events."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Script asserts ptySpawns 0 (app's own terminal-spawn counter), no non-rpc-ui omp process seen, and ledger {processes:[],grants:[]} at the end; cult, sanctum and temp profile removed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator opened /tmp/dm1149-evidence/03-acolyte-watch.png (Scribe 'watch only' tab, Watch only badge, no composer, run paused at 11m 56s) and 07-viewscreen-shrine-closeup.png ('Hello from the cult' in the viewscreen). Attached: im_01m8x26twb20z1k43k40sk5gwf (Magos chat), im_01m8x26twaz4n2p33np1c3924q (acolyte watch-only), im_01m8x26tvrj6t8w7cmkkk3wb3s (Shrine)."
+          }
+        ],
+        "notes": "Host is macOS, not Windows: mechanism 8 (Windows pid / job supervisor) is not exercised. The script reloads the renderer after founding, because the sidebar cult list does not pick up a cult created via window.dm.cults.create from outside its hook. LLM behaviour varies: an earlier run on the same code before the charter tweak had the Magos idle after the acolyte concluded, and Stop at 10 min still passed (ended stopped). Only processes I started were stopped, by PID.\n\nDiscoveries:\n- title: An acolyte concluding its service does not wake the Magos\n  reason: Runs 4 and 5 (scripts/e2e-cult-gui.mjs): the acolyte called cult_conclude_service, but the idle Magos was never woken (cultSupervisor.concludeMember sends no notice or wake), so the run sat until Stop. The charter had to tell the Magos to poll cult_list_acolytes.\n  ticket: DM-1149\n- title: Sidebar cult list misses cults created outside its own hook\n  reason: useCults loads once and only hears run pushes; a cult created via window.dm.cults.create elsewhere is not listed until reload (run 3 of the e2e).\n  ticket: DM-1149\n- title: Paused aside not visible in the acolyte's watch-only chat\n  reason: The e2e found no 'paused this cult' text in the watched GUI chat while the run was paused (pausedAsideInWatchedChat false); the custom dm-cult-control message may not be rendered by the GUI reducer.\n  ticket: DM-1149"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8wyetqpjpc2qhy8gg0rvg9w",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "GUI cult e2e script",
+            "location": "scripts/e2e-cult-gui.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Pure-helper tests",
+            "location": "scripts/e2e-cult-gui.test.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1149",
+        "changedFiles": [
+          "scripts/e2e-cult-gui.mjs",
+          "scripts/e2e-cult-gui.test.mjs",
+          "resources/skitarii/extension/dmClient.ts",
+          "src/main/terminals/skitariiDmClient.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/bootstrap.test.ts"
+        ],
+        "commits": [
+          "fd095011b0d306d4b60997212c89b7d0a88e8339",
+          "079d5c49f192138570e1227220e09eb0b79b8483",
+          "1e6abb2841a72b68797122251666cebd18af985b",
+          "bc5f1353f1a40d32eda2278022fae1b073b093a9",
+          "52057ecb5d3248cf1a491be4f8deaada3a9064cb",
+          "2313ddca42059b63daeb8aeb62bfa33c7949048a"
+        ],
+        "summary": "Added scripts/e2e-cult-gui.mjs, which drives the built app over CDP. It uses an isolated app profile: a temp --user-data-dir and DARKMECHANICUS_HOME, the real HOME and ~/.omp, and the inherited OMP_/PI_/DM_ variables scrubbed. It runs the real signed-in OMP 19.2.1 on anthropic/claude-haiku-5-5. The script founds a General sanctum cult (one acolyte writes hello.html, publishes it as the Shrine and concludes; the Magos then concludes the run) and starts it. It asserts the Magos GUI chat streams. Once the acolyte joins it pauses, opens the acolyte's watch-only GUI chat from the inspector, asserts the countdown is frozen and the pipeline has a paused event, then resumes and asserts the countdown ticks and the pipeline has a resumed event. It waits for the end and presses Stop at 10 min. Finally it asserts zero node-pty spawns (the wrapper counts them), no omp outside --mode rpc-ui under the app, and an empty ledger, then deletes the cult and its sanctum and removes the temp profile. Pure helpers are tested in scripts/e2e-cult-gui.test.mjs.\n\nThe runs exposed two GUI cult-path product defects, both fixed here with tests:\n(1) resources/skitarii/extension/dmClient.ts forwarded DM_DESKTOP_PIPE only to name_chat. Every cult_* tool call (shrine, conclude_service, conclude_run) from a GUI member failed with desktop_unavailable, so an acolyte could not publish or conclude. cult_* commands now get the desktop pipe; tests are in skitariiDmClient.test.ts.\n(2) bootstrap.ts served agentChat:* through the folder registry, not the sanctum-aware gates. A sanctum cult's acolyte watch tab showed 'The folder ... is not tracked by Dark Mechanicus'. startAgentChats now gets `gates`; a test in bootstrap.test.ts fails without the fix.\n\nEvidence run (macOS 27.2 arm64, not Windows, per the recorded orchestrator decision): verdict PASS, ended completed, 159 s, USD 0.0092. An earlier run before fix 1 also passed, but ended 'stopped' at 10 min with the acolyte unable to publish."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-03T04:22:45.529Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6cc6722641b67d2a9879f125c440cf4fe58cc2a15ede054d807fe5aae6bf317c",
       "ticketId": "tk_01m8j1mpykfx5k4em78k5crv5t",
-      "updatedAt": "2026-12-03T03:17:33.372Z",
+      "updatedAt": "2026-12-03T04:24:56.543Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -5426,6 +5590,35 @@
         "label": "Acolyte:DM-1150",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5); macOS host (recorded decision).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T04:25:36.819Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8x2d59k7bn1wrrcbczg83nc",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wyn4ff2546qte4k958hmmq",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0d48266734fd2fe93c044bb5777bc1de7fce6dc2f00c1e0caa1808e6db01cfcf",
+      "ticketId": "tk_01m8j1mpyjygarmk1cqzmfhvm2",
+      "updatedAt": "2026-12-03T04:26:05.764Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1122",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); Sprint 2 acceptance node, orchestrator holds the token and submits.",
         "sessionId": null
       }
     }
@@ -5927,7 +6120,7 @@
       "submittedBy": "dm CLI"
     }
   ],
-  "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+  "revisionId": "rv_01m8wyn4ff2546qte4k958hmmq",
   "rowChecks": [
     {
       "checks": [
@@ -6221,5 +6414,5 @@
   "skillVersion": "1.24.0",
   "startedAt": "2026-12-02T14:44:41.719Z",
   "state": "running",
-  "updatedAt": "2026-12-02T22:59:41.364Z"
+  "updatedAt": "2026-12-03T04:25:11.116Z"
 }
