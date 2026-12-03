@@ -2580,21 +2580,101 @@
       "createdAt": "2026-12-03T15:07:09.221Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "5/5 locally (macOS) at 4988fa63; rebuild case 140 ms",
+            "name": "vitest run src/core/commands/kanbanRecords.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "8 files, 224/224 at the 093ad2e6 test content (the only later change moved the flush into richBoard); kanbanRecords rerun 5/5 at 4988fa63",
+            "name": "vitest run finalizer/importer/Kanban related (kanbanRecords, finalizer.kanban, finalizer, finalizer.edges, kanbanImport, portable.kanban, importer, importer.eventMerge)",
+            "status": "passed"
+          },
+          {
+            "detail": "Failed on 093ad2e6 with max-lines-per-function 52>50; clean at 4988fa63",
+            "name": "oxlint -c .oxlintrc.json --deny-warnings src/core/commands/kanbanRecords.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 4988fa63",
+            "name": "tsc --noEmit -p tsconfig.node.json",
+            "status": "passed"
+          },
+          {
+            "detail": "Exact head 4988fa63, all jobs succeeded (dispatched by the orchestrator). kanbanRecords ran on test-shard-8 (the shard plan moved it off 9/16): file 2006 ms; tests 337/141/574 (rebuild)/455/496 ms",
+            "name": "CI Checks (sharded Windows) run 47137685542",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node/CI; test-only change",
+            "name": "npm run coverage:changed",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Carried forward from earlier attempts on the integrated branch (claim_ticket and Kanban claim gamedev.instructions tests in the execution/kanban/gamedevSkills tests, DM-642 88c20c55). Not rerun here; this retry changed only kanbanRecords.test.ts."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Carried forward from earlier attempts (pack-root resolver unit tests for the packaged ELECTRON_RUN_AS_NODE CLI and the development MCP). Not rerun here."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Carried forward: guide phrases covered by src/mcp/skills.test.ts; kernel headroom restored in cdf026d97ebd8c34d30a3005c58fcd6a3d333d7f with the 720-word assertion unchanged (173 focused tests passed, per ticket comment). Not rerun here."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Proven: (1) Local fs-adapter counting proxy and phase timers on the rich board: the original path is 13 commands, each followed by a scheduled outbox flush; board phase 3,697 adapter calls, 558-781 ms over 3 runs. Batched: 411 calls staging + 2,186 calls in one flush, 105-118 ms. Clone/compare/reconcile unchanged (1,253/288/463 calls). CPU profile: the per-command afterCommand->safeFlush->flushOutbox path was the largest inclusive cost of the original board phase (forge-binding storage checks and path-containment checks per export). (2) Output equivalence: board, both card views and all 20 tracked record files identical; only the done card card.json generation differs (2 -> 1). (3) An earlier Windows phase probe (kanban-timing shard artifact) put \"build rich board\" at 199 of ~457 ms, the largest phase, and this change cuts that phase. (4) Windows exact-head CI: rebuild case 574 ms, file 2,006 ms, vs 19,877 ms and 33,154 ms in run 46235713983. Not proven, only consistent: no op counts or phase timings exist for the failing run. The unchanged sibling case \"round-trips messages\" (still per-command flushes) also fell from 3,915 ms to 455 ms, and the foreign-attempt case from 8,471 ms to 496 ms, which points to run-level inflation on that shard, not to this fixture alone. The fix cuts the fixture filesystem work about 5-7x locally, but the 19.88 s overrun is not shown to be caused by that work. The coverage-threshold part of c4 was not addressed here. Under the acceptance rule, c4 is unmet."
+          }
+        ],
+        "notes": "Tested revision 4988fa6301f58ebf1e45b43883e728fb122d9a06 (parent 093ad2e63171c125b9fffc763954f60d74dba811 on a890f950b13c13974776b10dfa2799553b1d9188); the orchestrator fast-forwarded sprint/gamedev-skills-artis-s1 to it. Throwaway probe instrumentation was removed and never committed. Discoveries: (1) title: Per-command flush cost in workspace commands; reason: each mutating command repeats the forge-binding storage checks (assertForgeStorage/pointerHashes/isRetiredSource, about 272 exists/isSymlink calls each over the board) and the path-containment realpath/isSymlink checks per export, roughly 280 fs calls per Kanban command; ticket: none (product code, out of scope). (2) title: Failed shard run-level inflation; reason: unchanged kanbanRecords cases ran 8-19x slower only in run 46235713983; ticket: none."
+      },
       "failure": null,
       "fencingToken": 8,
       "id": "at_01m8y73vh55ht16ce3fcvkz556",
       "kind": "work",
       "number": 8,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Exact-head sharded Windows CI run 47137685542 (4988fa63)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47137685542",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "test-shard-8 JSON report with kanbanRecords timings",
+            "location": "/Users/davidgorden/src/dm-gamedev-rn-01m8jrg2/run-47137685542-shards.2QavQD/test-shard-8/test-shard.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/gamedev-dm-642-final",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts"
+        ],
+        "commits": [
+          "4988fa6301f58ebf1e45b43883e728fb122d9a06",
+          "093ad2e63171c125b9fffc763954f60d74dba811"
+        ],
+        "summary": "Kept candidate 093ad2e6 (rich-board history staged through the Kanban services, one portable flush before the clone) and fixed it in 4988fa63: flush moved into richBoard, the foreign-open-attempt case restored to the rich board, strict Oxlint max-lines-per-function (52>50) cleared. Exact-head sharded Windows CI run 47137685542 passed; the rebuild case took 574 ms (file 2006 ms, test-shard-8). Causal tie to the original 19.88 s overrun is not proven: c4 is reported unmet."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8k3ntzwbkdamkqceq9q5pm9",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-03T15:34:41.965Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f8d3b0e74e326ee453a571ad970a2b3e0d84effa075d4f88e682a5086fe17c47",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-12-03T15:08:04.109Z",
+      "updatedAt": "2026-12-03T15:34:41.965Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
