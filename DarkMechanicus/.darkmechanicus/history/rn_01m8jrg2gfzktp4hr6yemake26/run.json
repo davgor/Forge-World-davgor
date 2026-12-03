@@ -2696,21 +2696,124 @@
       "createdAt": "2026-12-03T15:40:06.790Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "gh run view: headSha 4988fa6301f58ebf1e45b43883e728fb122d9a06, headBranch sprint/gamedev-skills-artis-s1, conclusion success, 44 jobs, none non-success; coverage job \"Merge shard coverage against the vitest.config.ts thresholds\" passed. kanbanRecords.test.ts ran in test-shard-8: file 2,006 ms; tests 337/141/574 (rebuild)/455/496 ms, all passed.",
+            "name": "CI Checks (sharded Windows) run 47137685542",
+            "status": "passed"
+          },
+          {
+            "detail": "git ls-remote origin refs/heads/sprint/gamedev-skills-artis-s1 = 4988fa63; a890f950 is an ancestor (fast-forward); git diff a890f950..4988fa63 --stat: only src/core/commands/kanbanRecords.test.ts (+37/-19).",
+            "name": "Remote sprint head",
+            "status": "passed"
+          },
+          {
+            "detail": "Carried from prior attempt at_01m8y73vh55ht16ce3fcvkz556: 5/5 locally (macOS) at 4988fa63, rebuild case 140 ms. Not rerun here (evidence-only).",
+            "name": "vitest run src/core/commands/kanbanRecords.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Carried from prior attempt: clean at 4988fa63; CI lint job in run 47137685542 also passed.",
+            "name": "oxlint -c .oxlintrc.json --deny-warnings src/core/commands/kanbanRecords.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Carried from prior attempt: exit 0 at 4988fa63; CI build job in run 47137685542 passed.",
+            "name": "tsc --noEmit -p tsconfig.node.json",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node/CI; per-file Windows coverage taken from run 47137685542 merged summary instead.",
+            "name": "npm run coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node/CI.",
+            "name": "Full sprint gates",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Carried forward, unchanged by 093ad2e6/4988fa63 (test-only kanbanRecords change). Shown in accepted attempt #2 at_01m8k008ds5cz96ebgr9vtbhdx: kanban.test.ts real mixed and all-Off folder card claims (Unity/Godot names, surfaces, router; Off/missing/unregistered children excluded; field omitted when all Off), execution.test.ts single-scope active/Off/non-game/unknown pack, attempts.test.ts separate per-repo claims with no cross-repo leak and acceptance listing only active touched repos; DM-642 88c20c55 is on the sprint head. All these files ran green in CI 47137685542."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Carried forward, unchanged. Shown in accepted attempt #2: src/main/gamedev/gamedevPack.test.ts asserts the packaged Electron-as-Node resourcesPath root distinct from the development MCP checkout root and both absolute router paths; attempt #4 added real CLI packaged-layout and MCP development claim output. Green in CI 47137685542."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Carried forward, unchanged. src/mcp/skills.test.ts covers orchestrator forwarding in the loop and Kanban flows and worker/reviewer read-and-follow phrases; src/core/knowledge/builtin.test.ts:141 still asserts the kernel at most 720 words (restored by cdf026d9, accepted attempt #3; on sprint head). Green in CI 47137685542."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Coverage: merged Windows coverage-summary of run 47137685542 at 4988fa63 (S/B/F/L), thresholds 97/95/96/97 in unchanged vitest.config.ts: src/cli/main.ts 98.66/95.74/97.77/99.3; src/mcp/main.ts 99.1/97.22/97.5/100; src/main/desktop/workspaceOwnerRuntime.ts 99.31/96.7/100/99.12; src/core/services/attempts.ts 99.5/95.84/99.09/100; src/core/services/kanban/attempts.ts 99.19/98.59/97.91/99.57; src/main/desktop/utilityWorkspace.ts 100/100/100/100; src/core/gamedevGuidance.ts 100/100/100/100. Fixture: measured in at_01m8y73vh55ht16ce3fcvkz556 with an fs-adapter counting proxy and phase timers: before, 13 commands each with its own outbox flush, board phase 3,697 adapter calls, 558-781 ms (3 runs), 12 staging scans; after, one flush, 411 staging + 2,186 flush calls, 105-118 ms, 0 staging scans; clone/compare/reconcile unchanged. CPU profile named the per-command afterCommand->safeFlush->flushOutbox path as dominant. Same board, both card views and all 20 record files; only the done card card.json generation 2->1. Diff a890f950..4988fa63 touches only kanbanRecords.test.ts; all 25 original expects kept (2 added: flush has no errors, clone has no local records); testTimeout 15_000 unchanged. Exact-head sharded Windows CI 47137685542 (normal dispatch, all 44 jobs success): test-shard-8 file 2,006 ms, rebuild 574 ms, vs original uninstrumented failing run 46235713983 (88c20c55) shard-8 file 33,152 ms, rebuild 19,877 ms (failed), cited not re-run. Not a bare rerun: the head contains the fixture change."
+          }
+        ],
+        "notes": "Tested and integrated revision 4988fa6301f58ebf1e45b43883e728fb122d9a06 (parent 093ad2e63171c125b9fffc763954f60d74dba811 on a890f950b13c13974776b10dfa2799553b1d9188), the current remote head of sprint/gamedev-skills-artis-s1. Evidence-only attempt: no code changes, no CI dispatch, no local suites. Measurements are from prior attempt at_01m8y73vh55ht16ce3fcvkz556; CI, shard timings and coverage were re-read from run 47137685542 artifacts and gh run view here. Discoveries: (1) title: Per-command flush cost in workspace commands; reason: each mutating command repeats forge-binding storage checks (assertForgeStorage/pointerHashes/isRetiredSource, about 272 exists/isSymlink calls over the board) and path-containment realpath/isSymlink checks per export, roughly 280 fs calls per Kanban command; ticket: none (product code, out of scope). (2) title: Failed shard run-level inflation; reason: unchanged kanbanRecords cases ran 8-19x slower only in run 46235713983 (round-trips 3,915 ms vs 455 ms; foreign-attempt 8,471 ms vs 496 ms); ticket: none."
+      },
       "failure": null,
       "fencingToken": 9,
       "id": "at_01m8y906r6vwc9p13qswh5ghfh",
       "kind": "work",
       "number": 9,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Exact-head sharded Windows CI run 47137685542 (4988fa63)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47137685542",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "Original failing uninstrumented run 46235713983 (88c20c55), cited not re-run",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46235713983",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "test-shard-8 JSON report with kanbanRecords timings (run 47137685542)",
+            "location": "/Users/davidgorden/src/dm-gamedev-rn-01m8jrg2/run-47137685542-shards.2QavQD/test-shard-8/test-shard.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Failed-run test-shard-8 JSON report (run 46235713983)",
+            "location": "/Users/davidgorden/src/dm-gamedev-rn-01m8jrg2/failed-test-shards.LLLP4J/test-shard-8/test-shard.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Merged Windows coverage summary (run 47137685542 coverage-summary artifact)",
+            "location": "/Users/davidgorden/src/dm-gamedev-rn-01m8jrg2/cov-47137685542.xNAVrx/coverage-summary.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "sprint/gamedev-skills-artis-s1",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts"
+        ],
+        "commits": [
+          "093ad2e63171c125b9fffc763954f60d74dba811",
+          "4988fa6301f58ebf1e45b43883e728fb122d9a06"
+        ],
+        "summary": "Evidence-only resubmission against revision 9 c4. The integrated fixture fix (093ad2e6 batches the rich-board history through the Kanban services with one portable flush before the clone; 4988fa63 moves the flush into richBoard, restores the rich board in the foreign-attempt case and clears the Oxlint function-length warning) is the head of sprint/gamedev-skills-artis-s1 (fast-forward from a890f950). Exact-head sharded Windows CI run 47137685542 succeeded (44/44 jobs) at 4988fa63, and the assigned files meet the unchanged 97/95/96/97 thresholds in that run's merged coverage. No code changes in this attempt."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8y8yy9jcjmnebt4s9ygkkek",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-03T15:42:54.859Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:fe1f7c59503cf8c47e7e6e9a5d5b230e86375f66cfba4adaad9da23ab03fd43b",
       "ticketId": "tk_01m7h1zgf41cb2sa62gy1zyb56",
-      "updatedAt": "2026-12-03T15:40:37.792Z",
+      "updatedAt": "2026-12-03T15:42:54.859Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
