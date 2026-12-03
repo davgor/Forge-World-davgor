@@ -44249,7 +44249,11 @@
       "decidedAt": null,
       "decision": null,
       "evidence": null,
-      "failure": null,
+      "failure": {
+        "details": "ONE live run, no retry. Harness start 2026-12-03T04:56:53Z; live start (Find) 04:56:55Z; app quit 04:57:24.5Z; harness end 04:57:29Z (~30 s). Model turns: 2 of 2 (turn/start 04:57:00.090Z and 04:57:14.393Z). Built app from work2/dm-1104 (base origin/sprint/agent-gui-s7 94eebd46), isolated profile + unique temp git repo; real CODEX_HOME passed through the app env (main never reads it); auth.json never read.\nPASSED in the run: live-codex-find (Agents > Add an agent > Find Codex connected the MSIX CLI WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe v0.171.0-alpha.13.2, Signed in); live-codex-chat (New chat opened codex on gui, thread 01a23a43-510a-7a20-9812-06c1d1d89696, one app-server pid 2828 with the unquoted containment -c list; the git ls-files approval docked above the composer, Allow -> accept, the command completed with README.md, and the reply streamed with 36 text deltas before the stored reply); live-codex-containment (config/read, plugin/list with marketplaceKinds [local], and mcpServerStatus/list were answered by the SAME pid 2828 through the main-process tap: the sessionFlags layer has the 4 plugins and node_repl off, app access deny and notify []; plugin/list reports all 4 enabled:false; no forbidden server and no computer-use or browser tool, so all 9 checks are true).\nTurn 2: Codex ran dm ... call get_capabilities {} via Git Bash after a docked approval (Allow -> accept). The output was ok:true, role orchestrator (masked in the verdict), and the reply streamed.\nFAILED: the harness step live-codex-capabilities threw because it looked for get_capabilities in the MASKED tool input, which maskLine cut at 150 chars before the call. This is a harness bug, not an app failure (the frames show item/completed status completed). Because the run stops at its first failed step, live-codex-toggle (Terminal and back) and live-codex-quit (process-tree check) never ran. The cleanup quit exited 0, and the tap logged app-server 2828 exiting with code 0 at 04:57:24.613Z, about 70 ms after the quit. Afterwards no codex.exe or electron.exe referenced the run root or thread.\nAlso seen: turn 1 first ran dm name_chat (chat naming, as its instructions require) without an approval. It failed with \"electron.exe: Is a directory\" (bash quoting of the built-app dm line), so the reply says chat naming failed.\nFixed after the run (commit 31d680fa, unit-tested): capabilitiesCall now judges the whole unmasked input. I did not rerun it, because the ticket allows one run and no retries. The toggle and quit-tree criteria need a new authorized live run, which the orchestrator or the person must decide on.\nEvidence (remote only): %TEMP%\\dm1104-evidence (verdict.json, the masked live-codex-frames.jsonl, live-codex-containment.json and the PNGs). Attachments: im_01m8x4kherj1kzbfk8y8r3p6p4, im_01m8x4mtj87xdfp4d343mpcc7g, im_01m8x4nz9va9hjneh5qrkbx1ck, im_01m8x4qcjdngn1w5vkr1fmygqc, im_01m8x4re7sgttr57a3nqpn92m5, im_01m8x4sghnpdxmqg7tdrwe3wp0, im_01m8x4trv3y5rg1k5jgrb6pybz, im_01m8x4w14zvfnvsv921dx662pg, im_01m8x4x396thzxs4a9x40pd93t. Branch work2/dm-1104, tip 31d680fadb360083531d1fe833b930c98146717c (also 2dcf7c51e91780ecea2d613f77ca2ab0d9106afc). Checks: vitest on scripts/e2e-agent-chat.test.mjs and scripts/live-codex.test.mjs passed 137 with 1 skipped; npm run typecheck, lint and deadcode passed.\nMasking gap: the screenshots show the real Windows user-folder name in paths (the approval card working directory and command). The frame and verdict excerpts are masked, except the verdict setup step, which shows temp-root paths that include the user name. No token, e-mail or auth data appears.",
+        "reason": "The live run (1 of 1, 2 of 2 turns) proved Find and sign-in, the GUI chat, the docked approval, the streamed reply, same-process containment and dm get_capabilities. The harness then failed its own capabilities check (masked-input bug), so the terminal toggle and back and the quit process-tree check never ran. No retry is allowed.",
+        "retryable": true
+      },
       "fencingToken": 1,
       "id": "at_01m8x135hknsnd1kv3ghm58bka",
       "kind": "work",
@@ -44257,12 +44261,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "running",
+      "state": "failed",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:acb74013b654f870a1e26e9fb18d7249e70d9c7108eafa1ff2250c24d50b7ffc",
       "ticketId": "tk_01m8frnmevqk8ebmm0y2e5a7ab",
-      "updatedAt": "2026-12-03T04:03:04.957Z",
+      "updatedAt": "2026-12-03T05:10:47.973Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
