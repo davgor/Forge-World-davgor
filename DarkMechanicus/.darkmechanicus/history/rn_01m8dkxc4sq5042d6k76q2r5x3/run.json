@@ -43315,8 +43315,31 @@
     },
     {
       "createdAt": "2026-12-02T23:05:47.418Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-03T00:30:13.401Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "The four named files pass with Codex cases: the model/list list (hidden models skipped, default marked, bare ids, paging), the in-memory cached chip when idle, effort validation against the advertised efforts in CODEX_EFFORTS low..max, bare-id storage, the next turn/start carrying the override with no interrupt of a running turn, and -m receiving the bare id. A control-log test drives the real fake codex and asserts the turn/start frames. Inspected screenshots: im_01m8wkv6n45satttcv44rr6yqg, im_01m8wkwh96ktamhmm4z9jck8sq, im_01m8wkxjca7s8b1xn3xgq7tm8s, im_01m8wkyr2tdn1xw7c36yq4wpsy: a flat list in model/list order, GPT-6.2-Sol marked default, Low..Max, no codex/ prefix, the menu unclipped."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "The Skitarii tests pass. The only assertion change is the refusal text in chatHandlers.models.test.ts, which now names Codex. The renderer prop skitarii was renamed to modelCatalog at every caller. Mail, inbox, mascot and the first-prompt catalog are still gated on omp."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "bad024d1a3032cc5bbc7f69bb4bc730609b93470",
+          "verification": "Tested 6a7489ce: the submitted ea8bcb27 plus capture states, the control-log test and fixes. Integrated on sprint/agent-gui-s7 at bad024d1. Integration run: agentChat, agents, shared/agents, renderer agentChat and antics, capture test and terminalLaunchSpec, 117 files, 2867 passed and 2 skipped; typecheck 0; lint 0; deadcode clean. CI 46998889631 on 56f33ce6 FAILED on stale refusal text in chatHandlers.models.test.ts, fixed in 6a7489ce; CI 47000583225 on 6a7489ce passed every job. InquisitorDM1100: ACCEPT."
+        },
+        "notes": "Ultra is never offered because no thinking level carries it, and it is logged at debug level. The model cache is in memory only, so the chip shows Default after an app restart until a live list arrives. P3 follow-ups: no test for nextCursor paging; a live switch with no effort reuses the launch-time effort (the chip can't trigger this).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -43364,12 +43387,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "The four named files pass with new cases: ModelPicker.test.tsx describe a Codex chat (codex catalog flat, hidden excluded, effort pick, cached idle chip); modelChoice.test.ts (effort validation vs supportedReasoningEfforts ∩ enum); agentChatSessions.test.ts codex model and effort chip describes (next turn/start carries model+effort, record persists bare id+thinking, relaunch); terminalLaunchSpec.test.ts bare id to -m. Cached idle list also in codexModels.test.ts."
+            "note": "The four named files pass with Codex cases: the model/list list (hidden models skipped, default marked, bare ids, paging), the in-memory cached chip when idle, effort validation against the advertised efforts in CODEX_EFFORTS low..max, bare-id storage, the next turn/start carrying the override with no interrupt of a running turn, and -m receiving the bare id. A control-log test drives the real fake codex and asserts the turn/start frames. Inspected screenshots: im_01m8wkv6n45satttcv44rr6yqg, im_01m8wkwh96ktamhmm4z9jck8sq, im_01m8wkxjca7s8b1xn3xgq7tm8s, im_01m8wkyr2tdn1xw7c36yq4wpsy: a flat list in model/list order, GPT-6.2-Sol marked default, Low..Max, no codex/ prefix, the menu unclipped."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Existing Skitarii tests pass unchanged in assertions (only the prop rename skitarii->modelCatalog=omp in ModelPicker/AnticsStage.poke tests); TerminalPane mail/inbox/mascot gating and first-prompt catalog (agentModels omp=catalog, codex=cli) untouched; Skitarii setModel tests in agentChatSessions.test.ts pass."
+            "note": "The Skitarii tests pass. The only assertion change is the refusal text in chatHandlers.models.test.ts, which now names Codex. The renderer prop skitarii was renamed to modelCatalog at every caller. Mail, inbox, mascot and the first-prompt catalog are still gated on omp."
           }
         ],
         "notes": "Ultra: every golden model advertises ultra; no ThinkingLevel carries it, so CODEX_EFFORTS (low..max) is the offered set and ultra is logged via logger.debug per model, never shown. Visible UI change NOT screenshot-verified: preview states exist but capture was not run; orchestrator should capture codex-model-picker and codex-model-chosen at 1024/1440 (add to STATES) before accepting the visual. Cache is in memory only (app restart: chip lists nothing until a live list). e2e fake control log scenario not added; unit tests read fake codex frames via rig writes.\nDiscoveries:\n- title: Capture harness lacks Codex model chip states\n  reason: preview/epic-agent states codex-model-picker and codex-model-chosen were added but scripts/capture-agent-chat.mjs STATES does not list them, so no automated screenshots exist for the Codex chip.\n  ticket: DM-1100"
@@ -43419,17 +43442,75 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-02T23:48:41.001Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c8fe7138e38f9b3ae6d86a13225014dacdad3a23589c26c2bfc07d0fe8dc4737",
       "ticketId": "tk_01m8frnmevskga4q1qkjhc8k26",
-      "updatedAt": "2026-12-02T23:48:41.001Z",
+      "updatedAt": "2026-12-03T00:30:13.401Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1100",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T00:31:58.778Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wn1bst8wcbkmszzvgvwv91",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ebb42699e4efb8a3a77db004f0e976385fc963eee4f57622c77654b1c402060e",
+      "ticketId": "tk_01m8frnmeva740nj6scg8wnz35",
+      "updatedAt": "2026-12-03T00:33:05.711Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1101",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T00:32:39.890Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wn2kyjjg05qbm5wcj19vg4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8bfa650fe1d05a289600e5ab0d90fc39b7978587e6f63c4dd2bbeb43431e07a7",
+      "ticketId": "tk_01m8frnmevq36f486dxtcsm4wk",
+      "updatedAt": "2026-12-03T00:33:12.738Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1103",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
