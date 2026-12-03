@@ -5129,12 +5129,181 @@
     },
     {
       "createdAt": "2026-12-03T00:58:54.883Z",
+      "decidedAt": "2026-12-03T03:16:31.012Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultSupervisor.test.ts (start, pause, resume, stop, kill now, quit, reconcile, petitions, upgrade revocation) passes against FakeMemberHost (real grants path) with unchanged expectations, plus a new test that resume calls host.resume. Passed on integrated 15edd35b: src/main/cults + src/main/desktop 94 files 1782 passed / 4 skipped."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Orchestrator ran `rg -n TerminalSessions src/main/cults src/main/desktop/cultWiring.ts` at 15edd35b: no output, exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLedger.test.ts: a leftover pid is ended only when its command line has --mode rpc-ui and the chat's --session-dir, including under the Windows job supervisor (child command lines read); other programs/chats/non-rpc-ui launches left alone."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "15edd35b853386e75abfd0f5206746601128da55",
+          "verification": "Merged --no-ff cleanly onto a515f704; tree identical to tested 8c2a2802 (CI 47023693509 44/44 success). At 15edd35b: cults+desktop tests 1782 passed, typecheck passed, whole-tree oxlint 0, deadcode clean."
+        },
+        "notes": "Tested revision 8c2a2802; integrated 15edd35b. First worker on this claim wrote nothing in ~60 min and was replaced (comment recorded). Constants unchanged (shutdown write, endGracefully at 2 s, kill at 5 s). Magos GUI grant now runSave:false. Risk: the Windows child-process command-line lookup is tested with a faked call only; DM-1149 e2e exercises the real path on macOS.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm run typecheck exit 0 (node, web, integration-ui, preview, fireguard) on aa59a96e",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 912 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on every changed .ts file: no findings after the fixes (function length, complexity, spread); CI lint job green",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found; CI deadcode job green",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "npx vitest run src/main/cults src/main/terminals src/main/desktop: 147 files, 2687 passed, 6 skipped (on 50101747); after the coverage additions src/main/cults: 24 files, 480 passed",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Base sprint/job-hunt-cult-s2. ok: cultLauncher 99.12/98.48/97.06/98.94, cultMemberHost 100, cultSupervisor 99.01/98.91/99.31/98.71. BELOW: agentChatSessions 94.66/91.06/94.54/98.08, cultControl fn 88.89, cultLedger st 92/ln 90.91, cultUpgrades st 91.89/ln 91.18, terminalSessions 96.12/94.10/93.51/96.97, bootstrap 58.60/33.33/42.07/61.86; aggregate 88.75/88.40/77.79/90.27. Per-line analysis: cultControl, cultLedger and cultUpgrades have no uncovered changed line (their gaps are pre-existing: the systemLeftovers ps path and pre-existing upgrade paths). agentChatSessions:871 and terminalSessions:561 are the only changed lines reported uncovered, and only because this run excludes the agentChatSessions/terminal suites (the runSave branch is covered by the new cultMemberHost test). bootstrap.ts is Electron wiring with no unit suite.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "gh workflow run pr-checks.yml on head 8c2a2802: run 47023693509 concluded success, 44/44 jobs (test shards, fireguard 18 shards, coverage, lint, deadcode, build, electron-scripts-windows)",
+            "name": "pr-checks",
+            "status": "passed"
+          },
+          {
+            "detail": "Left to the acceptance node (the pr-checks dispatch above ran the sharded gates for this head)",
+            "name": "full sweep / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultSupervisor.test.ts (start, pause, resume, stop, kill now, quit, reconcile, petitions, upgrade revocation) passes against FakeMemberHost (real grants path) with unchanged expectations, plus a new test that resume calls host.resume. Passed on integrated 15edd35b: src/main/cults + src/main/desktop 94 files 1782 passed / 4 skipped."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Orchestrator ran `rg -n TerminalSessions src/main/cults src/main/desktop/cultWiring.ts` at 15edd35b: no output, exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "cultLedger.test.ts: a leftover pid is ended only when its command line has --mode rpc-ui and the chat's --session-dir, including under the Windows job supervisor (child command lines read); other programs/chats/non-rpc-ui launches left alone."
+          }
+        ],
+        "notes": "Decisions applied (orchestrator): endMember shutdown -> endGracefully at 2 s -> kill at 5 s with the constants unchanged; resume writes control then awaits host.resume; ledger pid = host.pidOf; reconciliation matches the omp --mode rpc-ui command line; GUI Magos grant runSave:false added and tested; FakeMemberHost over the real grants path.\nRisks: the Windows leftover lookup now reads the job supervisor's and its children's command lines through one CIM PowerShell command. The command text is tested with execFile faked, but it was not run on a real Windows host. coverage:changed is reported failed: the gaps are pre-existing code in the touched files, plus bootstrap.ts wiring with no unit suite. All changed lines have test coverage except for the suite-scoping artefacts noted.\nLocal agentChat/agentProcess suites were not run, because inherited OMP_/PI_/DM_ variables make them fail locally (orchestrator note). CI ran them green."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wpjp128ja7d7hjm1yv8737",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "FakeMemberHost test rig",
+            "location": "src/main/cults/__mocks__/fakeMemberHost.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "pr-checks dispatch on 8c2a2802 (success)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47023693509",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1146",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/__mocks__/fakeMemberHost.ts",
+          "src/main/cults/cultControl.test.ts",
+          "src/main/cults/cultControl.ts",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultLedger.test.ts",
+          "src/main/cults/cultLedger.ts",
+          "src/main/cults/cultMemberHost.test.ts",
+          "src/main/cults/cultMemberHost.ts",
+          "src/main/cults/cultSupervisor.test.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/cultUpgrades.ts",
+          "src/main/cults/cultWake.test.ts",
+          "src/main/cults/dynamicWorkerTypes.test.ts",
+          "src/main/cults/planForgeCouncil.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalSessions.cultHooks.test.ts",
+          "src/main/terminals/terminalSessions.lifecycle.test.ts",
+          "src/main/terminals/terminalSessions.ts"
+        ],
+        "commits": [
+          "e7487b0808fb5e6e35e347dc0e804b0859b4fa8d",
+          "d7294acb460e0070b7692e5051294fa2530327cb",
+          "dba3c1bb2e4c39ea5e836caca84db223066c088f",
+          "3290c078a04933fa8ed506ec6f8ff9e156b0d488",
+          "be318221926dafd6e26371957731d9dbff36dc59",
+          "501017477f08cd5a8b71bc12e0d21102116e6e7e",
+          "aa59a96ea6e590c755f7a09e317f5915484888e1",
+          "8c2a2802ac6cad39c4f1e995972320f13e4e5a80"
+        ],
+        "summary": "Cult members now run only on the GUI chat host (CultMemberHost). The terminal cult path is deleted outright, with no fallback.\n- Test rig: src/main/cults/__mocks__/fakeMemberHost.ts adds `FakeMemberHost implements CultMemberHost`. It issues and binds each member's grant through the REAL chat grants (with mailbox binding), stores grantIds/endpointId on the chat record, renews grants hourly on the rig clock and revokes them on exit. It records starts/ended/killed/resumed and exposes exit(chatId, code), memberOf, failNextStart and onStart. Each launch gets a fake pid and generation plus an rpc-ui command line naming the chat's --session-dir. cultRig.ts switched to it once: `ptyOf` keeps its name and shape (exit(), kills, pid, spec.args/env, start). `hearingHost` replaces each suite's hand-built terminals stub. The terminal rig remains for non-cult chats and the chat store.\n- cultSupervisor: depends on `host: CultMemberHost`. resume writes `resume` to the control file, then awaits host.resume for each live member (orchestrator decision).\n- cultLauncher: startMember calls host.start(chat, {kickoff, cultRole, rules}). endMember(graceful) writes `shutdown` to the control file, calls host.endGracefully after EXIT_KEYS_AFTER_MS (2 s) and host.kill at GRACEFUL_EXIT_MS (5 s), each step only if the member still runs (orchestrator decision). A non-graceful end and deleteCult use host.kill. The constants are unchanged, so docs/design/cults.md is not updated.\n- cultUpgrades: attach/detach go through the host. cultLedger: endLeftover ends a pid only when its command line contains `--mode rpc-ui` AND the chat's session dir. On Windows the CIM lookup also returns the children's command lines, because the recorded pid is the job supervisor's and omp is its child. Ledger pid = host.pidOf (via the launch's start.pid).\n- bootstrap.ts startCults builds createCultMemberHost({userData, sessions: agentChats}) and hands it to the launcher, supervisor, control epochOf and wake epochOf.\n- Magos grant: the GUI path lacked the `runSave:false` that the terminal path set. agentChatSessions.issue now sets it for cultRole magos, with a new test in cultMemberHost.test.ts (orchestrator decision).\n- Terminal cult path deleted: cultRulesOf, cultMemberEntries, endChat/GracefulEnd/exitOnItsOwn, attach/detachGrant, exit/launch listeners, and the cult grant/descriptor branches in terminalSessions.ts. terminalSessions.cultHooks.test.ts is removed. A cult chat now refuses to start in a terminal ('A cult member runs as a GUI chat, never in a terminal.'); the lifecycle test that checked the cult descriptor now checks this refusal. The skitariiCult*.test.ts files test the Skitarii extension and main's cult control/status/tool files, not the terminal path. They import no TerminalSessions and still pass unchanged. terminalFiles.ts keeps cultRules/cultRole because the GUI launch (agentChatSessions) shares writeTerminalFiles/writeLaunchDmClient for them.\n- restartResume.ts is unchanged: it already moves a legacy terminal Magos to the GUI.\nReviewer note: every previous behavioural assertion in cultSupervisor/cultLauncher/cultControl/cultHandlers/cultWake/dynamicWorkerTypes/planForgeCouncil kept its meaning; only the transport accessors changed. The launcher's Ctrl+D test now asserts the GUI graceful end at 2 s and the kill at 5 s."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "accepted",
+      "submittedAt": "2026-12-03T03:12:54.394Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:0dfe0e6b6134bbddef0323996e0bd11de77917da1cff37151d8eca32e0320d58",
+      "ticketId": "tk_01m8j1mpyktw1tzx2gkkdpyvqe",
+      "updatedAt": "2026-12-03T03:16:31.012Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1146",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); large cutover to CultMemberHost per the DM-1144 probe.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T03:16:37.238Z",
       "decidedAt": null,
       "decision": null,
       "evidence": null,
       "failure": null,
       "fencingToken": 1,
-      "id": "at_01m8wpjp128ja7d7hjm1yv8737",
+      "id": "at_01m8wyetqpjpc2qhy8gg0rvg9w",
       "kind": "work",
       "number": 1,
       "outputs": null,
@@ -5143,16 +5312,45 @@
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:0dfe0e6b6134bbddef0323996e0bd11de77917da1cff37151d8eca32e0320d58",
-      "ticketId": "tk_01m8j1mpyktw1tzx2gkkdpyvqe",
-      "updatedAt": "2026-12-03T00:59:22.505Z",
+      "ticketContentHash": "sha256:6cc6722641b67d2a9879f125c440cf4fe58cc2a15ede054d807fe5aae6bf317c",
+      "ticketId": "tk_01m8j1mpykfx5k4em78k5crv5t",
+      "updatedAt": "2026-12-03T03:17:24.599Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
-        "effort": "high",
+        "effort": "medium",
         "hostId": "omp",
-        "label": "Acolyte:DM-1146",
+        "label": "Acolyte:DM-1149",
         "modelId": "anthropic/claude-opus-5-5",
-        "rationale": "recommended by match_capabilities (opus-5-5); large cutover to CultMemberHost per the DM-1144 probe.",
+        "rationale": "recommended by match_capabilities (opus-5-5); macOS host (recorded decision).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T03:16:43.457Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wyf0t1rb3nqrv44bzykf9a",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2efbffcfa38eedeecd5270f4b025fcfbf536c6895675b65b2f552c2b9ace860d",
+      "ticketId": "tk_01m8j1mpykgyfmrdnv349n9jg3",
+      "updatedAt": "2026-12-03T03:17:24.951Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1150",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); macOS host (recorded decision).",
         "sessionId": null
       }
     }
