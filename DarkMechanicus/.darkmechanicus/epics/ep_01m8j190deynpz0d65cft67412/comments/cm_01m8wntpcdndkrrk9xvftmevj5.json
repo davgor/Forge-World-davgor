@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "DM-1145 implementation notes (per the orchestrator decision comment and docs/reports/cult-gui-probe.md):\n- `startFiles` now appends the cult rules (`readCultRules`, a missing file fails the start before any grant). `cultRole` in the descriptor and `skitariiMail` were already right on the GUI path; verified by cultMemberHost.test.ts, not duplicated.\n- `CultMemberHost.resume(chatId)` sends rpc `{\"type\":\"resume\"}` as an awaited request (resolves true on success, false with no live session, rejects `operation_unavailable` on refusal).\n- `endGracefully` = `AgentProcess.stop()` via `AgentChatSessions.endChat(id, {force:false})`: stdin close, tree kill after 3 s, bounded 5 s. `kill` = `stop({force:true})`. The control-file `shutdown` is not relied on.\n- `pidOf` returns `AgentProcess.pid`. **Windows limit:** with the owned job (`windowsAgentJob`) that pid is the PowerShell job supervisor's, not omp's; making it omp's needs the supervisor to report omp's ProcessId (probe option a), which is out of this ticket's scope. The ledger can still reconcile by command line / job close (probe 8).\n- `setSurface` refuses any chat with `cultRunId`, either direction, with new domain code `cult_member_surface`.",
+  "createdAt": "2026-12-03T00:45:48.813Z",
+  "epicId": "ep_01m8j190deynpz0d65cft67412",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m8wntpcdndkrrk9xvftmevj5",
+  "ticketId": "tk_01m8j1mpykex96jwyy65bm0am8"
+}
