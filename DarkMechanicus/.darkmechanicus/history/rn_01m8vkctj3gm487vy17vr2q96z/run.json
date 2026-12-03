@@ -4033,23 +4033,145 @@
     },
     {
       "createdAt": "2026-12-02T23:01:58.961Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-03T00:00:36.588Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/cult-gui-probe.md gives a verdict with run-3 log evidence for all 8 mechanisms: tools GO, interrupt GO (abort) / NO-GO (resume as is), shutdown NO-GO, wake GO (unpaused), status GO, rules GO, graceful end GO (close stdin), pid GO on macOS / unverified on Windows. timeline.txt and results.json committed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report gives the startFiles delta (pass cult rules; cultRole and skitariiMail already set), no launch-arg change, the rpc {type:'resume'} host fix (measured: turn 55 ms later), pid exposure, and the Ctrl+D replacement AgentProcess.stop() (stdin close, tree kill after 3 s, bounded 5 s)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "About 1 h active, model cost $0.0114 from omp session stats (slight undercount noted), well under 2 h / USD 3; orchestrator found no dm-cult-rpc-ui-probe temp root left in $TMPDIR."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "ca1684dbdf19584726bccc0526e7120be3b8bba8",
+          "verification": "Merged --no-ff (docs + spike script only); oxlint on the script clean, deadcode clean."
+        },
+        "notes": "Tested revision 9a28a88d2b7ec07bbc8d8ede8e8d46e6815fdf7b; integrated ca1684db. Run on macOS, not Windows (recorded decision). Findings adjust DM-1145/DM-1146 within scope; recorded as an orchestrator comment.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Ran 3 times on macOS arm64 (not Windows; recorded orchestrator decision). Run 3 printed per-mechanism observations and wrote timeline.txt and results.json. The FAIL lines are the probe's strict checks, interpreted in the report.",
+            "name": "ticket test: node scripts/spike/cult-rpc-ui-probe.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint scripts/spike/cult-rpc-ui-probe.mjs: clean",
+            "name": "oxlint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "--base sprint/job-hunt-cult-s2: 0 changed source files under coverage (script and docs only)",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "No TypeScript changed; left to the acceptance node",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "No commands/IPC/preload/shared types touched",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/test/coverage/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/cult-gui-probe.md gives a verdict with run-3 log evidence for all 8 mechanisms: tools GO, interrupt GO (abort) / NO-GO (resume as is), shutdown NO-GO, wake GO (unpaused), status GO, rules GO, graceful end GO (close stdin), pid GO on macOS / unverified on Windows. timeline.txt and results.json committed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report gives the startFiles delta (pass cult rules; cultRole and skitariiMail already set), no launch-arg change, the rpc {type:'resume'} host fix (measured: turn 55 ms later), pid exposure, and the Ctrl+D replacement AgentProcess.stop() (stdin close, tree kill after 3 s, bounded 5 s)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "About 1 h active, model cost $0.0114 from omp session stats (slight undercount noted), well under 2 h / USD 3; orchestrator found no dm-cult-rpc-ui-probe temp root left in $TMPDIR."
+          }
+        ],
+        "notes": "Host was macOS, not Windows (recorded orchestrator decision); Windows behaviour of mechanism 8 is code-read only. The fake dm CLI serves mail only: cult_* tools were checked as registered, not called. OMP internals (autoResumeSuppressed, RpcShutdownCoordinator) were read from the bundled omp 19.2.1 binary. The ticket's premise that the GUI path writes no cultRole and sets skitariiMail:false is out of date: agentChatSessions.withDmClient passes cultRole, and launchHasMailbox is true for members.\n\nDiscoveries:\n- title: Check whether PTY cult members stay paused after control-file resume\n  reason: ctx.abort() from cultControl's interrupt uses reason 'Interrupted by user', which sets OMP AgentSession.autoResumeSuppressed, and aside+triggerTurn sends (RESUMED, CULT_WAKE_REMINDER) then start no turn. Measured under rpc-ui (docs/reports/cult-gui-probe.md 2b); the TUI shares AgentSession, so terminal members are likely affected too (not probed).\n  ticket: DM-1144"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8wfwjhh30aky279d7w0zpxz",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Probe report",
+            "location": "docs/reports/cult-gui-probe.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe script",
+            "location": "scripts/spike/cult-rpc-ui-probe.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Run 3 timeline",
+            "location": "docs/reports/cult-gui-probe/timeline.txt",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Run 3 results",
+            "location": "docs/reports/cult-gui-probe/results.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/job-hunt-dm-1144",
+        "changedFiles": [
+          "docs/reports/cult-gui-probe.md",
+          "docs/reports/cult-gui-probe/results.json",
+          "docs/reports/cult-gui-probe/timeline.txt",
+          "scripts/spike/cult-rpc-ui-probe.mjs"
+        ],
+        "commits": [
+          "9a28a88d2b7ec07bbc8d8ede8e8d46e6815fdf7b"
+        ],
+        "summary": "Probed the Skitarii cult mechanisms under `omp --mode rpc-ui` (omp 19.2.1, macOS arm64, claude-haiku-5-5). The probe launches members with exactly ompArgs, a cultRole descriptor, a rules file, control/wake files and a fake dm CLI in a unique temp root that it then removes. Evidence run 3 (23:47-23:49 UTC) feeds docs/reports/cult-gui-probe.md.\n\nGO: 1 tools (14/14 magos, 8/8 acolyte in get_state.dumpTools), 4 wake (turn 1.8 s after arming, opened by CULT_WAKE_REMINDER; unarmed mail started no turn), 5 status (idle, working, idle), 6 rules (marker in systemPrompt), 7 graceful end by stdin close (exit code 0 in 19 ms idle, 60 ms busy), 8 pid (command line names --session-dir; on macOS the group is empty after exit).\n\nNO-GO as-is, host fixes only:\n- 2 interrupt aborts the turn (126 ms), but ctx.abort() sets OMP's autoResumeSuppressed. The control-file resume and later wakes then show their asides and start no turn. Fix: the host sends rpc {type:'resume'} after the control resume; measured, the turn starts 55 ms later and wakes work again.\n- 3 shutdown: rpc mode only marks the request, and the process exits after the host's next command (exit code 0, 16-26 ms after a get_state). It never exits on its own.\n- 8 on Windows is unverified: AgentProcess.pid is the powershell job supervisor's, not omp's, and the GUI start does not expose a pid.\n\nCtrl+D replacement: AgentProcess.stop() (stdin end, tree kill after 3 s, bounded at 5 s). Optionally write the control-file shutdown first; never wait on it alone.\n\nstartFiles delta: pass cultRules (readCultRules) the way terminalSessions' cultRulesOf does. cultRole and skitariiMail are already right on the GUI path, contrary to the ticket text. Launch-spec delta: none.\n\nModel cost $0.0114 (get_session_stats, a lower bound). About 1 h active."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T23:58:20.489Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:e96f770cc123700a5e9e2dd097400bf7fb2a872f2b9ace23d4694cb03c755b1a",
       "ticketId": "tk_01m8j1mpykcey4xs0a6m0ewak4",
-      "updatedAt": "2026-12-02T23:42:13.604Z",
+      "updatedAt": "2026-12-03T00:00:36.588Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -4661,23 +4783,180 @@
     },
     {
       "createdAt": "2026-12-02T23:36:46.019Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-02T23:59:34.797Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultPage.test.tsx: Magos tab renders interactive AgentChat whose composer send reaches the fake API (chat_magos, 'hello'), no Terminal button; watch tab renders watchOnly AgentChat (badge, no composer, never started). Passed on integrated e33a7305 (cults/agentChat/App.cults/terminals 39 files 606/606)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Orchestrator ran `rg -n TerminalPane src/renderer/src/cults` at e33a7305: no output, exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured comms-watch-gui@1280x800 at e33a7305: 'Acolyte Ferrum-3 · watch only' tab, Watch only badge, Edit/Bash tool cards, no composer. Worker evidence im_01m8wjjqqp36dtr98a7xsc3nw0 (comms-magos-gui), im_01m8wjjqqpw3haqpzcmvmhmngz (comms-watch-gui)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/job-hunt-cult-s2",
+          "commit": "e33a7305026235eeffb913a2a504624254d85d45",
+          "verification": "Merged --no-ff cleanly onto 073a9d49; at e33a7305: 39 test files 606/606, typecheck passed, whole-tree oxlint 0, deadcode clean, both captures produced; worker CI 46997953254 green."
+        },
+        "notes": "Tested revision deafdc734a8f42bb188eb8d88c32b5fcca494b09; integrated e33a7305. Adds AgentChat `terminal?: boolean`; removes the now-unused terminal watch-only path (TerminalPane readOnly, useTerminal watchOnly, xtermKit disableStdin). Limitation noted: member chats get no folderKey/browser prop.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 2170893,
+            "height": 1600,
+            "id": "im_01m8wjjqqp36dtr98a7xsc3nw0",
+            "label": "comms-magos-gui 1280x800: Magos interactive GUI chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "663b0885c59550141f9ecdb4599cf9f2dc0224c03b74e8471cd14ccdcae40ceb",
+            "width": 2560
+          },
+          {
+            "bytes": 2180931,
+            "height": 1600,
+            "id": "im_01m8wjjqqpw3haqpzcmvmhmngz",
+            "label": "comms-watch-gui 1280x800: acolyte watch-only GUI chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "5b1e4dd7b7e5d45973cacd9618c7dc347eb3af7b668dab5500e7500e388aac4f",
+            "width": 2560
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Targeted vitest run: CultPage.test, CultPage.edges.test, CultPage.chamber.test, App.cults.test, AgentChat.test, all of src/renderer/src/agents, App.terminal/chats/signIn tests, scripts/capture-cult-page.test.mjs: 71 files, 928 tests, all passed.",
+            "name": "ticket tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean (node, web, integration-ui, preview, fireguard).",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint on the 16 changed ts/tsx files: clean. A complexity hit in ChatView was fixed by moving the terminal flag into chatControls.",
+            "name": "oxlint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run deadcode: No new dead exports found.",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Base sprint/job-hunt-cult-s2: AgentChat.tsx, CultComms.tsx, CultPage.tsx, TerminalPane.tsx, useTerminal.ts and terminalView.ts are all ok (CultComms 100/98/100/100). Below the thresholds: App.tsx 92.07/96.13/83.33/94.36, xtermKit.ts 94.59/93.75/87.88/96.97 and CultRoster.tsx 96.15/100/90.48/95.56. Aggregate: statements 96.28, functions 91.27. These three were already below at base 073a9d49. I measured the same related tests with my changes stashed and got identical numbers (App 92.07/96.12/83.33/94.35, xtermKit 94.59/94.11/87.87/96.96, CultRoster 96.15/100/90.47/95.55). My edits to them are a one-line prop removal (App), deleting disableStdin (xtermKit) and two label strings (CultRoster); the uncovered lines are pre-existing (App 229/303/371-372, xtermKit 215-216, CultRoster 157-159).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "Run 46997953254 on head deafdc73: completed success, 45/45 jobs passed (lint, deadcode, build, electron-scripts-windows, 16 app test shards, 18 fireguard shards and more). Ran once, no reruns.",
+            "name": "CI pr-checks (workflow dispatch)",
+            "status": "passed"
+          },
+          {
+            "detail": "No IPC, preload or shared-type change; renderer only.",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node. The dispatched pr-checks run above did pass for this head.",
+            "name": "full test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "CultPage.test.tsx: Magos tab renders interactive AgentChat whose composer send reaches the fake API (chat_magos, 'hello'), no Terminal button; watch tab renders watchOnly AgentChat (badge, no composer, never started). Passed on integrated e33a7305 (cults/agentChat/App.cults/terminals 39 files 606/606)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Orchestrator ran `rg -n TerminalPane src/renderer/src/cults` at e33a7305: no output, exit 1."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator recaptured comms-watch-gui@1280x800 at e33a7305: 'Acolyte Ferrum-3 · watch only' tab, Watch only badge, Edit/Bash tool cards, no composer. Worker evidence im_01m8wjjqqp36dtr98a7xsc3nw0 (comms-magos-gui), im_01m8wjjqqpw3haqpzcmvmhmngz (comms-watch-gui)."
+          }
+        ],
+        "notes": "AgentChat gained a terminal?: boolean prop (default true) because the ticket requires an interactive Magos with no Terminal button, and the DM-1147 API had no way to say that. Now that no caller uses it, the terminal watch-only path (TerminalPane readOnly, useTerminal/showTerminal watchOnly, xtermKit disableStdin) has been removed. If a later ticket wants a watch-only terminal again, it would have to bring it back. Section 6 of docs/design/cults.md ('Watch-only terminal') stays as the historical design probe, while the security bullet and the UI row now describe GUI chats. Member chats are rendered without a folderKey or browser prop: images in a member's transcript fall back to chatImageUrl(null, ...), and the in-app browser's site prompt isn't docked in cult chats.\n\nDiscoveries:\n- title: Raise App.tsx, xtermKit.ts and CultRoster.tsx to the changed-file coverage thresholds\n  reason: npm run coverage:changed against sprint/job-hunt-cult-s2 flags all three below the thresholds even with this ticket's changes stashed (App 92.07% statements / 83.33% functions; xtermKit 87.88% functions; CultRoster 90.48% functions). Any ticket that touches them will show the same failure.\n  ticket: DM-1148"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m8whw8p3q0yrfcr4wfxx5m82",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "comms-magos-gui 1280x800 capture",
+            "location": "im_01m8wjjqqp36dtr98a7xsc3nw0",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "comms-watch-gui 1280x800 capture",
+            "location": "im_01m8wjjqqpw3haqpzcmvmhmngz",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "pr-checks CI run (head deafdc73)",
+            "location": "https://github.com/davgor/DarkMechanicus/actions/runs/46997953254",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/job-hunt-dm-1148",
+        "changedFiles": [
+          "docs/design/cults.md",
+          "preview/cults-page/page.tsx",
+          "src/renderer/src/App.cults.test.tsx",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agents/TerminalPane.test.tsx",
+          "src/renderer/src/agents/TerminalPane.tsx",
+          "src/renderer/src/agents/terminalView.ts",
+          "src/renderer/src/agents/useTerminal.ts",
+          "src/renderer/src/agents/xtermKit.test.ts",
+          "src/renderer/src/agents/xtermKit.ts",
+          "src/renderer/src/cults/CultComms.tsx",
+          "src/renderer/src/cults/CultPage.chamber.test.tsx",
+          "src/renderer/src/cults/CultPage.edges.test.tsx",
+          "src/renderer/src/cults/CultPage.test.tsx",
+          "src/renderer/src/cults/CultPage.tsx",
+          "src/renderer/src/cults/CultRoster.tsx"
+        ],
+        "commits": [
+          "deafdc734a8f42bb188eb8d88c32b5fcca494b09"
+        ],
+        "summary": "CultComms' MemberTerminal is replaced by MemberChat, which loads the member's chat record (useMemberChat, unchanged) and renders AgentChat headed by the member's display name, with the chip '<Role> · OMP'. The Magos gets an interactive chat with skitarii (model chip) and rail='toggle'. Acolyte watch tabs get watchOnly. Both pass the new AgentChat prop terminal={false}, so no member chat shows the Terminal button. AgentChat's header now shows the Terminal button and the Watch only badge independently: terminal={false} drops only the button. The inspector buttons read Watch chat (acolyte) and Open chat (Magos). kit/terminalKit is removed from CultPage, CultComms and App's CultPage wiring. Tabs, arrow keys, dedupe and drop-on-run-end are unchanged, and their tests still pass. Once the cults stopped using it, TerminalPane's readOnly prop had no caller left, so I removed it as obsolete. So did the whole terminal watch-only path it fed (useTerminal/showTerminal watchOnly, TerminalViewOptions.watchOnly, xtermKit disableStdin), with its tests (the ticket allowed dropping the TerminalPane readOnly case). docs/design/cults.md section 4/UI rows now describe watch-only GUI chats. preview/cults-page now answers member snapshots through FakeAgentChat (window.dm.agentChat) with per-member transcripts and tool cards instead of FakeTerminals/xterm, and adds two states: comms-magos-gui (a draft in the Magos's composer) and comms-watch-gui (Ferrum-3 watched from the inspector). Tests retargeted: CultPage.test.tsx (Magos composer send through the fake API, no Terminal; watch tab with no composer, a Watch only badge and no start call; sidebar-opened tabs), CultPage.edges.test.tsx, CultPage.chamber.test.tsx and App.cults.test.tsx. I also added an AgentChat.test.tsx case for terminal={false}."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-02T23:57:34.294Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:489487983c82579aeab91449b5611cd048093db390bea809195165a86f123eda",
       "ticketId": "tk_01m8j1mpykj0vjgr2acgddt0vj",
-      "updatedAt": "2026-12-02T23:45:03.016Z",
+      "updatedAt": "2026-12-02T23:59:34.797Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -4685,6 +4964,35 @@
         "label": "Acolyte:DM-1148",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (opus-5-5, medium).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-03T00:00:54.928Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8wk8fmgpk83ref6vspmspvj",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8wfrc2pt1xhmekvqzmdhf84",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ccfe3bff819ade25dc1611e9eb76e5df17151085c3f883906a7a82ca45226974",
+      "ticketId": "tk_01m8j1mpykex96jwyy65bm0am8",
+      "updatedAt": "2026-12-03T00:00:54.928Z",
+      "worker": {
+        "catalogRevision": "omp-6d2eade5",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1145",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (opus-5-5); large GUI host port per the DM-1144 probe.",
         "sessionId": null
       }
     }
