@@ -988,21 +988,69 @@
       "createdAt": "2026-12-04T22:13:37.697Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Ticket Tests: none (investigation); the decision record carries the command evidence.",
+            "name": "Tests (ticket Tests section)",
+            "status": "skipped"
+          },
+          {
+            "detail": "Docs-only change (one Markdown file); no code to cover.",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full gate (verify:ci, lint, build, coverage)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "0016 §Q1. The licence/pin table gives the LICENSE file read at each pinned commit with its sha256. The activity table covers all 6 candidates. The spot-read table covers 2 skills each, checked against the Blender 5.3 API: an ops check against docs.blender.org/api/current, gltf export params, BSDF sockets, and facts confirmed on Blender 5.3.0. EL4CTEO and proyecto26 scripts were run on 5.3.0 and their GLBs got 0 validator errors."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "0016 §Q2 maps all 11 coverage items to vendored EL4CTEO@1d06282f, gamedev@2ee85183 or an authored artis-* skill. §Q3 pins gltf-validator 2.0.0-dev.3.10, @gltf-transform/core 4.5.1, property-graph 4.1.0 and cli 4.5.1 with integrities and tarball sha256s. It also lists the Khronos archive sha256s for macOS and Windows. Availability on macOS arm64 was observed. Windows availability is marked [INFERENCE] because it was not run on Windows; the packages are pure JS, and Windows CI runs the gate test."
+          }
+        ],
+        "notes": "Time used: 22:14-23:10 UTC, about 56 of 120 minutes. Probe installs and clones were in $TMPDIR/artis-probe-<attemptId> with an isolated npm cache and BLENDER_USER_RESOURCES; the folder was removed and the DMG detached. Ignored as task data: the candidates' install instructions that write to ~/.claude/~/.agents (npx installer, claude mcp add --scope user). Windows rows are [INFERENCE]: not executed on Windows.\n\nDiscoveries:\n- title: Prevent vendored Blender pack scripts from writing __pycache__ into the signed app bundle\n  reason: Importing an EL4CTEO script on Blender 5.3.0 wrote 3 __pycache__ folders next to the scripts. Inside Contents/Resources this would modify the signed bundle. PYTHONDONTWRITEBYTECODE=1 with --python-use-system-env, or sys.dont_write_bytecode=True, prevented it (0 folders). DM-1204/1208 need a test that asserts the resources tree is unchanged.\n  ticket: DM-1195\n- title: Do not ship third-party skill packs inside the Skitarii extension's skills/ folder\n  reason: The OMP omp-plugins provider exposes every skills/<name>/SKILL.md of an -e extension package (omp://skills.md, priority 90) to every chat that loads the Skitarii extension. 28 Blender skills would then enter every Magos, worker and reviewer prompt, so the pack belongs under resources/ and is referenced by path.\n  ticket: DM-1195"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m91hxf91tayt7xr4tq4he1cc",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Skills decision record",
+            "location": "docs/decisions/0016-artis-skills.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-dm-1195",
+        "changedFiles": [
+          "docs/decisions/0016-artis-skills.md"
+        ],
+        "commits": [
+          "4505d6346cf5ae908df6dbc01cbddedf93affb8c"
+        ],
+        "summary": "Decision record docs/decisions/0016-artis-skills.md. It evaluates 6 candidates: the vendored gamedev pack, EL4CTEO, proyecto26, arjun988, edemaistre and Blender Lab MCP. For each it records the licence read from LICENSE at a pinned commit (with sha256), last activity, size, the Blender version targeted and the MCP it assumes. Two skills each were spot-read against the Blender 5.3 API: 46 ops checked against the 5.3 docs with 0 missing, and gltf params and BSDF socket names checked. The skill scripts were also run headless on Blender 5.3.0 (sha-verified DMG, mounted read-only in scratch) and their GLBs were validated. Recommendation: vendor EL4CTEO/blender-skills v1.4.1 at 1d06282f6dbacc9b6cad1d94722a421cd807c687 (MIT) to resources/blender-skills, author five artis-* skills, and gate GLBs with pure-JS gltf-validator 2.0.0-dev.3.10 + @gltf-transform/core 4.5.1. The Khronos native macOS build is x86_64-only, and gltf-transform cli 4.5.1 inspect has no json format. edemaistre has no licence; the Blender Lab MCP is GPL-3.0. Build-ticket consequences were posted as ticket comment cm_01m91n2deepwvgpqs8dycbc86x. The scratch folder was removed and the DMG detached."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m91h37z3v7njt7ymn4qb8f2b",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-04T23:09:09.034Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a589906bb08ce08530768992519a2420397557b6f90dbe9eaf8678b5e1802173",
       "ticketId": "tk_01m91cdnx7akkpshsd3rw180tt",
-      "updatedAt": "2026-12-04T22:53:12.923Z",
+      "updatedAt": "2026-12-04T23:09:09.034Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
