@@ -1,0 +1,210 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m918aff74v6g2agggzfp11kn",
+  "cardId": "kc_01m91843f4ffajnz006hqtmbqd",
+  "createdAt": "2026-12-04T21:24:30.309Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m91f3gz687z403bm0varf27t",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 424314,
+          "height": 1600,
+          "id": "im_01m91e2683j1mmfvgv1t23z13p",
+          "label": "Epic-complete modal listing the epic's 4 chats with Keep / Delete… / Archive (c1, c7)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "70c7c3859113b3034856d81a3ecd6904847bac774a82ee5ed2be01d792a83116",
+          "width": 2560
+        },
+        {
+          "bytes": 406501,
+          "height": 1600,
+          "id": "im_01m91e2c29tdfx7r3ze83etjxj",
+          "label": "Delete confirmation step: Delete these 4 chats? (c3, c7)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "6351d12944c44bae777f6210b74f82589b3e74ce9b7923f894317a98c9fff420",
+          "width": 2560
+        },
+        {
+          "bytes": 381575,
+          "height": 1600,
+          "id": "im_01m91e2j7pjy08q38ne6bme4an",
+          "label": "Per-chat failure step after Delete (c3, c7)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "026e698d12b733e536228d945766372c6962e30f81f0550b90a4485ba8042d87",
+          "width": 2560
+        },
+        {
+          "bytes": 477440,
+          "height": 2160,
+          "id": "im_01m91e2sc72919hcfhq5dpgdjr",
+          "label": "Agents sidebar before Archive: all 5 chats (c2)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "d316ff57c7520f29b78c5789dca56379d8210c34237911c1182101a8f1f86885",
+          "width": 2560
+        },
+        {
+          "bytes": 390972,
+          "height": 2160,
+          "id": "im_01m91e2z4rzcgg7mvxhtj3kdqb",
+          "label": "Agents sidebar after Archive: only the Kanban chat remains (c2)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "78b81015f95baf14cc589825018e4e3e6d353a7fb8c51ad560b67f3da72d2d02",
+          "width": 2560
+        }
+      ],
+      "checks": [
+        {
+          "detail": "local npm run lint 0 findings; CI lint job success",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "local npm run typecheck exit 0; CI build success",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "Full suite in PR CI: 16 app shards + fireguard unit + 17 fireguard shards all success (run 47423912231); targeted files locally green",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI coverage job (merged shard blobs, vitest.config thresholds) success: statements 98.25%, branches 95.7%, functions 98.45%. Local coverage:changed per-file was below threshold on bootstrap.ts/App.tsx/grantBindings.ts (large pre-existing files); aggregate over changed files above threshold.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "local npm run deadcode: no new dead exports; Dead Code Check on main 47425175337 success",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "local npm run build exit 0; CI build job success",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "epicChatCleanup.test.ts association tests; EpicCleanupDialog.test.tsx; App.epicCleanup.test.tsx (completed epic appearing in lists re-queries and shows dialog; 60 s scheduler re-query covers collapsed folders). Screenshot DM-1187-prompt.png."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "epicChatCleanup.test.ts archive path (stop -> suspendMail -> archived:true); chatMailboxes.test.ts DM-1187 test: archived mailbox stays suspended across restart/recover; bootstrap.chatServices.test.ts real wiring. Screenshots sidebar-before / sidebar-after-archive."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "epicChatCleanup.test.ts 'deletes every chat it can and reports the one that failed'; dialog per-chat error step test. Screenshots DM-1187-confirm-delete.png, DM-1187-delete-error.png."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "Marker persistence test reopens the database; Keep marks prompted; refused Keep/Escape still ends the prompt (no lock)."
+        },
+        {
+          "criterionId": "c5",
+          "met": true,
+          "note": "Main test 'prompts once on the next launch for an epic completed while the app was closed'; App test 'shows on launch'."
+        },
+        {
+          "criterionId": "c6",
+          "met": true,
+          "note": "'never lists' and 'never prompts' tests for zero chats, repair, cult and card-only chats; failed run lookup no longer consumes the prompt (asked again next time)."
+        },
+        {
+          "criterionId": "c7",
+          "met": true,
+          "note": "Five 2x PNG captures from the real renderer App over FakeDm with invented fixtures (preview/epic-cleanup + capture.mjs); inspected by orchestrator and independent reviewer. Attached."
+        },
+        {
+          "criterionId": "c8",
+          "met": true,
+          "note": "PR #129 CI Checks run 47423912231 green on head b652d860 (45 pass, 1 skipped); squash-merged to main 9ee10e76; CI Checks on main 47425175322 success; Deploy 47426279783 success; released v0.106.0 (contains 9ee10e76)."
+        }
+      ],
+      "merge": {
+        "branch": "feat/dm-1187-epic-agent-cleanup",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47423912231",
+        "commit": "9ee10e765c031e3deb03af6dc3444d19f8675704",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/129"
+      },
+      "notes": "Delivery standards rev 7. Tested revision b652d860 (PR CI), merged revision 9ee10e76 on main, deployed v0.106.0. Independent review: mergeable; findings 1-11 all fixed before merge (refused-request lock, overlay gating, run-lookup consumption, copy, chatFolder gate, collapsed-folder poll + background workspace reads, archived chats excluded from bound-terminal links, test bound/rename, screenshot recapture, rebase). CI flake fixed: agentProcess.test.ts stop() bound asserted against the 5 s shutdown deadline (it raced its own timer; also seen on work2/dm-1102), now bounded plus ESRCH polling. Decisions: cult member chats excluded (only cult views show them); markers desktop-local. Known pre-existing: local-only failure of agentProcess 'preserves literal argv' test (passes in CI). Follow-up candidates (out of scope): un-archive UI; app_meta marker rows grow one per completed epic.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #129",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/129",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Release v0.106.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.106.0",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Screenshots",
+          "location": "docs/verification/DM-1187/",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "feat/dm-1187-epic-agent-cleanup",
+      "changedFiles": [
+        "docs/verification/DM-1187/DM-1187-confirm-delete.png",
+        "docs/verification/DM-1187/DM-1187-delete-error.png",
+        "docs/verification/DM-1187/DM-1187-prompt.png",
+        "docs/verification/DM-1187/DM-1187-sidebar-after-archive.png",
+        "docs/verification/DM-1187/DM-1187-sidebar-before.png",
+        "docs/verification/DM-1187/capture.mjs",
+        "preview/epic-cleanup/page.html",
+        "preview/epic-cleanup/page.tsx",
+        "preview/epic-cleanup/vite.config.ts",
+        "src/main/agentChat/agentProcess.test.ts",
+        "src/main/agents/chatIpc.test.ts",
+        "src/main/agents/chatMailboxes.test.ts",
+        "src/main/agents/epicChatCleanup.test.ts",
+        "src/main/agents/epicChatCleanup.ts",
+        "src/main/agents/grantBindings.test.ts",
+        "src/main/agents/grantBindings.ts",
+        "src/main/desktop/bootstrap.chatServices.test.ts",
+        "src/main/desktop/bootstrap.ts",
+        "src/preload/index.test.ts",
+        "src/preload/index.ts",
+        "src/renderer/src/App.epicCleanup.test.tsx",
+        "src/renderer/src/App.events.test.tsx",
+        "src/renderer/src/App.tsx",
+        "src/renderer/src/__mocks__/fakeChats.ts",
+        "src/renderer/src/agents/EpicCleanupDialog.test.tsx",
+        "src/renderer/src/agents/EpicCleanupDialog.tsx",
+        "src/renderer/src/app/useEpicCleanup.ts",
+        "src/renderer/src/styles.css",
+        "src/shared/agents/chatApi.ts"
+      ],
+      "commits": [
+        "9ee10e765c031e3deb03af6dc3444d19f8675704"
+      ],
+      "summary": "When an epic completes, the desktop asks once per epic (desktop-local marker in userData app.sqlite app_meta, baseline `since` so historical epics are not prompted) whether to Archive, Delete or Keep its non-archived agent chats (epicId / transferEpicId / conversation.epicId / runId of the epic; never archived, repair, cult or card-only chats). Archive = stop GUI+terminal (fenced), suspend mailbox, archived:true; Delete = existing deleteChat -> finishDeletion; per-chat results. One modal at a time, held back while any other dialog is open, re-queried on epic-list change and every 60 s. Squash-merged as PR #129 -> main 9ee10e76, released in v0.106.0 (Deploy run 47426279783)."
+    }
+  }
+}
