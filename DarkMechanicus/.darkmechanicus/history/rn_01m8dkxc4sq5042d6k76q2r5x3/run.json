@@ -44312,8 +44312,31 @@
     },
     {
       "createdAt": "2026-12-03T23:43:23.118Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-04T02:01:30.921Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Live run 3 on the person's real MSIX Codex 0.171.0-alpha.13.2 through the built app, with an isolated DM profile and a unique temp repo. It took 47 s and 2 of 2 turns (00:44:31Z and 00:44:50Z). Steps: Find showed Codex signed in; a GUI chat; the docked git ls-files approval allowed; a streamed reply; the toggle to Terminal (codex resume on the same thread) and back to the GUI on the same thread; quit ended all 8 processes in the tree. Screenshots, inspected with the user folder masked: im_01m8z8gxa08f5jeb400s1xhxzd, im_01m8z8j3wrqvk2sc1env8j84rj, im_01m8z895v729rv5806hn99nxqw, im_01m8z8ffx9x46m8ake31me8bwn, im_01m8z8e13ddd9a99p80fa4dwg2, im_01m8z8ccqmaw2p93yeef9yby7x, im_01m8z8kmx7mc3rj2yg453qkahx, im_01m8z8ms6cjk4x8hzaty1g5jm2, im_01m8z8aw012095s2hh57qw0jgk."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Containment was checked through the chat's own app-server pipe (supervisor pid 3744, codex.exe 16072): config/read, plugin/list with marketplaceKinds local, and mcpServerStatus/list. All 9 checks held: the four plugins and node_repl off, app access denied, notify empty, no computer-use or browser tools. A masked dm get_capabilities from inside the chat returned ok:true with role orchestrator. Evidence: run3-live-codex-containment.json and run3-verdict.json, with no secrets found by grep."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "a493dee7050f92e82e5566aa10b8f02d3a212db7",
+          "verification": "Live run 3 ran on a build of 80f33274 (work2/dm-1104c). The harness was hardened afterwards, to 9f1f9283, without another live run: the allowlist matches whole commands only, paths are confined to the repo, shell paths are pinned, and late RPC answers are dropped. Each step was rehearsed once against the fake Codex with all 6 steps passing, then CI 47247176342 passed 41/41. Integrated on sprint/agent-gui-s7 at a493dee7: 4 files, 323 tests passed; typecheck 0; lint 0; deadcode clean. Earlier live runs failed on harness bugs, never retried: run 1 at_01m8x135hknsnd1kv3ghm58bka (a masked string was cut too short) and run 2 at_01m8z3xze1sqky2635wa6q017x (missing import). The person authorized further runs as long as each tried something different. InquisitorDM1104: REJECT twice (substring allowlist, then path confinement), then ACCEPT."
+        },
+        "notes": "Discoveries: chat naming fails inside Codex's Windows sandbox (Git Bash can't start), so Codex chats stay 'Naming chat…'; codex_apps exposes 298 connector tools in DM-launched chats, a policy decision for the person; no-undef is now enforced for scripts/*.mjs.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -44458,12 +44481,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Met. One live run 2026-12-04T00:44:23Z-00:45:10Z (2 of 2 turns, 47 s, harness 80f33274, isolated profile + temp repo dm-e2e-agent-chat-GqrpkH removed after). Found+signed in via Agents page Find on the MSIX codex.exe (im im_01m8z8gxa08f5jeb400s1xhxzd, im_01m8z8j3wrqvk2sc1env8j84rj); GUI chat codex/gui with docked approval Allowed (im im_01m8z895v729rv5806hn99nxqw); streamed reply README.md (im im_01m8z8ffx9x46m8ake31me8bwn); toggle to terminal - codex resume TUI (im im_01m8z8kmx7mc3rj2yg453qkahx), native dialog (im im_01m8z8ms6cjk4x8hzaty1g5jm2), back on gui same thread (im im_01m8z8aw012095s2hh57qw0jgk); quit ended all 8 tree processes incl codex.exe 17948 (verdict live-codex-quit allEnded). All screenshots inspected; user folder masked."
+            "note": "Live run 3 on the person's real MSIX Codex 0.171.0-alpha.13.2 through the built app, with an isolated DM profile and a unique temp repo. It took 47 s and 2 of 2 turns (00:44:31Z and 00:44:50Z). Steps: Find showed Codex signed in; a GUI chat; the docked git ls-files approval allowed; a streamed reply; the toggle to Terminal (codex resume on the same thread) and back to the GUI on the same thread; quit ended all 8 processes in the tree. Screenshots, inspected with the user folder masked: im_01m8z8gxa08f5jeb400s1xhxzd, im_01m8z8j3wrqvk2sc1env8j84rj, im_01m8z895v729rv5806hn99nxqw, im_01m8z8ffx9x46m8ake31me8bwn, im_01m8z8e13ddd9a99p80fa4dwg2, im_01m8z8ccqmaw2p93yeef9yby7x, im_01m8z8kmx7mc3rj2yg453qkahx, im_01m8z8ms6cjk4x8hzaty1g5jm2, im_01m8z8aw012095s2hh57qw0jgk."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Met. Same app-server pid 3744 (in the app tree) answered config/read(layers), plugin/list{marketplaceKinds:[local]}, mcpServerStatus/list: all 9 checks true - computer-use, unified-computer-use, browser, chrome listed+disabled in session flags/effective/plugin list; node_repl disabled 0 tools; no forbidden server; no computer-use/browser tool; app access deny; notify []. Launch argv carried unquoted overrides; both turn/start had approvalsReviewer user + 4 disabledPluginIds. Masked dm get_capabilities from inside the chat (turn 2): docked approval Allowed 00:44:58Z, completed ok:true role orchestrator (im im_01m8z8e13ddd9a99p80fa4dwg2, im_01m8z8ccqmaw2p93yeef9yby7x). Evidence: run3-live-codex-containment.json, run3-verdict.json."
+            "note": "Containment was checked through the chat's own app-server pipe (supervisor pid 3744, codex.exe 16072): config/read, plugin/list with marketplaceKinds local, and mcpServerStatus/list. All 9 checks held: the four plugins and node_repl off, app access denied, notify empty, no computer-use or browser tools. A masked dm get_capabilities from inside the chat returned ok:true with role orchestrator. Evidence: run3-live-codex-containment.json and run3-verdict.json, with no secrets found by grep."
           }
         ],
         "notes": "Run log: run 1 (attempt at_01m8x135hknsnd1kv3ghm58bka) FAILED - harness searched a masked, truncated command for get_capabilities; run 2 (attempt at_01m8z3xze1sqky2635wa6q017x) FAILED - harness ReferenceError capabilitiesCall not imported; run 3 (this attempt) PASSED all 6 live steps, one run, no retry. Pre-live gates: oxlint no-undef override (scripts/**/*.mjs) - 0 hits, catches the run-2 bug; --live-rehearse on fake codex passed all 6 steps (find, chat+approval, containment RPC, capabilities through the real dm line via Git Bash, toggle, quit). CODEX_HOME: the person real one reached the app env only for --live (liveCodexHome), never read; auth.json never read/copied. Masking: screenshots have user-folder text boxed out; JSON evidence masked (0 user-name/grant/JWT matches). dm line NOT changed: the name_chat failure is Codex Windows sandbox-only (codex sandbox repro: MSYS bash cannot start, CreateFileMapping Win32 error 5, any path form); the escalated grant check works with the current line. CI: workflow-dispatch CI Checks run 47239296440 on ddba6d96 = completed success (job list API returned 502, run conclusion read from run view).\n\nDiscoveries:\n- title: Chat naming fails in Codex GUI chats on Windows (sandboxed dm call)\n  reason: In all three live runs Codex ran the instructions dm name_chat line sandboxed (workspace-write) and it failed exit 126 (electron.exe: Is a directory); a codex sandbox repro shows Git Bash cannot start under the restricted token at all (CreateFileMapping Win32 error 5). Codex chats stay Naming chat... (see terminal screenshot). Needs escalation guidance for dm calls in Codex instructions, or naming outside the sandbox.\n  ticket: DM-1104\n- title: Containment check counts a connected codex_apps server with 298 tools\n  reason: mcpServerStatus/list on the live app-server shows codex_apps (pluginId null) connected with 298 tools; the computer-use/browser tool-name pattern found none, but nobody has reviewed whether connector apps should be reachable in DM-launched chats.\n  ticket: DM-1104"
@@ -44546,17 +44569,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-04T01:09:04.798Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:acb74013b654f870a1e26e9fb18d7249e70d9c7108eafa1ff2250c24d50b7ffc",
       "ticketId": "tk_01m8frnmevqk8ebmm0y2e5a7ab",
-      "updatedAt": "2026-12-04T01:09:04.798Z",
+      "updatedAt": "2026-12-04T02:01:30.921Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1104",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-04T02:02:12.775Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8zck9x7shcrkhkw30j1vcpw",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:03f3545820f91d0d384e4926d51c17fbdac73ae5adabbf99ec449018b409c833",
+      "ticketId": "tk_01m8frnmev674whhm36sj8e23z",
+      "updatedAt": "2026-12-04T02:02:12.775Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "low",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1105",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
