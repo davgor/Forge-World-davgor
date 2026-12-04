@@ -344,21 +344,125 @@
       "createdAt": "2026-12-04T22:13:15.371Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 36285,
+            "id": "im_01m91mzm8e8q7t4178nzc9w0q3",
+            "label": "DM-1191 OMP probe transcripts (sanitized): Artis questions to Magos, no person-facing calls",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "a82fa576f418cecb47c70ee1f7581a0447b6b2f2004c277b08d188bf56e57867"
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run src/core/commands/comments.test.ts src/core/commands/attachments.test.ts: 20 passed. authz/terminalFiles/capabilities -t worker|browser|collaboration|get_capabilities: 26 passed. These are evidence for Q2 and Q4; no code changed.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "omp 19.2.1 probes A, C and G: the parent received '## Questions for the Magos'. The skitarii-artis transcripts show only glob and read calls. B and I: person-facing calls were blocked by the guard.",
+            "name": "OMP probe (c2)",
+            "status": "passed"
+          },
+          {
+            "detail": "claude 2.1.332 -p --plugin-dir: 'Failed to authenticate: OAuth session expired'. Plugin validate passed. Recorded as NO-GO for the live part.",
+            "name": "Claude Code parity live probe",
+            "status": "failed"
+          },
+          {
+            "detail": "docs-only change; no source files changed",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; no code changed",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Record sections 1-6 list the code read or commands run and the observed output. Recommendation: option (b), persona field over the worker grant, with file lists and sizes. Q6's live Claude run was blocked by an expired sign-in (NO-GO, recorded); Q4's rpc-ui ask path was read, not probed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Record section 3 (probes A, C, G) and attachment im_01m91mzm8e8q7t4178nzc9w0q3. The parent received '## Questions for the Magos', and the skitarii-artis transcripts contain only glob and read calls. In G the Magos answered via write agent://Artis and Artis replied READY."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Record section 3 'Can the agent file remove them?' and Recommendation 2: a summoned Artis must not have ask, ask_human/get_human_answer (dm_call or bash), wait_for_human or contact_waiting_human. `ask` is absent from subagents (hasUI false), even when listed (probe B). OMP frontmatter cannot remove extension tools; the alternative is a Skitarii-extension setActiveTools strip plus a tool_call block, proven in probes B, C and I."
+          }
+        ],
+        "notes": "Probe host: arm64, macOS 27.2.1, omp 19.2.1 (sha256 4394311983…), Claude Code 2.1.332, node 24.8.0. OMP probes ran with --no-extensions, -e on the probe package, a per-run --config overlay and --session-dir under $TMPDIR. Model: anthropic/claude-haiku-5-5 on the existing sign-in, under $0.01 per run. No paid API was used. OMP wrote its usual logs and cache under ~/.omp/agent. The failed Claude start wrote ~/.claude.json and a plugin-store file, as any Claude start does; the record says so. The probe folder and the extracted strings file were removed. Model-routing fact (orchestrator note): the per-call gate approves only the parent's live model, operator-layer modelRoles or the agent's own frontmatter (probe E refusal text is in the record), so the Magos must spawn skitarii-artis with no per-call model.\n\nDiscoveries:\n- title: Scope the grant a summoned subagent inherits from its Magos\n  reason: A task subagent shares its chat's orchestrator grant through dm_call, the mail tools and the inherited DM_SESSION_TOKEN in bash (resources/skitarii/extension/messaging.ts:7, dmCallTool). The DM-1197 guard blocks only person-facing commands, so a summoned Artis could still call run, claim or plan commands.\n  ticket: DM-1191\n- title: Artis on Claude Code via an app-owned --plugin-dir plugin\n  reason: Claude Code 2.1.332 can load agents and skills with --plugin-dir (claude plugin validate passed), but parity needs plugin packaging and launch plus routing hooks and tests (two tickets). The person's Claude sign-in has expired on this Mac, so the live proof is still to do.\n  ticket: DM-1191"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m91hwsfb5j91wtnbmy577tgq",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Persona-harness decision record",
+            "location": "docs/decisions/0012-artis-persona-harness.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "sha256:a82fa576f418cecb47c70ee1f7581a0447b6b2f2004c277b08d188bf56e57867",
+            "label": "Sanitized OMP probe transcripts (attachment im_01m91mzm8e8q7t4178nzc9w0q3)",
+            "location": "attachment:im_01m91mzm8e8q7t4178nzc9w0q3",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/artis-dm-1191",
+        "changedFiles": [
+          "docs/decisions/0012-artis-persona-harness.md"
+        ],
+        "commits": [
+          "24675a1e22738573aded05f3dbfccdcedfedd93b"
+        ],
+        "summary": "Wrote decision record docs/decisions/0012-artis-persona-harness.md, which answers DM-1191's six questions with code reads and OMP 19.2.1 probes (A to I) run on the person's Mac.\n\nRecommendations:\n1. Top-level Artis is a `persona: 'artis'` optional chat-record field over the existing worker grant with allowSave false. Root callsign Artis comes from the record only. No fifth CHAT_ROLES value, because that needs five SQLite CHECK rebuild migrations plus MCP, CLI and export changes. DM-1205 and DM-1209 stay medium; the record has both file lists.\n2. The worker grant already covers what Artis needs: a plain worker session passes get_capabilities, add_comment and add_attachment without an attempt (tests pass).\n3. A summoned skitarii-artis returns a `## Questions for the Magos` and `## State` final answer. The Magos answers via `write agent://<id>` or re-spawns it with `## Answers from the Magos`. OMP never gives `ask` to task subagents, even when the agent file lists it, but agent frontmatter cannot remove extension tools (wait_for_human, contact_waiting_human, dm_call). A Skitarii-extension guard (setActiveTools strip plus a tool_call block of dm_call or bash ask_human) was proven in the probes and is added to DM-1197.\n4. The top-level chat uses the existing collaboration policy; no new mechanism is needed.\n5. Agent `model: \"@artis\"`: an unmapped alias falls back to the parent's model. The Magos spawns Artis with no per-call model (or exactly its own) because of the per-call approval gate. No advisor is needed: all Anthropic models read images (probe D).\n6. Claude Code parity is not adopted: it needs two tickets, and the live run was blocked by an expired Claude sign-in.\n\nThe epic comment cm_01m91n0ca9k8eeks0ryv8cm7pr summarises the build-ticket edits. The probe folder was removed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m91h37z3v7njt7ymn4qb8f2b",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-04T23:08:15.338Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4cf71e42ea091d8cdabf26d27c7c5a1154cf1efdbb4f5ab012e099833e152496",
       "ticketId": "tk_01m91cdnx7j68nf78hvmm18gc5",
-      "updatedAt": "2026-12-04T22:56:32.585Z",
+      "updatedAt": "2026-12-04T23:08:15.338Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
