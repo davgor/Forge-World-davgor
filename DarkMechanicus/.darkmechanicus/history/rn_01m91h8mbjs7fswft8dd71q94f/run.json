@@ -118,7 +118,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4b4c7f27498c9cd5bb6cf8c473f81c3ff3a425d7bdf92d627528121881ed9a15",
       "ticketId": "tk_01m91cdnx7jtsg7g3z64cq3mfw",
-      "updatedAt": "2026-12-04T22:15:03.923Z",
+      "updatedAt": "2026-12-04T22:19:49.282Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -246,7 +246,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4cf71e42ea091d8cdabf26d27c7c5a1154cf1efdbb4f5ab012e099833e152496",
       "ticketId": "tk_01m91cdnx7j68nf78hvmm18gc5",
-      "updatedAt": "2026-12-04T22:15:07.663Z",
+      "updatedAt": "2026-12-04T22:17:05.129Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -275,7 +275,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b270d63194ed7bc00a8ccaa3c4f17a62740754ba828648b6d32a5cf588c9b71c",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-04T22:15:04.987Z",
+      "updatedAt": "2026-12-04T22:18:07.963Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -304,7 +304,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:95bf208b8d8bf701a22211206e5beed25f91c8f226802c15c9e76bae1e70fa58",
       "ticketId": "tk_01m91cdnx7m73065369g9rfw9n",
-      "updatedAt": "2026-12-04T22:15:07.678Z",
+      "updatedAt": "2026-12-04T22:18:12.308Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -333,7 +333,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a589906bb08ce08530768992519a2420397557b6f90dbe9eaf8678b5e1802173",
       "ticketId": "tk_01m91cdnx7akkpshsd3rw180tt",
-      "updatedAt": "2026-12-04T22:14:54.977Z",
+      "updatedAt": "2026-12-04T22:19:26.666Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -346,23 +346,133 @@
     },
     {
       "createdAt": "2026-12-04T22:13:44.754Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-04T22:19:58.809Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator reviewed diff 640cc7fa: skitariiExtensionPath returns <root>/skitarii/extension; terminalLaunchSpec/ompArgs pass it unchanged via -e. agentChatLaunch.test.ts (win32+darwin), terminalLaunchSpec.test.ts (mac+win) and terminalSessions.lifecycle.test.ts assert the directory and no index.ts. Re-ran the 4 files on integrated sprint branch 63134b4f: 146 passed, 2 skipped."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "resources/skitarii/extension/package.json declares private:true, omp.extensions ['./index.ts']; ompSkitariiExtension.test.ts asserts each entry exists, agents/ and skills/ READMEs exist, extraResources and lint coverage. Passed on 63134b4f."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Attachment im_01m91j5vny4f3x9m01133zak2m: omp 19.2.1 on this Mac with -e <worktree>/resources/skitarii/extension (the exact argument the launch code now builds) lists the Skitarii tools (dm_call, dm_*, wait_for_human, contact_waiting_human, recover_tooling) and fixture agent dm1196-fixture; fixture removed. Surface is the omp CLI, not the Electron dev app; the -e argument is the only launch input this ticket changes, so this exercises the changed behaviour."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/artis-modelling-persona-s1",
+          "commit": "63134b4f5fb427ba01ee220abfe787a167142912",
+          "verification": "Merged work/artis-dm-1196 (640cc7fa) into sprint/artis-modelling-persona-s1 as 63134b4f (pushed). On the integrated tree: vitest ompSkitariiExtension, terminalLaunchSpec, agentChatLaunch, terminalSessions.lifecycle tests 146 passed / 2 skipped; tsc --noEmit -p tsconfig.node.json clean."
+        },
+        "notes": "Tested revision 640cc7faf8128481a62eca1919e5ebf4bac9d995 (work/artis-dm-1196); integrated revision 63134b4f5fb427ba01ee220abfe787a167142912 on sprint/artis-modelling-persona-s1. Worker also reported test:contracts 921 passed and coverage:changed 95.67% aggregate branches. Non-blocking: scripts/spike/cult-rpc-ui-probe.mjs still hard-codes extension/index.ts (a spike script; OMP still accepts a file entry).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 1356,
+            "id": "im_01m91j5vny4f3x9m01133zak2m",
+            "label": "DM-1196 c3 OMP session excerpt",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "54ce9e3bc349348c26bacd174de1d5133643898d37ddfa700dbc9e505846ff91"
+          }
+        ],
+        "checks": [
+          {
+            "detail": "ompSkitariiExtension, terminalLaunchSpec, agentChatLaunch and terminalSessions.lifecycle tests: 146 passed, 2 skipped",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc --noEmit -p tsconfig.node.json, no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests passed",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "base sprint/artis-modelling-persona-s1. ompSkitariiExtension.ts 100% branches; terminalSessions.ts 95.65% branches; aggregate statements 98.00%, branches 95.67%, functions 96.24%, lines 98.42%. PASS",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite / lint / build / Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator reviewed diff 640cc7fa: skitariiExtensionPath returns <root>/skitarii/extension; terminalLaunchSpec/ompArgs pass it unchanged via -e. agentChatLaunch.test.ts (win32+darwin), terminalLaunchSpec.test.ts (mac+win) and terminalSessions.lifecycle.test.ts assert the directory and no index.ts. Re-ran the 4 files on integrated sprint branch 63134b4f: 146 passed, 2 skipped."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "resources/skitarii/extension/package.json declares private:true, omp.extensions ['./index.ts']; ompSkitariiExtension.test.ts asserts each entry exists, agents/ and skills/ READMEs exist, extraResources and lint coverage. Passed on 63134b4f."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Attachment im_01m91j5vny4f3x9m01133zak2m: omp 19.2.1 on this Mac with -e <worktree>/resources/skitarii/extension (the exact argument the launch code now builds) lists the Skitarii tools (dm_call, dm_*, wait_for_human, contact_waiting_human, recover_tooling) and fixture agent dm1196-fixture; fixture removed. Surface is the omp CLI, not the Electron dev app; the -e argument is the only launch input this ticket changes, so this exercises the changed behaviour."
+          }
+        ],
+        "notes": "c3 used the omp CLI with the extension argument the launch code builds, not a GUI chat; the orchestrator's notes allow this. The probe did not pass --config or --append-system-prompt, because those are per-chat files that DM writes at runtime."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m91hxp5j043ks6wppe5s048s",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "c3 OMP session excerpt",
+            "location": "im_01m91j5vny4f3x9m01133zak2m",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/artis-dm-1196",
+        "changedFiles": [
+          "resources/skitarii/extension/package.json",
+          "resources/skitarii/extension/agents/README.md",
+          "resources/skitarii/extension/skills/README.md",
+          "src/main/terminals/ompSkitariiExtension.ts",
+          "src/main/terminals/ompSkitariiExtension.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalSessions.lifecycle.test.ts",
+          "src/main/terminals/__mocks__/terminalSessionsRig.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts"
+        ],
+        "commits": [
+          "640cc7faf8128481a62eca1919e5ebf4bac9d995"
+        ],
+        "summary": "skitariiExtensionPath now returns the extension directory (<resources>/skitarii/extension packaged, <app>/resources/skitarii/extension dev). Every OMP launch passes -e <dir>; the argv is otherwise unchanged, and so is index.ts. Added resources/skitarii/extension/package.json (name skitarii-extension, private, omp.extensions [./index.ts]) and agents/ and skills/ folders, each with a README. build.extraResources (resources/skitarii -> skitarii) and the lint script (resources/skitarii/extension) already cover the new files, and a test asserts both. The terminalSessions ompExtension doc comment is updated. The extension-path test moved from terminalLaunchSpec.test.ts to the new ompSkitariiExtension.test.ts."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m91h37z3v7njt7ymn4qb8f2b",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-04T22:18:38.732Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:83cc4df43ef1101d00134096713948bd2c203268f7f5b09b6afc43254e9e866d",
       "ticketId": "tk_01m91cdnx818q6cc47csm5dgkc",
-      "updatedAt": "2026-12-04T22:13:44.754Z",
+      "updatedAt": "2026-12-04T22:19:58.809Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "low",
@@ -391,7 +501,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ae87edd618a0ec5d48ad908dd71c7d3b10e96d8b45d8e3e8f33e418ba7375577",
       "ticketId": "tk_01m91cdnx8gbzhec90fnd2ten1",
-      "updatedAt": "2026-12-04T22:15:01.114Z",
+      "updatedAt": "2026-12-04T22:19:40.549Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
