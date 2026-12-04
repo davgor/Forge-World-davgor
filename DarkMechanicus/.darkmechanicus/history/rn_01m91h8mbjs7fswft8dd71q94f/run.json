@@ -104,21 +104,133 @@
       "createdAt": "2026-12-04T22:05:20.189Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 47824,
+            "height": 412,
+            "id": "im_01m91kabb3d4zmarb28ertvj6c",
+            "label": "DM-1194 Blender-only baseline: Brighella reference + front/three-quarter/side",
+            "mime": "image/jpeg",
+            "purpose": "evidence",
+            "sha256": "eb28b952a10a8174e9adbd093aadd690e6960bdae8eb8fb06dcade702bd89c90",
+            "width": 1536
+          },
+          {
+            "bytes": 61136,
+            "height": 412,
+            "id": "im_01m91kb4ghevfqa96mgmmt4715",
+            "label": "DM-1194 Blender-only baseline: DM-1193 servo-skull lantern concept + front/three-quarter/side",
+            "mime": "image/jpeg",
+            "purpose": "evidence",
+            "sha256": "6ec756d460b0844f4deff26e8083cfccd026b3dcdd73e0dcafb783a32062d93c",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "None per the ticket (investigation); the decision record carries the evidence",
+            "name": "Ticket tests",
+            "status": "skipped"
+          },
+          {
+            "detail": "Docs and docs/reports scripts only; no src files changed",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "No commands, capabilities, MCP tools, IPC or shared types touched",
+            "name": "npm run test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "Left to the acceptance node",
+            "name": "Full suite, coverage, lint, build, Fireguard",
+            "status": "skipped"
+          },
+          {
+            "detail": "Exit 0, 21.48 s, all patches applied, no HF auth",
+            "name": "trellis-silicon SKIP_METAL=1 setup.sh @ eaae74a",
+            "status": "passed"
+          },
+          {
+            "detail": "401 gated repo facebook/dinov3-vitl16-pretrain-lvd1689m after 237 s; 15.27 GB peak footprint; blocked on the person's HF licence acceptance and token",
+            "name": "trellis-silicon generation on Brighella (SKIP_METAL path)",
+            "status": "failed"
+          },
+          {
+            "detail": "Both GLBs exported and rendered front/three-quarter/side; stats in the record",
+            "name": "Blender-only baselines build + render (Blender 5.3.0 headless)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/decisions/0015-artis-image-to-3d.md, section 'Question 1 - Licences: allow/deny table': code, weights and output columns for (a) TRELLIS.2/trellis-silicon with DINOv3, BiRefNet, RMBG-2.0, the Metal kernels and nvdiffrast; (b) Tripo, paid vs free; (c) Stable Fast 3D; (d) Blender; Hunyuan3D excluded."
+          },
+          {
+            "criterionId": "c2",
+            "met": false,
+            "note": "Blocked, not measured. Record section 'Question 2' shows the observed 401 gated-repo output, the 15.27 GB peak while loading, and the exact person steps: (1) accept the facebook/dinov3-vitl16-pretrain-lvd1689m licence on Hugging Face, then hf auth login with a read token; (2) for Metal, install Xcode, xcode-select -s, then xcodebuild -downloadComponent MetalToolchain. It also gives a DM-1203 reproduce command (eaae74a, env vars, sample image, render script). No TRELLIS wall time, generation memory, mesh stats or renders exist: the token and Xcode were absent at every check, including the final one before submitting."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Record 'Question 4' and 'Recommendation'. Attached: im_01m91kabb3d4zmarb28ertvj6c (Brighella: reference + front/three-quarter/side) and im_01m91kb4ghevfqa96mgmmt4715 (DM-1193 lantern concept + front/three-quarter/side); both models took under 5 minutes of the 30-minute box. Default: Blender-only now, TRELLIS.2 once measured. Fallback: Blender-only. The record covers install (app-owned uv env, HF_HOME ~11.45 GB), exposure to Artis (managed one-shot wrapper process) and the Windows story (route d; paid Tripo later; CUDA denied over nvdiffrast)."
+          }
+        ],
+        "notes": "Limits: TRELLIS.2 (trellis-silicon eaae74a) was installed (SKIP_METAL=1, exit 0, 21.48 s) and run on the CC0 Brighella sample. The run stopped at the gated DINOv3 download: 401 / OSError gated repo, after 237 s, with a 15.27 GB peak footprint during loading. ~/.cache/huggingface/token and /Applications/Xcode.app were absent at every check (16:11, 16:17, 16:21, 16:29, 16:37, and 16:38 just before the commit), so no TRELLIS mesh, statistics or renders exist, and the Metal path could not be built (xcodebuild refuses to run under CommandLineTools). The record marks the TRELLIS default unverified, names the exact person steps and gives DM-1203 a reproduce command it can run unchanged. Scratch folder $TMPDIR/artis-probe-<attempt> (13 GB, including ~10.2 GB of cached weights, Blender 5.3.0, uv and the venv) was removed at 16:39; the record keeps the weight sizes and download commands. The baseline GLBs were not run through glTF-Validator (DM-1208's tool). The Tripo free-plan terms (§5.2.1, 2026-11-13: outputs public and waived) conflict with Tripo's help page (Tripo retains all rights); both readings rule out free use, as recorded. A DM-1193 concept (prop.png @ 44f5bce) was used for the second baseline.\nDiscoveries:\n- title: Pin mtldiffrast and mtlgemm in the Artis TRELLIS wrapper\n  reason: trellis-silicon setup.sh pins mtlbvh, mtlmesh, trellis2-apple and TRELLIS.2 but clones mtldiffrast and mtlgemm at HEAD (observed db3186b and c2e5d3f on 2026-12-04), so a later install can differ from the measured one.\n  ticket: DM-1194\n- title: Upstream TRELLIS.2 CUDA texture bake depends on non-commercial nvdiffrast\n  reason: o-voxel/postprocess.py imports nvdiffrast, whose NVIDIA Source Code License (1-Way Commercial) section 3.3 allows only non-commercial use, so a Windows/CUDA TRELLIS route cannot produce commercial output unless an MIT rasteriser replaces it. This affects any future Windows image-to-3D ticket.\n  ticket: DM-1194"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m91he9dxk09pd7ycqr6gkeqk",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Image-to-3D decision record",
+            "location": "docs/decisions/0015-artis-image-to-3d.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Blender-only baselines: bpy scripts, renders and the render/stats script",
+            "location": "docs/reports/artis-image-to-3d/",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-dm-1194",
+        "changedFiles": [
+          "docs/decisions/0015-artis-image-to-3d.md",
+          "docs/reports/artis-image-to-3d/baseline_brighella.py",
+          "docs/reports/artis-image-to-3d/baseline_lantern.py",
+          "docs/reports/artis-image-to-3d/render_views.py",
+          "docs/reports/artis-image-to-3d/baseline_front.jpg",
+          "docs/reports/artis-image-to-3d/baseline_side.jpg",
+          "docs/reports/artis-image-to-3d/baseline_threequarter.jpg",
+          "docs/reports/artis-image-to-3d/brighella_baseline_sheet.jpg",
+          "docs/reports/artis-image-to-3d/lantern_baseline_front.jpg",
+          "docs/reports/artis-image-to-3d/lantern_baseline_sheet.jpg",
+          "docs/reports/artis-image-to-3d/lantern_baseline_side.jpg",
+          "docs/reports/artis-image-to-3d/lantern_baseline_threequarter.jpg"
+        ],
+        "commits": [
+          "7fe29aac6e72c68435297f09b08824671db7798b"
+        ],
+        "summary": "Wrote docs/decisions/0015-artis-image-to-3d.md. It holds an allow/deny licence table for code, weights and output of TRELLIS.2/trellis-silicon (with DINOv3, BiRefNet, RMBG-2.0, the Metal kernels and nvdiffrast), Tripo (tripo-cli 0.11.5 and the 2026-11-13 terms), Stable Fast 3D, Blender and Hunyuan3D. Also recorded: the observed scratch install of trellis-silicon eaae74a and its observed block (401 on the gated DINOv3 repo; HF token and Xcode absent), weight sizes and download commands, the exact person steps, and a DM-1203 reproduce command. Two Blender-only baselines were built with bpy in Blender 5.3.0, both inside the 30-minute box: Brighella (16,728 tris, 0 non-manifold, 0 open edges) and the DM-1193 servo-skull lantern concept (19,248 tris, 48 non-manifold, 20 open edges). Their front, three-quarter and side renders are committed and attached. The recommendation: Blender-only modelling is the sprint-1 default; TRELLIS.2 (trellis-silicon) becomes the default for organic subjects once DM-1203 measures it, with Blender-only as the fallback. The record also covers an app-owned uv env and HF_HOME, a managed one-shot wrapper process rather than an MCP server, and a Windows story of route (d), with paid Tripo later; CUDA is denied over nvdiffrast. c2 is NOT met: it is recorded as blocked on the person steps."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m91h37z3v7njt7ymn4qb8f2b",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-04T22:39:56.405Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4b4c7f27498c9cd5bb6cf8c473f81c3ff3a425d7bdf92d627528121881ed9a15",
       "ticketId": "tk_01m91cdnx7jtsg7g3z64cq3mfw",
-      "updatedAt": "2026-12-04T22:23:13.371Z",
+      "updatedAt": "2026-12-04T22:39:56.405Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "high",
@@ -246,7 +358,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4cf71e42ea091d8cdabf26d27c7c5a1154cf1efdbb4f5ab012e099833e152496",
       "ticketId": "tk_01m91cdnx7j68nf78hvmm18gc5",
-      "updatedAt": "2026-12-04T22:25:22.179Z",
+      "updatedAt": "2026-12-04T22:31:23.845Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -275,7 +387,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:b270d63194ed7bc00a8ccaa3c4f17a62740754ba828648b6d32a5cf588c9b71c",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-04T22:25:40.303Z",
+      "updatedAt": "2026-12-04T22:29:08.286Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -304,7 +416,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:95bf208b8d8bf701a22211206e5beed25f91c8f226802c15c9e76bae1e70fa58",
       "ticketId": "tk_01m91cdnx7m73065369g9rfw9n",
-      "updatedAt": "2026-12-04T22:28:06.314Z",
+      "updatedAt": "2026-12-04T22:37:51.091Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -333,7 +445,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:a589906bb08ce08530768992519a2420397557b6f90dbe9eaf8678b5e1802173",
       "ticketId": "tk_01m91cdnx7akkpshsd3rw180tt",
-      "updatedAt": "2026-12-04T22:27:54.420Z",
+      "updatedAt": "2026-12-04T22:37:39.461Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",

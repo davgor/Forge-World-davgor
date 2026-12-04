@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-1194 result (image-to-3D route), changes for the build tickets.** Record: `docs/decisions/0015-artis-image-to-3d.md` on `work/artis-dm-1194` @ 7fe29aac.\n\n- **Default for sprint 1 is Blender-only modelling (route d).** It was measured end to end on this Mac: two bpy baselines at 16.7K and 19.2K triangles, each modelled in under 5 minutes. **TRELLIS.2 via trellis-silicon `eaae74a` is unverified.** The install works (`SKIP_METAL=1`, 21 s), but generation stopped with a 401 on the gated `facebook/dinov3-vitl16-pretrain-lvd1689m`, with 15.3 GB peak memory reached while loading.\n- **Person steps still open:** (1) accept the DINOv3 licence on Hugging Face, then `hf auth login` with a read token; (2) for the Metal path, install Xcode, `xcode-select -s`, then `xcodebuild -downloadComponent MetalToolchain`.\n- **DM-1203:** ship route (d). Put TRELLIS behind a capability check (token present, at least 24 GB memory) and start with the reproduce command in the record. Size medium becomes large if both routes land in this sprint; otherwise split the TRELLIS wrapper into a follow-up ticket. Expose TRELLIS as a managed one-shot wrapper process with a 40-minute timeout and provenance JSON, not as an MCP server. Pin `mtldiffrast` and `mtlgemm`.\n- **DM-1201:** if TRELLIS is adopted, the app owns uv 0.13.13, the trellis-silicon env (~1 GB) and `HF_HOME` (~11.45 GB for `512`, ~16.6 GB for every pipeline), with a size confirmation. The token is only read through `HF_TOKEN_PATH`. Xcode stays a person step.\n- **Licences:** deny RMBG-2.0 (CC BY-NC; never set `REMBG_MODEL`), nvdiffrast (non-commercial; this rules out the upstream CUDA route for Windows), Stable Fast 3D (community licence) and Tripo's free plan (outputs public and waived). Tripo paid is allowed later behind the cap proxy.\n- **Windows:** route (d) only.\n- **DM-1204 / DM-1208:** reuse `render_views.py`: weld seam vertices before counting non-manifold and open edges. The lantern baseline (48 non-manifold, 20 open edges) is a ready validator test case.\n",
+  "createdAt": "2026-12-04T22:39:26.923Z",
+  "epicId": "ep_01m91c067tkqzdfmyq97pkx29t",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m91kcr6bjcps0ffbty254g7r",
+  "ticketId": "tk_01m91cdnx7jtsg7g3z64cq3mfw"
+}
