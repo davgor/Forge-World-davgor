@@ -44587,8 +44587,26 @@
     },
     {
       "createdAt": "2026-12-04T02:02:12.775Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-04T02:32:57.651Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/decisions/0011-codex-gui-chats.md (next free number), docs/design/chat-shells.md, docs/reports/agent-chat-protocols.md, docs/architecture.md and runbooks agents.md/mcp-setup.md describe the shipped Codex GUI chats: app-server translator, one containment list (exact CODEX_CONTAINMENT_ARGS) for GUI and terminal with the s12 reason, API keys stripped, grant reaching commands, no arbitration or mailbox, refusals, steer/stop, resume fallback, model chip low..max, same-thread toggle, and the four known gaps (sandbox chat naming per DM-1104, codex_apps tools, in-memory model cache, sign-in terminal API keys). No terminal-only Codex text remains."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s7",
+          "commit": "a0dd6164a0c8f04d294a526e1568843dbbbbd413",
+          "verification": "Tested 1d713400 (the submitted a9e8f3c9 plus review fixes); integrated on sprint/agent-gui-s7 at a0dd6164 with no conflicts. rubric.docs and skills tests 117/117. CI 47249625547 on a9e8f3c9 and 47251601202 on 1d713400 both succeeded (verify:ci exit 0 on the latter). InquisitorDM1105: REJECT on stale GUI-protocol lists, fixed; 17 claims checked against code at a493dee7; 177 links resolve."
+        },
+        "notes": "Discovery: verifyCi.mjs reports typecheck/build as missing when GitHub returns no steps for the build job.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -44646,7 +44664,7 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Decision 0011 (docs/decisions/0011-codex-gui-chats.md). chat-shells.md lines 5-7 (GUI kinds, app-server vs removed adapter) and §2 \"DM-launched Codex\" (shared containment GUI+terminal, s12, no arbiter, no mailbox, refused requests, MSIX). agent-chat-protocols.md \"Codex app-server (DM-s7)\". architecture.md agentHandlers/codexLocator rows (MSIX + currentCodexPath re-resolution), GUI chats intro/table, Surfaces, Models, Mail, Magos arbiter, decision list. Each checked against codexContainment.ts, agentChatLaunch.ts, codexProtocol.ts, codexLocator.ts, codexModels.ts, terminalLaunchSpec.ts codexLaunch, terminalEnv.ts, arbitrationRules.ts, terminalFiles.launchHasMailbox and the probe report. Test case: rg for Codex terminal-only text across docs finds none."
+            "note": "docs/decisions/0011-codex-gui-chats.md (next free number), docs/design/chat-shells.md, docs/reports/agent-chat-protocols.md, docs/architecture.md and runbooks agents.md/mcp-setup.md describe the shipped Codex GUI chats: app-server translator, one containment list (exact CODEX_CONTAINMENT_ARGS) for GUI and terminal with the s12 reason, API keys stripped, grant reaching commands, no arbitration or mailbox, refusals, steer/stop, resume fallback, model chip low..max, same-thread toggle, and the four known gaps (sandbox chat naming per DM-1104, codex_apps tools, in-memory model cache, sign-in terminal API keys). No terminal-only Codex text remains."
           }
         ],
         "notes": "Reviewer notes for the test case: every claim was read from code at a493dee7 (DM-1092..1104, 1176, 1178). Claims stated from orchestrator facts, not repo evidence: DM-1104 live smoke passed on run 3 after runs 1-2 failed on harness bugs; 298 codex_apps tools; naming failure in the Codex Windows sandbox (no committed report holds these). Decision number: next free on main and sprint branch was 0011. Runbook agents.md edited beyond the listed files to remove stale Codex terminal-only text. No SKILLS_VERSION change (no skill/guide text touched). Metrics not self-reported (orchestrator reads host session files). CI dispatched once on tip: https://github.com/davgor/DarkMechanicus/actions/runs/47249625547\n\nDiscoveries:\n- title: verify:ci reports typecheck and build as missing when the build job has no readable steps\n  reason: npm run verify:ci on run 47249625547 printed \"typecheck: failed (missing)\" and \"build: failed (missing)\" and exited 1 while the build job concluded success and its log shows npm run typecheck and npm run build ran; gh api jobs/144761720622 returned no steps. scripts/verifyCi.mjs CHECKS reads build/typecheck by step name.\n  ticket: DM-1105\n- title: Codex sign-in terminal passes OPENAI_API_KEY/CODEX_API_KEY\n  reason: terminalLoginEnv (src/main/terminals/terminalEnv.ts) removes only NEVER_PASSED, not CODEX_REMOVED_ENV, so codex login inherits API keys from main env; recorded as a known gap in decision 0011.\n  ticket: DM-1105"
@@ -44686,17 +44704,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-04T02:18:15.448Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:03f3545820f91d0d384e4926d51c17fbdac73ae5adabbf99ec449018b409c833",
       "ticketId": "tk_01m8frnmev674whhm36sj8e23z",
-      "updatedAt": "2026-12-04T02:18:15.448Z",
+      "updatedAt": "2026-12-04T02:32:57.651Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "low",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1105",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-04T02:34:31.451Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m8zeef4vwjhvsf6s934e98vw",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m8vv8vwf27assnzvkhk7g105",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:a8d9aa2997004e6bc0400a46aecf957d8c116ee9234cebed42818b4623aa23cb",
+      "ticketId": "tk_01m8frnmevj237qbrcp3w449xy",
+      "updatedAt": "2026-12-04T02:34:31.451Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1106",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
