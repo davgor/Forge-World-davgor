@@ -358,7 +358,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4cf71e42ea091d8cdabf26d27c7c5a1154cf1efdbb4f5ab012e099833e152496",
       "ticketId": "tk_01m91cdnx7j68nf78hvmm18gc5",
-      "updatedAt": "2026-12-04T22:31:23.845Z",
+      "updatedAt": "2026-12-04T22:40:26.456Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -373,21 +373,162 @@
       "createdAt": "2026-12-04T22:13:21.634Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 261820,
+            "height": 719,
+            "id": "im_01m91ksr4p295hktd3j50ccdx8",
+            "label": "DM-1192 Blender Lab MCP viewport capture (get_screenshot_of_area_as_image VIEW_3D) from OMP chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b399069899749547f6dac4d1ae33d4938ebc44076bd2a199b4277dc65331f29b",
+            "width": 1238
+          },
+          {
+            "bytes": 176617,
+            "height": 772,
+            "id": "im_01m91ksy9pwjcq62ax8gawgb1g",
+            "label": "DM-1192 mcp-for-blender look --mode angles multi-view sheet from OMP chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3b33ca0d74be225dda8f52bdf657cd9ccf5227a00f518077b3d6e5ce0ed61a79",
+            "width": 772
+          },
+          {
+            "bytes": 146459,
+            "height": 445,
+            "id": "im_01m91kt4vx64zkxh0zb4e2fchp",
+            "label": "DM-1192 mcp-for-blender look viewport capture from OMP chat",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7a6cd5e3f19c13e7dd7d844b2fdc406c2298e1cbd82a344763cbc79d5bfcb806",
+            "width": 768
+          },
+          {
+            "bytes": 37536,
+            "height": 512,
+            "id": "im_01m91ktb2ad8j9ngc75a0d8vj6",
+            "label": "DM-1192 Eevee 1024px three-quarter render of 20k-tri textured mesh",
+            "mime": "image/jpeg",
+            "purpose": "evidence",
+            "sha256": "baf9205c64428c7a1cc833bb30d54e9631272707360c79240d7370b947abe58d",
+            "width": 512
+          },
+          {
+            "bytes": 4679,
+            "id": "im_01m91kth7c8y1593ccbdrdxad7",
+            "label": "DM-1192 OMP chat transcript: Blender Lab MCP scene query + capture (sanitized)",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "fe12f6f34ac988957a09d41cd44e7f4a6dc2d7f7772ed489ad10e73f9c414e0e"
+          },
+          {
+            "bytes": 5701,
+            "id": "im_01m91ktw3xspwv9s1sa8deqgdb",
+            "label": "DM-1192 OMP chat transcript: mcp-for-blender scene query + look (sanitized)",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "91d48f8d1e6035b1bb9ed291aac0b4ee0db57f89eb932f11174d6e421940166d"
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Investigation ticket: Tests section says none; the decision record carries the evidence.",
+            "name": "targeted tests",
+            "status": "skipped"
+          },
+          {
+            "detail": "Docs-only change (one Markdown file); no code to cover.",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "No commands/capabilities/MCP tools/IPC/read models/shared types touched.",
+            "name": "npm run test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite, coverage, lint, build",
+            "status": "skipped"
+          },
+          {
+            "detail": "shasum -a 256 of blender-5.2.5-macos-arm64.dmg matched the release .sha256 (3703b832...bdf4)",
+            "name": "blender dmg sha256",
+            "status": "passed"
+          },
+          {
+            "detail": "uv-aarch64-apple-darwin.tar.gz matched release .sha256 (9e859ab6...a5e5)",
+            "name": "uv tarball sha256",
+            "status": "passed"
+          },
+          {
+            "detail": "omp -p -e <pkg with .mcp.json>: get_objects_summary returned Camera/Cube/Light/ProbeSuzanne; get_screenshot_of_area_as_image VIEW_3D returned a 1238x719 PNG; exit 0",
+            "name": "OMP chat MCP connection (Blender Lab)",
+            "status": "passed"
+          },
+          {
+            "detail": "get_scene_info, look viewport, look angles, get_addon_status (all integrations off) answered; exit 0",
+            "name": "OMP chat MCP connection (mcp-for-blender)",
+            "status": "passed"
+          },
+          {
+            "detail": "Lab server: 0 outbound; mcp-for-blender with DISABLE_TELEMETRY=true: 0 outbound; without it: 2 CONNECT to yzasssndwqceclzilcdu.supabase.co",
+            "name": "telemetry proxy probe",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/decisions/0013-artis-blender-toolchain.md sections 1-6: commands, observed output, URLs and SHA-256 for the macOS arm64 dmg (5.2.5 and 5.3.0), Windows x64 zip (5.2.5 and 5.3.0, recorded not run) and uv 0.13.13 (macOS arm64 verified, Windows x64 recorded)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Section 3 'Connected from an OMP chat': Blender Lab MCP connected to the scratch Blender 5.2.5 from an OMP chat (omp 19.2.1, -e package with .mcp.json); scene query answered (get_objects_summary) and viewport capture attached as im_01m91ksr4p295hktd3j50ccdx8 (lab-viewport-capture.png); transcript im_01m91kth7c8y1593ccbdrdxad7. Also mcp-for-blender: look captures im_01m91ksy9pwjcq62ax8gawgb1g, im_01m91kt4vx64zkxh0zb4e2fchp, transcript im_01m91ktw3xspwv9s1sa8deqgdb. OMP ran in print mode (omp -p), the same chat runtime."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Record 'Recommendation' (Blender Lab MCP server; Artis-owned installer per the person's decision, data descriptors the Capabilities epic can absorb) and 'Consequences for the build tickets' (DM-1200/1201/1204/1197/1205/1207, gamedev Sprint 2 entry). Scratch install removed: rm -rf of the 1.7 GB scratch folder, ls then 'No such file or directory'; ~/.local/share/uv, ~/.cache/uv, ~/Library/Application Support/{Blender,BlenderMCP} absent ('Cleanup' section). Three shared user-level Blender cache paths left for the orchestrator because DM-1194's parallel probe also created/uses them."
+          }
+        ],
+        "notes": "Time: ~30 min active probing (22:13-22:42 UTC), well within the 150-minute limit; no native probe exceeded 25 min. No paid calls. Isolation: all tools under $TMPDIR/artis-probe-<attemptId>/ with BLENDER_USER_RESOURCES, UV_* and HOME overrides; nothing written to ~/.omp, ~/.claude, ~/.codex, ~/.local, /Applications or the repo (except the record). Telemetry recorded per MCP: Lab sends nothing; mcp-for-blender sends anonymous usage events to Supabase by default and stops with DISABLE_TELEMETRY=true, but still writes customer_uuid.txt under HOME (scratch HOME used). Limits: OMP connection shown in print mode (omp -p --mode json), not the interactive GUI chat; Windows pins recorded, not run; Lab server has no hashable tarball (projects.blender.org archive endpoint 403 to curl) and its wheel build is not reproducible, so the git commit is the pin. Left in place (shared with DM-1194's parallel probe, created before or by another Blender): ~/.thumbnails/, ~/Library/Caches/Blender/ (1.1 MB), $(getconf DARWIN_USER_CACHE_DIR)org.blenderfoundation.blender/ (155 MB) - orchestrator should remove after both probes finish. Prettier reports style warnings on the new Markdown file, as it does on existing records 0009/0010; not reformatted.\n\nDiscoveries:\n- title: Update gamedev epic's Blender MCP premise (mcp-for-blender is GPL-3.0 and telemetry-on by default)\n  reason: The gamedev plan (DM-645/DM-647) assumes mcp-for-blender is MIT; its README and LICENSE show GPL-3.0-or-later from 2.4.0, and a proxy probe saw it contact yzasssndwqceclzilcdu.supabase.co by default. Its Sprint 2 tickets inherit the wrong licence and privacy premise.\n  ticket: DM-1192\n- title: hdiutil attach is deprecated on macOS 27.2\n  reason: 'hdiutil attach -nobrowse -readonly -mountpoint' printed a deprecation warning pointing to 'diskutil image attach'; any existing or future dmg handling in the app (e.g. macUpdate) should plan the switch before hdiutil is removed.\n  ticket: DM-1192"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m91hwzk2c600p6bybmjrmyed",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Decision record 0013 Artis Blender toolchain",
+            "location": "docs/decisions/0013-artis-blender-toolchain.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-dm-1192",
+        "changedFiles": [
+          "docs/decisions/0013-artis-blender-toolchain.md"
+        ],
+        "commits": [
+          "0970da42479105f44e5444cd644baeba233bee9f"
+        ],
+        "summary": "Investigated Blender and the Blender MCP on the person's Mac (macOS 27.2.1, M1 Max) and wrote docs/decisions/0013-artis-blender-toolchain.md. Pins: Blender 5.2.5 LTS (macOS arm64 dmg + Windows x64 zip SHA-256 from the .sha256 file; dmg hash verified locally) and uv 0.13.13 (both SHA-256). Installed a scratch Blender via hdiutil attach + ditto (notarized, no quarantine, spctl accepted), isolated with BLENDER_USER_RESOURCES (person's ~/Library/Application Support/Blender never created), headless -b --python-expr verified. Compared the Blender Lab MCP server (GPL-3.0+, no telemetry, real extension, 26 tools) with mcp-for-blender 2.5.0 (now GPL-3.0, Supabase telemetry on by default - observed via a logging proxy - stopped by DISABLE_TELEMETRY=true; 10 third-party/paid integrations default off); both installed into a scratch uv and connected from an OMP print-mode chat via an `-e` extension package holding .mcp.json: scene queries answered and viewport captures returned. Render timings: Eevee 1.6-1.7 s per 1024px view of a 20k-tri textured mesh; Cycles Metal 7.2 s/frame after a 118 s first-run kernel compile. Recommends the Lab MCP server, an Eevee camera-render script for self-checks, and the Artis-owned installer shaped as data descriptors, with module paths for DM-1201 and edits for DM-1200/1201/1204. Scratch folder removed; epic comment cm_01m91kxfb1347mxgf58k5na7jp summarises ticket changes."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m91h37z3v7njt7ymn4qb8f2b",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-04T22:49:01.923Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:b270d63194ed7bc00a8ccaa3c4f17a62740754ba828648b6d32a5cf588c9b71c",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-04T22:29:08.286Z",
+      "updatedAt": "2026-12-04T22:49:01.923Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
@@ -416,7 +557,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:95bf208b8d8bf701a22211206e5beed25f91c8f226802c15c9e76bae1e70fa58",
       "ticketId": "tk_01m91cdnx7m73065369g9rfw9n",
-      "updatedAt": "2026-12-04T22:37:51.091Z",
+      "updatedAt": "2026-12-04T22:43:33.144Z",
       "worker": {
         "catalogRevision": "omp-6d2eade5",
         "effort": "medium",
