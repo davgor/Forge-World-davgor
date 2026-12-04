@@ -1,0 +1,52 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Behavioral regression proves the diagnosed tooling failure is repaired."
+    },
+    {
+      "id": "c2",
+      "text": "Required verification and independent review pass; repair is integrated under existing protections."
+    },
+    {
+      "id": "c3",
+      "text": "Report deployed runtime availability or the remaining caller blocker without human-only outcome approval."
+    }
+  ],
+  "body": "Tooling incident 552fabc3da51565aa54f9cde208b5647\nOrigin chat chat_bb0574f8-c755-4423-a967-c37bb72ffc9c; project /Users/davidgorden/src/Forge-World-davgor/DarkMechanicus; run rn_01m91h8mbjs7fswft8dd71q94f; card (none); runtime 0.104.0.\nCaller recover_tooling:552fabc3da51565aa54f9cde208b5647:caller; repair recover_tooling:552fabc3da51565aa54f9cde208b5647:repair.\nSanitized diagnostic:\n{\n  \"command\": \"task (OMP orchestrator per-call model)\",\n  \"code\": \"model_not_approved\",\n  \"message\": \"The app-written host-catalog.json lists 10 models with canSelectWorkerModel true and the orchestrator guide says task.perCallModel is on for orchestrator chats, but OMP's task tool refuses every per-call model except the parent's own: 'Per-call model anthropic/claude-haiku-5-5 is not approved for agent \\\"task\\\": use a model named by a chat role configured outside project settings, the selected agent's own frontmatter, or the parent's model.' match_capabilities therefore recommends models the orchestrator cannot start, and claims made on them must be failed.\",\n  \"reproduction\": \"Orchestrator chat on OMP: register_host with the app-written host-catalog.json (canSelectWorkerModel true), start_run, claim_ticket with worker.modelId anthropic/claude-haiku-5-5, then task tool with tasks[].model 'anthropic/claude-haiku-5-5:medium'. Preflight fails. The same call with the parent's model anthropic/claude-opus-5-5:high succeeds.\",\n  \"expected\": \"Either OMP approves the catalog models for per-call selection in orchestrator chats, or the app writes host-catalog.json with only the models the task tool will accept (or canSelectWorkerModel false).\",\n  \"arguments\": {\n    \"catalogRevision\": \"omp-6d2eade5\",\n    \"refusedModel\": \"anthropic/claude-haiku-5-5\",\n    \"acceptedModel\": \"anthropic/claude-opus-5-5\",\n    \"ompVersion\": \"19.2.1\"\n  }\n}\n\nDelegate fix and independent review; prove regression, required gates and integration. Preserve human-only outcome and checkpoint approvals. Report deployed runtime availability, never source merge alone.",
+  "createdAt": "2026-12-04T22:11:36.116Z",
+  "createdBy": {
+    "label": "Desktop",
+    "role": "desktop"
+  },
+  "expectedArtifacts": [
+    "Regression tests, implementation, verification and independent review evidence"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m91hsrevmp7pndnbagypgqpb",
+  "key": "DM-1210",
+  "priority": "normal",
+  "references": [],
+  "size": null,
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m91hsrevmp7pndnbagypgqpb",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Techmarine repair: task (OMP orchestrator per-call model)",
+  "updatedAt": "2026-12-04T22:11:36.116Z"
+}
