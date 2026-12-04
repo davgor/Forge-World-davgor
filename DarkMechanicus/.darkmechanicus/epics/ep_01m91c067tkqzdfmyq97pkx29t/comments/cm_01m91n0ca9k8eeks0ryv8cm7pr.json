@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-1191 persona-harness record** (`docs/decisions/0012-artis-persona-harness.md`, branch `work/artis-dm-1191` @ 24675a1e). What it changes in this sprint's build tickets:\n\n- **DM-1205**: use a `persona: 'artis'` optional chat-record field over the existing **worker** grant (`allowSave: false`). No fifth CHAT_ROLES value: that would need five SQLite CHECK rebuild migrations, MCP/CLI and portable-export changes. Root callsign `Artis` comes from `persona` in `rootCallsignOf` only. Start path `artisStart.ts` in the style of plannerStart. Size stays medium.\n- **DM-1209**: `AgentRole` becomes a card id (`orchestrator|planner|artis`), not `Extract<ChatRole,…>`, because the Artis card's chat role is `worker`.\n- **DM-1197**: OMP 19.2.1 agent frontmatter **cannot** remove extension tools (`wait_for_human`, `contact_waiting_human`, `dm_call`); `ask` is never given to task subagents (hasUI false), even if listed. Add a Skitarii-extension guard: strip the wait tools from a `skitarii-artis` subagent at `session_start` (`pi.setActiveTools`), and block `dm_call`/`bash` `ask_human`/`get_human_answer` in any subagent from `tool_call`. Both were proven in probes. Agent `model: \"@artis\"`; an unmapped alias falls back to the parent's model. The Magos spawns it with **no per-call model** (or exactly its own), because the per-call gate approves only the parent's model, operator-layer modelRoles, or the agent's frontmatter. Protocol: final answer `## Questions for the Magos` + `## State`; the Magos answers via `write agent://<id>` or re-spawns with `## Answers from the Magos`.\n- **Claude Code parity**: not adopted. It needs two tickets, and the person's Claude Code sign-in has expired on this Mac, so the live proof was NO-GO. Recorded as follow-up work.\n- **New risk**: a summoned subagent shares the Magos's orchestrator grant through dm_call and the inherited `DM_SESSION_TOKEN`. The guard covers only person-facing commands.",
+  "createdAt": "2026-12-04T23:07:38.697Z",
+  "epicId": "ep_01m91c067tkqzdfmyq97pkx29t",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m91n0ca9k8eeks0ryv8cm7pr",
+  "ticketId": null
+}
