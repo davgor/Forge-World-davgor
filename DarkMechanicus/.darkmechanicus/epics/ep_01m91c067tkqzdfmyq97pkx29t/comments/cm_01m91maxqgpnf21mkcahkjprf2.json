@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "**DM-1193 result: image generation route (docs/decisions/0014-artis-image-generation.md, branch work/artis-dm-1193 @ c6848f72)**\n\nRecommended: **Codex ImageGen via the contained wrapper** by default (concepts and turnaround); **local FLUX.2 [klein] 4B via mflux 0.24.0 (Apache-2.0)** as a confirmed-only fallback; FLUX.1 [schnell] rejected (weaker, 19 GB peak, no reference input). Codex works from inside an OMP task subagent with containment intact (config/read, prompt-input and session rollouts checked).\n\nChanges for build tickets of this sprint:\n- **DM-1202**: skill script (not MCP) over the contained Codex run, shared with scripts/antics/imagegen.mjs; **four per-view turnaround runs** with the pick as --ref and transparent background (not a 2x2 sheet); per-view alpha/clip/base-line check with one retry; provenance fields listed in 0014 Q4. **New requirement:** resolveCodex lacks a macOS route (found Codex only via the person's CODEX_CLI_PATH in config.toml) — add `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex` (not the bin/codex sh shim) with a unit test. Codex outputs 1254x1254 regardless of requested size. Stays medium with Codex only; the klein fallback (uv Python, 15 GB weights behind confirmation, matting) would make it large — recommend a separate ticket/card.\n- **DM-1203**: inputs are 1254x1254 RGBA, true alpha, subject ~90 % height, common base line; watch the side view (handle drift seen).\n- **DM-1204**: self-check against concept + front/three-quarter (least drift); side/back are Codex inventions.\n- **DM-1201**: nothing for default; if klein fallback is adopted, share the uv/Python 3.11+ install with image-to-3D.\n- **DM-1207**: runbook notes Codex sign-in, usage counts against the person's plan, originals in ~/.codex.\n",
+  "createdAt": "2026-12-04T22:55:55.632Z",
+  "epicId": "ep_01m91c067tkqzdfmyq97pkx29t",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m91maxqgpnf21mkcahkjprf2",
+  "ticketId": "tk_01m91cdnx7m73065369g9rfw9n"
+}
