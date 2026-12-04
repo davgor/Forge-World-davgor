@@ -1,0 +1,189 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m9189pce658zbg1gdv16bd35",
+  "cardId": "kc_01m9184j5fr0e6e396yf45hg5z",
+  "createdAt": "2026-12-04T20:22:21.335Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m91bhqcqybvrdd4dam52xz8v",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 383577,
+          "height": 1600,
+          "id": "im_01m91a593fcc35grfatm44efwk",
+          "label": "Before fix (960e0872, app CSS order): Start a new chat, Magos checked but no ring",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "cd4d7d72b38c726b81d81f9472cbb19e3cb27f6c7b3154501689fba72dd3a084",
+          "width": 2560
+        },
+        {
+          "bytes": 391645,
+          "height": 1600,
+          "id": "im_01m91a5ztnbc3g5fw5f3d7s5hv",
+          "label": "After fix: Start a new chat, checked Magos card ringed in --ring",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "e7430c70bc78037e489f4b69b48888a6d824be803052d3313f17f4962e922609",
+          "width": 2560
+        },
+        {
+          "bytes": 2263619,
+          "height": 1600,
+          "id": "im_01m91a696ckva961kh88gn7amj",
+          "label": "After fix: epic Start an agent picker, checked Magos ringed",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "d164614359425e036d5be34449919af716532b168df41ff14e469e6c6e8ab94b",
+          "width": 2560
+        },
+        {
+          "bytes": 1779506,
+          "height": 1600,
+          "id": "im_01m91a6gyhpytgfv012bq4gf9j",
+          "label": "After fix: disabled Magos never ringed; checked Lexmechanic ringed",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "f8a389293522346c7578ac9e83b3eab38161ea9a8a34477a10d7e336b62ec445",
+          "width": 2560
+        },
+        {
+          "bytes": 1094993,
+          "height": 1600,
+          "id": "im_01m91a6zn5y6dcq8b847c1dy5g",
+          "label": "After fix: Start run AgentChoice, picked Claude Code row bordered, Skitarii not",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "8e095d34fcb102c8e490b53570850361eb33dce631bd2ed871181fa991a23295",
+          "width": 2560
+        },
+        {
+          "bytes": 1208516,
+          "height": 1800,
+          "id": "im_01m91a7b0916ev5bkg1480w31z",
+          "label": "After fix: active agent tab keeps square bottom corners (same .glass override)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "6d3acc789cbea94b999aaf49cb635a3b9a4fd5012addc982a237bb60cce96bfa",
+          "width": 2880
+        }
+      ],
+      "checks": [
+        {
+          "detail": "npm run lint clean locally after the last edit; CI 'lint' passed on PR #130 (run 47413672342) and on main e90144cc (run 47414854464).",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck clean locally (all 5 tsc projects); preview project re-checked after the last edit; CI build/typecheck passed on PR #130 and main.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "Targeted: npx vitest run scripts/capture-agent-chat.test.mjs src/renderer/src/agentRoles src/renderer/src/agents/AgentChoice.test.tsx src/renderer/src/epic/AgentTabStrip.test.tsx -> 179 passed. Full suite: CI 'test' + 16/16 app test shards + fireguard passed on PR #130 (run 47413672342) and on main (run 47414854464).",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI 'coverage' job passed on PR #130 and on main e90144cc (run 47414854464).",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run deadcode: No new dead exports found; CI 'deadcode' passed.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build succeeded locally; CI 'build' passed; Deploy run 47416421590 packaged mac + windows and released v0.105.0.",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "node scripts/capture-agent-chat.mjs (real Electron/Chromium, macOS host, preview built from the branch): new-chat-picker and new-chat-model states. Before (origin/main 960e0872, app CSS order) the checked Magos card's border was rgba(242, 215, 174, 0.12), the same as the unchecked card, so there was no ring (screenshot before-new-chat-picker). After: checked card rgb(234, 65, 52) (--ring), unchecked rgba(242, 215, 174, 0.12), box width unchanged (1px border), so no layout shift (after-new-chat-picker). Every role-picker state now carries a check that only the checked enabled card is ringed. Selection changes on click or arrows go through the existing aria-checked/arc-checked class, which AgentRolePicker.test.tsx covers; the ring follows that class."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "node scripts/capture-agent-chat.mjs (real Electron/Chromium, macOS host, preview built from the branch): epic-agent-picker (Start an agent, Magos checked and ringed; after-epic-agent-picker) and agent-empty (active run: disabled Magos is never ringed while the checked Lexmechanic is; after-agent-empty). The rule is `.arc-checked:not(.arc-disabled)`. Both states failed the ring check before the fix and pass after."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "node scripts/capture-agent-chat.mjs (real Electron/Chromium, macOS host, preview built from the branch): new start-run-agents state (Skitarii + Claude Code signed in, Claude Code clicked). The picked row's border is rgb(234, 65, 52) and the other row's is rgba(0, 0, 0, 0) (after-start-run-agents). Before the fix both rows had the same rgb(236, 230, 218) currentColor, so neither was highlighted. The focus outline is separate: the native radio focus ring is untouched and the border uses border-color, not outline. Transfer uses the same AgentChoice component and CSS."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "jsdom ignores selector specificity and var() in computed borders (probed), so the guard lives in the real-Chromium capture harness, which now imports styles.css after the components the way main.tsx does. Before/after on the same host: the original CSS fails 7 ring checks (agent-empty, agent-role-picker-1024/1440, epic-agent-picker, new-chat-picker, new-chat-model, start-run rows) and epic-agent-tabs-1024/1440. The fix passes all of them. Unit tests in scripts/capture-agent-chat.test.mjs pin the validator: a checked card without the ring, a ring on an unchecked or disabled card, and an unbordered or wrongly bordered agent row each fail (179 passed)."
+        },
+        {
+          "criterionId": "c5",
+          "met": true,
+          "note": "Root cause confirmed in Chromium. Role cards are `.arc glass arc-checked`; main.tsx imports ./App (which pulls in agentRoles.css) before ./styles.css, so `.glass` (border + box-shadow, equal specificity) loads later and wins. The same override squared off the active agent tab's bottom radius (epic-agent-tabs check), which is fixed too. PR #130: CI 29 pass, 1 skipping. Squash-merged to main as e90144cc878f17c484d485302829a12a22a1b25b. Main CI run 47414854464 succeeded, then Deploy run 47416421590 succeeded (should_deploy, prepare, package-mac, package-windows, release) and published v0.105.0 (tag commit 41b9ead5, which contains e90144cc)."
+        }
+      ],
+      "notes": "Worktree /Users/davidgorden/src/dm-1188 on fix/dm-1188-agent-selection-border from origin/main 960e0872. Tested revision 4e3b5493 (PR head); merged revision on main e90144cc878f17c484d485302829a12a22a1b25b; released in v0.105.0. Local capture on this macOS host also fails question-form-1440 and antics-techmarine-lead-1440, identically before and after the change. Both are host-specific and unrelated; CI passed. Scope addition: the active agent tab radius fix comes from the same .glass ordering defect and surfaced once the preview used the app's sheet order.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #130 (merged)",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/130",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR CI checks run",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47413672342",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "main CI run on e90144cc",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47414854464",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Deploy run on e90144cc",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47416421590",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.105.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.105.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/dm-1188-agent-selection-border",
+      "changedFiles": [
+        "src/renderer/src/agentRoles/agentRoles.css",
+        "src/renderer/src/styles.css",
+        "src/renderer/src/epic/agentTabStrip.css",
+        "preview/epic-agent/agent.tsx",
+        "scripts/capture-agent-chat.mjs",
+        "scripts/capture-agent-chat.test.mjs"
+      ],
+      "commits": [
+        "e90144cc878f17c484d485302829a12a22a1b25b",
+        "4e3b5493169ffeaeda918600861f4854b4960b3c"
+      ],
+      "summary": "Selected agent now has a visible border in the start pickers. Root cause: role cards are `.arc glass`; main.tsx imports App (agentRoles.css) before styles.css, so `.glass` border/box-shadow overrode the single-class `.arc-checked` ring. Fixed with `.arc-checked:not(.arc-disabled)`; AgentChoice rows (`.chat-choice`) get a transparent 1px border, --ring when checked; same override on the active agent tab radius fixed. Capture preview now loads styles.css after components like the app. Merged as e90144cc (PR #130), released in v0.105.0."
+    }
+  }
+}
