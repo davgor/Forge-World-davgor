@@ -46877,7 +46877,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
       "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
-      "updatedAt": "2026-12-05T09:28:02.631Z",
+      "updatedAt": "2026-12-05T09:34:53.034Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -46906,7 +46906,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:ce2558e144e7f23abf1cf81b760cc41f7bc7a23027d5c488be1c3d148733e916",
       "ticketId": "tk_01m8j548r43gzjwpd4vyj6q25h",
-      "updatedAt": "2026-12-05T09:28:06.184Z",
+      "updatedAt": "2026-12-05T09:38:07.919Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -46921,21 +46921,86 @@
       "createdAt": "2026-12-05T09:26:04.959Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [],
+        "checks": [
+          {
+            "detail": "2 files, 343 tests passed on b772328b (sprint tip 2243fc79 unchanged, no merge needed). An earlier run of my new wiring test failed from a test bug (eval prompt title contained the word eval, built-in rule fired first); fixed the test, not a flake.",
+            "name": "npx vitest run src/main/magos/arbitrationRules.test.ts src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on b772328b",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on b772328b (first run flagged max-lines-per-function in the test app() helper; compacted)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "arbitrationRules.test.ts 'the desktop-control predicate registered (DM-1164)' > excludes an eval prompt that calls computer.: claude Magos chat with runId and folder, eval computer.click/computer.screenshot gives {reason:'never_arbitrate'}; same eval without computer. gives null. Also wiring test escalates an eval computer.screenshot() prompt with the never-arbitrate text."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "arbitrationRules.test.ts: owner chat Bash prompt (any thread) never_arbitrate, other chat/same id other folder null, null after owner cleared; throwing owner accessor excludes; nothing after unregister. agentChatWiring.test.ts 'desktop control never reaches the arbiter (DM-1164)': owner chat's plain Bash escalated with exclusionText('never_arbitrate') and runner not started; after control ends it reaches the runner; after wiring.dispose() arbitrationExclusion returns null."
+          }
+        ],
+        "notes": "No visible UI change, so no screenshots. No desktop lock needed (pure unit tests). Predicate is exported from agentChatWiring.ts so arbitrationRules.test.ts can register it."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92rcrwzc5xqfzcbc192tfkc",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1164",
+        "changedFiles": [
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/magos/arbitrationRules.test.ts",
+          "src/main/desktop/bootstrap.ts"
+        ],
+        "commits": [
+          "b772328b68793088a3fd6c146b8d05adf6375db7"
+        ],
+        "summary": "wireAgentChats registers a desktopControlPrompt predicate through registerNeverArbitrate beside browserToolApproval and unregisters it in dispose. The predicate (exported factory desktopControlPrompt(owner) in agentChatWiring.ts) returns true when input.chat is the desktop-control owner (chatId and folder match, any thread), when the tool is `eval` and input.code matches /\\bcomputer\\s*\\./, when the tool name starts with `computer`, or when the prompt title/detail names `computer.control`. The owner is read at each check through a new required wiring option desktopControlOwner, which bootstrap fills from DesktopControl.owner() (DM-1156 accessor, no persistence). Note for reviewers: a real OMP eval prompt titled with the word `eval` is already excluded earlier by the built-in inline-code rule (outside_folder); both go to the person. Wiring tests use a title without `eval` so the new predicate is what excludes."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T09:38:08.058Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:729d9d5db588a75fdbf053aeab02fdbbe6c97f2d86df946aacc1829e23ab2e7c",
       "ticketId": "tk_01m8j548r5sraf3sz3rszamp3v",
-      "updatedAt": "2026-12-05T09:28:03.811Z",
+      "updatedAt": "2026-12-05T09:38:08.058Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -46964,7 +47029,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T09:28:00.570Z",
+      "updatedAt": "2026-12-05T09:37:02.337Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
