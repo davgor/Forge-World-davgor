@@ -1,0 +1,179 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92fns09kwk3mezmxzwm31aa",
+  "cardId": "kc_01m92ffm1cyejqdr1kmgjfv0yj",
+  "createdAt": "2026-12-05T07:04:02.155Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92g8nvbdekwn7grh41xped3",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "5 files, 322 tests passed on a594332e (worktree C:/Users/davgo/dmwork/learn-1211). A first version that appended to pushed facts failed builtin.test.ts budget tests; moved to pull-only facts, then green.",
+          "name": "npx vitest run src/mcp/skills.test.ts src/core/knowledge/builtin.test.ts src/mcp/server.test.ts src/main/agents/orchestratorKickoff.test.ts src/renderer/src/theme.contrast.test.ts",
+          "status": "passed"
+        },
+        {
+          "detail": "no errors",
+          "name": "npx tsc --noEmit -p tsconfig.node.json",
+          "status": "passed"
+        },
+        {
+          "detail": "learning card: guide-text change only; targeted guard tests run, full gate left to integration on approval",
+          "name": "full suite / lint / build / Fireguard",
+          "status": "skipped"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "learning.dispositions classifies all 12 snapshot items exactly once with reasons; 4 drafts cite (kind, sourceId, contentHash from the packet) only learning items and every learning item is cited; guide changes at learnings/DM-1211/root a594332ecafae852fd8ed166499c248b822d954d pinned by src/mcp/skills.test.ts."
+        }
+      ],
+      "learning": {
+        "dispositions": [
+          {
+            "disposition": "learning",
+            "kind": "failed_attempt",
+            "reason": "DM-1104 attempt 1 spent the first of two authorized live Codex runs on a harness bug (capabilitiesCall judged the masked, 150-char-cut tool input), so toggle and quit never ran. The harness had never run those live steps end to end before. Reusable: a capped live run must be rehearsed on the fake first. list_learnings returned no active learning (checked 2026-12-05). Cited by the live-run-rehearsal draft.",
+            "sourceId": "at_01m8x135hknsnd1kv3ghm58bka"
+          },
+          {
+            "disposition": "learning",
+            "kind": "failed_attempt",
+            "reason": "DM-1104 attempt 2 spent the second and final live run on a harness ReferenceError (capabilitiesCall not imported in 31d680fa, the post-run fix itself, never run). Lint then did not flag undefined names; base 2b58af33 now has the no-undef override for scripts/**/*.mjs and the --live-rehearse mode, but no guide requires using them before a live run. Cited by the live-run-rehearsal draft.",
+            "sourceId": "at_01m8z3xze1sqky2635wa6q017x"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1096 lost its lease because the worker's background (nohup) heartbeat loop died on a shell reset; DM-1089 (S6) lost it the same way. Recurring across sprints; the pending DM-1177 draft ('Prove a background heartbeat loop is still beating') is not active (awaiting person approval, not on the base). list_learnings returned no active learning (checked 2026-12-05). Its other discoveries (Forge fixture flushes, golden provenance) are product work, not rules. Cited by the heartbeat-loop draft.",
+            "sourceId": "at_01m8w1kqp88p2t2sg1hkef291b"
+          },
+          {
+            "disposition": "learning",
+            "kind": "reconciled_attempt",
+            "reason": "DM-1099 lost its lease because the background loop sent a note over 280 characters, every heartbeat was refused invalid_input and nobody saw it. A new failure mode no guide covered: base skills/worker.md states the 280 limit but not that a loop must check it and stop on non-busy errors. The appVersion discovery is product work. Cited by the heartbeat-loop draft.",
+            "sourceId": "at_01m8wa6rzkqxqbgqefjymekdsp"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: three S7 worker leases expired from dead or oversized-note heartbeat loops (DM-1096, DM-1099 and one more). Recurrence (S1, S6, S7) justifies a pinned guide change. Cited by the heartbeat-loop draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.wentPoorly/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: two live Codex runs were spent on harness bugs before a fake rehearsal mode existed (the DM-1104 attempts). The rehearsal mode now exists (--live-rehearse at base) but nothing requires it. Cited by the live-run-rehearsal draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.wentPoorly/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: an orchestrator-started review ran concurrently with the antics-cpu perf gate and caused a false failure. Base planner 'Heavy-check scheduling' and orchestrator.acceptance-round only coordinate between owners by mail; they do not stop an owner overlapping its own perf check, so not a duplicate. Cited by the quiet-host draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.wentPoorly/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_went_poorly",
+            "reason": "Retro: main moved twice during S7 acceptance, forcing two re-merges and re-gates. Same failure as S4's (pending, not active DM-1117 draft 'Merge the branch the sprint delivers into before claiming acceptance'); not on base (orchestrator.merge-accepted lacks it). Recurrence justifies a pinned fact. Cited by the merge-before-gate draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.wentPoorly/3"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: heartbeat loops log each response and stop on any non-busy error; workers also heartbeat directly between steps. Codified as stated. Cited by the heartbeat-loop draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.actions/0"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: rehearse any live run end to end against the fake first. Codified (worker Verify + orchestrator.live-run-rehearsal). Cited by the live-run-rehearsal draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.actions/1"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: never run reviews or test suites on the host while a perf gate runs. Codified in orchestrator.acceptance-gate-host. Cited by the quiet-host draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.actions/2"
+          },
+          {
+            "disposition": "learning",
+            "kind": "retro_action",
+            "reason": "Retro action: merge main into the sprint branch right before starting the acceptance gate. Codified in orchestrator.acceptance-gate-host. Cited by the merge-before-gate draft.",
+            "sourceId": "rp_01m92em4na2efjg0h7ws8v7b08/retro.actions/3"
+          }
+        ],
+        "draftsHash": "sha256:69dfbae3ab41395435c9bb942133e590118e6afb826dab36980bb8f61465a720",
+        "manifests": [
+          {
+            "base": "2b58af333fc9469277e5f9c614a61c22c47dcf1f",
+            "branch": "learnings/DM-1211/root",
+            "checks": [
+              {
+                "detail": "Covers the increment 2b58af3 of the repository.",
+                "name": "Manifest covers a recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Base 2b58af3 is the recorded increment.",
+                "name": "Names the recorded base",
+                "status": "passed"
+              },
+              {
+                "detail": "Names learnings/DM-1211/root.",
+                "name": "Names the isolated branch",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit a594332 exists.",
+                "name": "Commit exists",
+                "status": "passed"
+              },
+              {
+                "detail": "Commit a594332 descends from 2b58af3.",
+                "name": "Descends from the base",
+                "status": "passed"
+              },
+              {
+                "detail": "learnings/DM-1211/root points at a594332.",
+                "name": "Matches the branch tip",
+                "status": "passed"
+              }
+            ],
+            "commit": "a594332ecafae852fd8ed166499c248b822d954d",
+            "passed": true,
+            "repo": null
+          }
+        ],
+        "snapshotHash": "sha256:4723b088a732b91e361cd379f2edc02d5e1b55fc3fb270bd5a41734e50319973"
+      },
+      "notes": "Active learnings: none (list_learnings {} returned []). DM-1117/DM-1171/DM-1177 drafts are pending person approval and not ancestors of base 2b58af33, so nothing was disposed as duplicate; draft 3 overlaps pending DM-1117 and draft 1 complements pending DM-1177 (said in each check). Existing guardrails used, not re-added: --live-rehearse mode and the no-undef oxlint override for scripts/**/*.mjs, both already at base. Merge risk: skills/worker.md and SKILLS_VERSION are also edited by pending learning branches; whoever integrates second resolves text conflicts and the version bump.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [],
+      "branch": "learnings/DM-1211/root",
+      "changedFiles": [
+        "skills/knowledge/orchestrator/acceptance-gate-host.md",
+        "skills/knowledge/orchestrator/heartbeat-loops.md",
+        "skills/knowledge/orchestrator/live-run-rehearsal.md",
+        "skills/worker.md",
+        "src/core/version.ts",
+        "src/mcp/skills.test.ts"
+      ],
+      "commits": [
+        "a594332ecafae852fd8ed166499c248b822d954d"
+      ],
+      "summary": "Classified all 12 Sprint 7 snapshot items as learning (list_learnings shows no active learning; prior DM-1117/1171/1177 drafts are pending person approval and not on base) and staged 4 drafts: heartbeat-loop honesty, live-run rehearsal on the fake, merge the delivery target right before the gate, perf gate alone on its host. Guide changes on learnings/DM-1211/root: skills/worker.md (2 bullets), three new pull-only orchestrator facts (topics time-box / final-validation-ci; pull-only because the ticket.claimed and acceptance.claimed push budgets had no room), pinned by src/mcp/skills.test.ts 'the Sprint 7 learning guidance', SKILLS_VERSION 1.27.1."
+    }
+  }
+}
