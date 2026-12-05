@@ -1105,21 +1105,140 @@
       "createdAt": "2026-12-05T11:46:59.245Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 23215,
+            "height": 503,
+            "id": "im_01m931vzt2swa18nfv5dbwsy91",
+            "label": "DM-1247 K2: fixture after the DM helper drive (clicks=2 text=hello keys=...,Escape)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "34467a3697a217d5b97b748a6ab886efd6549fc8c505ca7bbff283d4b3a03251",
+            "width": 824
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx oxlint -c .oxlintrc.json scripts/spike/antigravity/desktop.mjs (plus the .cs and .md, which oxlint does not parse): 0 errors after refactoring k1 and k2 for complexity",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "node scripts/spike/antigravity/desktop.mjs k1: session stats 0 messages, 0 tokens, cost 0; record k1-omp-zero-model.json",
+            "name": "probe k1 (zero-model OMP)",
+            "status": "passed"
+          },
+          {
+            "detail": "node scripts/spike/antigravity/desktop.mjs k2 at 12:05:44Z: clicks=2 text=hello; record k2-helper-probe.json. An earlier attempt at 12:05:10 ended before any input (Electron binary still downloading, fixture close EPERM); fixed and rerun once",
+            "name": "probe k2 + K5 (fixture drive, hook, kills)",
+            "status": "passed"
+          },
+          {
+            "detail": "desktop.mjs closing at 12:06:17Z: no probe/helper/hook/fixture process, no fixture window",
+            "name": "closing check",
+            "status": "passed"
+          },
+          {
+            "detail": "no changed file is in the coverage scope (src/**); changes are docs and scripts/spike only",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "no TypeScript changed",
+            "name": "typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "no commands, capabilities, MCP tools, IPC or shared types changed",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint, test, coverage, deadcode, build (full sweeps)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antigravity-desktop-backend.md summary table and sections K1-K5: K1 NO-GO, K2 GO, K3 UNVERIFIED, K4 UNVERIFIED, K5 GO; chosen backend section names K2; live-turn count 0 stated in the opening and host table"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report section K2 table: fixture read back clicks=2 text=\"hello\" with per-action latency (screenshot 118.8 ms, UIA 77.6, invoke 11.0, focus 7.3, type 2.7, frame screenshot 105.2, click 5.8, Escape 0.9); image im_01m931vzt2swa18nfv5dbwsy91; record docs/reports/antigravity-desktop-backend/k2-helper-probe.json"
+          },
+          {
+            "criterionId": "c3",
+            "met": false,
+            "note": "Report sections K3/K4 say plainly that no Antigravity model received an image or acted on coordinates: live turns are frozen (account disabled), 0 turns, so there are no replies to quote. Zero-turn static evidence and the saved-file fallback are recorded; both stay UNVERIFIED for the first live check"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Report section File plan: tools ticket and wiring ticket tables, each path new/changed with its symbol and test file, against origin/sprint/agent-gui-s8 88d8e463"
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0 (frozen). Foreground slot 12:05-12:20Z was mailed to 4 peers at 11:53Z (no reply seen; the inbox read timed out); the release mail at 12:06Z timed out in the dm CLI (tooling-latency incident). Foreground input ran only 12:05:44-12:05:54Z on the DM-1247 fixture. omp is now 19.4.4 (Sprint 5 ran 18.20.2). c3 is unmet only because live turns are frozen epic-wide.\nDiscoveries:\n- title: Sprint 8 desktop-control confirmation fails on omp 19.4.4 (/computer status changed)\n  reason: omp 19.4.4 answers /computer status with 'Usage: /computer [on|off] / Check status with /session info.'; desktopControl.ts:296-301 (origin/sprint/agent-gui-s8) requires the prefix 'Computer use: enabled', so every enable would end status-unconfirmed. /session info prints 'Computer use: enabled' and 'Computer prelude: active'; the get_state marker is unchanged (k1-omp-zero-model.json).\n  ticket: DM-1247\n- title: Detect agy's own flag-gated computer use in Antigravity sessions\n  reason: agy 1.5.25's binary holds a ComputerUse tool type, 'Computer Use Instructions' and flags enable-agy-hub-cua-windows/-macos/-bg-input/-script-mode; not in the tool list today, but a server-side flag could enable desktop input outside DM's border, hook and lock.\n  ticket: DM-1247"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m930es1dn61sqc9h3g97ywex",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "report",
+            "location": "docs/reports/antigravity-desktop-backend.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "probe",
+            "location": "scripts/spike/antigravity/desktop.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "helper prototype",
+            "location": "scripts/spike/antigravity/desktopHelper.cs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "probe records and fixture crop",
+            "location": "docs/reports/antigravity-desktop-backend/",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1247",
+        "changedFiles": [
+          "docs/reports/antigravity-desktop-backend.md",
+          "docs/reports/antigravity-desktop-backend/closing-check.json",
+          "docs/reports/antigravity-desktop-backend/k1-omp-zero-model.json",
+          "docs/reports/antigravity-desktop-backend/k2-fixture-after.png",
+          "docs/reports/antigravity-desktop-backend/k2-helper-probe.json",
+          "scripts/spike/antigravity/desktop.mjs",
+          "scripts/spike/antigravity/desktopHelper.cs"
+        ],
+        "commits": [
+          "8df04fa53d31be78cb895e16e49c2ed9d9441250"
+        ],
+        "summary": "Investigation done; chosen backend K2: a DM-owned C# helper (compiled by Windows' csc like the agent-job supervisor, loaded from memory by a PowerShell host from a DMA1 stdin frame), exposed to Antigravity chats as DM bridge tools and owned/killed by main. K1 NO-GO: omp 19.4.4 has no host request that runs eval without a model turn (RPC dispatch has bash but no eval/python; user bash has no tool commands; extension ctx has no eval; session stats 0 tokens/0 cost). K2 GO on the Sprint 5 fixture only: whole-desktop screenshot 119 ms, UIA tree 78 ms, UIA Invoke click 11 ms, typed hello 2.7 ms, SendInput pixel click 5.8 ms, Escape 0.9 ms; read back clicks=2 text=\"hello\" keys=h,e,l,l,o,Escape; the Sprint 5 LL hook saw the helper's Escape injected:true so shouldKill=false (physical-ESC rule holds). K5 GO with the helper terminated directly (8 ms, 0 keys after); taskkill /T /F of a tree is 148 ms (at the 150 ms bound, 10 keys in between) and of an idle agy acp tree 148 ms. K3/K4 UNVERIFIED (live turns frozen; 0 turns used); static evidence: agy 1.5.25 carries mcp.ImageContent and mediaToFunctionResponseParts codecs. K6 on paper. Report ends with a file plan for the tools and wiring tickets against origin/sprint/agent-gui-s8. Live Antigravity turns used: 0."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T12:12:50.249Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:518e518515959c95631f969bed891ed8534a2dfb5aab89ecbbb98bf748069d7f",
       "ticketId": "tk_01m92ewq4vt12zkazz9j80vd5f",
-      "updatedAt": "2026-12-05T11:56:45.512Z",
+      "updatedAt": "2026-12-05T12:12:50.249Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -1148,7 +1267,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d4b5f382c94531030548f7bd1b16ef4bf6ebbf1edde7d953c9f7aa4ac6baf5ae",
       "ticketId": "tk_01m92deah14rbnphkasx8sy3x1",
-      "updatedAt": "2026-12-05T12:05:30.809Z",
+      "updatedAt": "2026-12-05T12:09:04.641Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",

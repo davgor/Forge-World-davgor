@@ -1,0 +1,130 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92yx78h5ezsrezjxabf5sj3",
+  "cardId": "kc_01m92yq52yt1940ashz7jxxmn2",
+  "createdAt": "2026-12-05T12:12:47.057Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m931y0jj2m1cp9jr497z46j8",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "Local npm run lint exit 0 (worker; reviewer reran oxlint exit 0); PR CI Checks run 47515794997 lint job passed; main push CI 47516954534 passed.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run typecheck clean (worker and reviewer); CI build job typecheck step passed in PR run 47515794997 and main run 47516954534.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI run 47515794997: test + 16/16 app test shards + fireguard-unit shard passed, first run, no reruns; main push run 47516954534 passed. Targeted: 5 files 148/148 passed (worker and reviewer independently).",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI coverage job passed (PR run 47515794997, main run 47516954534). Changed files branch coverage: gitChanges.ts 98.48%, importer.ts 98.26%, reconcileScope.ts 97.83%, aggregate 98.25%.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run deadcode: no new dead exports; Dead Code Check workflow 47515795008 (PR) and 47516954492 (main) success.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "CI build job passed incl. 'Exercise delivery standards in the built desktop' (PR run 47515794997, main 47516954534); worker npm run build exit 0 locally; Deploy 47517479958 packaged v0.118.0.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI fireguard + fireguard-scope + shards 1-17 passed; PR report grade A (score 100).",
+          "name": "fireguard",
+          "status": "passed"
+        },
+        {
+          "detail": "Local npm run coverage:changed exited 1 only because of unrelated related-test src/main/.../bootstrap.offlineIdentity.test.ts, which finds this host's installed Codex CLI (host-dependent, passes in CI, untouched by this change). Every changed file and the aggregate met thresholds. Recorded as a discovery.",
+          "name": "coverage:changed",
+          "status": "failed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "importer.targeted.test.ts 'a Forge World member folder ... reads only the epic a commit touched' (real git repo, project in a subfolder without .git, real createGitAdapter) and gitChanges.test.ts member cases. Reviewer ran them on base 47e794ad: 2 failed (unrelated epic b read; full/branch_changed); with fix: 148/148 passed. Live read-only check: old scope full/branch_changed, new targeted; e2e copy: get_capabilities 35-40 s -> 5.5-7.9 s."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "All 45 PR checks green (1 duplicate deadcode job skipped by design), independent reviewer (separate agent) APPROVE with no blocker/major findings, squash-merged via PR #143 under branch protections as e949d75d; main push CI 47516954534 and Deploy 47517479958 success; merge commit reachable on origin/main."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "recover_tooling available reported with version 0.118.0 (release https://github.com/davgor/DarkMechanicus/releases/tag/v0.118.0, contains e949d75d). Remaining caller blocker stated: the installed desktop is still 0.115.0 (app.asar 08:53Z, updater pending holds 0.115.0), so the caller's runtime improves only after the desktop installs 0.118.0 (Check for updates + restart, a person's action). Not confirmed in the installed runtime yet."
+        }
+      ],
+      "merge": {
+        "branch": "main",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47515794997",
+        "commit": "e949d75d10e6565f709122f3fb772d81539095cb",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/143"
+      },
+      "notes": "Ticket standards (deliveryStandards rev 7, standalone Kanban): tests via PR CI (sharded) - green on first run; PR opened, checks green, merged to main; merged revision e949d75d confirmed on origin/main and in release v0.118.0. Closeout: pushed yes; remote verified (merge reachable on origin/main, release published); temporary files cleaned (profiles, e2e copy dir, logs); worktree removed and branch deleted locally and on origin.\n\nSafety: the live Forge World folder and state.sqlite were only read (read-only node:sqlite connections, one read-only VACUUM INTO for the e2e copy); no reconcile or CLI against live except the sanctioned dm commands of this chat. No change to head()/resolveGitDir (which would have tripped branchChanged and paused runs on every member), assertContained, or the fingerprint gate.\n\nLimits: after the fix ~5 s per CLI open remains on this project: prepareAttachmentFiles 3.8 s (re-verifies every attachment row in each fresh process; assertContained 3.2 s of it), prepareRecoveredAttachments 0.65 s, fingerprint walk 0.6 s. Reviewer nit: GitStatusPaths.branch is still parsed but no longer read by production code.\n\nDiscoveries:\n- title: Keep portable attachment bytes exact in Forge World Git (no CRLF conversion)\n  reason: 5 restored history/rn_01m91h8mbjs7fswft8dd71q94f/attachments/*.md files were checked out LF->CRLF (row 1356 bytes vs file 1373), so they no longer match their sha256 names; every reconcile since the 04:44Z restore reports rejected: 5, which keeps the reconcile fingerprint gate cleared and prepareRecoveredAttachments running on every open. Many record files are also CRLF on disk. Portable attachments should be marked binary (-text) in the Forge World .gitattributes.\n  ticket: DM-1251\n- title: Scope attachment re-verification to the records a targeted reconcile reads\n  reason: prepareAttachmentFiles runs checkRestoredImage over all ~1,555 attachment rows on every fresh CLI process regardless of the targeted scope (3.8 s of the remaining 5.5 s get_capabilities on the live member, mostly assertContained); with several concurrent CLI processes this multiplies.\n  ticket: DM-1251\n- title: bootstrap.offlineIdentity.test.ts depends on the host's installed Codex CLI\n  reason: 'leaves built-in agents disconnected after cancelling the picker' throws 'Unexpected agent process' on this host because locateCodex finds the real Codex install through PATH/install recipe; passes in CI, fails locally, making coverage:changed exit 1.\n  ticket: DM-1251",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": "e949d75d10e6565f709122f3fb772d81539095cb",
+          "label": "PR #143 (merged)",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/143",
+          "remoteOnly": true
+        },
+        {
+          "hash": "9215a328797f5ade450faf1d719cb5f228120b8b",
+          "label": "Release v0.118.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.118.0",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Regression test: Forge World member targeted reconcile",
+          "location": "src/core/repo/importer.targeted.test.ts",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Nested-member real-git test world",
+          "location": "src/test/targetedReconcileWorld.ts",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        "src/core/repo/gitChanges.ts",
+        "src/core/repo/reconcileScope.ts",
+        "src/core/repo/importer.ts",
+        "src/core/repo/gitChanges.test.ts",
+        "src/core/repo/reconcileScope.test.ts",
+        "src/core/repo/git.test.ts",
+        "src/core/repo/importer.targeted.test.ts",
+        "src/test/targetedReconcileWorld.ts",
+        "scripts/spike/forge-performance.test.mjs"
+      ],
+      "commits": [
+        "e949d75d10e6565f709122f3fb772d81539095cb",
+        "4566c4c6621a3cc5733ac69c94279b2f7f35e29d"
+      ],
+      "summary": "Repaired tooling incident a750fd6326b41b20809fc2e693b45c1f: every dm CLI command that opened a Forge World member project's database ran a FULL automatic reconcile (~45 s on the live DarkMechanicus member; 256 s under concurrency), so native dm_call timed out.\n\nRoot cause: the reconcile marker compared the recorded checkout_branch (from GitAdapter.head(), which reads only <folder>/.git and is '' in a member folder) with `git status`'s branch of the enclosing Forge World repository ('main'), so trackedChanges always returned {kind:'full', reason:'branch_changed'} and every open re-read every record and ~8.5k observation files (CPU profile: 37.5 s of 47.7 s in scanObservations).\n\nFix (PR #143, merged as e949d75d, released in v0.118.0): TrackedChangesInput gains `branch` (GitAdapter.head()'s branch, the source that records checkout_branch); importer.prepare passes `current` through reconcileScope(deps, full, branch) into trackedChanges. Ancestry/diff/status targeting unchanged; head()/resolveGitDir, assertContained, fingerprint gate and attachment import untouched.\n\nMeasured: live read-only scope old=full/branch_changed, new=targeted (1 epic); scanObservations 69.4 s -> 0.1 s. End-to-end on a byte-exact copy of the live member (git clone + read-only VACUUM INTO): get_capabilities 35-40 s with installed 0.115.0 CLI vs 5.5-7.9 s with the fixed build. Installed desktop is still 0.115.0; the fix reaches the caller once the desktop installs 0.118.0."
+    }
+  }
+}
