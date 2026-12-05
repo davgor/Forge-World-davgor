@@ -48407,8 +48407,31 @@
     },
     {
       "createdAt": "2026-12-05T11:03:56.248Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T11:18:33.271Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatIpc.test.ts (owner here / owner in another instance), chatHandlers*.test.ts, chatIpc.test.ts, lockClassification.test.ts: send, answer, conversation message and chats:create first prompt to any non-owner chat refused with desktop_control_active; the owner chat is delivered."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "terminalHandlers.test.ts: terminal and sign-in input frames dropped while locked, written when unlocked; handlers.test.ts: addComment, createKanbanCard, updateKanbanCard, updatePlanDraft, savePlan (plus setDeliveryStandards, standardizeProjectWork, createEpic, createCorrections, rejectAttempt, decideSavePermission, setDefinitionOfDone) refused while locked and run when unlocked."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "446a351540906a0207e7cd1bada2a6d8423ae9c1",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected: VOICE_COMMANDS missed person-voice commands). Reviewer: ticket files 305 passed, bootstrap 108/108, test:contracts 922, typecheck, lint. Sprint fast-forwarded to 446a3515; 27 files 377 passed / 1 skipped and typecheck on the integrated tip."
+        },
+        "notes": "Orchestrator decision (fail closed): VOICE_COMMANDS extended beyond the ticket's five named commands to every renderer-reachable person-voice write; cult charters stay open (reach agents only via cults:start, refused by DM-1161). voiceLock is required in createChatHandlers.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -48456,12 +48479,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatIpc.test.ts (send to Magos refused desktop_control_active, owner delivered; answers), chatHandlers.test.ts conversation-message voice tests (other chat/new chat/other instance refused, owner delivered, unlocked delivered)."
+            "note": "agentChatIpc.test.ts (owner here / owner in another instance), chatHandlers*.test.ts, chatIpc.test.ts, lockClassification.test.ts: send, answer, conversation message and chats:create first prompt to any non-owner chat refused with desktop_control_active; the owner chat is delivered."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "terminalHandlers.test.ts (input frames, incl. sign-in, not written to PTY while locked; written when unlocked); handlers.test.ts runCommand loop refuses every VOICE_COMMANDS entry (addComment, createKanbanCard, updateKanbanCard, updatePlanDraft, savePlan + 7 added) and runs others; addComment refused when another instance holds control; unlocked runs."
+            "note": "terminalHandlers.test.ts: terminal and sign-in input frames dropped while locked, written when unlocked; handlers.test.ts: addComment, createKanbanCard, updateKanbanCard, updatePlanDraft, savePlan (plus setDeliveryStandards, standardizeProjectWork, createEpic, createCorrections, rejectAttempt, decideSavePermission, setDefinitionOfDone) refused while locked and run when unlocked."
           }
         ],
         "notes": "No visible UI change, no screenshots. No desktop lock needed (pure unit tests). cults:create/update deliberately open per orchestrator decision."
@@ -48512,12 +48535,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:10:54.792Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8485de90060cc606e3fe99d0fd672e6df11a2b7d1197cef6fe25b12ea69bd299",
       "ticketId": "tk_01m8j548r5p3zfj8nc4ad36pzx",
-      "updatedAt": "2026-12-05T11:10:54.792Z",
+      "updatedAt": "2026-12-05T11:18:33.271Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -48532,26 +48555,128 @@
       "createdAt": "2026-12-05T11:07:42.981Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "29 files, 492 passed, 1 skipped; desktopScreens rerun after lint split: 22 passed",
+            "name": "targeted vitest (src/main/desktopControl, chatImages, agentChatSessions, src/main/desktop/bootstrap)",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsconfigs clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting a describe over max-lines",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopScreens.test.ts c1 suite (PNG during eval -> tool image by id; non-image/oversize/other names dropped); watcher now also skips files over CHAT_IMAGE_MAX_BYTES by lstat size before reading"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopScreens.test.ts c2: every DM-1160 end reason deletes the folder after exit; new junctioned-computer case removes only the link and the target survives. Real %TEMP% never used (dc-live-facts fact 1 PROVEN: OMP writes into launch TEMP = computer folder)"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "desktopScreens.test.ts sweep suites incl. junctioned chat folder + junctioned computer folder (both targets survive) and non-chat-id entries untouched; bootstrap.test asserts startOrder == [sweep, restart, repair]"
+          }
+        ],
+        "notes": "Merged origin/sprint/agent-gui-s8 (f67fdaff) - already up to date at push. Junction tests rely on Windows symlinkSync(...,\"junction\") (no admin needed)."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m92y6w05h0jqa05nm52s0bjx",
       "kind": "work",
       "number": 2,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work2/dm-1166-r2",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktopControl/__mocks__/desktopControlRig.ts",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/desktopControl/desktopScreens.test.ts",
+          "src/main/desktopControl/desktopScreens.ts"
+        ],
+        "commits": [
+          "8f81a8e550494ff00bc06f11d12f2be6cfe9e8af",
+          "1a7c3f540d51ec876d50dcb944d13f072545f74a"
+        ],
+        "summary": "Attempt 2: fixes the reviewer privacy finding. New desktopScreens.removeComputerFolder lstat-checks <root>/<chat> (skips unless a real directory) and <root>/<chat>/computer (a junction/symlink is unlinked only, target never emptied); used by both the startup sweep and DesktopControl.deleteScreens (end path for every kill reason). Sweep filters entries by chatIdSchema. Watcher checks lstat().size against CHAT_IMAGE_MAX_BYTES before reading. bootstrap.test asserts order [sweep, restart, repair] via wrapping mocks. Screenshots are watched only in the chat computer folder (launch TEMP): dc-live-facts fact 1 PROVEN, so no %TEMP% fallback. No visible UI change in this attempt (attempt-1 UI path unchanged)."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "submitted",
+      "submittedAt": "2026-12-05T11:16:04.718Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:203511b7a3c2bb57ab8e6fc1bd5c32307d8078b504dfa35c554b13f6b7216277",
+      "ticketId": "tk_01m8j548r5tcw1jnye3g5mwn4t",
+      "updatedAt": "2026-12-05T11:16:04.718Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1166",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T11:21:37.656Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m92z0b3rdsg52eta54cdt31k",
+      "kind": "work",
+      "number": 1,
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
       "state": "running",
       "submittedAt": null,
       "supersededAt": null,
-      "ticketContentHash": "sha256:203511b7a3c2bb57ab8e6fc1bd5c32307d8078b504dfa35c554b13f6b7216277",
-      "ticketId": "tk_01m8j548r5tcw1jnye3g5mwn4t",
-      "updatedAt": "2026-12-05T11:08:03.467Z",
+      "ticketContentHash": "sha256:f8dc95532dcd57bbb2a568e85e98b259a2d20904e36763a336e1625ed7e78803",
+      "ticketId": "tk_01m8j548r5sxfetftkt3rp5q9r",
+      "updatedAt": "2026-12-05T11:22:04.643Z",
       "worker": {
         "catalogRevision": "20261127-run2",
-        "effort": "high",
+        "effort": "medium",
         "hostId": "omp-windows-agent-gui",
-        "label": "Acolyte:DM-1166",
+        "label": "Acolyte:DM-1163",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
