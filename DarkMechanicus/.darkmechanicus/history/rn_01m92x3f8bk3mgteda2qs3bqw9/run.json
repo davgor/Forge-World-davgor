@@ -2206,7 +2206,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T13:42:00.058Z",
+      "updatedAt": "2026-12-05T13:52:49.398Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2250,21 +2250,120 @@
       "createdAt": "2026-12-05T13:25:33.212Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint -c .oxlintrc.json on every changed src/ and preview/ file: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc node, web, integration-ui, preview projects clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "antigravityModels, cultLauncher, cultHandlers, cultCommands, cultStore, appDatabase, bootstrap.cults, FoundCultDialog, foundCultForm, CultsSection, src/renderer/src/cults: all pass. Environmental only: cultDocuments.test.ts 2 symlink tests fail with EPERM on this Windows host.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "First run flagged antigravityModels.ts branches 81.8%, FoundCultDialog.tsx functions 95.3%, bootstrap.ts stmts 96.97 / branches 94.56 (aggregate 98.6/98.0/98.2/99.3 passed) and the cultDocuments symlink EPERM tests. After adding tests, targeted coverage shows FoundCultDialog.tsx 98.4/99.0/98.4/100 and antigravityModels.ts 100 stmts/lines/funcs. The full changed-file command was not re-run; bootstrap.ts not re-measured (my added code there is one find callback and two lambdas covered by bootstrap.cults.test).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint, tests, coverage, deadcode, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts (v12 db with two cults reads omp after v13; CHECK refuses other hosts), cultStore.test.ts (cult founded with antigravity stored, kept on edit), cultLauncher.test.ts (members of an Antigravity cult created with agent antigravity; OMP cult unchanged)"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx: Host select lists Skitarii/Antigravity with two hosts, hidden with one, none and when editing; models follow the host; saved draft carries agent. foundCultForm.test.ts: cultHosts requires connected and signed in."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/antigravityModels.test.ts: tiers on the recorded catalog (orchestrators and Opus high, Neon/Carbon/Hydrogen/Sonnet normal), flash low, unknown normal, cheapest picks a Flash model, none unpriced. The recorded catalog (agy 1.5.25) lists no Flash model, so the low case uses a synthetic gemini-4-flash entry."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Attachment im_01m937h0pjyht8qc250324ez55: Found cult dialog (preview/cults-sidebar ?state=dialog-hosts, 1280x900 headless Chromium over renderer fakes) showing Host = Antigravity and Magos model Gemini 4 Flash low, hint Antigravity's models, cheapest first. Opened and inspected."
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0. Screenshot is from the renderer fakes, not a live app. Not done by design: changing the host of an existing cult; working Antigravity member launch (next ticket). Cult model ids for Antigravity are bare base ids from the chat catalog (no effort suffix).\n\nDiscoveries:\n- title: Cover bootstrap.ts cult wiring below the changed-file threshold\n  reason: coverage:changed flagged bootstrap.ts (stmts 96.97, branches 94.56); bootstrap.cults.test covers only the not-connected case of the cult model catalogs.\n  ticket: DM-1242\n- title: cultDocuments symlink tests fail with EPERM on Windows hosts without symlink privilege\n  reason: src/main/cults/cultDocuments.test.ts symlinkSync raises EPERM here, so coverage:changed reports a related test failed.\n  ticket: DM-1242"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93638cw9v9jmv9rpjm13wp7",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "a58af39774ac969d2f07c272f52ecb030a11c8d832d914dfc13b489ee4f707ad",
+            "label": "Found cult dialog with host choice and Antigravity selected (attachment im_01m937h0pjyht8qc250324ez55)",
+            "location": "im_01m937h0pjyht8qc250324ez55",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-1242",
+        "changedFiles": [
+          "preview/cults-sidebar/sidebar.tsx",
+          "src/main/cults/antigravityModels.ts",
+          "src/main/cults/antigravityModels.test.ts",
+          "src/main/cults/cultCommands.ts",
+          "src/main/cults/cultCommands.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/cults/cultHandlers.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultRecords.ts",
+          "src/main/cults/cultRuns.ts",
+          "src/main/cults/cultStore.test.ts",
+          "src/main/desktop/appDatabase.ts",
+          "src/main/desktop/appDatabase.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/bootstrap.cults.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeCults.ts",
+          "src/renderer/src/cults/FoundCultDialog.tsx",
+          "src/renderer/src/cults/FoundCultDialog.test.tsx",
+          "src/renderer/src/cults/foundCultForm.ts",
+          "src/renderer/src/cults/foundCultForm.test.ts",
+          "src/renderer/src/sidebar/CultsSection.tsx",
+          "src/renderer/src/sidebar/CultsSection.test.tsx",
+          "src/renderer/src/sidebar/Sidebar.tsx",
+          "src/shared/cults/cult.ts",
+          "src/shared/cults/cultApi.ts"
+        ],
+        "commits": [
+          "fb7c583b27607c3e3ddc548a09df57dd9bf2e47c"
+        ],
+        "summary": "Cult host is now a cult property. App DB v13: cults.agent TEXT NOT NULL DEFAULT 'omp' CHECK omp|antigravity (existing cults read omp); CultView/CultInput carry agent (default omp, kept on edit). CULT_AGENT removed: launcher creates Magos/acolyte chats with cult.agent and asks cheapestModel(agent); summon tiering uses the cult's agent catalog; cults:models takes the host (zod enum). New src/main/cults/antigravityModels.ts: pinned table (flash low; orchestrator/opus high; else normal), cult catalog over the chat catalog (cheapest/TIER_RANK reused from ompModels). bootstrap wires omp + antigravity catalogs (agent found by kind; chat catalog via routed chatModels). Found cult dialog: Host select (Skitarii/Antigravity) only with two connected signed-in hosts (cultHosts from agents+statuses passed Sidebar->CultsSection->dialog), hidden when editing; Magos models and hint follow the host. Preview state dialog-hosts added to preview/cults-sidebar."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T13:52:35.303Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aa9c31ee6cc78490f7bf21857f1095a8f21e56ec938300093ef9615a4d7aa4c4",
       "ticketId": "tk_01m92deah1dkb9dqzvsbe9z8yk",
-      "updatedAt": "2026-12-05T13:38:47.398Z",
+      "updatedAt": "2026-12-05T13:52:35.303Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2272,6 +2371,35 @@
         "label": "Acolyte:DM-1242",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T13:54:43.899Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m937rp1v9ybsp0hj6bxczce4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:11f16dfca8c83037323f6dce365ebdf5609e3b3c8af36f9b5e554f97b4e9fca7",
+      "ticketId": "tk_01m92deah12w3vty2gf6qn1kqs",
+      "updatedAt": "2026-12-05T13:54:43.899Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1232",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet at the ticket's low effort over Haiku: Haiku workers in this run lost their claim tokens after context compaction.",
         "sessionId": null
       }
     }
