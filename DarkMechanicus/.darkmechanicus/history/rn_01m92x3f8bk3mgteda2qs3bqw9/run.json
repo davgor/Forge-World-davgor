@@ -2163,21 +2163,105 @@
       "createdAt": "2026-12-05T13:12:29.245Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint -c .oxlintrc.json over every changed src/ and resources/ file: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "humanWaitHost.test.ts (18), chatBridge.test.ts (30), controlPipe.test.ts, skitariiHumanWait.test.ts, agentChatSessions.test.ts, src/main/desktop: all pass when run alone. One failure seen only in a heavily loaded related-test sweep (machine busy 92%): agentChatSessions.test 'reports an exit with a masked stderr tail' (isLive true right after process death); it passed alone before and after; not caused by this change (exit path untouched) but reported as observed, not rerun-to-green evidence.",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "agentChatSessions 98.19/95.38/97.17/99.64; chatBridge 100/100/100/100; humanWaitTools 97.73/97.50/100/97.06; chatNaming 100; humanWaitHost 98.53 stmts/97.06 br/95.83 fn/100 lines before a last edit removing its one uncovered placeholder function (not re-measured); bootstrap.ts 97.29/94.48*/96.85/98.79: branches below 95 from pre-existing uncovered lines (pipeDispatcher, others), my bootstrap additions add no uncovered branch after wireHumanWait/withHumanWait moved out. Aggregate of 6 files 98.01/95.59/97.17/99.33. Run flagged unrelated failures: bootstrap.offlineIdentity.test (known host-Codex env issue) and approveLearningCard.test (git, under load).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/full test/coverage/deadcode/build sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "humanWaitHost.test.ts: arms only after the turn ends, exactly one wake at 10:00 naming a fresh wait id, person message at minute 5 sends none, second request replaces candidate, chat stop clears, duplicate turn ends send once; wireHumanWait test with the default clock."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: contact_waiting_human with the current id opens the lease (humanWaitCurrent true) and runs ask_human once with waitId and the extension's exact input; refused ids (main not_found / unauthorized, malformed, extra keys) return the stale/unavailable text, run nothing and leave no lease; ask_human refusal releases the lease. humanWaitHost.test.ts claim: only current wake id, once."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "controlPipe.test.ts 'the human_wait operation': revoked grant -> unauthorized, not dispatched; question/reason over 1500, blank, both shapes, wrong-length id -> invalid_request, not dispatched."
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0. Design: bridge learns nothing from main; contact claims the wake id through human_wait {waitId} so only main's current wake id passes. Discoveries:\n- title: Revoke a human-wait lease race between claim and lease open\n  reason: If the person replies after main's claim but before the bridge opens its lease file, main's removeHumanWait finds nothing and the lease then stays valid, so ask_human still runs. The extension checks its own state after the run; the bridge cannot. A re-check through human_wait after openHumanWait would close it.\n  ticket: DM-1229\n- title: Distinguish aborted turns from completed turns for the human wait arm\n  reason: The extension arms only on stopReason 'stop'; the session manager's idle event (OMP/ACP translator) carries no stop reason, so an interrupted Antigravity turn with a registered request also arms the wait.\n  ticket: DM-1229\n- title: Stabilise agentChatSessions antigravity exit test under load\n  reason: 'reports an exit with a masked stderr tail' asserted isLive false right after the pid was dead and failed once under 92% machine load (agentChatSessions.test.ts:3210); passes alone.\n  ticket: DM-1229"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m935basxyfybny12d4apy8a3",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "main-side human wait host",
+            "location": "src/main/agentChat/humanWaitHost.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "bridge human-wait tools",
+            "location": "src/mcp/humanWaitTools.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1229",
+        "changedFiles": [
+          "resources/skitarii/extension/humanWait.ts",
+          "resources/skitarii/extension/recoveryClient.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/humanWaitHost.test.ts",
+          "src/main/agentChat/humanWaitHost.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/naming/controlPipe.test.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/mcp/chatBridge.ts",
+          "src/mcp/humanWaitTools.ts",
+          "src/shared/agents/chatNaming.ts"
+        ],
+        "commits": [
+          "54d8b1837f9c4823cb19df7647545315f0d70ab5"
+        ],
+        "summary": "Antigravity chats can wait for a human. Bridge tools wait_for_human and contact_waiting_human (src/mcp/humanWaitTools.ts, added to the DM-1226 registry in chatBridge.ts bridgeTools) use the extension's own names, descriptions, parameters and texts, now exported from resources/skitarii/extension/humanWait.ts (behaviour unchanged; the extension uses the same helpers, skitariiHumanWait.test passes). New control-pipe op human_wait (shared/agents/chatNaming.ts): args {question<=1500, why<=1500} registers, {waitId} claims; reply {registered:true} or {question,why}; authority is the chat's own live grant (binding.chatId); revoked grant refused unauthorized by the existing authorize. Client: recoveryClient.callRecovery refactored onto a new callControl (same behaviour). Main: src/main/agentChat/humanWaitHost.ts (per-chat single wait; request is a candidate until the manager's new onIdle fires, replaced by a second request, refused once armed; ten-minute injectable clock; person message (IPC send wrapped by withPersonMessages) or chat exit clears it; one wake via sessions.send with a fresh id, held to the turn end if due mid-turn; claim returns the request once for the current wake id only, else not_found). contact_waiting_human in the bridge claims the id from main first, then openHumanWait lease + ask_human with waitId through DmClient; unknown/stale/malformed ids are refused before any lease or command; a person's reply makes main removeHumanWait the marker, which releases the bridge's watcher. AgentChatSessions gained onIdle (busy->idle transition; emit refactored into statusChanged to stay within complexity 10). bootstrap wires wireHumanWait/withHumanWait/withPersonMessages. Limitations: a person message arriving between claim and lease open is not revoked (tiny window); an interrupted/aborted turn also counts as a turn end (ACP idle does not carry stopReason). 0 live Antigravity turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:06:59.698Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5375552c9c9b888b16d8fa5b83473b5a3b0c85ef6dd27e5cd0d94149bc0e2ce2",
       "ticketId": "tk_01m92deah1k82ct8ag1g78jt39",
-      "updatedAt": "2026-12-05T13:18:48.930Z",
+      "updatedAt": "2026-12-05T14:06:59.698Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2206,7 +2290,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T13:52:49.398Z",
+      "updatedAt": "2026-12-05T14:04:25.571Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2221,21 +2305,163 @@
       "createdAt": "2026-12-05T13:23:50.808Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 171373,
+            "height": 768,
+            "id": "im_01m9388nz4rd9z2vzxgt890xng",
+            "label": "antigravity-chat-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9771ccadc61c314dcb1b81188f10c6caf097d9a5e5894014c04fa2d795dc1930",
+            "width": 1024
+          },
+          {
+            "bytes": 532055,
+            "height": 900,
+            "id": "im_01m938a14n7aj3nb4natfzvz9v",
+            "label": "antigravity-chat-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "3d88a8b7ab46ce404b1eaa8f269a05790a634ddc67ef06a4d45ea2a1012107ff",
+            "width": 1440
+          },
+          {
+            "bytes": 197747,
+            "height": 768,
+            "id": "im_01m938bcd9azp556gmce14qcqx",
+            "label": "antigravity-mode-menu-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "37fd4b6d46d3398473e6e2da192184c069eea844da7c51d3dea8b2bbb015bb25",
+            "width": 1024
+          },
+          {
+            "bytes": 510400,
+            "height": 900,
+            "id": "im_01m938cmb1xwp5k5d0s7fxchjw",
+            "label": "antigravity-mode-menu-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c77ae316a14653c787a368c310b69635a737e3f87042f2157ef6209d740e92e4",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx oxlint -c .oxlintrc.json over every changed file: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck, all five projects",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "ModelPicker, AgentChat, ModeChip, useAgentChat, ChatPane, EpicAgentPanel, StartRunDialog, App.chats, AgentChoice, agentChanges, models, capture-agent-chat tests pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "Run before the final tests were added: ModeChip 71.6% stmts/58.6% branches, useAgentChat 84.8% branches, AgentPickerDialog 91.9% branches, App.tsx 84% functions, aggregate 92.8% branches. ModeChip.test.tsx, a useAgentChat setMode test and an App new-chat Antigravity test were added afterwards; not re-run. The run also reported 2 failing tests unrelated to this ticket (bootstrap.offlineIdentity.test, and epicChatCleanup.test: EPERM creating a symlink on this host).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "All four antigravity-* states pass their checks. The run still fails 16 other states untouched by this ticket: agent-composer-1024/1440 (composer line counts 3,3), question-multi, question-form-1024, question-html-form-1024, antics-*-epic-1024 and techmarine ones (engine steps), browser-origin*-1024 (repair cogitator station). Identical set on three runs; not compared against a baseline checkout.",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "test, coverage, deadcode, build full sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ModelPicker.test.tsx (Antigravity catalog flat, Gemini 4 Neon + High -> setModel {provider antigravity, modelId gemini-4-neon, effort high}); ChatPane.test.tsx (folder chat pane shows chips); EpicAgentPanel.test.tsx (Lexmechanic Gemini 4 Neon High); StartRunDialog.test.tsx and App.chats.test.tsx (New chat). The epic Agent tab chip is also in the antigravity-chat screenshots."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "AgentChat.test.tsx and ModeChip.test.tsx: label per mode, Auto only when offered, busy Ask chat has Unattended aria-disabled with 'Restarts the chat: wait until it is idle' and Plan enabled, refusals shown. Visible in antigravity-mode-menu screenshots."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChanges.test.ts: translator-shaped write and edit (path key) listed once each, multi-file edit lists every file; antigravity-chat screenshots show 'Changes · 2 files'."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "antigravity-chat-1024/1440 and antigravity-mode-menu-1024/1440 PNGs captured by the script, opened and inspected: both chips on one row before Send, no overlap, no clipped text, menu upward inside the window with five labels. Attached."
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0. Deviation: the two states mount the epic Agent tab (not the folder chat) so Changes shows; they carry no To-dos, since the To-dos card pushed the composer under the fold. The ticket's 'write_file' tool names are not used: the translator emits write/edit. Windows hosts: preview observations assert both chips and the menu. Mode menu reuses the model menu's classes plus modeChip.css.\n\nDiscoveries:\n- title: Capture script fails 16 states on this host\n  reason: node scripts/capture-agent-chat.mjs failed agent-composer-1024/1440, question-multi, question-form-1024, question-html-form-1024, several antics-*-1024 and browser-origin*-1024 states identically on three runs, none touched by DM-1224; compare against a baseline checkout (font or window metrics on this host?).\n  ticket: DM-1224"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93604crqkz340hyt1tp5h2g",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "mode chip",
+            "location": "src/renderer/src/agentChat/ModeChip.tsx",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1224",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/renderer/src/App.tsx",
+          "src/renderer/src/App.chats.test.tsx",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/ModeChip.tsx",
+          "src/renderer/src/agentChat/ModeChip.test.tsx",
+          "src/renderer/src/agentChat/modeChip.css",
+          "src/renderer/src/agentChat/ModelPicker.tsx",
+          "src/renderer/src/agentChat/ModelPicker.test.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentChat/useAgentChat.test.tsx",
+          "src/renderer/src/agents/AgentChoice.test.tsx",
+          "src/renderer/src/agents/ChatDialogs.tsx",
+          "src/renderer/src/agents/NewChatFields.tsx",
+          "src/renderer/src/agents/useAgentModelChoice.ts",
+          "src/renderer/src/app/ChatPane.test.tsx",
+          "src/renderer/src/epic/AgentPickerDialog.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/StartRunDialog.test.tsx",
+          "src/shared/agents/agentChanges.ts",
+          "src/shared/agents/agentChanges.test.ts",
+          "src/shared/agents/models.ts",
+          "src/shared/agents/models.test.ts"
+        ],
+        "commits": [
+          "74c65af35deedef49844ae7c2cce6cac557c519e",
+          "c40d48eb249d1a2dbcfe9f6f325ddc088343d097"
+        ],
+        "summary": "Antigravity chats get the model and effort chip, a new ModeChip (Auto/Ask/Accept edits/Plan/Unattended; Auto only when offered; to/from Unattended disabled with a visible reason while busy, pending or queued), and Changes. The gates in AgentChat/ChatPane/EpicAgentPanel already used chatModelCatalog; ModelPicker now renders antigravity flat with its own Default text; agentModels('antigravity') is now a catalog, so Start run, New chat (FirstPromptHost) and the Lexmechanic card (usePlannerModel) offer the picker and carry the bare base id plus effort. agentChanges: Antigravity edits are already the translator's write/edit with a path key (acpProtocol diffShape), so FILE_TOOLS needed no new names; a multi-file edit now lists every file of input.files. D7's write_file names are UNVERIFIED and not added. Preview states antigravity-chat and antigravity-mode-menu (epic Agent tab) at 1024 and 1440 added to the capture script (156 states), with pinned list/count/bound updated."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:06:50.795Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9090021f3d7b53d0e67905e70e2c9cd518fd795787d0a2fffa11bbbd7005aaa7",
       "ticketId": "tk_01m92deah1hb7cbn2xyzttead1",
-      "updatedAt": "2026-12-05T13:36:06.156Z",
+      "updatedAt": "2026-12-05T14:06:50.795Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
