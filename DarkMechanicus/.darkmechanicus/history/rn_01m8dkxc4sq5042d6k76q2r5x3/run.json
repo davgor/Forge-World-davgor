@@ -46863,21 +46863,137 @@
       "createdAt": "2026-12-05T09:23:30.217Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "35/35 on merged tip e2111fb0",
+            "name": "npx vitest run src/main/desktopControl/desktopControl.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "235/235 on merged tip",
+            "name": "npx vitest run src/main/agentChat/agentChatSessions.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "9/9 on merged tip",
+            "name": "npx vitest run src/main/quitDisposal.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "47/47 on merged tip",
+            "name": "npx vitest run src/main/agentChat/agentChatWiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "23/23 on merged tip",
+            "name": "npx vitest run src/main/agentChat/agentProcess.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "run pre-merge on 5f672311 (rig and bootstrap consumers): 29+3+75 passed",
+            "name": "npx vitest run restartResume/repairResume.wiring/bootstrap(.chatServices,.ownerHandoff)/windows/agentChatIpc tests",
+            "status": "passed"
+          },
+          {
+            "detail": "merged tip",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "merged tip, 0 findings",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (merged tip)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopControl.test.ts 'the one kill of every path': 11 triggers each fired twice give exactly ['overlay-close','force-stop'] synchronously and one off event; separate tests for omp-exited (['exit','overlay-close','force-stop']) and status-unconfirmed; sessions.interrupt never called (fake has a spy). agentChatSessions.test.ts DM-1160 describe: chat-stop/chat-delete/untrack/agent-removed/quit issue kill then stop:force before the path returns, before any graceful stop. The Sessions type desktopControl uses has no interrupt."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopControl.test.ts per-reason test with a process exiting 120 ms after the force stop: at 119 ms owner still set (phase ending), locked() true in this instance and in a second instance sharing the mutex, the other instance's enable is refused conflict, machine.release (owner record) and hook.stop not called; after exit + 1 s hook watch: release then hook-stop, owner null, both unlocked. Approval refusal itself is enforced through locked() by dc-lock-main (DM-1161); this ticket keeps locked() true until the exit."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fake timers (desktopControl.test.ts, quitDisposal.test.ts): force stop issued at t=0 of the decision, whole end completes at exactly HOOK_WATCH_MS (1000 ms), quit completes well inside the 5 s bound with the kill first at before-quit. The host timing assertions (overlay ≤10 ms, tree ≤150 ms) belong to dc-e2e-steps and dc-live-smoke, which this ticket feeds through overlayClosedMs/treeExitedMs on the off event; not run here."
+          }
+        ],
+        "notes": "Visual: no new visible surface; the overlay's look is DM-1158's and unchanged. The overlay is now opened on enable in the app; the real-surface in-app capture is dc-e2e-steps' desktop-enable/desktop-overlay-lost steps, so no screenshot attached. No desktop lock taken (no window/hook/input/live omp run). Optional ±1 px overlay covers() tolerance NOT added: overlayWindows.test.ts (DM-1158, accepted) asserts 'shrunk inside its display' by 1 px is lost, and D §5.1 says any bounds no longer covering the display is lost; changing that is a design decision (see discovery). The 1 s hook watch delays release/owner clear to max(exit, decision+1 s), so set(off)/quit resolve ≈1 s after the decision (inside the 5 s quit bound).\nDiscoveries:\n- title: Decide a ±1 px tolerance for the overlay coverage check on mixed-DPI hosts\n  reason: overlayWindows.ts covers() requires full coverage and overlayWindows.test.ts pins a 1 px shrink as lost; now that onLost is wired to the kill (DM-1160), a 1 px DPI rounding on a mixed-scale multi-monitor host would end control as overlay-lost. Untested on this one-monitor host; needs a design call (fail closed vs false kills).\n  ticket: DM-1160"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92r81s9ytv076jvg83c1hqy",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Kill route decision (design §6.2)",
+            "location": "docs/design/desktop-control.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1160",
+        "changedFiles": [
+          "docs/design/desktop-control.md",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentProcess.test.ts",
+          "src/main/agentChat/agentProcess.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktopControl/__mocks__/desktopControlRig.ts",
+          "src/main/desktopControl/desktopControl.test.ts",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/quitDisposal.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "5f6723116bfa013a2210e22b87b6552d50669fa5",
+          "e2111fb0fbdff5c596591e2bc5973bcc298e41e2"
+        ],
+        "summary": "endDesktopControl(reason) in desktopControl.ts replaces DM-1156's placeholder kill and runs D §6.3's fixed order: overlay.close() synchronously, then in the same step sessions.endChat(chatId,{force:true}) (AgentProcess.stop({force:true}), never interrupt, issued before any graceful stop/5 s bound); the hook keeps listening HOOK_WATCH_MS=1000 ms (an injected non-own key after the exit is logged); only after the process exit (and that second) machine.release() deletes the owner record and stops the helper (mutex => every instance's lock lifts), the owner is cleared and the off event is pushed with reason, overlayClosedMs and treeExitedMs (optional fields added to desktopControlStateSchema). Reasons: stop, chat-stop, chat-delete, untrack, agent-removed, quit, omp-exited, physical-esc, heartbeat-lost, ping-lost, hook-exited, overlay-lost, status-unconfirmed (+ launch-failed for a failed enable). Wiring: header Stop (set off); AgentChatSessionsDeps.endDesktopControl(reason, selects) called first in stop/deleteChat/releaseFolder/endAgent/dispose; releasingChatOwners also starts the untrack kill before the terminals' stop; bootstrap passes it lazily and gives DesktopControl a real DesktopOverlay; overlay.open(onLost→overlay-lost) runs before the computer-capable relaunch; a hook decision made inside acquire (before the owner exists) still ends control; the owner process's own exit is omp-exited. Kill route (dc-live-facts fact 3): supervisor TerminateProcess ended the real OMP tree in 3.7-5.5 ms vs 100-114 ms for the taskkill /t /f product route (root alone 0.4-0.5 ms root, 46-51 ms tree); JsonlProcess.stop({force}) of an owned-job child now calls child.kill() (TerminateProcess of the supervisor) first and keeps killProcessTree as cleanup. Decision recorded in docs/design/desktop-control.md §6.2. Merged origin/sprint/agent-gui-s8 (b772328b DM-1164) and resolved one bootstrap.ts conflict (kept both desktopControlOwner and endDesktopControl)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T09:55:42.398Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
       "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
-      "updatedAt": "2026-12-05T09:41:39.347Z",
+      "updatedAt": "2026-12-05T09:55:42.398Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -46892,21 +47008,149 @@
       "createdAt": "2026-12-05T09:24:49.435Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "9 files, 201 tests passed on merged tip 9590738d (after merging origin/sprint/agent-gui-s8 b772328b)",
+            "name": "npx vitest run (targeted: ipcGuard, handlers, lockClassification, browserIpc, chatIpc, settingsIpc, yoloHandlers, bootstrap, index)",
+            "status": "passed"
+          },
+          {
+            "detail": "13 files / 90 tests and 3 files / 15 tests passed on 337ee981 (pre-merge; the merge touched none of these files)",
+            "name": "npx vitest run (fixture/deps consumers: all other bootstrap.*.test.ts, folderAgentDefaults, sourceCheckoutIpc, integration completedEpic/desktop/epicDrafts)",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 922 tests passed on merged tip",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on merged tip",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 on merged tip",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (337ee981)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full suite)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "handlers.test.ts 'human-only commands while desktop control is active': iterates COMMAND_CAPABILITIES ∩ DESKTOP_COMMANDS; every human-only command (incl. approveAndAdvance, grantRetry, deleteKanbanCard) answers desktop_control_active and the pool is never opened for it; every other command runs. Enforced in runCommand (src/main/desktop/handlers.ts) after assertDesktopCommand, before requireTracked."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ipcGuard.test.ts 'guardIpc while desktop control is active' (each rule-1 channel refused before its handler, site Allow refused, Deny reaches handler, browser enable refused, off reaches; all run when unlocked); browserIpc.test.ts 'browser panel while desktop control is active' (host/settings never called for Allow/enable); chatIpc.test.ts (startOrchestrator/startPlanner/startTransferChat/saving chats:create/startKanbanCard/kickBack refused: nothing queued, created or started); settingsIpc.test.ts + bootstrap.test.ts (loosening setNotifications cancelled, showMessageBox never called, settings unchanged; asks again when unlocked); yoloHandlers.test.ts (enable refused without dialog); lockClassification.test.ts confirmUnlessLocked unit. confirmInstall/confirmCustomAgent/enable confirmation are wrapped the same way in bootstrap.ts (covered by the shared helper's unit test, not by a separate dialog test each)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "handlers.test.ts 'stays locked through Stop until the owner process has exited': real createDesktopControl + real machineOwner over a fake probe (lockedDesktop.ts ownedHere); approveAndAdvance stays refused while Stop's force stop is pending and runs only after the owner's exit. Stop never locked: agentChat:stop/interrupt/setDesktopControl off pass the guard (ipcGuard.test.ts, lockClassification.test.ts). Instance B: heldElsewhere() (probe reports held) refuses approveAndAdvance and chats:startOrchestrator in handlers.test.ts, ipcGuard.test.ts, chatIpc.test.ts, and bootstrap.test.ts via desktop.machineHeld. Implemented against the current end() in desktopControl.ts (owner cleared after endChat force resolves and machine.release()); DM-1160's dc-kill end ordering is not merged yet, so the lift follows whatever end() awaits once it lands."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "LOCK_CLASSIFICATION 'agentChat:answer' is locked-when the answer carries optionId/optionIds allow_once or allow_chat, independent of chat; ipcGuard.test.ts refuses allow_once in chat_owner and allow_chat/optionIds in another chat, Deny in chat_owner passes."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "lockClassification.test.ts scans src/main for ipcMain/ipc .handle( registrations (resolving channel constants and cults:${method}), requires every channel in LOCK_CLASSIFICATION and no stale entries; a synthetic test-only registration fails naming 'test:unclassified'; an unresolvable expression is named with its file."
+          }
+        ],
+        "notes": "Decisions beyond the listed rule-1 channels (all refuse only while locked; please confirm): chats:startTransferChat locked (starts an allowSave:true orchestrator); chats:create locked-when it creates a saving orchestrator OR saving planner (planner with allowSave gets plan.save); corrections:retryCrossRepo locked; dm:connectClaudeCode locked (writes an MCP role/allowSave entry = granting a role); telegram:pair locked and telegram:setEnabled locked when enabling (a paired phone answers the person's questions); cults:start/resume/raiseCap/delete locked and cults:decidePetition locked when approving. Voice channels (agentChat:send, chats:sendConversationMessage, terminals:attach, agents:signIn) are classified 'voice' and pass the guard; dc-voice-lock enforces them. chatMail:markSeen left open (mail.manage-ish seen cursor; locking would break reading mail). Unclassified channels fail closed at runtime. Fixture change: desktopBridgeFixture now stubs createMachineOwner (desktop.machineHeld, default false) instead of the real owner over a silent probe (which read held, fail closed) - otherwise every bootstrap confirmation scenario on Windows would be locked. The bootstrap lock scenario is it.runIf(win32) because the machine owner only exists on Windows. No visible UI change, so no screenshots. No desktop lock was needed (no window, hook, input or live omp). Usage metrics not recorded by me (orchestrator reads host session files).\n\nDiscoveries:\n- title: Reclassify agentChat:answer for dc-voice-lock without losing the approving-answer lock\n  reason: LOCK_CLASSIFICATION has one rule per channel; agentChat:answer is locked-when approving (c4) and dc-voice-lock must also refuse question answers to non-owner chats, which needs the owner chat id, not just args. dc-voice-lock should keep refusedWhileLocked's approving check and add its owner check in the handler.\n  ticket: DM-1161"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92raf4vat0b1mcpptb0jea6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Lock classification + helpers",
+            "location": "src/main/desktopControl/lockClassification.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Channel inventory test",
+            "location": "src/main/desktopControl/lockClassification.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Lock test seam (instance B held / owned here with pending exit)",
+            "location": "src/main/desktopControl/__mocks__/lockedDesktop.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1161",
+        "changedFiles": [
+          "src/integration/completedEpic.test.ts",
+          "src/integration/desktop.test.ts",
+          "src/integration/epicDrafts.test.ts",
+          "src/main/agents/chatIpc.test.ts",
+          "src/main/browser/browserIpc.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/desktop/__mocks__/desktopBridgeFixture.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/folderAgentDefaults.test.ts",
+          "src/main/desktop/handlers.test.ts",
+          "src/main/desktop/handlers.ts",
+          "src/main/desktop/settingsIpc.test.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/desktop/yoloHandlers.test.ts",
+          "src/main/desktopControl/__mocks__/lockedDesktop.ts",
+          "src/main/desktopControl/lockClassification.test.ts",
+          "src/main/desktopControl/lockClassification.ts",
+          "src/main/index.ts",
+          "src/main/ipcGuard.test.ts",
+          "src/main/ipcGuard.ts",
+          "src/shared/domain/errors.ts",
+          "src/test/scoreWorld.ts"
+        ],
+        "commits": [
+          "337ee9812a0c32068c190ca5388b277e312adadc",
+          "9590738da1420d47a2116f13e7998957a9543b41"
+        ],
+        "summary": "Desktop-control lock in main (D §5.6 rules 1-3). guardIpc gains an optional locked(channel, args) checked after the sender check; a locked call answers {ok:false,error:{code:'desktop_control_active'}} and the handler never runs. New src/main/desktopControl/lockClassification.ts: LOCK_CLASSIFICATION classifies all 170+ guarded channels as locked / locked-when(predicate over raw args) / voice / open; refusedWhileLocked() fails closed for an unclassified channel; confirmUnlessLocked() wraps a native confirmation. index.ts composes the guard lock as bridge.locked() && refusedWhileLocked(); startDesktopBridge exposes locked() backed by desktopControl.locked() (this instance owns OR machineOwner.held()), fail closed until the owner exists. runCommand refuses every command whose COMMAND_CAPABILITIES entry is in HUMAN_ONLY_CAPABILITIES before the folder or workspace is touched (DesktopHandlerDeps.locked is now required; test/integration constructions pass () => false). confirmInstall, confirmYolo, confirmCustomAgent, confirmNotificationSettings and the desktop-control enable confirmation answer false without a dialog while locked. agentChat:answer with optionId/optionIds allow_once|allow_chat is refused in every chat (GO-time choice 2), Deny passes. desktop_control_active added to DOMAIN_ERROR_CODES. CULT_CHANNELS exported for the inventory. The bootstrap fixture's machine owner is now a deterministic stub driven by desktop.machineHeld (default free) instead of a silent probe that read held, so bootstrap lock scenarios are controllable. No renderer change (dc-lock-ui is a later ticket), so no screenshots."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T09:54:57.944Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ce2558e144e7f23abf1cf81b760cc41f7bc7a23027d5c488be1c3d148733e916",
       "ticketId": "tk_01m8j548r43gzjwpd4vyj6q25h",
-      "updatedAt": "2026-12-05T09:41:31.168Z",
+      "updatedAt": "2026-12-05T09:54:57.944Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -47052,7 +47296,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T09:40:05.799Z",
+      "updatedAt": "2026-12-05T09:55:08.919Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
