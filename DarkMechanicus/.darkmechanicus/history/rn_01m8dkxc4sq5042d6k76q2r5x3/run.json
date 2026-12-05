@@ -47893,8 +47893,36 @@
     },
     {
       "createdAt": "2026-12-05T10:30:08.148Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T11:23:18.066Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AgentChat.test.tsx: toggle only for OMP GUI chats on Windows; badge (role=status) and Stop only while active; Stop calls setDesktopControl {on:false}; Ended line with overlay/tree ms from DM-1160 timings."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "useDesktopControlOwners.test.tsx, EpicAgentPanel.test.tsx, AgentChat rail test, AgentTree.test.tsx: lock only on the owner root row; agentChatWiring.test.ts it.each: each fail-closed reason (omp-exited, heartbeat-lost, ping-lost, hook-exited, overlay-lost, status-unconfirmed, launch-failed) raises exactly one desktop_control notification and needs-you item; person ends (stop, chat-stop, chat-delete, untrack, agent-removed, quit, physical-esc) raise none."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "10 captures attached (desktop-header-off/-starting/-on/-ended, desktop-tree-lock at 1024x768 and 1440x900) and inspected by worker and reviewer; badge #6b0a14 on opaque #ffd6d6 = 9.44:1."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "5b6327c391982a784a59ebd46c56b9031eb1a7d6",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected: missing ended timings, untested lock path, person-end reasons). Reviewer mutation-checked the lock tests, inspected all 10 captures (ended pair new; others byte-identical to attempt 1's inspected images), computed badge contrast 9.44:1; 414 targeted + bootstrap 108 passed, typecheck, lint. Merged work2/dm-1165-r2 (f266aa07) at 5b6327c3; 32 files 400 passed / 1 skipped, typecheck and oxlint clean on the integrated tip."
+        },
+        "notes": "Known limits: needs-you item has no dismiss and lives in memory; a late-opened window learns the owner only from snapshots it reads.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -48044,17 +48072,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "AgentChat.test.tsx desktop control toggle/badge describes (toggle only OMP GUI Windows, badge+Stop only active, Stop -> setDesktopControl on:false) and new \"desktop control end timings\" test (Ended: Escape pressed (overlay 12 ms, tree 105 ms); tree-only; none)."
+            "note": "AgentChat.test.tsx: toggle only for OMP GUI chats on Windows; badge (role=status) and Stop only while active; Stop calls setDesktopControl {on:false}; Ended line with overlay/tree ms from DM-1160 timings."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Lock: useDesktopControlOwners.test.tsx, EpicAgentPanel.test.tsx lock describe (Magos root only, removed on off), AgentChat.test.tsx Agents rail lock describe, AgentTree.test.tsx. Notification: agentChatWiring.test.ts iterates FAIL_CLOSED_DESKTOP_ENDS (one desktop_control notification + needs-you each, incl hook-exited/heartbeat-lost) and PERSON_DESKTOP_ENDS (none, incl stop); notifier.test.ts."
+            "note": "useDesktopControlOwners.test.tsx, EpicAgentPanel.test.tsx, AgentChat rail test, AgentTree.test.tsx: lock only on the owner root row; agentChatWiring.test.ts it.each: each fail-closed reason (omp-exited, heartbeat-lost, ping-lost, hook-exited, overlay-lost, status-unconfirmed, launch-failed) raises exactly one desktop_control notification and needs-you item; person ends (stop, chat-stop, chat-delete, untrack, agent-removed, quit, physical-esc) raise none."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "10 captures (off/starting/on/ended/tree-lock at 1024 and 1440) attached and inspected; ended shows \"Ended: the Escape hook exited (overlay 9 ms, tree 104 ms)\" fitting the header at both sizes. Badge styling unchanged from attempt 1 (contrast 9.44:1 per prior visual review)."
+            "note": "10 captures attached (desktop-header-off/-starting/-on/-ended, desktop-tree-lock at 1024x768 and 1440x900) and inspected by worker and reviewer; badge #6b0a14 on opaque #ffd6d6 = 9.44:1."
           }
         ],
         "notes": "Reason spelling: main pushes stop (DesktopControlEndReason), not stopped; stopped removed. Unknown future reasons still notify (fail-closed default). Capture harness uses hidden offscreen Electron windows; desktop lock not taken."
@@ -48112,12 +48140,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:09:35.935Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T11:09:35.935Z",
+      "updatedAt": "2026-12-05T11:23:18.066Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -48553,8 +48581,36 @@
     },
     {
       "createdAt": "2026-12-05T11:07:42.981Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T11:26:34.440Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopScreens.test.ts and desktopControl.test.ts: an omp-computer-*.png written during an eval turn becomes that item's tool image by id (transcript/pushes carry ids only); non-image dropped with the invalid note, oversize (> CHAT_IMAGE_MAX_BYTES) dropped by the watcher before intake, wrong names ignored, cap 8 per item."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopScreens.test.ts: every kill reason deletes the folder and its PNGs after the process exits; a junctioned computer folder loses only its link; no omp-computer-*.png from the session remains in the real %TEMP% (fact 1: OMP writes only into the launch TEMP)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "desktopScreens.test.ts and bootstrap.test.ts: the startup sweep removes leftover computer folders (chat-id-named entries only, never following links) and runs before restart resume and repair resume."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "88d8e46310412c852890f6f946b27352817244dd",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected: sweep/delete could follow a junctioned chat folder outside the profile). Reviewer spot-checked with real junctions outside the profile: targets survive, links removed; 381 targeted + bootstrap 109 passed, typecheck, lint. Merged work2/dm-1166-r2 (1a7c3f54) at 88d8e463 (orchestrator resolved one bootstrap.ts conflict keeping both the push and the startup sweep); 27 files 548 passed / 1 skipped, typecheck and oxlint clean on the integrated tip."
+        },
+        "notes": "Reviewer nit (not blocking): a computer junction planted before an enable would still receive screenshots; calling removeComputerFolder before the launch mkdir would close it.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -48597,17 +48653,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "desktopScreens.test.ts c1 suite (PNG during eval -> tool image by id; non-image/oversize/other names dropped); watcher now also skips files over CHAT_IMAGE_MAX_BYTES by lstat size before reading"
+            "note": "desktopScreens.test.ts and desktopControl.test.ts: an omp-computer-*.png written during an eval turn becomes that item's tool image by id (transcript/pushes carry ids only); non-image dropped with the invalid note, oversize (> CHAT_IMAGE_MAX_BYTES) dropped by the watcher before intake, wrong names ignored, cap 8 per item."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "desktopScreens.test.ts c2: every DM-1160 end reason deletes the folder after exit; new junctioned-computer case removes only the link and the target survives. Real %TEMP% never used (dc-live-facts fact 1 PROVEN: OMP writes into launch TEMP = computer folder)"
+            "note": "desktopScreens.test.ts: every kill reason deletes the folder and its PNGs after the process exits; a junctioned computer folder loses only its link; no omp-computer-*.png from the session remains in the real %TEMP% (fact 1: OMP writes only into the launch TEMP)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "desktopScreens.test.ts sweep suites incl. junctioned chat folder + junctioned computer folder (both targets survive) and non-chat-id entries untouched; bootstrap.test asserts startOrder == [sweep, restart, repair]"
+            "note": "desktopScreens.test.ts and bootstrap.test.ts: the startup sweep removes leftover computer folders (chat-id-named entries only, never following links) and runs before restart resume and repair resume."
           }
         ],
         "notes": "Merged origin/sprint/agent-gui-s8 (f67fdaff) - already up to date at push. Junction tests rely on Windows symlinkSync(...,\"junction\") (no admin needed)."
@@ -48637,12 +48693,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:16:04.718Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:203511b7a3c2bb57ab8e6fc1bd5c32307d8078b504dfa35c554b13f6b7216277",
       "ticketId": "tk_01m8j548r5tcw1jnye3g5mwn4t",
-      "updatedAt": "2026-12-05T11:16:04.718Z",
+      "updatedAt": "2026-12-05T11:26:34.440Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -48671,7 +48727,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:f8dc95532dcd57bbb2a568e85e98b259a2d20904e36763a336e1625ed7e78803",
       "ticketId": "tk_01m8j548r5sxfetftkt3rp5q9r",
-      "updatedAt": "2026-12-05T11:22:04.643Z",
+      "updatedAt": "2026-12-05T11:25:25.061Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
