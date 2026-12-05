@@ -1,0 +1,71 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m93q6ydtwc8pb40q9v0ajdg5",
+  "cardId": "kc_01m93q6pbmwf8prn3pztxmvhpy",
+  "createdAt": "2026-12-05T18:38:40.528Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m93r0kch5sr46tfbky3mc8r2",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 409893,
+          "height": 1000,
+          "id": "im_01m93qkd0x10ynvwrjcn7fkqj6",
+          "label": "dm1252-0-default",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "196aa36ef3eab00824db199b854cc0f25ef7dcac6f7439015b461a392473e278",
+          "width": 1600
+        },
+        {
+          "bytes": 720239,
+          "height": 1000,
+          "id": "im_01m93qkd1rysh805z638x6g0h3",
+          "label": "dm1252-1-resized",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "b92edd812b45674db6ba55edfc0add4a7c518a7361b77e17abde3bec8ef4b428",
+          "width": 1600
+        }
+      ],
+      "checks": [],
+      "criteria": [],
+      "notes": "Merged revision on main: cea14c907d4121168f6f4b5e958aee8b260e2098 (PR #145). Every CI check passed before the merge, including fireguard, deadcode and coverage.\n\nAcceptance criteria:\nTC1 Default: TranscriptResize.test.tsx \"fills the chat with no size of its own...\" passes, and the default capture is attached.\nTC2 Height: \"drags the bottom edge up...\" covers the measured start, the minimum and the column cap. In the preview, a real-mouse drag of -150px took the pane from 403 to 253px with the scene showing below it and the composer staying at top 642. A drag past the maximum was capped by the available room (403px).\nTC3 Width: \"drags the right edge with the pointer one to one...\" covers the clamps. In the preview, a -200px drag took the width from 608 to 408px.\nTC4 Static: \"keeps its size while the composer fills with lines and messages stream in\". In the preview, typing 10 lines left the pane at 408x253.\nTC5: \"remembers the size across a remount, steps it with the arrow keys and fills the chat again on double-click\".\nTC6: vitest across agentChat, epic, antics and styles: 77 files and 1251 tests pass, including the composer resize tests.\n\nDecisions:\n- One shared edgeResize module, configured by a spec per box, replaces the composer-only resize code.\n- The scroller is wrapped in .agent-chat-pane so the handles don't scroll with the messages.\n- A sized pane uses flex 0 1 auto, so it still gives way to a too-small window, and an auto bottom margin keeps the composer at the bottom. A defect found in the preview, where the composer followed a shortened pane upward, was fixed by that margin.\n- The epic Agent tab's own transcript is unchanged, as it was outside this card's scope.\n\nLocal checks: tsc, oxlint and deadcode pass. Fireguard grades B with every hard gate passing; its surviving mutants are in the pre-existing scroll-pin code, which was only re-indented.\n\nCloseout: the branch was merged and deleted on the remote, the worktree was removed and temporary files were cleaned.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #145",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/145",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "feat/resizable-chat-transcript (merged, deleted)",
+      "changedFiles": [
+        "src/renderer/src/agentChat/edgeResize.tsx",
+        "src/renderer/src/agentChat/edgeResize.css",
+        "src/renderer/src/agentChat/TranscriptResize.ts",
+        "src/renderer/src/agentChat/TranscriptResize.test.tsx",
+        "src/renderer/src/agentChat/ComposerResize.tsx",
+        "src/renderer/src/agentChat/ChatComposer.tsx",
+        "src/renderer/src/agentChat/ChatComposer.test.tsx",
+        "src/renderer/src/agentChat/chatComposer.css",
+        "src/renderer/src/agentChat/AgentChat.tsx",
+        "src/renderer/src/agentChat/agentChat.css"
+      ],
+      "commits": [
+        "cea14c907d4121168f6f4b5e958aee8b260e2098"
+      ],
+      "summary": "The agent chat transcript pane can be resized: the bottom edge changes its height and the right edge its width. Arrow keys step either one, and double-click returns the pane to filling the chat. A sized pane keeps its size as the composer and messages change, and the composer stays at the bottom. The size persists in localStorage. The composer (DM-1250) and the transcript now share one edgeResize module. Merged as cea14c90 (#145)."
+    }
+  }
+}
