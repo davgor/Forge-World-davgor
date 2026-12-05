@@ -2161,8 +2161,36 @@
     },
     {
       "createdAt": "2026-12-05T13:12:29.245Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:30:11.137Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "humanWaitHost.test.ts: a wait arms only after a normally completed turn (interrupted/failed turns do not arm, matching the extension; added in review), exactly one wake at ten minutes with a fresh id on an injectable clock, no wake after a person's message at minute five; agentChatSessions.test.ts 'turn ends' describe gives completed=false on Stop and true on a finished turn."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: only the current wake id opens the lease and runs ask_human once with waitId; other ids refused with no command and no lease file."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "controlPipe.test.ts: revoked grant refused as unauthorized; over-bound or malformed human_wait requests rejected without dispatch."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "506443e35015d6308c874e7241ea01920757ff06",
+          "verification": "Merged origin/work/dm-1229 head eace70e6 (review fixes, merged with sprint incl. DM-1227/1231/1238) --no-ff; npm run lint exit 0; npm run typecheck clean; vitest src/main/agentChat + src/mcp + src/main/naming + src/main/agents + resources/skitarii: 3188 passed, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Review fixes: arm only on completed turns; worker kept DM-1238's fix for the racy exit test and fixed a second race (set_model frame asserted before the fake's stdout arrived), proven by 3 parallel runs of agentChatSessions.test.ts plus a 4th heavy run all passing. Discoveries: revoke race between main's claim and the bridge's lease file; approveLearningCard test failed once under load.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2200,17 +2228,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "humanWaitHost.test.ts: arms only after the turn ends, exactly one wake at 10:00 naming a fresh wait id, person message at minute 5 sends none, second request replaces candidate, chat stop clears, duplicate turn ends send once; wireHumanWait test with the default clock."
+            "note": "humanWaitHost.test.ts: a wait arms only after a normally completed turn (interrupted/failed turns do not arm, matching the extension; added in review), exactly one wake at ten minutes with a fresh id on an injectable clock, no wake after a person's message at minute five; agentChatSessions.test.ts 'turn ends' describe gives completed=false on Stop and true on a finished turn."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chatBridge.test.ts: contact_waiting_human with the current id opens the lease (humanWaitCurrent true) and runs ask_human once with waitId and the extension's exact input; refused ids (main not_found / unauthorized, malformed, extra keys) return the stale/unavailable text, run nothing and leave no lease; ask_human refusal releases the lease. humanWaitHost.test.ts claim: only current wake id, once."
+            "note": "chatBridge.test.ts: only the current wake id opens the lease and runs ask_human once with waitId; other ids refused with no command and no lease file."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "controlPipe.test.ts 'the human_wait operation': revoked grant -> unauthorized, not dispatched; question/reason over 1500, blank, both shapes, wrong-length id -> invalid_request, not dispatched."
+            "note": "controlPipe.test.ts: revoked grant refused as unauthorized; over-bound or malformed human_wait requests rejected without dispatch."
           }
         ],
         "notes": "Live Antigravity turns used: 0. Design: bridge learns nothing from main; contact claims the wake id through human_wait {waitId} so only main's current wake id passes. Discoveries:\n- title: Revoke a human-wait lease race between claim and lease open\n  reason: If the person replies after main's claim but before the bridge opens its lease file, main's removeHumanWait finds nothing and the lease then stays valid, so ask_human still runs. The extension checks its own state after the run; the bridge cannot. A re-check through human_wait after openHumanWait would close it.\n  ticket: DM-1229\n- title: Distinguish aborted turns from completed turns for the human wait arm\n  reason: The extension arms only on stopReason 'stop'; the session manager's idle event (OMP/ACP translator) carries no stop reason, so an interrupted Antigravity turn with a registered request also arms the wait.\n  ticket: DM-1229\n- title: Stabilise agentChatSessions antigravity exit test under load\n  reason: 'reports an exit with a masked stderr tail' asserted isLive false right after the pid was dead and failed once under 92% machine load (agentChatSessions.test.ts:3210); passes alone.\n  ticket: DM-1229"
@@ -2256,12 +2284,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:06:59.698Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5375552c9c9b888b16d8fa5b83473b5a3b0c85ef6dd27e5cd0d94149bc0e2ce2",
       "ticketId": "tk_01m92deah1k82ct8ag1g78jt39",
-      "updatedAt": "2026-12-05T14:06:59.698Z",
+      "updatedAt": "2026-12-05T14:30:11.137Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2940,21 +2968,98 @@
       "createdAt": "2026-12-05T14:10:55.655Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "agentContextDelivery, chatSurfaceStart, guiMailDelivery, agentChatMail, agentMailDesktop, antigravitySession tests: 101 passed after merging the sprint tip",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean before merge; tsc -p tsconfig.node.json clean after merge",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint -c .oxlintrc.json on all changed src/resources files: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "Aggregate branches 90.27% (statements 95.55%). New code is covered; remaining BELOW files (agentContextDelivery 86.21% branches, agentMailDesktop 88.44%, bootstrap) are pre-existing uncovered lines; antigravitySession and chatSurfaceStart ok. Related failing tests are environmental: bootstrap.offlineIdentity (Unexpected agent process, Codex installed) and epicChatCleanup symlink test (Windows symlink privilege).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "no command, capability, MCP, IPC or shared type changes",
+            "name": "test:contracts",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint/test/coverage/deadcode/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatMail.test.ts (Antigravity describe): two unread messages produce exactly one session/prompt frame across repeated sweeps carrying sender name, id and body; receipt row marks both delivered and nothing resent. agentContextDelivery.test.ts: claim survives restart, no resend, delivered once the transcript holds it."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentContextDelivery.test.ts: committed main-session.transcript.jsonl copied to the session's brain path is found via hasInput; peer/board receipts found, undelivered/ERROR rows and missing file are not; antigravitySession.test.ts covers #paths helper."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "guiMailDelivery.test.ts: Antigravity GUI recipient gets the board body once via pasteBoardOnSurface, claimed uncertain, marked delivered from the transcript row (entryId step-0)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatMail.test.ts terminal-surface case: no process, no writes, snapshot problem names 'terminal surface'; chatSurfaceStart.test.ts deliverMailOnSurface checks no start/claim/send."
+          }
+        ],
+        "notes": "0 live turns. Decision D3: deliveries go through agentChats.send which queues behind a running turn. Receipts read transcript_full.jsonl (short transcript.jsonl truncates). Claimed-without-receipt shows the 'already sent' problem until the transcript shows it (documented uncertain-input rule). chatHandlers sendGuiTurn (board message to a GUI chat from a conversation) is unchanged and still reports delivered at send time for every kind.\n\nDiscoveries:\n- title: Track board messages to GUI chats through the ledger instead of marking delivered at send time\n  reason: chatHandlers.ts sendGuiTurn returns state 'delivered' immediately after agentChats.send for any GUI chat, so a crash before the host records the turn loses the message; only the pending-ledger path proves delivery from receipts.\n  ticket: DM-1228"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m938pb17gz0tjy7z4aw5337m",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1228",
+        "changedFiles": [
+          "resources/skitarii/extension/contextDelivery.ts",
+          "src/main/agentChat/agentChatMail.test.ts",
+          "src/main/agents/agentContextDelivery.test.ts",
+          "src/main/agents/agentContextDelivery.ts",
+          "src/main/agents/agentMailDesktop.ts",
+          "src/main/agents/chatSurfaceStart.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/guiMailDelivery.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/antigravitySession.test.ts",
+          "src/main/terminals/antigravitySession.ts"
+        ],
+        "commits": [
+          "58499635a469aedad704fcc2dba02c3a0c2d7753",
+          "af7da82b4a877e04482e69df94f083592b494ad3"
+        ],
+        "summary": "Peer mail for an Antigravity GUI chat is delivered by main as one turn (dm-inbox-delivery text form), claimed in the ledger first; receipts come from transcript_full.jsonl USER_INPUT rows. Mail desktop gets an optional delivery.mail transport (owns/deliver); terminal-surface chats are never written to and keep a pending problem naming the surface. Board messages use the existing pasteBoardOnSurface path, which now finds Antigravity receipts. 0 live turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:29:37.734Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1cc3a751347835c1921d2cb89d22b58ee1dfcbd5e98e51f65369be92c967ebdf",
       "ticketId": "tk_01m92deah1hvs17wv9synmbeyd",
-      "updatedAt": "2026-12-05T14:17:06.760Z",
+      "updatedAt": "2026-12-05T14:29:37.734Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2983,7 +3088,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:dc393ee9676fad1e51b6ab2a669ebc901296d3d98cc581065a1c19b14603640b",
       "ticketId": "tk_01m92deah153j2rxmrmfhp1r5g",
-      "updatedAt": "2026-12-05T14:19:45.411Z",
+      "updatedAt": "2026-12-05T14:25:26.193Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
