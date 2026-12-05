@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Pre-existing rejection does not block. Starting condition: two checkouts of a Forge World (real git, local bare origin), where origin's tree already holds a record that reconcile rejects, and the other checkout has pushed a new valid commit. Action: create a local record change and sync. Expected: the merge commit is pushed to origin (origin main == local HEAD afterwards), and the status carries a non-blocking warning naming the member, path and reason. Verification: integration test in the forgeService/forgeGit test style."
+    },
+    {
+      "id": "c2",
+      "text": "Merge-introduced rejection still blocks, with a useful message. Starting condition: a clean world, and origin gains a commit holding a newly invalid record. Action: sync. Expected: the merge is not pushed; the error names the member, the path and the importer's reason. Verification: integration test asserting origin's main is unchanged and checking the error text."
+    },
+    {
+      "id": "c3",
+      "text": "The person can see it. Starting condition: a Forge World whose last sync published with a pre-existing rejection, or was blocked by one. Action: open the surface that shows Forge World sync status. Expected: the warning or error, with its record paths, is visible. Verification: a renderer test, plus a screenshot of the running app attached as evidence and inspected by a reviewer."
+    },
+    {
+      "id": "c4",
+      "text": "Definition of Done: lint, typecheck, test, coverage (PR CI coverage job), deadcode and build all pass, the PR is merged to main, and the merged revision is recorded."
+    }
+  ],
+  "body": "## Bug\n\nReported by the person: Forge Worlds aren't pushing automatically. This card is the amplifier: one bad record anywhere in a member stops all publication of merged history, and stays silent. The two current bad-record causes are DM-1254 (CRLF attachments) and DM-1255 (Kanban key collisions).\n\n## Evidence (observed 2026-12-05 on v0.120.0)\n\n- `ForgeGit.sync` (`src/main/desktop/forgeGit.ts`): since DM-1212 (#136), commits that only add this checkout's own work on top of origin's main are pushed before `validate`. A merge of other history is pushed only after `validate` accepts it.\n- `validate` (`forgeService.ts` `syncWorld` -> `prepareMember` -> `ensureReconciled`) throws `Ticket records need reconciliation.` when any member reconcile has any `rejected`/`conflicts`/`profileConflicts`/`kanbanConflicts` entry, including records that were already bad before the merge, or that origin itself already holds.\n- Two clones (this desktop and another \"David Gorden\" clone) sync the same world. Each pushes only its own fast-forward commits, and each other-side merge (`f61674d9`, `6ce61cfc`, `50800f1e`) stalls until validate passes. Once either side holds an unpublished merge commit, `onlyOwnCommits` is false forever, and that side stops pushing entirely. main.log shows this failure on every 5-minute sync since 04:26.\n- The only signal is a log warning and the generic text `Ticket records need reconciliation.` (`forge:status`/`memberStatus` error). It does not name the member, the records or the reasons, so the person cannot act on it.\n\n## Wanted\n\n- Validate blocks publication only for problems the merge introduced, that is, problems absent from both the pre-merge local tree and origin's tree. A rejection or conflict that already exists on either side is not made worse by publishing the merge. It must not hold back the other side's history or this side's new work. The worker decides how to establish the baseline cheaply (for example, the member reconcile digest from before the merge, or reconcile results keyed by tree), and records why.\n- A sync that publishes despite pre-existing problems still reports them: the world's status keeps a non-blocking warning that names each member, record path and reason (the rejection messages the importer already produces). The UI that shows the Forge World sync status displays it.\n- A sync blocked by a merge-introduced problem gives an error that names the member, the records and the reasons, instead of only `Ticket records need reconciliation.`\n- Keep DM-1212's guarantee: a merge that introduces a new invalid record is not published.\n\n## Out of scope\n\nFixing the specific record causes (DM-1254, DM-1255).",
+  "createdAt": "2026-12-05T20:39:00.651Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m93ywy64d5b6na403kygjpp9",
+  "key": "DM-1256",
+  "priority": "high",
+  "references": [],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m93ywy64d5b6na403kygjpp9",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Stop pre-existing rejected records from blocking every Forge World push, and name them",
+  "updatedAt": "2026-12-05T20:39:00.651Z"
+}

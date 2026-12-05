@@ -1,0 +1,54 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Fresh checkout stays byte-exact. Starting condition: a Forge World repository whose commit holds an LF markdown attachment `<sha>.md`, and a Git config with `core.autocrlf=true`. Action: clone/open the world through the desktop path and let a sync run. Expected: the worktree file's SHA-256 equals its name, reconcile reports no rejection for it, and validate passes. Verification: a Vitest test using a real git repo with `core.autocrlf=true` set in its config, run in the ticket's test file(s), plus the PR CI shards on Windows."
+    },
+    {
+      "id": "c2",
+      "text": "Existing damaged checkout self-repairs. Starting condition: a checkout where a committed LF `.md` attachment was checked out as CRLF (hash mismatch), with no other changes. Action: run a Forge World sync. Expected: the file is restored to its committed bytes, the sync commits no line-ending-only change for it or for any JSON record, and the member reconcile is clean. Verification: a Vitest test on a real git repo asserting file bytes, `git status` cleanliness and the commit's diff."
+    },
+    {
+      "id": "c3",
+      "text": "Other records are untouched. Starting condition: a checkout with CRLF-in-worktree JSON records and `core.autocrlf=true`. Action: sync after the fix. Expected: no commit rewrites those JSON records' line endings, and the push contains only real changes. Verification: a test asserting the sync commit's changed-path list."
+    },
+    {
+      "id": "c4",
+      "text": "Definition of Done: lint, typecheck, test, coverage (PR CI coverage job), deadcode and build all pass, the PR is merged to main, and the merged revision is recorded."
+    }
+  ],
+  "body": "## Bug\n\nReported by the person: Forge Worlds aren't pushing automatically. This card covers one of three causes. The others are a cross-machine Kanban key collision and the sync gate that blocks merge publication; each has its own card.\n\n## Evidence (observed 2026-12-05 on v0.120.0)\n\n- Since about 04:26, every sync of `Forge-World-davgor` in `%APPDATA%/dark-mechanicus/logs/main.log` ends with `failed in phase validate: Ticket records need reconciliation.` (`forgeService.ts` `ensureReconciled`).\n- In the DarkMechanicus member's `state.sqlite`, the latest `repository.reconciled` event reports `rejected: 6`. `meta.reconcile_dirty_paths` lists five `history/rn_01m91h8mbjs7fswft8dd71q94f/attachments/<sha256>.md` files and one Kanban card.\n- The system Git config (`C:/Program Files/Git/etc/gitconfig`, the Git for Windows default) sets `core.autocrlf=true`, and the Forge World has no `.gitattributes`. `git ls-files --eol` reports these `.md` attachments as `i/lf w/crlf`. One file is 1373 bytes on disk and 1356 bytes in git, so its SHA-256 no longer matches its filename. `attachmentImport.ts` `verifyFile` then rejects it with `does not hold the bytes its name says: the hash differs`.\n- PNG and JPEG attachments are detected as binary and pass. Markdown attachments (text/markdown evidence) are the first text attachments, so this showed up only recently.\n- Of the Forge World's records, 8351 are CRLF in the worktree and LF in the index. The JSON readers tolerate that; content-addressed files cannot.\n- Local repair already done in this checkout: the five files were rewritten from `HEAD` bytes and now hash correctly. Any later Git checkout or merge that touches such a file (for example, a fresh clone on another machine) will corrupt it again.\n\n## Wanted\n\nBytes that a Forge World commits for content-addressed files (`**/attachments/**`, `recovered-attachments/**`, and any other path whose name or record carries a hash of its bytes) must reach every checkout unchanged, whatever the machine's `core.autocrlf`/`core.eol`. The worker decides the approach and records why. Candidates:\n\n- A portable `.gitattributes` maintained by the Forge World (in the same way `ensureForgeDirections` maintains the directions file) that marks those paths `-text` (or `binary`). Weigh `* -text` for all machine-written records against a narrow attachments rule.\n- Per-command `-c core.autocrlf=false` on ForgeGit (and on clone/checkout paths that create Forge World checkouts).\n\nExisting checkouts must self-repair. When a sync finds a content-addressed file whose worktree bytes differ from its committed blob only by line endings, it restores the committed bytes without user action and without committing CRLF content. It must not mass-rewrite or commit thousands of JSON files as a side effect.\n\n## Out of scope\n\nKanban key collisions and the sync publication gate (separate cards).",
+  "createdAt": "2026-12-05T20:38:14.611Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m93yvh7b6x72s4erdq66tg0a",
+  "key": "DM-1254",
+  "priority": "high",
+  "references": [],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m93yvh7b6x72s4erdq66tg0a",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Keep Forge World content-addressed attachments byte-exact under core.autocrlf",
+  "updatedAt": "2026-12-05T20:38:14.611Z"
+}
