@@ -1,0 +1,104 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92deg9jcpnbdshy81ywm17a",
+  "cardId": "kc_01m92b95hrh69k0ps4ydzdd4zz",
+  "createdAt": "2026-12-05T06:40:14.666Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92ex3ta09bfyy3mzmgcf33s",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "PR #136 CI lint job passed; local oxlint on touched files clean.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Local tsc -p tsconfig.node.json clean; PR CI build/typecheck passed.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "All 16 PR CI test shards and the test gate passed (run 47489342227). Locally forge*/bootstrap.forgeGit/src/main/git: 90 files, 1145 tests passed.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI coverage job merged shards against vitest thresholds: branches 95.52%, statements 98.19%, functions 98.43%, lines 98.96%. Not run as a full local run.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Local 'No new dead exports found'; CI deadcode run 47489342014 passed.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job passed.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "Script verdict failed for pre-existing reasons: forgeService.ts whole-file branches 87.13% (pre-existing low), bootstrap.ts 94.48% (one-line change), and host-only failure of bootstrap.offlineIdentity.test.ts (passes in CI). Changed lines fully covered: forgeGit.ts 12/12 branches 21/21 statements; forgeService.ts 6/6 branches 20/20 statements; forgeGit.ts file 98.77% branches.",
+          "name": "coverage:changed",
+          "status": "failed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "src/main/desktop/forgeSyncPublish.test.ts: real ForgeService + real bare origin + member whose reconcile never settles; git ls-remote on origin shows the sync's commit with the new kanban card.json while reconcile is still pending (same sync, well within one interval). Worker verified the test fails against the old forgeGit.ts. Limit: if origin moved and a peer merge is needed, publishing still waits for validate (by design, to keep validation of foreign history)."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "forgeSyncPublish.test.ts drives fake timers and asserts exact messages incl. world root: 'still running after 60000 ms, in phase validate', 'failed in phase validate: Workspace lane closed', 'took 60000 ms, ending in phase validate'. bootstrap.ts wires syncLog to logger (main.log)."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "forgeSyncPublish.test.ts (hanging reconcile, push observed via ls-remote) plus two forgeGit.test.ts tests: own commit pushed before a still-pending validation, pushed once, phase order commit,merge,push,validate,commit; peer merge pushed only after validation. Existing forgeConflict test still confirms resolved merges validate before push. Controllable promises, no sleeps."
+        }
+      ],
+      "merge": {
+        "branch": "dm-1212-forge-sync-push",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47489342227",
+        "commit": "ebc1ae903e99904ef6e740e4261fb12ad7f33a56",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/136"
+      },
+      "notes": "Ticket standards rev 7 verified: PR #136 opened, all 45 PR CI checks green (one duplicate deadcode skipped, separate deadcode run passed), squash-merged; merged revision ebc1ae903e99904ef6e740e4261fb12ad7f33a56 confirmed on origin/main by orchestrator (git branch -r --contains). Closeout: pushed and remote verified; worktree C:/Users/davgo/AppData/Local/Temp/dm-1212 and branch removed locally and remotely; temp files cleaned. Orchestrator reviewed the merged diff of forgeGit.ts/forgeService.ts/bootstrap.ts. Limits: a reconcile that hangs forever still keeps that sync active, so commits made after the early push wait for that sync to end (now logged as still running); peer merges still wait for validate. Existing 'publishes only the inspected commit' test adjusted to hold the post-validate push; behavior checked unchanged.\n\nDiscoveries:\n- title: Isolate bootstrap.offlineIdentity.test.ts from host agent installs\n  reason: 'leaves built-in agents disconnected...' throws 'Unexpected agent process' on this developer host (agent detection finds a real install) but passes in CI, so the test is not hermetic and makes local coverage:changed report a related test failure.\n  ticket: DM-1212\n- title: Unblock later Forge World syncs when a member reconcile hangs indefinitely\n  reason: ForgeService.sync returns the active promise while a sync is in validate; a never-settling pool.reconcile keeps that sync active, so commits made after its early push are not published until it ends. Now visible via the 'still running' main.log warning, but not bounded.\n  ticket: DM-1212",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #136",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/136",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "dm-1212-forge-sync-push (squash-merged to main as ebc1ae90; branch and worktree removed)",
+      "changedFiles": [
+        "src/main/desktop/forgeGit.ts",
+        "src/main/desktop/forgeService.ts",
+        "src/main/desktop/bootstrap.ts",
+        "src/main/desktop/forgeGit.test.ts",
+        "src/main/desktop/forgeSyncPublish.test.ts",
+        "docs/project-guide.md"
+      ],
+      "commits": [
+        "ebc1ae903e99904ef6e740e4261fb12ad7f33a56",
+        "0c5f6151ac96253a8ade716ccc8abef1ce62eedd"
+      ],
+      "summary": "Cause: ForgeGit.sync ran commit -> merge -> validate -> commit -> push, and forgeService.syncWorld's validate reconciles every member via pool.reconcile on its workspace lane, so a busy/hung lane held back the push of an already-committed local change; sync failures only went to ForgeService.errors. Fix (PR #136, merged to main as ebc1ae90): after fetch+merge, when HEAD is origin main plus only non-merge local commits (already health-checked by ensure, outgoing private-state and tree inspected), sync pushes HEAD before validate; any merge of peer history (incl. a resolved merge from an earlier failed sync) still pushes only after validate. Post-validate writes are committed and pushed as before; no second push if HEAD did not move. No reconcile timeout was added (would either publish unvalidated merges or fail slow-but-working syncs); instead ForgeService gets a syncLog dependency (bootstrap passes logger -> main.log) that logs 'Forge World sync of <root> failed in phase <p>: <msg>', 'still running after 60000 ms, in phase <p>' and 'took N ms, ending in phase <p>' with phases check/commit/merge/validate/push/finish. ForgeGit.sync now takes an options object {beforePush, checked, onPhase}. docs/project-guide.md describes push order and logging."
+    }
+  }
+}
