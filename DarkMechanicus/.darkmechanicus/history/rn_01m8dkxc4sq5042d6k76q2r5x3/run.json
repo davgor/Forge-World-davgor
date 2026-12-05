@@ -50137,21 +50137,162 @@
       "createdAt": "2026-12-05T15:16:34.522Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 39429,
+            "height": 510,
+            "id": "im_01m93cqexa7yzp564j4n9y5dch",
+            "label": "DM-1169 run 2 (64ce58ab): dm1169-desktop-live-overlay",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b06e06f8fe599167e2c483623380c7605c22477042f520c56acd3d93a0b9c74f",
+            "width": 1140
+          },
+          {
+            "bytes": 750960,
+            "height": 1152,
+            "id": "im_01m93crkqf4cjpbxtqr02dm73h",
+            "label": "DM-1169 run 2 (64ce58ab): dm1169-e2e-desktop-ended-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e035ac832250e73bfd6b14f19799c64389e5c6c2c952443b7b5021039f4460a1",
+            "width": 1536
+          },
+          {
+            "bytes": 839837,
+            "height": 1350,
+            "id": "im_01m93cstjdegf01ax4zycsw1mt",
+            "label": "DM-1169 run 2 (64ce58ab): dm1169-e2e-desktop-ended-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9261b19a7a91fa1b0d47c301ec2d0b45d959abbe6e94649881a2d29bfe5c2bbd",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "npx vitest run scripts/desktop-live-smoke.test.mjs src/main/desktopControl scripts/e2e-agent-chat.test.mjs src/main/agentChat/fakeAgentCli.test.ts: 13 files passed, 476 passed, 2 skipped (pre-existing skips). After splitting a describe for lint, desktop-live-smoke.test.mjs rerun alone: 19 passed (content-only reorder, not a rerun to green).",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects, no errors",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 after splitting the smoke helpers describe (first run flagged max-lines-per-function in my new test block; fixed)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Run 2 at 64ce58ab (from attempt 1), not rerun: record ok, 28.4 s, $0.066, guardPoll re-evaluated true (maxGapMs 84)",
+            "name": "live smoke (real omp)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-live-smoke.json (run 2, revision 64ce58ab): drive.fixture {clicks:1,text:\"hello\"}; stop end treeExitedMs 55 (main) / treeAfterDecisionMs 9.2 by the watch (<=150), keysAfterKill 0, header \"Ended: you stopped it (overlay 5 ms, tree 55 ms)\". Screenshots im_01m93cqexa7yzp564j4n9y5dch (overlay over fixture), im_01m93crkqf4cjpbxtqr02dm73h / im_01m93cstjdegf01ax4zycsw1mt (ended header 1024/1440)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Same record: crash step mainExitedAfterKillMs 105.7 (<1 s), alive []; temp.clean true (no omp-computer-*.png in real or isolated TEMP); config.unchanged true; run 1 failed and was recorded as failed (desktop-live-smoke.run1-failed.json), run 2 was a different build after a product fix with orchestrator go-ahead, not a rerun to green. Attempt 2 spent no new run."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Record lockAwareness lists pid 20240 v0.109.0.0 lockAware:false with the NOT lock-aware statement and the about-one-action guard statement; guard.required true, armedAt after control active with fixture in front (arming state machine cases in desktop-live-smoke.test.mjs), pollMs 50, armed maxGapMs 84; new checks.guardPoll (guardPollOk) fails any run whose armed gaps exceed 100 ms, unit-tested and re-evaluated true on the committed run-2 record (test \"re-evaluates the committed live run 2 record\")."
+          }
+        ],
+        "notes": "Tested revision for the live run: 64ce58ab. f01afbfb adds only tests, the guardPoll record check, comments, and appends checks.guardPoll + reevaluation to the committed record (no new live run, no model spend in attempt 2). origin/sprint/agent-gui-s8 was still 786a701f at submit; branch contains it. Usage metrics not self-reported (host session files read by the orchestrator)."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m93cehjttq2xns7028xeg241",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Live smoke run-2 record (re-evaluated with guardPoll)",
+            "location": "docs/reports/desktop-live-smoke.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Live smoke run-1 failed record",
+            "location": "docs/reports/desktop-live-smoke.run1-failed.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Smoke script",
+            "location": "scripts/desktop-live-smoke.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Smoke unit tests",
+            "location": "scripts/desktop-live-smoke.test.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1169-r2",
+        "changedFiles": [
+          "scripts/desktop-live-smoke.mjs",
+          "scripts/desktop-live-smoke.test.mjs",
+          "docs/reports/desktop-live-smoke.json",
+          "docs/reports/desktop-live-smoke.run1-failed.json",
+          "src/main/agentChat/fakeAgentCli.test.ts",
+          "src/main/desktopControl/desktopControl.test.ts",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/spike/desktop/foreground.ps1"
+        ],
+        "commits": [
+          "fe562132",
+          "bf06a6c6",
+          "64ce58ab",
+          "2f57c590",
+          "f01afbfbb3bb808fb36fdd10e0cdc639fadbbde5"
+        ],
+        "summary": "Attempt 2 (no new real omp run). Reused work2/dm-1169 (2f57c590: product fix for OMP 18.20.2's array systemPrompt in desktopControl.confirmed, scripts/desktop-live-smoke.mjs with --rehearse/--live, run-1 failed record and run-2 passing record) on work2/dm-1169-r2, merged origin/sprint/agent-gui-s8 (786a701f, already contained). Must-fix 1: fakeAgentCli.test.ts computerSignature types systemPrompt as string[] and asserts an array of strings with exactly one part containing the prelude marker. Must-fix 2: new exported guardPollOk(guard) = !required || armedSamples.maxGapMs <= GUARD_POLL_BOUND_MS (100), added to record.checks.guardPoll in finalChecks so a slow watcher fails record.ok; unit cases (at bound passes, bound+1 fails, required without armed samples fails, unrequired passes). Re-evaluated the committed run-2 record without a new run: armedSamples {count 143, maxGapMs 84} -> guardPoll true; docs/reports/desktop-live-smoke.json gains checks.guardPoll=true plus a 'reevaluation' note, and a test re-evaluates the committed record through guardPollOk. Nits: desktopControl.test.ts case confirming control when get_state's systemPrompt is one plain string with the marker; LAUNCH_CAPS comment/test corrected (three capped GUI launches: chat, enable relaunch, Stop relaunch; only the two prompted turns spend; test ties 2 = number of fixed prompts x maxCost 0.24 <= 0.50). Tested revision for the live run is 64ce58ab; the new commit f01afbfb changes only tests, the record check (guardPoll) and comments, plus the record's appended guardPoll/reevaluation fields."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:23:51.574Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d483f1b6f490accdf30c47ceb84fe29936aa6b04a99a924c03af1e2f4bd8762e",
       "ticketId": "tk_01m8j548r53dk12ey0m5yy1jrt",
-      "updatedAt": "2026-12-05T15:16:55.940Z",
+      "updatedAt": "2026-12-05T15:23:51.574Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
