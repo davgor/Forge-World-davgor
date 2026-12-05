@@ -47295,8 +47295,17 @@
     },
     {
       "createdAt": "2026-12-05T09:27:21.339Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T10:27:21.598Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Visual review, badge contrast (9.44:1) and gating verified correct by the reviewer. Rework on top of the sprint tip containing DM-1160.",
+        "outcome": "rejected",
+        "reasons": [
+          "c1/outcome: the Ended line must read 'Ended: <reason> (overlay <n> ms, tree <m> ms)' from the pushed state; DesktopControlHeader.tsx:66 renders only the reason. DM-1160 (now merging into the sprint) adds optional overlayClosedMs/treeExitedMs to desktopControlStateSchema, so this ticket must render them.",
+          "c2: the real lock path is untested: nothing tests useDesktopControlOwners (learn owner from push/snapshot, drop on off/ending), EpicAgentPanel putting the lock on the owner's root row after a desktop_control push, or ChatAgentsRail's rootId(chatId) mapping; dropping desktopControl from either surface would pass every test.",
+          "c2 (notification): after DM-1160 the end reasons are stop, chat-stop, chat-delete, untrack, agent-removed, quit, physical-esc, omp-exited, heartbeat-lost, ping-lost, hook-exited, overlay-lost, status-unconfirmed, launch-failed; desktopEndNeedsPerson treats unknown reasons as needing the person, so the person's own chat-stop/chat-delete/untrack/agent-removed/stop would notify."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -47532,12 +47541,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T10:09:49.241Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T10:09:49.241Z",
+      "updatedAt": "2026-12-05T10:27:21.598Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -47703,8 +47712,36 @@
     },
     {
       "createdAt": "2026-12-05T10:10:24.936Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T10:26:22.777Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopControl.test.ts kill-rig: every reason issues exactly overlay-close then force-stop synchronously, one end, never interrupt; agentChatSessions/agentChatWiring/quitDisposal tests cover chat stop, delete, untrack, agent removal and quit."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopControl.test.ts: owner, record, lock and hook released only after process exit plus the 1 s hook watch; an approval between kill and exit is refused in this and a second instance."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fake-timer tests: the force stop is issued at the kill decision, never delayed by the 5 s bounded shutdown; host bounds are dc-e2e-steps (DM-1168) and dc-live-smoke (DM-1169)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "4b49e774132f041d37f6f2d5960661895913588e",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected for a probe-silence flake in the test rig, now fixed so locked() reflects ownership only). Reviewer ran desktopControl + 8 related suites (484 passed/1 skipped), bootstrap 106/106, typecheck, lint once each; desktop-mutex 7/7 under the lock on attempt 1. Sprint fast-forwarded to 4b49e774; 12 files 421 passed/1 skipped on the integrated tip."
+        },
+        "notes": "Kill route: supervisor TerminateProcess first (DM-1154 fact 3: 3.7-5.5 ms vs 100-114 ms taskkill), taskkill /t /f as cleanup; recorded in docs/design/desktop-control.md §6.2. Deferred nit: start owners.dispose() once the kill starts on quit.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -47747,17 +47784,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "desktopControl.test.ts kill-rig TRIGGERS loop: each reason one kill, overlay-close before/with force-stop, never after interrupt; wiring tests in agentChatSessions/agentChatWiring/quitDisposal tests."
+            "note": "desktopControl.test.ts kill-rig: every reason issues exactly overlay-close then force-stop synchronously, one end, never interrupt; agentChatSessions/agentChatWiring/quitDisposal tests cover chat stop, delete, untrack, agent removal and quit."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "desktopControl.test.ts kill rig: release/hook-stop ordered after exit; approvals between kill and exit refused in this and the other instance."
+            "note": "desktopControl.test.ts: owner, record, lock and hook released only after process exit plus the 1 s hook watch; an approval between kill and exit is refused in this and a second instance."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fake-timer tests in desktopControl.test.ts time the kill independent of the 5 s bounded shutdown. Host timings dc-e2e-steps/dc-live-smoke are not run here (other tickets/acceptance); route choice based on DM-1154 fact 3 numbers."
+            "note": "Fake-timer tests: the force stop is issued at the kill decision, never delayed by the 5 s bounded shutdown; host bounds are dc-e2e-steps (DM-1168) and dc-live-smoke (DM-1169)."
           }
         ],
         "notes": "Rig fix removes the timing coupling the reviewer saw (locked() true at 1741 ms from probe silence). No UI change, no screenshots. Not rerun to green: one run."
@@ -47800,17 +47837,75 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T10:17:34.087Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
       "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
-      "updatedAt": "2026-12-05T10:17:34.087Z",
+      "updatedAt": "2026-12-05T10:26:22.777Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1160",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T10:30:08.148Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m92w220my3ncns29se7e06hv",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
+      "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
+      "updatedAt": "2026-12-05T10:30:08.148Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1165",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T10:32:16.414Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m92w5z8y2fpxwck0xc05y9nn",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:203511b7a3c2bb57ab8e6fc1bd5c32307d8078b504dfa35c554b13f6b7216277",
+      "ticketId": "tk_01m8j548r5tcw1jnye3g5mwn4t",
+      "updatedAt": "2026-12-05T10:32:16.414Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1166",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
