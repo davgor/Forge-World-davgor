@@ -49960,8 +49960,16 @@
     },
     {
       "createdAt": "2026-12-05T14:47:23.547Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:14:40.830Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Fix 1: update fakeAgentCli.test.ts to the array shape (array of strings, one part contains the marker). Fix 2: add record.checks.guardPoll = !required || armedSamples.maxGapMs <= GUARD_POLL_BOUND_MS, with a unit case; run 2's record already meets it (maxGapMs 84), so NO new real omp run — re-evaluate the committed run-2 record through the new check. Nits: add a desktopControl.test.ts case for a plain-string systemPrompt; correct the $0.50 cap comment/test (three capped launches). The confirmed() product fix, guard, bounds, process safety and run-2 evidence were verified correct.",
+        "outcome": "rejected",
+        "reasons": [
+          "Targeted test fails: src/main/agentChat/fakeAgentCli.test.ts:1035 (DM-1167 c1 'get_state carries the prelude marker') — the fake persona now returns systemPrompt as an array (__fixtures__/fakeAgentCli.mjs:1017) but the test still uses toContain on it and types it as string (:1018).",
+          "c3: GUARD_POLL_BOUND_MS (100) is only recorded (desktop-live-smoke.mjs:52, :491), never checked; a watcher polling slower than 100 ms would not fail the run."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -50109,12 +50117,41 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T15:09:37.345Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d483f1b6f490accdf30c47ceb84fe29936aa6b04a99a924c03af1e2f4bd8762e",
       "ticketId": "tk_01m8j548r53dk12ey0m5yy1jrt",
-      "updatedAt": "2026-12-05T15:09:37.345Z",
+      "updatedAt": "2026-12-05T15:14:40.830Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1169",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T15:16:34.522Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m93cehjttq2xns7028xeg241",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d483f1b6f490accdf30c47ceb84fe29936aa6b04a99a924c03af1e2f4bd8762e",
+      "ticketId": "tk_01m8j548r53dk12ey0m5yy1jrt",
+      "updatedAt": "2026-12-05T15:16:55.940Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
