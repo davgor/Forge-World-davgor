@@ -1,0 +1,62 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m93taqzcdcnhx1nm8ce4g0ng",
+  "cardId": "kc_01m93t6bjhtb39tk7rf4dnkyg1",
+  "createdAt": "2026-12-05T19:46:00.071Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m93vvw87x8yk0pg7m4fwhvrn",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 491333,
+          "height": 1000,
+          "id": "im_01m93tmwbr5t5p63e8akqamtze",
+          "label": "dm1253-covered",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "fa0a9a2dd3bff27da518e501b3f9ad60ffbd925f5a2e34590d71c6ab753fd781",
+          "width": 1600
+        }
+      ],
+      "checks": [],
+      "criteria": [],
+      "notes": "Scope: the card was filed as a hover cue. Before any work began, the person reported they could see the handles and asked to be able to drag the transcript all the way down, covering the background. Since an in-progress card can't be edited, the scope change is recorded in a card message.\n\nMerged on main as 0173a4c76c3d4d5ac7a88af5075de4ccbd8d9f46 (PR #147). Every PR check and main's CI passed, the deploy succeeded, and release v0.120.0 contains it.\n\nDelivered:\n1) The Antics floor band (.antics-band) can shrink: flex 0 1000 var(--antics-band), min-height 0. A transcript pane sized taller now covers the band down to the composer. In the preview with real mouse input, the pane went from 403 to 557px, the band from 154 to 0, and the composer stayed at 642 with --antics-band steady at 154px. Dragging back up reopened the band. A pane that fills the chat is unchanged. Screenshot attached.\n2) Bug found while verifying: double-click reset never worked in the real app. The handle calls preventDefault on pointerdown, so Chromium fires no dblclick and click.detail stays 1. The handles now detect a double-click from their own presses (two within 500ms and 4px). In the preview, a real double-click reset both the transcript and the composer.\n3) A click on an edge with no travel no longer writes the measured size into an unset axis.\n\nTests: vitest across antics, agentChat, epic and styles, 77 files and 1252 tests, all passing. They include new cases for the double press, slow or distant presses not resetting, a plain click leaving an axis unset, and the shrinking band declaration in AnticsStage.test. tsc and oxlint pass, and fireguard grades A.\n\nCloseout: the branch was merged and deleted on the remote, the worktree removed and temporary files cleaned.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #147",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/147",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.120.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.120.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "feat/edge-resize-hover (merged, deleted)",
+      "changedFiles": [
+        "src/renderer/src/antics/anticsStage.css",
+        "src/renderer/src/antics/AnticsStage.test.tsx",
+        "src/renderer/src/agentChat/edgeResize.tsx",
+        "src/renderer/src/agentChat/ChatComposer.test.tsx",
+        "src/renderer/src/agentChat/TranscriptResize.test.tsx"
+      ],
+      "commits": [
+        "0173a4c76c3d4d5ac7a88af5075de4ccbd8d9f46"
+      ],
+      "summary": "A sized chat transcript pane can now be dragged down over the Antics floor band to the composer, covering the scene. Double-click reset on the resize edges now works in the app; it was broken because the browser fires no dblclick after a cancelled pointerdown. A plain click on an edge no longer freezes the size. Merged as 0173a4c7 (#147) and released in v0.120.0."
+    }
+  }
+}
