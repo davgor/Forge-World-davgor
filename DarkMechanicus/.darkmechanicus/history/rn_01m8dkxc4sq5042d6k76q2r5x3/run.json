@@ -47559,8 +47559,46 @@
     },
     {
       "createdAt": "2026-12-05T10:06:49.136Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T10:38:25.397Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "handlers.test.ts iterates COMMAND_CAPABILITIES: every human-only command refused with desktop_control_active and its service never called; non-human-only commands run; forge convert/pickConvert/restore locked."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ipcGuard/browserIpc/chatIpc/settingsIpc/yoloHandlers tests plus bootstrap.test and bootstrap.nativeBoundaries.test through the real bridge: locked channels refused before their handlers, site Allow refused / Deny allowed, browser enable refused, all five native confirmations return false with no dialog; unlocked behaves as before."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "handlers.test.ts: lock holds through Stop until the owner process exits (with DM-1160's end path), Stop never locked; another instance holding the mutex locks this one."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "ipcGuard.test.ts: approving agentChat:answer (allow_once/allow_chat) refused in the owner chat and other chats; Deny allowed."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "lockClassification.test.ts scans the real registrations, classifies every channel and fails naming an unclassified or stale one."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "f67fdaffc6f2399bbe44717d705b033a3d33b242",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected for forge convert channels left open and untested confirmation wrappers; both fixed, wrapper coverage spot-checked by removing wrappers). Reviewer: 14 targeted files 241 passed, bootstrap 108/108, test:contracts 922, typecheck, lint. Merged work2/dm-1161-r2 (634e13ed) at 91bafa52 with one bootstrap.ts conflict resolved by the orchestrator (keep DM-1160's DesktopOverlay and DM-1161's confirmUnlessLocked), then f67fdaff reconciles the two tickets (overlay dep in the lockedDesktop mock; handlers.test expects DM-1160's 'stop' end reason). On f67fdaff: 28 files 593 passed / 1 skipped, typecheck, oxlint clean."
+        },
+        "notes": "Pre-existing flake (not this ticket, reviewer diagnosed with timing evidence): bootstrap.cultRecovery.test.ts:110 waits 1 s for an error that privateFile's rename retry takes ~0.55 s to produce; needs an explicit timeout like line 101. Extra locks the worker added were all kept by the reviewer.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -47613,27 +47651,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "handlers.ts runCommand refuses every COMMAND_CAPABILITIES entry in HUMAN_ONLY_CAPABILITIES while locked; handlers.test.ts iterates COMMAND_CAPABILITIES (workspace never called; non-human-only run). Channels reaching human-only powers without runCommand are LOCKED, now including forge:convert/pickConvert/restore (lockClassification.ts, asserted in lockClassification.test.ts)."
+            "note": "handlers.test.ts iterates COMMAND_CAPABILITIES: every human-only command refused with desktop_control_active and its service never called; non-human-only commands run; forge convert/pickConvert/restore locked."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "ipcGuard.test.ts/browserIpc.test.ts: locked channels refused before handler, site Allow refused, Deny reaches handler, browser enable refused. Native confirmations through the real bridge: bootstrap.test.ts Windows test (settings, agents:addCustom, agents:updateCustom, agents:download: cancelled, no showMessageBox; dialog again after release) and bootstrap.nativeBoundaries.test.ts Windows test (dm:yolo enable refused without dialog, approved via dialog after release). Each wrapper removal fails a test."
+            "note": "ipcGuard/browserIpc/chatIpc/settingsIpc/yoloHandlers tests plus bootstrap.test and bootstrap.nativeBoundaries.test through the real bridge: locked channels refused before their handlers, site Allow refused / Deny allowed, browser enable refused, all five native confirmations return false with no dialog; unlocked behaves as before."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "locked() = current !== null || machine.held(); bootstrap.test.ts and handlers.test.ts/ipcGuard.test.ts cover another instance holding the mutex and the call running again after release; Stop channels never refused (lockClassification.test.ts). Dependency: DM-1160 kill ordering not merged; lifting follows the current end() path in desktopControl.ts."
+            "note": "handlers.test.ts: lock holds through Stop until the owner process exits (with DM-1160's end path), Stop never locked; another instance holding the mutex locks this one."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "agentChat:answer is locked-when approvingAnswer (allow_once/allow_chat) in every chat incl. owner; Deny allowed: chatIpc.test.ts / ipcGuard.test.ts / lockClassification.test.ts."
+            "note": "ipcGuard.test.ts: approving agentChat:answer (allow_once/allow_chat) refused in the owner chat and other chats; Deny allowed."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "lockClassification.test.ts scans src/main .handle( registrations, requires every one classified and no stale entries, and fails naming a test-only unclassified channel."
+            "note": "lockClassification.test.ts scans the real registrations, classifies every channel and fails naming an unclassified or stale one."
           }
         ],
         "notes": "Optional nit not done: distinct refusal text when locked only by a failing probe (needs probeFailing() threaded through desktopControl.ts, which parallel tickets edit). No UI change, so no screenshots. Branch merged with origin/sprint/agent-gui-s8 (up to date at b772328b).\n\nDiscoveries:\n- title: Make the cult dismissal shutdown-failure test independent of host load\n  reason: bootstrap.cultRecovery.test.ts:110 waits for \"Cult member shutdown request failed\" with the default 1 s vi.waitFor while the blocked control write retries EPERM renames 10x50 ms (privateFile.ts) behind the chat queue; on a loaded Windows host it failed in this run. It needs a deterministic signal (await the onError) rather than a wall-clock wait.\n  ticket: DM-1161\n- title: Distinct refusal text when the lock comes only from a failing mutex probe\n  reason: ipcGuard lockedRefusal and handlers.ts always say \"press Esc or Stop first\", which a person cannot act on when the machine owner is locked only because probeFailing() is true (reviewer nit on attempt 1).\n  ticket: DM-1161"
@@ -47694,12 +47732,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T10:18:37.240Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ce2558e144e7f23abf1cf81b760cc41f7bc7a23027d5c488be1c3d148733e916",
       "ticketId": "tk_01m8j548r43gzjwpd4vyj6q25h",
-      "updatedAt": "2026-12-05T10:18:37.240Z",
+      "updatedAt": "2026-12-05T10:38:25.397Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -47866,12 +47904,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T10:30:08.148Z",
+      "updatedAt": "2026-12-05T10:37:46.492Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -47895,12 +47933,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:203511b7a3c2bb57ab8e6fc1bd5c32307d8078b504dfa35c554b13f6b7216277",
       "ticketId": "tk_01m8j548r5tcw1jnye3g5mwn4t",
-      "updatedAt": "2026-12-05T10:32:16.414Z",
+      "updatedAt": "2026-12-05T10:37:53.806Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
