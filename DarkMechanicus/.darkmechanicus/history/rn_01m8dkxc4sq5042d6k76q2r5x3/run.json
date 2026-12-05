@@ -47552,21 +47552,145 @@
       "createdAt": "2026-12-05T10:06:49.136Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "28 files (lockClassification, ipcGuard, chatIpc, browserIpc, handlers, settingsIpc, sourceCheckoutIpc, yoloHandlers, folderAgentDefaults, integration completedEpic/desktop/epicDrafts, all src/main/desktop/bootstrap*): 312 passed, 1 failed: bootstrap.cultRecovery.test.ts \"logs failed member control and wake writes...\" line 110 vi.waitFor (default 1 s) did not see \"Cult member shutdown request failed\" in time. Diagnosis: the blocked control write retries EPERM renames 10x50 ms in writePrivateFile (privateFile.ts:16-33) behind the chat queue, so under this heavily loaded host it can exceed the 1 s default waitFor; the channels it uses (cults:dismissAcolyte, cults:pause) are open and the test never locks (machineHeld false). Not rerun. Not fixed (out of scope; raising the timeout is not allowed). The new lock tests passed in that run.",
+            "name": "targeted vitest",
+            "status": "failed"
+          },
+          {
+            "detail": "9 files, 922 tests passed",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "removed confirmUnlessLocked at confirmInstall+confirmYolo -> bootstrap.test.ts:501 and nativeBoundaries.test.ts:104 failed; removed at confirmCustomAgent -> bootstrap.test.ts:501 failed; restored",
+            "name": "wrapper removal proof",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "handlers.ts runCommand refuses every COMMAND_CAPABILITIES entry in HUMAN_ONLY_CAPABILITIES while locked; handlers.test.ts iterates COMMAND_CAPABILITIES (workspace never called; non-human-only run). Channels reaching human-only powers without runCommand are LOCKED, now including forge:convert/pickConvert/restore (lockClassification.ts, asserted in lockClassification.test.ts)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ipcGuard.test.ts/browserIpc.test.ts: locked channels refused before handler, site Allow refused, Deny reaches handler, browser enable refused. Native confirmations through the real bridge: bootstrap.test.ts Windows test (settings, agents:addCustom, agents:updateCustom, agents:download: cancelled, no showMessageBox; dialog again after release) and bootstrap.nativeBoundaries.test.ts Windows test (dm:yolo enable refused without dialog, approved via dialog after release). Each wrapper removal fails a test."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "locked() = current !== null || machine.held(); bootstrap.test.ts and handlers.test.ts/ipcGuard.test.ts cover another instance holding the mutex and the call running again after release; Stop channels never refused (lockClassification.test.ts). Dependency: DM-1160 kill ordering not merged; lifting follows the current end() path in desktopControl.ts."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChat:answer is locked-when approvingAnswer (allow_once/allow_chat) in every chat incl. owner; Deny allowed: chatIpc.test.ts / ipcGuard.test.ts / lockClassification.test.ts."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "lockClassification.test.ts scans src/main .handle( registrations, requires every one classified and no stale entries, and fails naming a test-only unclassified channel."
+          }
+        ],
+        "notes": "Optional nit not done: distinct refusal text when locked only by a failing probe (needs probeFailing() threaded through desktopControl.ts, which parallel tickets edit). No UI change, so no screenshots. Branch merged with origin/sprint/agent-gui-s8 (up to date at b772328b).\n\nDiscoveries:\n- title: Make the cult dismissal shutdown-failure test independent of host load\n  reason: bootstrap.cultRecovery.test.ts:110 waits for \"Cult member shutdown request failed\" with the default 1 s vi.waitFor while the blocked control write retries EPERM renames 10x50 ms (privateFile.ts) behind the chat queue; on a loaded Windows host it failed in this run. It needs a deterministic signal (await the onError) rather than a wall-clock wait.\n  ticket: DM-1161\n- title: Distinct refusal text when the lock comes only from a failing mutex probe\n  reason: ipcGuard lockedRefusal and handlers.ts always say \"press Esc or Stop first\", which a person cannot act on when the machine owner is locked only because probeFailing() is true (reviewer nit on attempt 1).\n  ticket: DM-1161"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m92tqbsg02750z8142z6n6b3",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Lock classification table",
+            "location": "src/main/desktopControl/lockClassification.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Channel inventory test",
+            "location": "src/main/desktopControl/lockClassification.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1161-r2",
+        "changedFiles": [
+          "src/integration/completedEpic.test.ts",
+          "src/integration/desktop.test.ts",
+          "src/integration/epicDrafts.test.ts",
+          "src/main/agents/chatIpc.test.ts",
+          "src/main/browser/browserIpc.test.ts",
+          "src/main/cults/cultHandlers.ts",
+          "src/main/desktop/__mocks__/desktopBridgeFixture.ts",
+          "src/main/desktop/bootstrap.nativeBoundaries.test.ts",
+          "src/main/desktop/bootstrap.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/folderAgentDefaults.test.ts",
+          "src/main/desktop/handlers.test.ts",
+          "src/main/desktop/handlers.ts",
+          "src/main/desktop/settingsIpc.test.ts",
+          "src/main/desktop/sourceCheckoutIpc.test.ts",
+          "src/main/desktop/yoloHandlers.test.ts",
+          "src/main/desktopControl/__mocks__/lockedDesktop.ts",
+          "src/main/desktopControl/lockClassification.test.ts",
+          "src/main/desktopControl/lockClassification.ts",
+          "src/main/index.ts",
+          "src/main/ipcGuard.test.ts",
+          "src/main/ipcGuard.ts",
+          "src/shared/domain/errors.ts",
+          "src/test/scoreWorld.ts"
+        ],
+        "commits": [
+          "634e13edf46842c8d00cfaebb5710fb05ed86a5f",
+          "9590738d",
+          "337ee9812a0c32068c190ca5388b277e312adadc"
+        ],
+        "summary": "Attempt 2 builds on attempt 1 (337ee981, merge 9590738d) and fixes both must-fixes. (1) forge:convert, forge:pickConvert and forge:restore are now LOCKED in LOCK_CLASSIFICATION: convert reaches switchStorageMode({confirmed:true}) via convertProject -> retireSource, and restore exports the member into db/repo storage and archives its world store (restoreProject -> exportForge/archiveStore), both without runCommand. All three are added to the locks-the-channels assertion in lockClassification.test.ts. (2) The Windows bridge test in bootstrap.test.ts (desktop.machineHeld true, live focused window, any dialog would decline) now calls agents:addCustom, agents:updateCustom and agents:download, each answering {outcome:\"cancelled\"} with showMessageBox never called and the agent list unchanged; after release the same update shows the dialog again. dm:yolo enable needs a live worker grant, so it is covered by a new Windows-only test in bootstrap.nativeBoundaries.test.ts (the file that owns the live-grant helpers): refused with audit [refused] and no dialog while held, then approved through the dialog after release. Proven: removing confirmUnlessLocked at confirmInstall+confirmYolo failed both tests (bootstrap.test.ts:501, nativeBoundaries.test.ts:104, \"expected vi.fn() to not be called\"); removing it at confirmCustomAgent alone failed bootstrap.test.ts:501 (called 2 times); wrappers restored (bootstrap.ts unchanged vs attempt 1). Nits: comments added on the destructive/credential channels left open (dm:removeBoardFiles, chats:cleanUpEpic, github:signIn, browser:openSignIn); deadcode run (clean, CULT_CHANNELS export is used by the inventory test). Not done: distinct refusal text for a failing probe (optional nit; would thread probeFailing() through desktopControl.ts, which DM-1160/1165 also edit). Lock lifting follows the current desktopControl.locked() (current !== null || machine.held()); DM-1160 (kill ordering) is not merged into the sprint yet, so c3 rides on the current end() path."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T10:18:37.240Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ce2558e144e7f23abf1cf81b760cc41f7bc7a23027d5c488be1c3d148733e916",
       "ticketId": "tk_01m8j548r43gzjwpd4vyj6q25h",
-      "updatedAt": "2026-12-05T10:10:40.932Z",
+      "updatedAt": "2026-12-05T10:18:37.240Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -47581,21 +47705,107 @@
       "createdAt": "2026-12-05T10:10:24.936Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "33 files, 588 passed 1 skipped, single run on merged tip 4b49e774 (sprint tip already merged): desktopControl, agentChatSessions, quitDisposal, agentChatWiring, agentProcess, restartResume, repairResume.wiring, agentChatIpc, windows, desktop/bootstrap",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopControl.test.ts kill-rig TRIGGERS loop: each reason one kill, overlay-close before/with force-stop, never after interrupt; wiring tests in agentChatSessions/agentChatWiring/quitDisposal tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopControl.test.ts kill rig: release/hook-stop ordered after exit; approvals between kill and exit refused in this and the other instance."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Fake-timer tests in desktopControl.test.ts time the kill independent of the 5 s bounded shutdown. Host timings dc-e2e-steps/dc-live-smoke are not run here (other tickets/acceptance); route choice based on DM-1154 fact 3 numbers."
+          }
+        ],
+        "notes": "Rig fix removes the timing coupling the reviewer saw (locked() true at 1741 ms from probe silence). No UI change, no screenshots. Not rerun to green: one run."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m92txyh8q4d7g19rrfmtj0b0",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "branch",
+            "location": "https://github.com/davgor/DarkMechanicus/tree/work2/dm-1160-r2",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1160-r2",
+        "changedFiles": [
+          "docs/design/desktop-control.md",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/agentChat/agentProcess.test.ts",
+          "src/main/agentChat/agentProcess.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktopControl/__mocks__/desktopControlRig.ts",
+          "src/main/desktopControl/desktopControl.test.ts",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/quitDisposal.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "5f6723116bfa013a2210e22b87b6552d50669fa5",
+          "4b49e774132f041d37f6f2d5960661895913588e"
+        ],
+        "summary": "Attempt 2. endDesktopControl(reason) runs D 6.3's fixed order (overlay close with the force stop, before any interrupt; owner/record/lock/hook released only after exit) and is wired to every listed path incl. DesktopOverlay onLost as overlay-lost and hook/watchdog decisions. Kill route: supervisor TerminateProcess first (DM-1154 fact 3: 3.7-5.5 ms vs taskkill route 100-114 ms), taskkill /t /f kept as cleanup. Must-fix: desktopControlRig's fake probe now repeats its last state every 200 ms on an unref'd interval cleared by dispose/stop, so locked() reflects ownership only (never probe silence after machineOwner's 1500 ms); :113 locked()===true now holds from real ownership (probe keeps saying free), :186 from the probe reporting held, and :146 locked()===false no longer flips. Nits: releasingChatOwners catches the unawaited kill start, and endAgent starts the GUI kill ahead of terminals.endAgent like releaseFolder. Quit nit (owners.dispose once kill started) not applied: kept the serial quit path unchanged to avoid widening scope."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T10:17:34.087Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
       "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
-      "updatedAt": "2026-12-05T10:10:46.328Z",
+      "updatedAt": "2026-12-05T10:17:34.087Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
