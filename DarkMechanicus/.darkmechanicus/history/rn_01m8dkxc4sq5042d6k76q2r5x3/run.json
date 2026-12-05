@@ -49253,8 +49253,17 @@
     },
     {
       "createdAt": "2026-12-05T12:56:34.998Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T13:52:52.691Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Fix 1: put the trigger on the watch's clock (helper clicks Stop at watch t0, or map clickedAt onto the watch epoch) and assert overlay gone <= 10 ms and tree ended <= 150 ms against that independent start, reporting main's figures alongside. Fix 2: the helper prints an 'armed' line with its epoch start before watching; wait for it before triggering; fail the step if a watched window is already gone at first poll or a tree pid is already gone at start. Fix 3: kill the step's recorded surviving pids before throwing / in finally. Nits: give instance B an isolated TEMP; check the omp-computer-*.png pattern in real TEMP. Reviewer's live run of 6 steps passed; everything else verified.",
+        "outcome": "rejected",
+        "reasons": [
+          "c1: the <=10 ms overlay bound is asserted only against main's self-reported overlayClosedMs (e2e-agent-chat.mjs:5949), and :5939 derives the decision time from that same number, so an under-report passes; D §6.2 says the Stop IPC hop is UNPROVEN and measured by desktop-stop, but nothing measures it independently.",
+          "c1/c2: the kill watch gets a fixed 300 ms KILL_WATCH_LEAD_MS head start (:6266), a sleep rather than a readiness signal; if the watch starts late, already-destroyed overlays stamp ~0 ms and already-exited tree pids drop into alreadyGone and out of the bound, so stop/untrack/quit can pass with understated numbers.",
+          "c2/rules: when desktop-crash fails (:6668) surviving hook helper/fake/supervisor pids are never killed (main is dead, taskkill /T cannot reach orphans); a surviving ESC hook would stay on the person's desktop."
+        ]
+      },
       "evidence": {
         "attachments": [
           {
@@ -49584,12 +49593,41 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T13:47:59.589Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8c9e7281d439d4465c988bd32c192ef7a23f3257b13f6a8c34623f58ca85ae24",
       "ticketId": "tk_01m8j548r5s7y9zws9tkama152",
-      "updatedAt": "2026-12-05T13:47:59.589Z",
+      "updatedAt": "2026-12-05T13:52:52.691Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1168",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T13:54:45.701Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m937rqt5g5xmsvh2gnee4m9c",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8c9e7281d439d4465c988bd32c192ef7a23f3257b13f6a8c34623f58ca85ae24",
+      "ticketId": "tk_01m8j548r5s7y9zws9tkama152",
+      "updatedAt": "2026-12-05T13:55:08.116Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
