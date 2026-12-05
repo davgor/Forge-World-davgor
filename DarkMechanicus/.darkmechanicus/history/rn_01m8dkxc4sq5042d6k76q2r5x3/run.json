@@ -45751,8 +45751,15 @@
     },
     {
       "createdAt": "2026-12-05T07:09:23.022Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T07:58:12.136Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Fix: start the clock when the helper actually dies: terminate it with process.kill(hook.pid) (TerminateProcess) and take the start right before that call, keeping the <= 200 ms assertion. Keep a taskkill /F case asserting hook-exited, exactly one kill decision and goneWithin with no timing. Do not raise the bound. Also run npm run lint and deadcode. Nit: flush the ready{hook:false,error} line before the hook-failed exit. Everything else (c1, c2, exit order, bundled source, privacy, watchdog) verified correct.",
+        "outcome": "rejected",
+        "reasons": [
+          "c3 timing check is not robust: escHook.real.test.ts:70-79 starts the clock before spawning taskkill.exe, so the 200 ms bound measures taskkill startup (reviewer measured 351-395 ms from spawn to victim exit under load; the reviewer's own run read 910 ms) rather than how fast helper death is reported. It would flake at acceptance."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -45878,12 +45885,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T07:51:07.767Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
       "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
-      "updatedAt": "2026-12-05T07:51:07.767Z",
+      "updatedAt": "2026-12-05T07:58:12.136Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45896,8 +45903,31 @@
     },
     {
       "createdAt": "2026-12-05T07:10:52.728Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T07:57:26.859Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "fakeAgentCli.test.ts: computer.enabled true -> recorded enabled status text + get_state prelude marker; default/false -> disabled, no marker, no turn."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "fakeAgentCli.test.ts checks eval frame sequence vs recording and the single omp-computer-1.png in TEMP; computerDrive.ps1 Require-Fixture exact-title check precedes click/text/Escape (mismatch test sends nothing); reviewer live drive proved input reaches the foreground fixture."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "73d7a5252cecb64c001df07e8db46dd59dd3d460",
+          "verification": "Inquisitor ACCEPT (no must-fix). Fast-forwarded sprint/agent-gui-s8 to 73d7a525; fakeAgentCli.test.ts 179/179 on the integrated tip. Live drive by the reviewer on the drawn desktop under the desktop lock: foreground = fixture, fixture state clicks 1, text 'hello', keys h,e,l,l,o,Escape; TEMP held only omp-computer-1.png; fixture closed."
+        },
+        "notes": "Reviewer nits for later tickets: kill the drive child on interrupt (dc-e2e Esc step), e2e harness must set TEMP, write bare `enabled: true`, docs/design/desktop-control.md:663 old fixture path.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -45945,12 +45975,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "fakeAgentCli.test.ts: \"OMP computer persona with computer.enabled in its --config answers /computer status enabled and get_state carries the prelude marker\" (status equals the recorded command_output, systemPrompt contains the marker, response agentInvoked:false, no agent_start) and \"... with the default overlay / computer.enabled: false answers /computer status disabled and get_state has no prelude marker\". Implementation: computerConfig/computerStatus/stateReply/query in fakeAgentCli.mjs."
+            "note": "fakeAgentCli.test.ts: computer.enabled true -> recorded enabled status text + get_state prelude marker; default/false -> disabled, no marker, no turn."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "fakeAgentCli.test.ts \"OMP computer persona replays the recorded eval turn, leaves one omp-computer-1.png in its TEMP and sends no input without the fixture in front\": frame sequence equals the recording (text deltas collapsed), tool_execution_* frames deep-equal the recording, TEMP holds exactly omp-computer-1.png, reply reports foreground mismatch and \"Input sent: none\". computerDrive.ps1 runs Require-Fixture (GetForegroundWindow title -ceq fixture title) before click, text and Escape. Positive input delivery to the fixture was NOT exercised live: this host's RDP session had no foreground window (GetForegroundWindow = 0) during the locked run; the UIA click target was verified without input. Positive drive is the later dc-e2e-steps desktop-drive step."
+            "note": "fakeAgentCli.test.ts checks eval frame sequence vs recording and the single omp-computer-1.png in TEMP; computerDrive.ps1 Require-Fixture exact-title check precedes click/text/Escape (mismatch test sends nothing); reviewer live drive proved input reaches the foreground fixture."
           }
         ],
         "notes": "Design choices: (1) the persona is OMP behaviour keyed on the real --config, not a new FAKE_AGENT_PERSONA value, so e2e only has to write the overlay; (2) get_state gets systemPrompt only while enabled, to keep existing init goldens byte-identical (a test passes --config to initialize); (3) the recorded turn is read from the docs transcript at runtime rather than duplicated as a golden, and kept out of the generic *.out.jsonl replay loop because it drives the desktop; (4) omp-computer-1.png is the swatch fixture image, never a real screen capture. Disabled status text after \"display=active, \" is [INFERENCE] (the report truncates it with …); only the prefix is asserted. Gap: no live positive SendInput run (no foreground window in the RDP session on this host during my lock).\nDiscoveries:\n- title: Desktop-control live input steps need a drawn, foreground-capable desktop session on the host\n  reason: During DM-1167's locked live check, GetForegroundWindow returned 0 and a desktop capture of the fixture area was blank white (rdp-tcp#0 session, idle). Any S8 step that sends real input (dc-e2e-steps desktop-drive, injected ESC) will fail closed here until the RDP session is restored/visible.\n  ticket: DM-1167"
@@ -45991,12 +46021,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T07:29:16.589Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:37e9d5052b8c57ac46f1ae5960b5177aca57a15d90c085e88b6e8feda7240196",
       "ticketId": "tk_01m8j548r584j8n82wvqbwc345",
-      "updatedAt": "2026-12-05T07:29:16.589Z",
+      "updatedAt": "2026-12-05T07:57:26.859Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -46011,26 +46041,140 @@
       "createdAt": "2026-12-05T07:53:42.374Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "07:55Z, verdict PROVEN, error null, $0.0080, 14 s, configUnchanged true, stillAlive []",
+            "name": "live omp probe --fact temp",
+            "status": "passed"
+          },
+          {
+            "detail": "no code changed in attempt 2 (docs/record only)",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "no code changed in attempt 2",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-control-live-facts.md Verdicts table: fact 1 PROVEN (omp-live-facts.temp.json facts.temp.routes display/window PROVEN, listings), fact 2 PROVEN, fact 3 PROVEN measured (omp-live-facts.json); Clock and cost: 07:55:07-07:55:21Z, $0.0080, cumulative $0.0695 within $1 and 30 min."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Report Cleanup (c2): new run removed both probe-TEMP captures, shotsLeft {probeTemp:0, realTempNew:0}, probe root removed, %TEMP% omp-computer-*.png count 0 before/after; probeStillAlive [] and newOmpAfter []; before/after process lists for 07:24Z and 07:55Z runs; config.yml SHA-256 unchanged."
+          }
+        ],
+        "notes": "Prior commit a374c7bd from attempt 1 is the branch base. Markdown is not covered by any repo lint gate."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m92k3m76xezcgydm1rvxmqf0",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Live facts report",
+            "location": "docs/reports/desktop-control-live-facts.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fact 1 run record",
+            "location": "docs/reports/desktop-control-live-facts/omp-live-facts.temp.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Facts 2-3 run record",
+            "location": "docs/reports/desktop-control-live-facts/omp-live-facts.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Probe script",
+            "location": "scripts/spike/desktop/omp-live-facts.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1154-r2",
+        "changedFiles": [
+          "docs/reports/desktop-control-live-facts.md",
+          "docs/reports/desktop-control-live-facts/omp-live-facts.temp.json",
+          "docs/reports/desktop-control-live-facts/omp-live-facts.json",
+          "scripts/spike/desktop/omp-live-facts.mjs"
+        ],
+        "commits": [
+          "a374c7bd30c527e972d9aa764353bb18a0b05b6e",
+          "313543830fec59d5e9d5860e050cc6a6457d05eb"
+        ],
+        "summary": "Attempt 2: desktop confirmed drawn (screen.ps1 result ok, session 2, 2560x1600, nonBlack 3074; png deleted). Holding desktop.lock, ran `--fact temp` once at 07:55:07-07:55:21Z (14.0 s, $0.0079818; cumulative $0.0695 of $1). Fact 1 PROVEN: silent display capture (1280x800) and window capture both saved as omp-computer-*.png in the launch TEMP; none new in real %TEMP%. Facts 2 (PROVEN) and 3 (PROVEN, measured) kept from the 07:24Z record. Report updated (verdicts, fact 1 section, clock/cost, cleanup with before/after process lists for the new run). New record omp-live-facts.temp.json committed. Config hash unchanged. No code changed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T07:58:21.239Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
       "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
-      "updatedAt": "2026-12-05T07:54:03.201Z",
+      "updatedAt": "2026-12-05T07:58:21.239Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1154",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T08:00:17.616Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m92kfp6ggj2fqhdwf9npx6jr",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
+      "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
+      "updatedAt": "2026-12-05T08:00:17.616Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1159",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
