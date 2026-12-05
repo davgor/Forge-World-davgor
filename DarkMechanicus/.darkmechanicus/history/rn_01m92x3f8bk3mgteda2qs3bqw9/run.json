@@ -696,21 +696,98 @@
       "createdAt": "2026-12-05T11:40:33.590Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "148 tests passed",
+            "name": "vitest acpProtocol.test.ts models.test.ts fixtures.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "921 tests passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "acpProtocol.ts branches 98.50% (459/466 by direct run of its test file), models.ts 95.68%; the aggregate run before the extra tests reported acpProtocol.ts branches 92.32%, and 2 unrelated bootstrap.offlineIdentity tests fail locally (Codex installed on host)",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint on the changed files reports complexity/max-params/max-lines errors; the sprint-branch baseline acpProtocol.ts and its test already report the same kinds (toolShape, toolCall, sessionUpdate, replay, long describe blocks). Full lint, build, full coverage left to the acceptance node.",
+            "name": "lint",
+            "status": "failed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "acpProtocol.test.ts 'acp approval approval_allow/approval_deny (synthetic)': nothing written before the answer, response frame equals the golden (102 allow_once, 103 reject_once), approval_decision item emitted; 'acp approvals' tests."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "acpProtocol.test.ts 'acp questions (D1, synthetic)': question golden held as a question prompt, answer frame equals golden {action:accept,content:{answer:blue}}; question_plain holds nothing and the answer is the next prompt. D1 is UNVERIFIED on the wire (synthetic)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "models.test.ts antigravityModelOptions on init.out.jsonl session/new: 8 values, gemini-4-neon efforts low,medium,high,xhigh, orchestrator models none; acpProtocol.test.ts 'acp models and modes': set_model writes session/set_model with gemini-4-neon-low."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "acpProtocol.test.ts 'acp native subagents': one claim for one token, none for zero or two tokens, thread items running->done, one thread per spawned agent."
+          }
+        ],
+        "notes": "Live turns used: 0. Behaviour assumed (synthetic): D1 elicitation/create form + capability declared in initialize; D2 invoke_subagent rawInput.prompt (also subagents/agents/tasks lists) and inner permission requests forwarded; D6 option kinds allow_once/allow_always/reject_once/reject_always. A Deny with no reject option is answered as cancelled; a permission request with no allow_once option is refused -32601. set_model without effort sends the current level if offered, else medium, else the first; unlisted model/effort sends nothing. Bridge MCP names accepted: call_mcp_tool (server/server_name/serverName/mcp_server, tool/tool_name/toolName/name, arguments) and mcp_darkmechanicus_X / mcp__darkmechanicus__X; real arrival shape is unrecorded.\nDiscoveries:\n- title: Oxlint complexity/max-params failures in acpProtocol.ts\n  reason: oxlint reports complexity over 10 in toolShape, toolCall, sessionUpdate, response, dispatch (and others) and max-params on hold/subagents; baseline already failed the same rules for toolShape, toolCall, sessionUpdate; a refactor into tables/handlers is needed if lint gates the sprint.\n  ticket: DM-1220"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93030dp3g9t1gpwdscbk615",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "translator",
+            "location": "src/main/agentChat/acpProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "catalog rule",
+            "location": "src/shared/agents/models.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1220",
+        "changedFiles": [
+          "src/main/agentChat/acpProtocol.ts",
+          "src/main/agentChat/acpProtocol.test.ts",
+          "src/shared/agents/models.ts",
+          "src/shared/agents/models.test.ts"
+        ],
+        "commits": [
+          "3ea0844d08fd955934c767f3b824a4f5187f4a81"
+        ],
+        "summary": "Extended acpProtocol.ts: held approvals (session/request_permission) and elicitation questions (form, single or multi-field) answered via an `answer` command; interrupt answers every held request cancelled; plan -> todos; session/new|resume, config_option_update, current_mode_update keep catalog/model/thinking/mode; set_model/set_mode commands; invoke_subagent -> thread items + threadClaim; darkmechanicus MCP tool names normalised. Added antigravityModelOptions/antigravityModelId/ANTIGRAVITY_PROVIDER to shared/agents/models.ts. initialize now declares clientCapabilities.elicitation.form (D1 assumption). Approval/question/plan/subagent goldens are SYNTHETIC (account disabled): D1, D2, D6 behaviour is assumed, not observed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T11:56:15.832Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6a79082e4574cf6aa8add941e3f84e0e80c9347285106cf4bb12837814b8a009",
       "ticketId": "tk_01m92deah1wgmp50h0rhjfdkba",
-      "updatedAt": "2026-12-05T11:40:33.590Z",
+      "updatedAt": "2026-12-05T11:56:15.832Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -754,21 +831,90 @@
       "createdAt": "2026-12-05T11:45:38.500Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "112 tests",
+            "name": "targeted tests (8 files)",
+            "status": "passed"
+          },
+          {
+            "detail": "all tsconfigs",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "aggregate branches 97.20%, all files above thresholds",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/full suite/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "hostTranscripts.test.ts DM-1240 c1: 5 samples, hand-summed total 415294"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "hostTranscripts.test.ts c2 detectHost antigravity/omp/claude_code"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "hostAttribution.test.ts DM-1240 (claim token attributes usage, 30s active, idle gaps excluded); hostTranscripts.test.ts active 409000ms"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "HOST_USAGE_SUPPORT.antigravity host/host; metricsView.test.ts expects Read from the host"
+          }
+        ],
+        "notes": "Live turns used: 0. Discoveries:\n- title: dm usage must feed Antigravity transcripts to readAntigravityTranscript\n  reason: cli/usage.ts and session discovery are out of scope here; usage.test.ts now reports antigravity host/host but the command does not read agy sessions yet. Tool results carry no call ids, so run links pair calls to following consecutive steps only.\n  ticket: DM-1240"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m930ca64242c3af9mcp7dj96",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1240",
+        "changedFiles": [
+          "src/cli/usage.test.ts",
+          "src/core/space/hostAttribution.test.ts",
+          "src/core/space/hostAttribution.ts",
+          "src/core/space/hostTranscripts.test.ts",
+          "src/core/space/hostTranscripts.ts",
+          "src/core/space/hostUsage.test.ts",
+          "src/core/space/hostUsage.ts",
+          "src/renderer/src/metrics/metricsView.test.ts",
+          "src/shared/domain/hostUsage.ts"
+        ],
+        "commits": [
+          "891db837084f2de1278239513804e4ae72ccbc2a"
+        ],
+        "summary": "Antigravity usage reader: 'antigravity' usage format (cached input apart from input per report P3), HostKind antigravity, detectHost, readAntigravityTranscript(text, subagents?, sessionId?), ACTIVE_BASIS turn_steps, HOST_USAGE_SUPPORT.antigravity=host. No native subagent rows exist in the sample, so subagent threads are only built from caller-supplied conversation transcripts (UNVERIFIED against real subagents)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T11:56:05.683Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:bd56016284dfe70303bf967d247a2588c07ee96738a16a3762451307c7aa5d5e",
       "ticketId": "tk_01m92deah1wyr8qessq2fs6kr6",
-      "updatedAt": "2026-12-05T11:46:45.001Z",
+      "updatedAt": "2026-12-05T11:56:05.683Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -792,12 +938,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:518e518515959c95631f969bed891ed8534a2dfb5aab89ecbbb98bf748069d7f",
       "ticketId": "tk_01m92ewq4vt12zkazz9j80vd5f",
-      "updatedAt": "2026-12-05T11:46:59.245Z",
+      "updatedAt": "2026-12-05T11:51:43.103Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
