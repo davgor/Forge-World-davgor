@@ -1,0 +1,132 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92atwbgmwbyr4nkea7gb45b",
+  "cardId": "kc_01m8etqd7b0nzvxwmmmvzb8xp3",
+  "createdAt": "2026-12-05T06:01:37.542Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92cpd06cqh1y0arav18f538",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 456633,
+          "height": 1152,
+          "id": "im_01m92bjczqv8pvr2rspf3ay4ts",
+          "label": "DM-1063 post-fix built app: Lexmechanic transcript pinned, newest Sent mail card fully visible",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "9ca9e9e2f194e497eae9f0d442bebbea2c4a5d7434b4085e80283f1b13c2ec54",
+          "width": 1536
+        },
+        {
+          "bytes": 458583,
+          "height": 1152,
+          "id": "im_01m92bjcy05stkrp2wvd9px3qq",
+          "label": "DM-1063 post-fix built app: after switching to the Magos tab, newest Received mail card fully visible at the bottom",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "a848e0ca2cd63bc1307511e23e3b3ead60c613174f2109affe444d339a1bb278",
+          "width": 1536
+        },
+        {
+          "bytes": 455902,
+          "height": 1152,
+          "id": "im_01m92bjczfejy83ar34khws8gt",
+          "label": "DM-1063 post-fix built app: Magos transcript pinned after mailing the planner, newest Sent card and reply fully visible",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "86a93fe39153536c672bc46bd04fc48a0ac9a5e4219f447acf537cf8cf98d4b7",
+          "width": 1536
+        }
+      ],
+      "checks": [
+        {
+          "detail": "npm run lint locally exit 0 on 32df39b4; CI lint passed on final head 34110741.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck locally exit 0; CI passed on final head.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI test aggregate (16 app shards + fireguard-unit) and Fireguard (15 shards + grade) passed on 34110741, run 47486046143. Earlier runs failed (app shard 14 cultPipeline timeout; Fireguard AST empty-test gate) and were fixed at the cause, not rerun for green.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI coverage job passed on 34110741. coverage:changed vs origin/main: AgentChat.tsx stmts 98.36%, branches 96.84%, funcs 97.06%, lines 100%.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Locally 'No new dead exports found'; CI Dead Code Check (run 47486046134) passed.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build locally exit 0; CI build passed.",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Root cause (scroll event from the view's own scroll arriving after viewport shrink/content growth unpinned the view) fixed in AgentChat.tsx Messages onScroll; regression test shows pinned view stays at newest mail card after the race and after switching tabs away and back; Chromium probe confirms event order. Merged as f6af93bf."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Regression test 'DM-1063: a pinned transcript stays at its newest item' in AgentChat.test.tsx fails on main, passes with fix. Built-app e2e coord-tabs/coord-mail/coord-wake passed on the fixed build; attached e2e-coord-mail-sent.png, e2e-coord-mail.png, e2e-coord-wake.png (1024x768) each show the newest card fully visible with scrollbar at the end; orchestrator opened and inspected all three."
+        }
+      ],
+      "merge": {
+        "branch": "dm-1063-pinned-transcript",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47486046143",
+        "commit": "f6af93bfc2a87ac9f710b481f39c89fc0b7eefe4",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/134"
+      },
+      "notes": "Ticket standards rev 7 verification: PR #134 opened, all CI checks green on head 34110741, squash-merged; merged revision f6af93bfc2a87ac9f710b481f39c89fc0b7eefe4 confirmed on origin/main by orchestrator (git branch -r --contains, gh pr view state MERGED). Closeout: pushed and remote verified; worktree removed; local and remote feature branch deleted; temp repro/logs/captures cleaned. Commits 2a40f91e/153a28af/32df39b4/34110741 are the PR branch commits (squashed into f6af93bf). The pre-fix built-app e2e did not visibly reproduce the cut-off card (timing-dependent); the race was proven in jsdom (fails on main) and a real-Chromium probe. Session aborted once mid-work; worker resumed on the same claim.\n\nDiscoveries:\n- title: Open the other cult tests' throwaway app databases without disk syncs\n  reason: cultCommands.test.ts, cultJobExport.test.ts and cultShrine.fs.test.ts still call openAppDatabase(dir) with full syncing; cultPipeline.test.ts took 18.4 s on a Windows CI shard (2.98 s on main, 221 ms locally) for the same reason, so commit-heavy siblings risk the same timeout.\n  ticket: DM-1063",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #134",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/134",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR CI run (green on final head 34110741)",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47486046143",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        "src/renderer/src/agentChat/AgentChat.tsx",
+        "src/renderer/src/agentChat/AgentChat.test.tsx",
+        "src/main/cults/cultPipeline.test.ts"
+      ],
+      "commits": [
+        "f6af93bfc2a87ac9f710b481f39c89fc0b7eefe4",
+        "2a40f91e5d3549d60cd01193534e5bd0efa9697d",
+        "153a28afbfd90f0fec6ede580c35723f3625680b",
+        "32df39b4acc77f66c46e68db02455ff93c7753ef",
+        "3411074153a68e93447144b119314022c852c470"
+      ],
+      "summary": "Root cause: Messages (src/renderer/src/agentChat/AgentChat.tsx, renders ChatTranscript) recomputed `pinned` from scroll geometry on every scroll event. The scroll event from the view's own jump to the bottom is delivered in the next frame, before ResizeObservers run; if content grew (image load) or the viewport shrank (activity line, prompt card, taller composer) in that gap, the handler saw the bottom >32 px away and unpinned without the person scrolling, so the next item/mail card landed below the fold. A tab switch remounts the view pinned and its first post-load scroll hits the same race. Fix: only a scroll up from the last position the view saw or set unpins; reaching within 32 px of the end still re-pins. Regression jsdom test in AgentChat.test.tsx (fails on main: 'shrunk 700≠760', 'mailed 700≠850'; passes with fix) covers the race, a Sent mail card arriving, and tab switch away/back. Real-Chromium probe of the handler: old logic ended pinned:false gap:150, fixed logic pinned:true gap:0. Also fixed a PR CI timeout in src/main/cults/cultPipeline.test.ts (502 commits on a fully-synced throwaway DB; 18.4 s vs 15 s limit on the Windows runner) by opening it with synchronous:'off' like cultRig/createTestDb — no timeout raised, no retry. Merged to main via PR #134 (squash f6af93bfc2a87ac9f710b481f39c89fc0b7eefe4)."
+    }
+  }
+}
