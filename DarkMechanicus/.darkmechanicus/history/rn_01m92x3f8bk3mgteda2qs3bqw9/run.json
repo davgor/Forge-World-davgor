@@ -2953,7 +2953,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:032817d360a2e3dde96168b272aaa2d7edac97d37c8c043ca0a2ae559a3d0567",
       "ticketId": "tk_01m92deah195ht1jcch16ypzer",
-      "updatedAt": "2026-12-05T14:23:07.788Z",
+      "updatedAt": "2026-12-05T14:40:30.756Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2966,8 +2966,41 @@
     },
     {
       "createdAt": "2026-12-05T14:10:55.655Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:40:25.722Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatMail.test.ts: two unread messages -> exactly one session/prompt frame across repeated sweeps with sender name, id and body; agentContextDelivery.test.ts covers restart between claim and receipt (no resend)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentContextDelivery.test.ts: committed sample transcript found for the chat's session (transcript_full.jsonl, since transcript.jsonl truncates long inputs); peer and board receipts found; failed rows / missing file give none; antigravitySession.test.ts covers the path helper."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "guiMailDelivery.test.ts: an Antigravity GUI recipient gets a board body once, marked delivered from the transcript row."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatMail.test.ts + chatSurfaceStart.test.ts: terminal-surface chat gets no process, no writes, nothing claimed, and a problem naming the terminal surface."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "0dfac358b75f6f2312743cf2e5f6a1bc414b464a",
+          "verification": "Merged origin/work/dm-1228 head c18b3ccc --no-ff; npm run lint exit 0; npm run typecheck clean; vitest src/main/agents + src/main/agentChat + src/main/terminals + resources/skitarii: 3249 passed, 24 skipped, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator; review moved the mail transport wiring into createMailTransport (unit-tested) so no added line is uncovered; remaining below-threshold files are pre-existing lines (diff-classified). Deliveries queue behind a running turn (D3). Discovery: sendGuiTurn marks GUI deliveries delivered on send.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -3005,22 +3038,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatMail.test.ts (Antigravity describe): two unread messages produce exactly one session/prompt frame across repeated sweeps carrying sender name, id and body; receipt row marks both delivered and nothing resent. agentContextDelivery.test.ts: claim survives restart, no resend, delivered once the transcript holds it."
+            "note": "agentChatMail.test.ts: two unread messages -> exactly one session/prompt frame across repeated sweeps with sender name, id and body; agentContextDelivery.test.ts covers restart between claim and receipt (no resend)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentContextDelivery.test.ts: committed main-session.transcript.jsonl copied to the session's brain path is found via hasInput; peer/board receipts found, undelivered/ERROR rows and missing file are not; antigravitySession.test.ts covers #paths helper."
+            "note": "agentContextDelivery.test.ts: committed sample transcript found for the chat's session (transcript_full.jsonl, since transcript.jsonl truncates long inputs); peer and board receipts found; failed rows / missing file give none; antigravitySession.test.ts covers the path helper."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "guiMailDelivery.test.ts: Antigravity GUI recipient gets the board body once via pasteBoardOnSurface, claimed uncertain, marked delivered from the transcript row (entryId step-0)."
+            "note": "guiMailDelivery.test.ts: an Antigravity GUI recipient gets a board body once, marked delivered from the transcript row."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "agentChatMail.test.ts terminal-surface case: no process, no writes, snapshot problem names 'terminal surface'; chatSurfaceStart.test.ts deliverMailOnSurface checks no start/claim/send."
+            "note": "agentChatMail.test.ts + chatSurfaceStart.test.ts: terminal-surface chat gets no process, no writes, nothing claimed, and a problem naming the terminal surface."
           }
         ],
         "notes": "0 live turns. Decision D3: deliveries go through agentChats.send which queues behind a running turn. Receipts read transcript_full.jsonl (short transcript.jsonl truncates). Claimed-without-receipt shows the 'already sent' problem until the transcript shows it (documented uncertain-input rule). chatHandlers sendGuiTurn (board message to a GUI chat from a conversation) is unchanged and still reports delivered at send time for every kind.\n\nDiscoveries:\n- title: Track board messages to GUI chats through the ledger instead of marking delivered at send time\n  reason: chatHandlers.ts sendGuiTurn returns state 'delivered' immediately after agentChats.send for any GUI chat, so a crash before the host records the turn loses the message; only the pending-ledger path proves delivery from receipts.\n  ticket: DM-1228"
@@ -3054,12 +3087,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:29:37.734Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1cc3a751347835c1921d2cb89d22b58ee1dfcbd5e98e51f65369be92c967ebdf",
       "ticketId": "tk_01m92deah1hvs17wv9synmbeyd",
-      "updatedAt": "2026-12-05T14:29:37.734Z",
+      "updatedAt": "2026-12-05T14:40:25.722Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3074,21 +3107,129 @@
       "createdAt": "2026-12-05T14:19:12.006Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint -c .oxlintrc.json over every added/changed src file: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "usageHostSessions, usageSessions, usage, args, hostChildren, hostSessions, terminalEnv, agentChatSessions.descriptor, childChats tests; src/main/agentChat src/main/terminals src/cli src/core/space src/shared: 3647 passed",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "all 14 changed source files above thresholds (aggregate branches 96.78%) after adding hostChildren.test.ts; the run's only failures, epicChatCleanup symlink (EPERM) and bootstrap.offlineIdentity, fail identically on the base without my changes",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/test/coverage/deadcode/build full sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "usageHostSessions.test.ts: with only hostSessions set and an Antigravity self, dry run and real run report host antigravity, support host/host, orchestration tokens 340; no host_unavailable"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "usageHostSessions.test.ts: OMP child with one claim token -> its 1000 tokens and 8000 ms to that attempt; Antigravity child too (17); child with no token or two tokens -> unattributed bucket (700)"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "usageHostSessions.test.ts: second run created 0, unchanged = first.created, run metrics identical"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "zod strictObject schema holds only host/sessionFile/chatId/label; childChats.test.ts asserts the written file contains neither the claim secret nor prompt text; hostSessions.test.ts"
+          }
+        ],
+        "notes": "Session-manager tests are in childChats.test.ts (Antigravity parent: self ends with brain/<id>/.system_generated/logs/transcript.jsonl after session id known; OMP and Antigravity children listed after summon) and agentChatSessions.descriptor.test.ts (DM_HOST_SESSIONS in agy's env, inside the chat folder). terminalEnv.test.ts covers the env var and its scrubbing. Antigravity subagent rows inside a child are still UNVERIFIED (DM-1240). A Claude/Codex Magos gets no manifest (only OMP and Antigravity chats can host usage via it); Claude keeps --session-file.\n\nDiscoveries:\n- title: Terminal launches write no manifest updates after start\n  reason: terminalSessions writes the manifest only at start (self from the chat's stored session); an Antigravity terminal chat learns its session id later and its manifest self stays null until the next start. OMP terminals are unaffected ($PI_SESSION_FILE).\n  ticket: DM-1241"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m9395fr6n6cs66fw537ekpha",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "session manifest schema",
+            "location": "src/shared/agents/hostSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "manifest writer",
+            "location": "src/main/agentChat/hostSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "child merge",
+            "location": "src/core/space/hostChildren.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "usage tests",
+            "location": "src/cli/usageHostSessions.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1241",
+        "changedFiles": [
+          "src/cli/args.test.ts",
+          "src/cli/args.ts",
+          "src/cli/usage.test.ts",
+          "src/cli/usage.ts",
+          "src/cli/usageHostSessions.test.ts",
+          "src/cli/usageSessions.test.ts",
+          "src/core/space/hostAttribution.ts",
+          "src/core/space/hostChildren.test.ts",
+          "src/core/space/hostChildren.ts",
+          "src/core/space/hostTranscripts.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatSessions.descriptor.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/hostSessions.test.ts",
+          "src/main/agentChat/hostSessions.ts",
+          "src/main/agents/childChats.test.ts",
+          "src/main/terminals/ompSession.ts",
+          "src/main/terminals/terminalEnv.test.ts",
+          "src/main/terminals/terminalEnv.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/shared/agents/hostSessions.ts"
+        ],
+        "commits": [
+          "f18812c46e03c93e44109e144f11bab3d8e1f7f8"
+        ],
+        "summary": "Per-chat session manifest host-sessions.json (version 1: self {host,sessionFile}|null, children [{chatId,host,sessionFile|null,label}]) written by main in the chat's agent folder and named by DM_HOST_SESSIONS in GUI and terminal launches (omp, antigravity). Rewritten at launch, when the chat's session id becomes known, and when a child starts or learns its session id (serialised per chat; children no longer live are kept). dm usage: session = --session-file, else $PI_SESSION_FILE, else manifest self; hosts omp, claude_code, antigravity; every manifest child is read and merged into the parent transcript as threads (hostChildren.ts): the child main thread is charged to the attempt of the one claim token in its first user input (new HostThread.openingClaim), a child with none or several tokens is unattributed run overhead; reruns record nothing new (same observation identities). Errors/help name Antigravity. 0 live Antigravity turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:40:54.350Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dc393ee9676fad1e51b6ab2a669ebc901296d3d98cc581065a1c19b14603640b",
       "ticketId": "tk_01m92deah153j2rxmrmfhp1r5g",
-      "updatedAt": "2026-12-05T14:25:26.193Z",
+      "updatedAt": "2026-12-05T14:40:54.350Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3117,7 +3258,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:6b17e43d6b1e13813e80614ea0d2005d8ee56771d1c8fede0e987f4b97aa2dcf",
       "ticketId": "tk_01m92deah18kmwntaa2eafnjqd",
-      "updatedAt": "2026-12-05T14:31:41.775Z",
+      "updatedAt": "2026-12-05T14:39:37.156Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3125,6 +3266,35 @@
         "label": "Acolyte:DM-1239",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction; renderer ticket with screenshot verification. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:41:17.077Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93adxrn47v697t6sfavzy4w",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
+      "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
+      "updatedAt": "2026-12-05T14:42:11.915Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1243",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run.",
         "sessionId": null
       }
     }
