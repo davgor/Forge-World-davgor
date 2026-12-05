@@ -1846,8 +1846,46 @@
     },
     {
       "createdAt": "2026-12-05T12:41:45.988Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T13:33:33.798Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "childChats.test.ts (c1): Skitarii parent summons an Antigravity child and the reverse over agentChatRig with both fakes; wait returns the reply; message continues the session; wait times out as running."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "childChats.test.ts (c2) + chatGrants.test.ts: child grant role worker, no save, no mailbox, cannot summon; 12 refusal cases each with a distinct readable error and no chat or process."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "childChats.test.ts (c3): one thread item per child with childChatId tracking state; one claim token -> bound and stamped Acolyte:DM-77; two tokens -> none."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "childChats.test.ts (c4): parent stop/delete/archive, folder untrack, agent removal and quit leave no child process and no live grant; review follow-up 45a25c21 also deletes children's records with the parent (archive keeps them)."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "chatHandlers.test.ts and epicChatCleanup.test.ts: children absent from folder and cleanup lists."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "bf96048383957a916da1e0ee1248aff0f70a2526",
+          "verification": "Merged origin/work/dm-1231 head 45a25c21 --no-ff; orchestrator resolved an import conflict in agentChatSessions.ts with DM-1223 (merged both named imports); npm run lint exit 0; npm run typecheck clean; vitest src/main/agents + src/main/agentChat + src/shared/agents: 2442 passed, 1 failed = epicChatCleanup symlink test EPERM (pre-existing, needs symlink privilege on this Windows host; unrelated, fails on the base too); pushed."
+        },
+        "notes": "Reviewed by the orchestrator; approach reviewed by an Inquisitor model call (comment cm_01m933xyvtp0hzhseacsfserjj), findings fixed. Review follow-up (comment cm_01m93699491b4hqtac8ns12c94): children deleted with a deleted parent. Decision: a child's sign-out pauses the parent's run, as any worker chat in a run. Discovery: stopped child thread shows failed (no stopped state).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -1900,27 +1938,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "childChats.test.ts 'summon, wait and message across hosts (c1)': OMP parent -> Antigravity child (wait returns the fake agy reply), Antigravity parent -> OMP child (wait reply, message continues the same pid/session), wait timeout -> running, stop -> exited."
+            "note": "childChats.test.ts (c1): Skitarii parent summons an Antigravity child and the reverse over agentChatRig with both fakes; wait returns the reply; message continues the session; wait times out as running."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "childChats.test.ts 'authority and refusals (c2)': launch grant role worker, allowSave false, identity with parentChatId so hasMailbox false (parent keeps its mailbox); 12 refusal cases each with code+message, no record and no spawn; ninth child capacity_exceeded; child never restarted after its parent ends; summoner refuses a child parent. chatGrants.test.ts 'a summoned child chat': grants row role worker, allow_save 0, no mailbox binding."
+            "note": "childChats.test.ts (c2) + chatGrants.test.ts: child grant role worker, no save, no mailbox, cannot summon; 12 refusal cases each with a distinct readable error and no chat or process."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "childChats.test.ts 'the parent's thread (c3)': one thread item child:<id> with childChatId, pushed states running->done->running->failed; run parent + one claim token -> attempt binding (parent chat, child thread) and callsign Acolyte DM-77 verified; two tokens -> no verification/binding; child prompts listed/answered/notified on the parent."
+            "note": "childChats.test.ts (c3): one thread item per child with childChatId tracking state; one claim token -> bound and stamped Acolyte:DM-77; two tokens -> none."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "childChats.test.ts 'lifetime (c4)': for stopped, deleted, archived, untracked, removed with its agent, quit: both children exit (onExit seen) and both child grants revoked; summon racing a parent stop ends the child; reverse-direction endAgent('antigravity') ends the OMP child; threads end failed."
+            "note": "childChats.test.ts (c4): parent stop/delete/archive, folder untrack, agent removal and quit leave no child process and no live grant; review follow-up 45a25c21 also deletes children's records with the parent (archive keeps them)."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "chatHandlers.test.ts 'summoned child chats': list and listAll omit the child. epicChatCleanup.test.ts: CHILD (epicId + runId + parentChatId) never listed."
+            "note": "chatHandlers.test.ts and epicChatCleanup.test.ts: children absent from folder and cleanup lists."
           }
         ],
         "notes": "Live Antigravity turns: 0 (fake agy only).\nLimits/risks:\n- Not wired into bootstrap/control pipe (out of scope: separate tickets); onStatus/childThread are new AgentChatSessions members the wiring ticket will consume.\n- Thread state for a person/agent stop of a running child is 'failed' (THREAD_STATES has no 'stopped').\n- A child carries its parent's runId (ticket): an Antigravity child that signs out pauses the run through the existing pauseIfSignedOut path.\nDiscoveries:\n- title: Delete or reap child chat records when their parent chat is deleted\n  reason: ChatRecords.deleteChat removes only the parent; its children (hidden from every list by parentChatId) keep their records, transcripts and images forever. Their processes and grants do end (c4), but the records are unreachable orphans. Seen while addressing the approach review (finding M1).\n  ticket: DM-1231\n- title: Decide whether a summoned child's sign-out should pause its parent's run\n  reason: Children inherit the parent's runId, so agentChatSessions.pauseIfSignedOut pauses the whole run when a child host's sign-in is gone; a parent could instead see the child fail and continue.\n  ticket: DM-1231\n- title: epicChatCleanup symlink test needs a symlink-capable runner or a skip on hosts without the privilege\n  reason: 'refuses a tracked folder swapped for a symlink' fails with EPERM on this Windows host on the untouched sprint base too.\n  ticket: DM-1231"
@@ -1976,12 +2014,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T13:22:20.743Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:66bf88a7fd959dd7fd6482b046e38c35c905477321c8d15567034bce10ce2739",
       "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj",
-      "updatedAt": "2026-12-05T13:22:20.743Z",
+      "updatedAt": "2026-12-05T13:33:33.798Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2140,7 +2178,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T13:25:26.074Z",
+      "updatedAt": "2026-12-05T13:30:09.673Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2169,7 +2207,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9090021f3d7b53d0e67905e70e2c9cd518fd795787d0a2fffa11bbbd7005aaa7",
       "ticketId": "tk_01m92deah1hb7cbn2xyzttead1",
-      "updatedAt": "2026-12-05T13:26:40.092Z",
+      "updatedAt": "2026-12-05T13:33:17.884Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
