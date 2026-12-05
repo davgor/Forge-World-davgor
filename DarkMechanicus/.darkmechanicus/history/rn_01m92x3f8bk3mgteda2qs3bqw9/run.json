@@ -1251,8 +1251,41 @@
     },
     {
       "createdAt": "2026-12-05T12:03:48.164Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T12:39:01.847Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'antigravity native GUI': first message spawns fake agy with argv ['acp'], statuses starting/idle/busy/idle, session id stored; second start sends session/resume with it (fake frame log)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts: held approval replayed to a late renderer snapshot, answered exactly once (second answer stale), Stop cancels approval and turn."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.test.ts rig assertions: process dead and grant revoked after crash/stop/untrack/quit; -32000 start -> signed_out + auth_required item."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Existing OMP/Claude/Codex session tests unchanged and passing; new test asserts they send no ACP frames. Orchestrator ran all of src/main/agentChat + repairResume.wiring: 1346 passed."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "bf6c38dc43d516938cfbc9d1f99dc3ae66f3c914",
+          "verification": "Merged origin/work/dm-1222 (a1e04aa2) --no-ff; npm run lint exit 0; npx vitest run src/main/agentChat/ + repairResume.wiring: 1346 passed; npm run typecheck exit 0; pushed."
+        },
+        "notes": "Reviewed by the orchestrator; approach reviewed by an Inquisitor model call before coding (comment cm_01m931w51wtjhsq1bmtqj98csf), four findings adopted. D3 per orchestrator decision: prompts while busy are queued, never sent mid-turn. Approval/cancel/subagent behaviour rests on synthetic goldens (account disabled).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -1295,22 +1328,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.test.ts \"antigravity native GUI start and resume\": argv [acp] from the fake launch log, statuses starting,idle,busy,idle, sessionId session-0001 + sessionStarted stored, set_mode auto written once before the prompt; second test reads the fake frame log: initialize, session/resume {sessionId: session-0001}, set_mode, session/prompt. restartResume.wiring.test.ts: Antigravity Magos resumed with the restart text; repairResume.wiring.test.ts extended to antigravity."
+            "note": "agentChatSessions.test.ts 'antigravity native GUI': first message spawns fake agy with argv ['acp'], statuses starting/idle/busy/idle, session id stored; second start sends session/resume with it (fake frame log)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "\"antigravity native GUI approvals and Stop\": held approval replayed in a fresh snapshot and attention list, exactly one {id:102,result:{outcome:selected allow_once}} frame, second answer stale_prompt; Stop (interrupt) writes the cancelled reply + session/cancel, records decision cancelled + turn_stopped, goes idle; stop() with it held drops it, kills the process, revokes the grant."
+            "note": "agentChatSessions.test.ts: held approval replayed to a late renderer snapshot, answered exactly once (second answer stale), Stop cancels approval and turn."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "\"antigravity native GUI exit, sign-out and grants\": [crash] exit -> failed with masked stderr tail, token never pushed, pid dead, grant-1 revoked; -32000 start -> signed_out, auth_required item, no prompt, pid dead, grant revoked, run paused; \"grants and surfaces\": stop/untrack/quit each revoke and kill (rig pid checks)."
+            "note": "agentChatSessions.test.ts rig assertions: process dead and grant revoked after crash/stop/untrack/quit; -32000 start -> signed_out + auth_required item."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "All pre-existing OMP, Claude and Codex tests in agentChatSessions.test.ts, agentChatWiring.test.ts, restartResume.wiring.test.ts, repairResume.wiring.test.ts pass unchanged (318 total); new \"the other GUI protocols keep their own branches\" asserts claude/omp/codex write no session/* frame and report no mode."
+            "note": "Existing OMP/Claude/Codex session tests unchanged and passing; new test asserts they send no ACP frames. Orchestrator ran all of src/main/agentChat + repairResume.wiring: 1346 passed."
           }
         ],
         "notes": "D3: per the orchestrator decision a prompt while busy is queued (translator queue) and never sent mid-turn; the queued count is pushed 1 then 0. The steer golden is synthetic, so agy's own mid-turn behaviour remains UNVERIFIED.\nApproval, cancel, image_result and subagent flows run on SYNTHETIC goldens (D1/D2/D6 UNVERIFIED). 0 live Antigravity turns used.\nThe Inquisitor review was a read-only model review (no subagent spawn tool in this host); its 10 findings and dispositions are in comment cm_01m931w51wtjhsq1bmtqj98csf.\nOut of scope kept: setModel (antigravity still refused unsupported_agent), modes chip, catalog, withDmClient/MCP bridge, child chats, host moves.\nDiscoveries:\n- title: Cover the Codex launch guard for missing thread parameters\n  reason: spawn() throws \"The Codex launch has no thread parameters.\" but no test reaches it (it is one of the pre-existing uncovered branches of agentChatSessions.ts, which sat about 95.07% branches before this ticket); the Antigravity twin is now tested by deleting the spec field in the rig startProcess.\n  ticket: DM-1222\n- title: bootstrap.offlineIdentity test depends on the host having no Codex installed\n  reason: src/main/desktop/bootstrap.offlineIdentity.test.ts fails locally with \"Unexpected agent process\" from detectCodex on this host, so npm run coverage:changed always reports a failed related test here.\n  ticket: DM-1222"
@@ -1353,12 +1386,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T12:36:00.165Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4b5f382c94531030548f7bd1b16ef4bf6ebbf1edde7d953c9f7aa4ac6baf5ae",
       "ticketId": "tk_01m92deah14rbnphkasx8sy3x1",
-      "updatedAt": "2026-12-05T12:36:00.165Z",
+      "updatedAt": "2026-12-05T12:39:01.847Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -1366,6 +1399,122 @@
         "label": "Acolyte:DM-1222",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run (DM-1247).",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T12:40:06.444Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m933g1hcetqc9k44z7eh1pn8",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ba3b3a3c04a81d12ae9d1bcdc83519f77d446eacb0798c8e3d1fb98bff8b8695",
+      "ticketId": "tk_01m92deah10nkzmq12z2qw7scm",
+      "updatedAt": "2026-12-05T12:40:06.444Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1223",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T12:40:39.643Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m933h1yv4y1d9ejy97scpxh2",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d8f667dc2a083fa7bb47f7173407b47802490b0b1eab25544f665db54e6d6ec8",
+      "ticketId": "tk_01m92deah1dkdn6wkdmb50savj",
+      "updatedAt": "2026-12-05T12:40:39.643Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1225",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet at the ticket's low effort over Haiku: Haiku workers in this run lost their claim tokens after context compaction and needed integration fixes.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T12:41:11.570Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m933j14jr0pvhnd40jm4mt5v",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:81e49e0fa594a8888654cb0da55a89a7dc4a74ee2f9d12489021925128da0999",
+      "ticketId": "tk_01m92deah14w737qfsy6wxzemz",
+      "updatedAt": "2026-12-05T12:42:28.444Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1226",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Deep reasoning ticket (security: grant token handling in the bridge); Opus is the deep-capable pick, at the ticket's medium effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T12:41:45.988Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m933k2r43k8kn39zg3k00kxh",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:66bf88a7fd959dd7fd6482b046e38c35c905477321c8d15567034bce10ce2739",
+      "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj",
+      "updatedAt": "2026-12-05T12:42:41.600Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1231",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run.",
         "sessionId": null
       }
     }
@@ -1455,6 +1604,32 @@
       "number": 3,
       "recordedBy": "dm CLI",
       "row": 3,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 at bf6c38dc",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck exit 0 at bf6c38dc",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "npx vitest run src/main/agentChat/ + src/main/agents/repairResume.wiring.test.ts: 1346 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "bf6c38dc43d516938cfbc9d1f99dc3ae66f3c914",
+      "createdAt": "2026-12-05T12:39:33.681Z",
+      "id": "rk_01m933f1hhkhf6gjyy6eej8sg4",
+      "number": 4,
+      "recordedBy": "dm CLI",
+      "row": 4,
       "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
     }
   ],
