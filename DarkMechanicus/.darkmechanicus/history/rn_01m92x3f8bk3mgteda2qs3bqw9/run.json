@@ -694,8 +694,41 @@
     },
     {
       "createdAt": "2026-12-05T11:40:33.590Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T12:02:30.927Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "acpProtocol.test.ts: approval_allow/approval_deny goldens hold one prompt, write exactly the recorded response frames (ids 102/103) only after an answer; interrupt cancels held requests. Goldens synthetic (account disabled)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "acpProtocol.test.ts: question golden -> held question prompt, answer frame {action:accept, content:{answer:blue}} as D1 states; question_plain -> answer is the next prompt. D1 itself UNVERIFIED on the real wire."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "models.test.ts on the recorded (real) session/new result: each base model with exactly its efforts (gemini-4-neon low..xhigh; orchestrator models none); set_model writes session/set_model with the rebuilt id."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "acpProtocol.test.ts: one claim token -> thread item + one threadClaim; zero or two -> no claim; several agents per spawn -> one thread each."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "876e231658d15599c780656f03062945cfcac97d",
+          "verification": "Merged origin/work/dm-1220 head ce5431b9 (lint refactor of acpProtocol incl. DM-1219 parts, requested in review) --no-ff; npm run lint exit 0 on the whole tree; acpProtocol/models/fixtures tests 148 passed; npm run typecheck 0 errors; pushed."
+        },
+        "notes": "Reviewed by the orchestrator; review requested the lint refactor (ce5431b9) which the worker delivered with behaviour unchanged. Assumptions where goldens are synthetic are listed in the attempt (elicitation capability declared, permission option handling, invoke_subagent input shapes, bridge tool name spellings).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -728,22 +761,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "acpProtocol.test.ts 'acp approval approval_allow/approval_deny (synthetic)': nothing written before the answer, response frame equals the golden (102 allow_once, 103 reject_once), approval_decision item emitted; 'acp approvals' tests."
+            "note": "acpProtocol.test.ts: approval_allow/approval_deny goldens hold one prompt, write exactly the recorded response frames (ids 102/103) only after an answer; interrupt cancels held requests. Goldens synthetic (account disabled)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "acpProtocol.test.ts 'acp questions (D1, synthetic)': question golden held as a question prompt, answer frame equals golden {action:accept,content:{answer:blue}}; question_plain holds nothing and the answer is the next prompt. D1 is UNVERIFIED on the wire (synthetic)."
+            "note": "acpProtocol.test.ts: question golden -> held question prompt, answer frame {action:accept, content:{answer:blue}} as D1 states; question_plain -> answer is the next prompt. D1 itself UNVERIFIED on the real wire."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "models.test.ts antigravityModelOptions on init.out.jsonl session/new: 8 values, gemini-4-neon efforts low,medium,high,xhigh, orchestrator models none; acpProtocol.test.ts 'acp models and modes': set_model writes session/set_model with gemini-4-neon-low."
+            "note": "models.test.ts on the recorded (real) session/new result: each base model with exactly its efforts (gemini-4-neon low..xhigh; orchestrator models none); set_model writes session/set_model with the rebuilt id."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "acpProtocol.test.ts 'acp native subagents': one claim for one token, none for zero or two tokens, thread items running->done, one thread per spawned agent."
+            "note": "acpProtocol.test.ts: one claim token -> thread item + one threadClaim; zero or two -> no claim; several agents per spawn -> one thread each."
           }
         ],
         "notes": "Live turns used: 0. Behaviour assumed (synthetic): D1 elicitation/create form + capability declared in initialize; D2 invoke_subagent rawInput.prompt (also subagents/agents/tasks lists) and inner permission requests forwarded; D6 option kinds allow_once/allow_always/reject_once/reject_always. A Deny with no reject option is answered as cancelled; a permission request with no allow_once option is refused -32601. set_model without effort sends the current level if offered, else medium, else the first; unlisted model/effort sends nothing. Bridge MCP names accepted: call_mcp_tool (server/server_name/serverName/mcp_server, tool/tool_name/toolName/name, arguments) and mcp_darkmechanicus_X / mcp__darkmechanicus__X; real arrival shape is unrecorded.\nDiscoveries:\n- title: Oxlint complexity/max-params failures in acpProtocol.ts\n  reason: oxlint reports complexity over 10 in toolShape, toolCall, sessionUpdate, response, dispatch (and others) and max-params on hold/subagents; baseline already failed the same rules for toolShape, toolCall, sessionUpdate; a refactor into tables/handlers is needed if lint gates the sprint.\n  ticket: DM-1220"
@@ -782,12 +815,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:56:15.832Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6a79082e4574cf6aa8add941e3f84e0e80c9347285106cf4bb12837814b8a009",
       "ticketId": "tk_01m92deah1wgmp50h0rhjfdkba",
-      "updatedAt": "2026-12-05T11:56:15.832Z",
+      "updatedAt": "2026-12-05T12:02:30.927Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -939,8 +972,41 @@
     },
     {
       "createdAt": "2026-12-05T11:45:38.500Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T12:03:02.226Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "hostTranscripts.test.ts: committed sample -> 5 samples with input, cached input, output and model; total 415294 = 64081+347910+3303 hand-summed (cache_read outside input_tokens per DM-1216 P3)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "hostTranscripts.test.ts: detectHost -> antigravity for the sample; OMP and Claude detection unchanged."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "hostAttribution.test.ts 'DM-1240 c3': usage after a user input holding one claim token attributed to that attempt (thread transcript), active time 30 s excluding the 390 s idle gap; basis turn_steps."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "metricsView.test.ts expects 'Read from the host' for Antigravity (HOST_USAGE_SUPPORT.antigravity = host)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "0052e98de601d5d643f3656cf653a2046212cd84",
+          "verification": "Merged origin/work/dm-1240 head ff6c3292 (lint split requested in review) --no-ff; npm run lint exit 0; src/core/space + usage + metricsView tests passed (834 in the combined run); npm run typecheck 0 errors; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Native-subagent rows UNVERIFIED (none in the sample); claim attribution applies to threads/child sessions, main-thread usage stays orchestration overhead as for OMP. dm usage discovery is DM-1241.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -973,22 +1039,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "hostTranscripts.test.ts DM-1240 c1: 5 samples, hand-summed total 415294"
+            "note": "hostTranscripts.test.ts: committed sample -> 5 samples with input, cached input, output and model; total 415294 = 64081+347910+3303 hand-summed (cache_read outside input_tokens per DM-1216 P3)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "hostTranscripts.test.ts c2 detectHost antigravity/omp/claude_code"
+            "note": "hostTranscripts.test.ts: detectHost -> antigravity for the sample; OMP and Claude detection unchanged."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "hostAttribution.test.ts DM-1240 (claim token attributes usage, 30s active, idle gaps excluded); hostTranscripts.test.ts active 409000ms"
+            "note": "hostAttribution.test.ts 'DM-1240 c3': usage after a user input holding one claim token attributed to that attempt (thread transcript), active time 30 s excluding the 390 s idle gap; basis turn_steps."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "HOST_USAGE_SUPPORT.antigravity host/host; metricsView.test.ts expects Read from the host"
+            "note": "metricsView.test.ts expects 'Read from the host' for Antigravity (HOST_USAGE_SUPPORT.antigravity = host)."
           }
         ],
         "notes": "Live turns used: 0. Discoveries:\n- title: dm usage must feed Antigravity transcripts to readAntigravityTranscript\n  reason: cli/usage.ts and session discovery are out of scope here; usage.test.ts now reports antigravity host/host but the command does not read agy sessions yet. Tool results carry no call ids, so run links pair calls to following consecutive steps only.\n  ticket: DM-1240"
@@ -1019,12 +1085,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:56:05.683Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:bd56016284dfe70303bf967d247a2588c07ee96738a16a3762451307c7aa5d5e",
       "ticketId": "tk_01m92deah1wyr8qessq2fs6kr6",
-      "updatedAt": "2026-12-05T11:56:05.683Z",
+      "updatedAt": "2026-12-05T12:03:02.226Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1063,6 +1129,35 @@
         "rationale": "Recommended by match_capabilities (deep, high).",
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-12-05T12:03:48.164Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m931dja4n2e0fzsmn8ng4yd6",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d4b5f382c94531030548f7bd1b16ef4bf6ebbf1edde7d953c9f7aa4ac6baf5ae",
+      "ticketId": "tk_01m92deah14rbnphkasx8sy3x1",
+      "updatedAt": "2026-12-05T12:05:30.809Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1222",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run (DM-1247).",
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [],
@@ -1098,6 +1193,58 @@
       "number": 1,
       "recordedBy": "dm CLI",
       "row": 1,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 on sprint/antigravity-s1 0052e98d",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck 0 errors at 0052e98d",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "acpProtocol, models, antigravity fixtures, src/core/space, usage, metricsView: 834 passed; DM-1221 changed tests 436 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "0052e98de601d5d643f3656cf653a2046212cd84",
+      "createdAt": "2026-12-05T12:04:20.492Z",
+      "id": "rk_01m931ehwcar8cqzx9j751rg1y",
+      "number": 2,
+      "recordedBy": "dm CLI",
+      "row": 2,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 on sprint/antigravity-s1 0052e98d",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck 0 errors at 0052e98d",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "acpProtocol, models, antigravity fixtures, src/core/space, usage, metricsView: 834 passed; DM-1221 changed tests 436 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "0052e98de601d5d643f3656cf653a2046212cd84",
+      "createdAt": "2026-12-05T12:04:52.844Z",
+      "id": "rk_01m931fhfcb4cpph2k538jeg46",
+      "number": 3,
+      "recordedBy": "dm CLI",
+      "row": 3,
       "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
     }
   ],
