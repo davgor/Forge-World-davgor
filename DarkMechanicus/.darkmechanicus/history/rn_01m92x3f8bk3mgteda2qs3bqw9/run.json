@@ -3536,7 +3536,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
       "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
-      "updatedAt": "2026-12-05T15:06:43.160Z",
+      "updatedAt": "2026-12-05T15:12:15.273Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -3549,8 +3549,36 @@
     },
     {
       "createdAt": "2026-12-05T14:47:07.116Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:08:28.979Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts: the main agent gets the five tools (plain and Forge World descriptors, added in review); summon_agent sends the control op with host, model, effort, label, prompt and the token."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts: subagent and summon:false descriptors get none; terminalFiles.test.ts: parentChatId and cultRole launches carry no summon flag (plain and world)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts: a refusal returns capacity_exceeded code and message as isError text, not a thrown stack."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "54b9c9b6ef82fa9d5e6f76c6e2a76e0f954f7967",
+          "verification": "Merged origin/work/dm-1233 head f45893a8 --no-ff at 69a9530b; vitest src/main/terminals + src/main/agentChat + resources/skitarii + src/main/agents: 3274 passed, 24 skipped, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); typecheck clean; lint failed on a combined terminalFiles.test.ts describe (59 > 50 lines after DM-1227 + DM-1233), fixed by the orchestrator in 54b9c9b6 (summon test moved to its own describe); lint exit 0, terminalFiles tests 36 passed; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Review removed an unjustified world===null gate so Forge World chats also get the summon tools (forge-world descriptor carries summon). recoveryClient callControl takes per-call limits for wait_agent's 150 s / 96 KiB.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -3588,17 +3616,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "skitariiAgentSummon.test.ts first test: five tools, each op sent with token and args (host, model, effort, label, prompt)"
+            "note": "skitariiAgentSummon.test.ts: the main agent gets the five tools (plain and Forge World descriptors, added in review); summon_agent sends the control op with host, model, effort, label, prompt and the token."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "skitariiAgentSummon.test.ts: sub agent and summon:false get none; terminalFiles.test.ts: parentChatId and cultRole descriptors lack summon"
+            "note": "skitariiAgentSummon.test.ts: subagent and summon:false descriptors get none; terminalFiles.test.ts: parentChatId and cultRole launches carry no summon flag (plain and world)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "skitariiAgentSummon.test.ts refusal test: capacity_exceeded code and message as isError text"
+            "note": "skitariiAgentSummon.test.ts: a refusal returns capacity_exceeded code and message as isError text, not a thrown stack."
           }
         ],
         "notes": "Live turns: 0. Registration happens at session_start (main only) since registerTool needs ctx.agent.kind. Descriptor summon is omp-kind only; Antigravity descriptors do not carry it."
@@ -3630,12 +3658,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:57:17.159Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7ac3aaa6652acfb3495f9982e7ea03513842dbf60f3a9dac55c07aadf3b972b0",
       "ticketId": "tk_01m92deah14dwsbysrtnfvwtsm",
-      "updatedAt": "2026-12-05T14:57:17.159Z",
+      "updatedAt": "2026-12-05T15:08:28.979Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -3738,6 +3766,113 @@
         "effort": "medium",
         "hostId": "omp",
         "label": "Acolyte:DM-1230",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T15:09:04.895Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "targeted tests pass",
+            "name": "vitest chatBridge+terminalFiles",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck exited clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "chatBridge.ts 98.76 stmts/97.95 br/100 lines, only line 82 (pre-existing envValue ?? '' branch) uncovered; terminalFiles.ts uncovered lines 125,192,255,312,326,349,366 all pre-existing, none added",
+            "name": "coverage (changed files, targeted)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatBridge.test.ts 'lists the five tools only for a descriptor with summon: true'"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts pipe test: each op frame sent, child id/state/reply text, not_your_child error; wait_agent schema max 150"
+          }
+        ],
+        "notes": "0 live turns. Full sweeps left to acceptance node."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93c0tfz7hrd822aaz3x1mrg",
+      "kind": "work",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1234",
+        "changedFiles": [
+          "src/mcp/chatBridge.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalFiles.test.ts"
+        ],
+        "commits": [
+          "072c6984de55b5452f7b08674aa09915f72727c4"
+        ],
+        "summary": "Chat bridge registers summon_agent/message_agent/wait_agent/stop_agent/list_agents (the extension's summonTools, same schemas/text, wait_agent <=150s) only when the descriptor has summon:true and no cultRole. writeLaunchDmClient now writes summon:true for an Antigravity launch with no parentChatId/cultRole."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:13:09.852Z",
+      "supersededAt": null,
+      "ticketContentHash": "sha256:44082e23108d4d19be1943cc3959a5c1a49f9f8c308e1b37e81e306c524a2472",
+      "ticketId": "tk_01m92deah10xk3yqatc6st6sr1",
+      "updatedAt": "2026-12-05T15:13:09.852Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1234",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Micro ticket at low effort; Sonnet over Haiku because Haiku workers in this run lost their claim tokens after context compaction.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T15:09:57.324Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93c2dpcjzx0m0fqvq00ncav",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1f4c86799ffb602375bb45efd104d65ab2e606b5bfcdd9bb4ed1e924fb3dd59e",
+      "ticketId": "tk_01m92deah1acpwdpk6bffm4vfr",
+      "updatedAt": "2026-12-05T15:09:57.324Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1236",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
         "sessionId": null
