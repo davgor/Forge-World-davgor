@@ -2274,8 +2274,46 @@
     },
     {
       "createdAt": "2026-12-05T13:20:44.137Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:18:17.756Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts: Skitarii -> Antigravity ends the OMP process, starts agy acp with session/new, one host_change item; first prompt = handoff then the person's text; stored user_message = person's text only."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts: back to Skitarii launches OMP --resume with the kept id, prompt hands off only the Antigravity delta; forth again sends session/resume session-0001 with only the Skitarii delta; lost kept session rebuilds the handoff from the start."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts: twelve refusal reasons (+4 extra), each leaving record and process unchanged; snapshot transfer {allowed, reason} checked."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts: old grant revoked before the new one is issued, spawns/exits alternate; failed starts restore agent/model/sessionId/hostSessions, add an error item, leave no process."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts: no host receives a prompt from a move, including an empty move there and back."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "8b12ff878127b056763edd450ee28cb8d5ec93c3",
+          "verification": "Merged origin/work/dm-1238 head 717593ba --no-ff (auto-merged bootstrap.ts, preload); npm run lint exit 0; npm run typecheck clean; vitest src/main/agentChat + src/main/agents + src/shared/agents: 2462 passed, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator; approach reviewed by an Inquisitor model call before coding. Accepted decisions: tests in a separate agentChatSessions.transfer.test.ts; host_change appended once the target runs (no false arrival on failure); restored record may keep an empty hostSessions. Deletion removes the Antigravity folder for any chat naming Antigravity (agent or hostSessions). Also fixed the racy Antigravity exit test. Discoveries: bootstrap.sourceConsent times out under coverage load; agentChatIpc evidence-attach branches uncovered (pre-existing).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2313,27 +2351,27 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "agentChatSessions.transfer.test.ts 'ends OMP, starts agy acp with session/new...' (OMP pid dead, launches omp->antigravity, agy argv ends 'acp', frames initialize/session/new/set_mode/set_model, exactly one host_change) and 'prefixes only the next message with the handoff...' (prompt == buildHandoff(seeded six items) + '\\n\\ncontinue'; stored user_message 'continue'; second message has no handoff)."
+            "note": "agentChatSessions.transfer.test.ts: Skitarii -> Antigravity ends the OMP process, starts agy acp with session/new, one host_change item; first prompt = handoff then the person's text; stored user_message = person's text only."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Same back-and-forth test: OMP relaunch argv ends ['--resume', kept uuid]; its prompt = handoff of only the two Antigravity turns (+ 'and now?'); third move sends session/resume session-0001 with a handoff of only the Skitarii turn. Lost-session test rebuilds from the start."
+            "note": "agentChatSessions.transfer.test.ts: back to Skitarii launches OMP --resume with the kept id, prompt hands off only the Antigravity delta; forth again sends session/resume session-0001 with only the Skitarii delta; lost kept session rebuilds the handoff from the start."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "transfer tests 'refusals for what the chat is doing or is', 'for the target and a run', 'for the source, the target's name and its terminal': busy, queued, pending, terminal surface, child, cult member, repair, live Magos (run_active), signed-out target, same host, Claude target, invalid model (+ custom target, Claude source, thinking without model, not connected, terminal started mid-check); expectRefused asserts identical record, same pid, no new launch, no host_change. Snapshot transfer {allowed, reason} asserted for idle, busy, repair, moving; absent for Claude."
+            "note": "agentChatSessions.transfer.test.ts: twelve refusal reasons (+4 extra), each leaving record and process unchanged; snapshot transfer {allowed, reason} checked."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Log of spawn/exit/issue/revoke: revoke grant-1 before issue grant-2, exit omp before spawn antigravity, spawn/exit strictly alternate over three moves. Failure tests: record restored (agent, model, sessionId, sessionStarted, hostSessions), error item, no process alive, every issued grant revoked; second failure test covers a sign-in lost at start with its reason in the message."
+            "note": "agentChatSessions.transfer.test.ts: old grant revoked before the new one is issued, spawns/exits alternate; failed starts restore agent/model/sessionId/hostSessions, add an error item, leave no process."
           },
           {
             "criterionId": "c5",
             "met": true,
-            "note": "First transfer test: agy frames contain no session/prompt and OMP got no prompt frame; 'moving a chat with nothing to hand off' asserts no prompt on any launch across two moves."
+            "note": "agentChatSessions.transfer.test.ts: no host receives a prompt from a move, including an empty move there and back."
           }
         ],
         "notes": "Live Antigravity turns used: 0 (fake agy only). Branch work/dm-1238 includes a merge of origin/sprint/antigravity-s1 (717593ba); chatRecords conflict resolved keeping DM-1231's child deletion and the integration's AGENT_FOLDER_KINDS (OMP folder for either host) plus the new Antigravity folder removal. Also fixed a race in the existing test 'antigravity native GUI exit... leaves no child' (it asserted isLive right after the pid died, before the cleanup barrier settled; failed once under coverage load) by waiting for isLive false. One further failure seen once in a coverage-loaded 6-file run before refactors could not be identified (output truncated); two later concurrent loaded runs passed 375/375. The tests use real fake-CLI processes and poll with a 5 s deadline. hostSessions on a restored chat that had none is stored as {} (ChatStore.updateChat cannot clear a field; a null-clearing patch rippled into other mocks) - semantically identical.\nDiscoveries:\n- title: bootstrap.sourceConsent test times out under coverage load\n  reason: 'refuses a ticket folder as source but persists an explicit handoff' hit its 15 s timeout during npm run coverage:changed (passes alone in 4.65 s); the bridge fixture is slow under contention.\n  ticket: DM-1238\n- title: epicChatCleanup symlink test needs a privilege-free path on Windows\n  reason: symlinkSync fails EPERM on this Windows host without Developer Mode, failing 'refuses a tracked folder swapped for a symlink' locally.\n  ticket: DM-1238\n- title: agentChatIpc.ts branch coverage is 83%\n  reason: coverage:changed reports 54/65 branches for the file (evidence attach paths), below the 95% threshold independent of this ticket.\n  ticket: DM-1238"
@@ -2386,12 +2424,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:13:43.006Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T14:13:43.006Z",
+      "updatedAt": "2026-12-05T14:18:17.756Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2404,8 +2442,41 @@
     },
     {
       "createdAt": "2026-12-05T13:23:50.808Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:23:18.055Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ModelPicker.test.tsx: Gemini 4 Neon High -> setModel {modelId:'gemini-4-neon', effort:'high'}; folder chat pane, epic Agent tab, Start run (StartRunDialog.test.tsx), New chat (App.chats.test.tsx) and Lexmechanic (EpicAgentPanel.test.tsx) each pass bare id + effort; DM-1223's antigravityModels.test.ts proves the bare id passes checkModelChoice and reaches session/set_model (passed on the integrated head)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "AgentChat.test.tsx + ModeChip.test.tsx: labels Auto/Ask/Accept edits/Plan/Unattended, Auto only when offered, relaunching change disabled with reason while busy. Orchestrator inspected antigravity-mode-menu-1024 (im_01m938bcd9azp556gmce14qcqx): menu opens upward in the window, Unattended disabled with 'Restarts the chat: wait until it is idle' while working."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChanges.test.ts: an Antigravity write and edit listed once each with paths, multi-file edit by file (translator's write/edit names; D7 UNVERIFIED)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "capture-agent-chat.test.mjs pins the new states; four PNGs attached (im_01m9388nz4rd9z2vzxgt890xng, im_01m938a14n7aj3nb4natfzvz9v, im_01m938bcd9azp556gmce14qcqx, im_01m938cmb1xwp5k5d0s7fxchjw); orchestrator opened antigravity-chat-1024: Auto mode chip and 'Gemini 4 Neon · High' model chip in the composer row before Send, no overlap or clipping."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "084536a7b568fc7c35d5c2de6c3ef8aed0c27946",
+          "verification": "Merged origin/work/dm-1224 (c40d48eb) --no-ff; npm run lint exit 0; npm run typecheck clean; vitest renderer agentChat/app/epic/agents + src/shared/agents + antigravityModels + modelChoice + capture-agent-chat.test: 2191 passed; pushed."
+        },
+        "notes": "Reviewed by the orchestrator incl. visual inspection of two captures. Review confirmed: 16 other capture states fail identically on the sprint base on this host (host metrics; discovery for acceptance); coverage gaps in App.tsx/useAgentChat/useAgentModelChoice/AgentPickerDialog are on pre-existing lines (blame 5bd08ef09). agentModels('antigravity') = catalog with bare-id storage for non-omp catalogs.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -2485,22 +2556,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "ModelPicker.test.tsx (Antigravity catalog flat, Gemini 4 Neon + High -> setModel {provider antigravity, modelId gemini-4-neon, effort high}); ChatPane.test.tsx (folder chat pane shows chips); EpicAgentPanel.test.tsx (Lexmechanic Gemini 4 Neon High); StartRunDialog.test.tsx and App.chats.test.tsx (New chat). The epic Agent tab chip is also in the antigravity-chat screenshots."
+            "note": "ModelPicker.test.tsx: Gemini 4 Neon High -> setModel {modelId:'gemini-4-neon', effort:'high'}; folder chat pane, epic Agent tab, Start run (StartRunDialog.test.tsx), New chat (App.chats.test.tsx) and Lexmechanic (EpicAgentPanel.test.tsx) each pass bare id + effort; DM-1223's antigravityModels.test.ts proves the bare id passes checkModelChoice and reaches session/set_model (passed on the integrated head)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "AgentChat.test.tsx and ModeChip.test.tsx: label per mode, Auto only when offered, busy Ask chat has Unattended aria-disabled with 'Restarts the chat: wait until it is idle' and Plan enabled, refusals shown. Visible in antigravity-mode-menu screenshots."
+            "note": "AgentChat.test.tsx + ModeChip.test.tsx: labels Auto/Ask/Accept edits/Plan/Unattended, Auto only when offered, relaunching change disabled with reason while busy. Orchestrator inspected antigravity-mode-menu-1024 (im_01m938bcd9azp556gmce14qcqx): menu opens upward in the window, Unattended disabled with 'Restarts the chat: wait until it is idle' while working."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agentChanges.test.ts: translator-shaped write and edit (path key) listed once each, multi-file edit lists every file; antigravity-chat screenshots show 'Changes · 2 files'."
+            "note": "agentChanges.test.ts: an Antigravity write and edit listed once each with paths, multi-file edit by file (translator's write/edit names; D7 UNVERIFIED)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "antigravity-chat-1024/1440 and antigravity-mode-menu-1024/1440 PNGs captured by the script, opened and inspected: both chips on one row before Send, no overlap, no clipped text, menu upward inside the window with five labels. Attached."
+            "note": "capture-agent-chat.test.mjs pins the new states; four PNGs attached (im_01m9388nz4rd9z2vzxgt890xng, im_01m938a14n7aj3nb4natfzvz9v, im_01m938bcd9azp556gmce14qcqx, im_01m938cmb1xwp5k5d0s7fxchjw); orchestrator opened antigravity-chat-1024: Auto mode chip and 'Gemini 4 Neon · High' model chip in the composer row before Send, no overlap or clipping."
           }
         ],
         "notes": "Live Antigravity turns used: 0. Deviation: the two states mount the epic Agent tab (not the folder chat) so Changes shows; they carry no To-dos, since the To-dos card pushed the composer under the fold. The ticket's 'write_file' tool names are not used: the translator emits write/edit. Windows hosts: preview observations assert both chips and the menu. Mode menu reuses the model menu's classes plus modeChip.css.\n\nDiscoveries:\n- title: Capture script fails 16 states on this host\n  reason: node scripts/capture-agent-chat.mjs failed agent-composer-1024/1440, question-multi, question-form-1024, question-html-form-1024, several antics-*-1024 and browser-origin*-1024 states identically on three runs, none touched by DM-1224; compare against a baseline checkout (font or window metrics on this host?).\n  ticket: DM-1224"
@@ -2557,12 +2628,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:06:50.795Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:9090021f3d7b53d0e67905e70e2c9cd518fd795787d0a2fffa11bbbd7005aaa7",
       "ticketId": "tk_01m92deah1hb7cbn2xyzttead1",
-      "updatedAt": "2026-12-05T14:06:50.795Z",
+      "updatedAt": "2026-12-05T14:23:18.055Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2854,7 +2925,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:032817d360a2e3dde96168b272aaa2d7edac97d37c8c043ca0a2ae559a3d0567",
       "ticketId": "tk_01m92deah195ht1jcch16ypzer",
-      "updatedAt": "2026-12-05T14:12:18.826Z",
+      "updatedAt": "2026-12-05T14:23:07.788Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2883,7 +2954,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:1cc3a751347835c1921d2cb89d22b58ee1dfcbd5e98e51f65369be92c967ebdf",
       "ticketId": "tk_01m92deah1hvs17wv9synmbeyd",
-      "updatedAt": "2026-12-05T14:12:18.748Z",
+      "updatedAt": "2026-12-05T14:17:06.760Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2891,6 +2962,35 @@
         "label": "Acolyte:DM-1228",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:19:12.006Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m9395fr6n6cs66fw537ekpha",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:dc393ee9676fad1e51b6ab2a669ebc901296d3d98cc581065a1c19b14603640b",
+      "ticketId": "tk_01m92deah153j2rxmrmfhp1r5g",
+      "updatedAt": "2026-12-05T14:19:45.411Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1241",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction; continues DM-1240's reader. Ticket effort medium kept.",
         "sessionId": null
       }
     }
