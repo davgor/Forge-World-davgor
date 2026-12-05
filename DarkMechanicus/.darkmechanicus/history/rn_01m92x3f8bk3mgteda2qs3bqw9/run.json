@@ -3619,8 +3619,41 @@
     },
     {
       "createdAt": "2026-12-05T14:41:17.077Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:28:28.923Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'an Antigravity cult (DM-1243)': Magos and Acolytes start as Antigravity GUI chats; cultMemberHost.test.ts: descriptor carries cultRole; chatBridge.test.ts: role cult tools listed per role, each calls its cult operation, none without a role, no summon tools for members."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultMemberHost.test.ts with fake agy: interrupt cancels the turn; shutdown exits under GRACEFUL_EXIT_MS with the grant revoked; a killed member never restarts; cultLauncher.test.ts: shutdown applies at once, an unresponsive member is killed at the 5 s bound; cultWake.test.ts: paused/exited members' mail held."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "memberStatus.test.ts table over OMP and Antigravity: idle, working, idle, gone after process end (main writes cult-status.json from chat status events)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Existing Skitarii cult tests pass without expectation edits (only harness mocks and the bridge base tool list after the DM-1230 merge changed); orchestrator ran src/main/cults on the integrated head."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "05125b15ada2e426e948938c747f0111319f4004",
+          "verification": "Merged origin/work/dm-1243 head 6168c7e6 (worker merged sprint twice and resolved chatBridge conflicts with DM-1230/DM-1234) --no-ff; npm run lint exit 0; npm run typecheck clean; vitest src/main/cults + src/mcp + src/main/agents + src/main/terminals + src/main/agentChat + resources/skitarii: 4648 passed, 28 skipped, 3 failed = epicChatCleanup + 2 cultDocuments symlink EPERM (pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator; approach reviewed by an Inquisitor model call (comment cm_01m93azmw0h0wn3n4akmqjmwkm). Behaviour change: mail to an Antigravity cult member is held unless its wake allows it or its turn runs. Discoveries: crash-leftover Antigravity member processes are not reaped at startup (reap matches OMP session folders); Skitarii mail path can restart a dismissed member's stopped GUI chat; unreachable catch in cultWake.ts:81; interrupted Antigravity member gets no paused note.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -3683,22 +3716,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "cultLauncher.test.ts 'an Antigravity cult (DM-1243)': Magos and acolyte start as agent antigravity, cultRole set, argv ['acp'], rules in their own folder, live grants; cultMemberHost.test.ts (real fake agy): descriptor carries cultRole; chatBridge.test.ts 'the chat bridge of a cult member (DM-1243)': Magos/acolyte tool lists by cultRole, each tool runs its control-pipe cult operation, none without a role."
+            "note": "cultLauncher.test.ts 'an Antigravity cult (DM-1243)': Magos and Acolytes start as Antigravity GUI chats; cultMemberHost.test.ts: descriptor carries cultRole; chatBridge.test.ts: role cult tools listed per role, each calls its cult operation, none without a role, no summon tools for members."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "cultMemberHost.test.ts (real fake agy): interrupt ends the running turn (session/cancel) with no new turn; shutdown exits in < GRACEFUL_EXIT_MS with the grant revoked; a killed member leaves no process/grant and later actions never start it; a failed graceful end goes to onError. cultLauncher.test.ts: graceful end applies shutdown at once and revokes the grant; a deaf member is killed at GRACEFUL_EXIT_MS. cultWake.test.ts: a paused or exited member's mail is held (no turn, no restart)."
+            "note": "cultMemberHost.test.ts with fake agy: interrupt cancels the turn; shutdown exits under GRACEFUL_EXIT_MS with the grant revoked; a killed member never restarts; cultLauncher.test.ts: shutdown applies at once, an unresponsive member is killed at the 5 s bound; cultWake.test.ts: paused/exited members' mail held."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "memberStatus.test.ts: one table over omp (extension writer) and antigravity (main writer from onStatus): the supervisor's tracker sees idle at start, working while busy, idle after, nothing once the process ends. cultMemberHost.test.ts: cult-status.json goes working then idle with the real agy turn."
+            "note": "memberStatus.test.ts table over OMP and Antigravity: idle, working, idle, gone after process end (main writes cult-status.json from chat status events)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "No existing test expectation edited (only harness mocks gained the new host methods; memberRig takes a kind defaulting to omp; the bridge base-list constant added by the DM-1230 merge). Existing cult, skitariiCult*, bootstrap.cults and mail tests pass; OMP rules still say 'the Skitarii mailbox'; the extension watcher behaves as before."
+            "note": "Existing Skitarii cult tests pass without expectation edits (only harness mocks and the bridge base tool list after the DM-1230 merge changed); orchestrator ran src/main/cults on the integrated head."
           }
         ],
         "notes": "Live Antigravity turns used: 0 (fake agy only). Behaviour change: an Antigravity cult member's peer mail is gated by the cult wake (DM-1228 delivered all unread mail as a turn, which would wake paused and restart dismissed members). Mail from outside the run or while paused waits for the next wake or a running turn and then rides in it. Known gaps (by scope): an Antigravity interrupt has no 'paused' aside note (agy has no non-turn message); a control turn does not carry held mail. Discoveries:\n- title: Reap leftover Antigravity cult member processes after a crash\n  reason: cultSupervisor.reap -> endLeftover matches a leftover pid by its command line naming the OMP session folder; an agy acp process never names it, so a leftover Antigravity member is not killed at startup (src/main/cults/cultSupervisor.ts reap).\n  ticket: DM-1243\n- title: Stop ordinary mail delivery from restarting ended Skitarii cult members\n  reason: resumeChatOnSurface starts a stopped GUI chat for any OMP chat with unread mail, including a dismissed or ended cult member (cultRunId set); the Antigravity path is now wake-gated but the OMP path is not (src/main/agents/chatSurfaceStart.ts).\n  ticket: DM-1243\n- title: Remove the unreachable catch in createCultWake's write chain\n  reason: state.chain.catch(() => {}) in src/main/cults/cultWake.ts never runs since every link ends in .catch(onError); it keeps the file's function coverage at 95.23%.\n  ticket: DM-1243"
@@ -3748,12 +3781,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T15:20:39.219Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
       "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
-      "updatedAt": "2026-12-05T15:20:39.219Z",
+      "updatedAt": "2026-12-05T15:28:28.923Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -4124,8 +4157,36 @@
     },
     {
       "createdAt": "2026-12-05T15:09:57.324Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:29:33.320Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "bootstrap.workerCatalog.test.ts (added in review): Skitarii Magos with Antigravity connected+signed in writes host-catalog.json with OMP models then agy/<id> entries, parsing against hostCatalog; antigravity.test.ts covers the entry mapping (efforts low/medium/high only, null cost/latency)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "workerCatalog.test.ts + bootstrap.workerCatalog.test.ts: absent, signed out or unreadable catalog -> OMP-only catalog (unreadable adds a kickoff note); orchestratorStart tests start the run."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ompSession.test.ts: workerModelGrants skips agy/ ids; skitarii-worker-models.md states the summon_agent rule with argument mapping (host antigravity, model without agy/, claimed effort, label, packet in prompt, wait_agent loop); skills.test.ts passes (SKILLS_VERSION 1.28.0)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "51f34bd30083f221521c4da569e76a159a549721",
+          "verification": "Merged origin/work/dm-1236 head 59cabe2a --no-ff (auto-merged bootstrap.ts); npm run lint exit 0; npm run typecheck clean; hostCatalogs + workerCatalog + orchestratorStart/Kickoff + ompSession + skills + bootstrap.workerCatalog tests: 195 passed; pushed."
+        },
+        "notes": "Reviewed by the orchestrator; review added the bootstrap wiring test; all changed lines covered (orchestratorStart line 111 branch pre-existing).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -4158,17 +4219,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "workerCatalog.test.ts first test parses with hostCatalog; antigravity.test.ts"
+            "note": "bootstrap.workerCatalog.test.ts (added in review): Skitarii Magos with Antigravity connected+signed in writes host-catalog.json with OMP models then agy/<id> entries, parsing against hostCatalog; antigravity.test.ts covers the entry mapping (efforts low/medium/high only, null cost/latency)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "workerCatalog.test.ts: absent/signed out/unreadable write exactly OMP-only text; note on kickoff line"
+            "note": "workerCatalog.test.ts + bootstrap.workerCatalog.test.ts: absent, signed out or unreadable catalog -> OMP-only catalog (unreadable adds a kickoff note); orchestratorStart tests start the run."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "ompSession.test.ts agy/ not granted; skills.test.ts knowledge body"
+            "note": "ompSession.test.ts: workerModelGrants skips agy/ ids; skitarii-worker-models.md states the summon_agent rule with argument mapping (host antigravity, model without agy/, claimed effort, label, packet in prompt, wait_agent loop); skills.test.ts passes (SKILLS_VERSION 1.28.0)."
           }
         ],
         "notes": "No live Antigravity turns. Discovery: bootstrap antigravityWorkers wiring is untested."
@@ -4204,12 +4265,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T15:17:14.643Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1f4c86799ffb602375bb45efd104d65ab2e606b5bfcdd9bb4ed1e924fb3dd59e",
       "ticketId": "tk_01m92deah1acpwdpk6bffm4vfr",
-      "updatedAt": "2026-12-05T15:17:14.643Z",
+      "updatedAt": "2026-12-05T15:29:33.320Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -4238,7 +4299,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:08898ea588b01c00a027aed1ca9f4f27e1abe6cfc539b7a88a29c097db37ff05",
       "ticketId": "tk_01m92ewq14v7t7a6f9tcv8a23g",
-      "updatedAt": "2026-12-05T15:22:12.141Z",
+      "updatedAt": "2026-12-05T15:27:50.914Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -4246,6 +4307,35 @@
         "label": "Acolyte:DM-1246",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction; changes the person's agy config behind a confirmation. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T15:30:12.179Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93d7g2kkf3e9wtgnqjyps7z",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:cdabc76b64d7bacee27d9a6a08e4e94abc1d9b1e1313e79f44401579484489af",
+      "ticketId": "tk_01m92deah1w1vebfmjr03h4q8h",
+      "updatedAt": "2026-12-05T15:30:12.179Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1237",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
         "sessionId": null
       }
     }
