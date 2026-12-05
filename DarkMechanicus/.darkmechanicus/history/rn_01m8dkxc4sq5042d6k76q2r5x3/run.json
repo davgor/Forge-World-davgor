@@ -46517,8 +46517,36 @@
     },
     {
       "createdAt": "2026-12-05T08:11:37.386Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T08:38:20.977Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "machineOwner.test.ts: held() follows the probe only (held/free regardless of owner.json; deleting while held keeps locked; stale/corrupt file while free removed and never locks); >1500 ms silence reads held; 1047 ms heartbeats never lock."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "machineOwner.test.ts fake two-instance + machineOwner.real.test.ts: B acquire refused while A holds, B held() true within 500 ms (99 ms), false within 500 ms after A releases (61 ms)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "machineOwner.real.test.ts on host: second helper already-owned (WaitOne(0) false, exit 2); probe free within 500 ms of the holder's death after taskkill /F (221 ms) and process.kill (249 ms); new helper owned; abandoned case reports owned, abandoned:true."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "73dda67a9bdb0aa41af24771055970f057783d4a",
+          "verification": "Inquisitor ACCEPT (no must-fix). Reviewer ran the desktop-mutex project (escHook.real + machineOwner.real, 7/7) once under the desktop lock on the drawn desktop, and confirmed the new vitest project runs each real file exactly once across CI shards. Merged work2/dm-1157 (e6b59ef3) at 73dda67a; desktopControl unit + desktopOverlayCallers + ciShardPlan 72 passed / 1 skipped (off-Windows) on the integrated tip."
+        },
+        "notes": "Deviation: c3's 500 ms clock starts at the holder's observed exit (taskkill case) or the process.kill call, not at taskkill.exe spawn. Carry to DM-1156: restart the probe with backoff (fail closed while down), release() before dispose(), create MachineOwner only on win32.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -46566,17 +46594,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "machineOwner.test.ts 'machineOwner held() follows the probe alone' (held + owner.json deleted -> still held, note 'another Dark Mechanicus window'; corrupt file while held still locks; '{not json' while free -> not held and removed; live-pid record while free -> stale, removed), 'startup and probe exit' (fail closed before first line and after exit), 'probe silence (fake timers)' (held at 1501 ms, not at 1500; free heartbeats every 1047 ms for 10 s never lock). locked() itself is dc-owner's (DM-1156); this ticket provides held()/holder() which it reads."
+            "note": "machineOwner.test.ts: held() follows the probe only (held/free regardless of owner.json; deleting while held keeps locked; stale/corrupt file while free removed and never locks); >1500 ms silence reads held; 1047 ms heartbeats never lock."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "machineOwner.test.ts 'machineOwner across two instances' (fake shared mutex, fake 250 ms probes, fake timers: B acquire refused already-owned, B held() within 500 ms, free within 500 ms of A release) and machineOwner.real.test.ts 'two real machine owners' with real helpers and real probes: B held 99.2 ms after A acquired, B acquire refused, B's note names A's chat, B free 61.0 ms after A released."
+            "note": "machineOwner.test.ts fake two-instance + machineOwner.real.test.ts: B acquire refused while A holds, B held() true within 500 ms (99 ms), false within 500 ms after A releases (61 ms)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "machineOwner.real.test.ts on the host, real mutex name: helper 2 first line {mutex already-owned}, exit code 2, no other line; probe held then free 220.8 ms after taskkill /F's holder exit (measured from the holder's observed exit, not taskkill start-up) plus a separate case 248.7 ms from process.kill (TerminateProcess); helper 3 owned. Abandoned: a test PowerShell process keeps a non-owning OpenExisting handle, holder taskkill /F'd, probe reads held (3 lines), helper 2 reports {owned, abandoned:true}; free only after the handle closes. Wording deviation: the 500 ms clock for the taskkill case starts at the holder's observed exit event."
+            "note": "machineOwner.real.test.ts on host: second helper already-owned (WaitOne(0) false, exit 2); probe free within 500 ms of the holder's death after taskkill /F (221 ms) and process.kill (249 ms); new helper owned; abandoned case reports owned, abandoned:true."
           }
         ],
         "notes": "Desktop lock held for every real-test run (helpers install the keyboard hook); every spawned helper/probe/handle-holder is killed by PID in afterEach/afterAll. Design notes: holder() returns {owner, note} with note 'chat <chatId> in <folder>' for a readable record; dc-owner may reformat. The mutex probe is not restarted if it dies (instance stays locked, fail closed) - dc-owner may decide on restart.\n\nDiscoveries:\n- title: Real desktop-mutex tests collide across concurrent vitest runs on one host\n  reason: escHook.real.test.ts and machineOwner.real.test.ts now take the real session mutex Local\\DarkMechanicus.DesktopControl. The new desktop-mutex vitest project serializes them within one run, but two runs on the same Windows logon session (parallel worktrees on this host) or a lock-aware DM holding control will make them fail (already-owned). machineOwner.real.test.ts asserts the mutex starts free so the failure is explicit.\n  ticket: DM-1157"
@@ -46643,17 +46671,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T08:31:06.281Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2dc781d9b37356cd43e4b1b4794638991bad4548e6658b89a23a33e484d93ee4",
       "ticketId": "tk_01m8j548r4akzm0w2nccj0exab",
-      "updatedAt": "2026-12-05T08:31:06.281Z",
+      "updatedAt": "2026-12-05T08:38:20.977Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1157",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T08:40:13.827Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m92nrt83s9pvjjfnc8ya8ktv",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:71b3f791ba973bd882e1e95b6e8d46cedf94ba038ec00be62e6f7cd4890bc9e7",
+      "ticketId": "tk_01m8j548r42za03jqca3gfj5qs",
+      "updatedAt": "2026-12-05T08:40:43.943Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1156",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
