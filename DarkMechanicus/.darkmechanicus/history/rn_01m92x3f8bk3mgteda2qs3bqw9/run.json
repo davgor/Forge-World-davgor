@@ -2835,8 +2835,36 @@
     },
     {
       "createdAt": "2026-12-05T13:54:43.899Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:46:11.454Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "controlPipe.test.ts: each of summon/message/wait/stop/list with a live parent grant reaches a stubbed child-chat service and returns the declared reply shape; bootstrap.test.ts sends list_agents through the live pipe and gets {agents: []}."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "controlPipe.test.ts: child caller -> child_caller, other chat's child -> not_your_child, revoked grant -> unauthorized, oversized prompt -> invalid_request; service never called."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "controlPipe.test.ts: list_agents and stop_agent answer while a wait_agent is held (own lane). Review added per-operation deadlines so wait_agent honours 1..150 s (server max(20s, t+5s), client +5s), with fake-clock server and client tests."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "1e56d0fb4b725e9ff658d8ac8754e3d7777fe7c5",
+          "verification": "Merged origin/work/dm-1232 head 20623fdf (worker merged sprint 0dfac358 and resolved bootstrap/chatNaming conflicts with DM-1229) --no-ff; npm run lint exit 0; npm run typecheck clean; vitest naming + control + core/desktop + bootstrap* + humanWaitHost + mcp + shared + childChats: 1554 passed, 1 failed = bootstrap.offlineIdentity (pre-existing host-only: Codex installed); pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Review: removed the 15 s wait cap via per-operation pipe deadlines; covered own uncovered lines (bootstrap pipeDispatcher branch, shared checkChatAuth); remaining uncovered lines in control files are pre-existing (diff-classified). Bootstrap now creates the child-chat service and disposes it on quit. Discovery: git-heavy forge tests time out under shared-host load.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2879,17 +2907,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "controlPipe.test.ts: summons for the grant's own chat and answers in the declared shape (all five)"
+            "note": "controlPipe.test.ts: each of summon/message/wait/stop/list with a live parent grant reaches a stubbed child-chat service and returns the declared reply shape; bootstrap.test.ts sends list_agents through the live pipe and gets {agents: []}."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "controlPipe.test.ts refusals: child_caller, not_your_child, oversized prompt invalid_request, revoked grant unauthorized; service not called"
+            "note": "controlPipe.test.ts: child caller -> child_caller, other chat's child -> not_your_child, revoked grant -> unauthorized, oversized prompt -> invalid_request; service never called."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "controlPipe.test.ts: answers list_agents and stop_agent while a wait_agent is in flight"
+            "note": "controlPipe.test.ts: list_agents and stop_agent answer while a wait_agent is held (own lane). Review added per-operation deadlines so wait_agent honours 1..150 s (server max(20s, t+5s), client +5s), with fake-clock server and client tests."
           }
         ],
         "notes": "Live turns: 0. wait_agent capped at 15 s per request (service allows 150) because pipe deadline is 20 s. Discoveries:\n- title: Per-operation pipe deadline for wait_agent\n  reason: serverMs is a fixed 20 s for every operation, so wait_agent cannot use the service's 150 s maximum.\n  ticket: DM-1232"
@@ -2919,12 +2947,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:13:49.121Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:11f16dfca8c83037323f6dce365ebdf5609e3b3c8af36f9b5e554f97b4e9fca7",
       "ticketId": "tk_01m92deah12w3vty2gf6qn1kqs",
-      "updatedAt": "2026-12-05T14:13:49.121Z",
+      "updatedAt": "2026-12-05T14:46:11.454Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -2953,7 +2981,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:032817d360a2e3dde96168b272aaa2d7edac97d37c8c043ca0a2ae559a3d0567",
       "ticketId": "tk_01m92deah195ht1jcch16ypzer",
-      "updatedAt": "2026-12-05T14:40:30.756Z",
+      "updatedAt": "2026-12-05T14:45:13.839Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3105,8 +3133,41 @@
     },
     {
       "createdAt": "2026-12-05T14:19:12.006Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:45:29.028Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "usageHostSessions.test.ts: with only DM_HOST_SESSIONS set and an Antigravity self, dry run and real run report antigravity with host/host support (340 orchestration tokens), not host_unavailable."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "usageHostSessions.test.ts: OMP child with one claim token -> 1000 tokens/8000 ms to that attempt; Antigravity child with one token -> 17 tokens to that attempt; zero or two tokens -> 700 tokens unattributed overhead."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "usageHostSessions.test.ts: second run creates 0 observations, all unchanged."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Strict schema src/shared/agents/hostSessions.ts; childChats.test.ts asserts the written manifest holds neither the claim secret nor prompt text."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "dd0981b945a7d78f2cb102757850beb00331c5db",
+          "verification": "Merged origin/work/dm-1241 (f18812c4) --no-ff (auto-merged agentChatSessions.ts); npm run lint exit 0; npm run typecheck clean; vitest src/main/agentChat + src/main/terminals + src/cli + src/core/space + src/shared + childChats: 3710 passed, 22 skipped; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Native Antigravity subagent rows inside a child remain UNVERIFIED (as DM-1240). Discovery: an Antigravity terminal chat's manifest self stays null until its next start.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -3139,22 +3200,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "usageHostSessions.test.ts: with only hostSessions set and an Antigravity self, dry run and real run report host antigravity, support host/host, orchestration tokens 340; no host_unavailable"
+            "note": "usageHostSessions.test.ts: with only DM_HOST_SESSIONS set and an Antigravity self, dry run and real run report antigravity with host/host support (340 orchestration tokens), not host_unavailable."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "usageHostSessions.test.ts: OMP child with one claim token -> its 1000 tokens and 8000 ms to that attempt; Antigravity child too (17); child with no token or two tokens -> unattributed bucket (700)"
+            "note": "usageHostSessions.test.ts: OMP child with one claim token -> 1000 tokens/8000 ms to that attempt; Antigravity child with one token -> 17 tokens to that attempt; zero or two tokens -> 700 tokens unattributed overhead."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "usageHostSessions.test.ts: second run created 0, unchanged = first.created, run metrics identical"
+            "note": "usageHostSessions.test.ts: second run creates 0 observations, all unchanged."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "zod strictObject schema holds only host/sessionFile/chatId/label; childChats.test.ts asserts the written file contains neither the claim secret nor prompt text; hostSessions.test.ts"
+            "note": "Strict schema src/shared/agents/hostSessions.ts; childChats.test.ts asserts the written manifest holds neither the claim secret nor prompt text."
           }
         ],
         "notes": "Session-manager tests are in childChats.test.ts (Antigravity parent: self ends with brain/<id>/.system_generated/logs/transcript.jsonl after session id known; OMP and Antigravity children listed after summon) and agentChatSessions.descriptor.test.ts (DM_HOST_SESSIONS in agy's env, inside the chat folder). terminalEnv.test.ts covers the env var and its scrubbing. Antigravity subagent rows inside a child are still UNVERIFIED (DM-1240). A Claude/Codex Magos gets no manifest (only OMP and Antigravity chats can host usage via it); Claude keeps --session-file.\n\nDiscoveries:\n- title: Terminal launches write no manifest updates after start\n  reason: terminalSessions writes the manifest only at start (self from the chat's stored session); an Antigravity terminal chat learns its session id later and its manifest self stays null until the next start. OMP terminals are unaffected ($PI_SESSION_FILE).\n  ticket: DM-1241"
@@ -3224,12 +3285,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T14:40:54.350Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:dc393ee9676fad1e51b6ab2a669ebc901296d3d98cc581065a1c19b14603640b",
       "ticketId": "tk_01m92deah153j2rxmrmfhp1r5g",
-      "updatedAt": "2026-12-05T14:40:54.350Z",
+      "updatedAt": "2026-12-05T14:45:29.028Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3295,6 +3356,35 @@
         "label": "Acolyte:DM-1243",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:47:07.116Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93arkkcywkckzv7jtn1qv9f",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:7ac3aaa6652acfb3495f9982e7ea03513842dbf60f3a9dac55c07aadf3b972b0",
+      "ticketId": "tk_01m92deah14dwsbysrtnfvwtsm",
+      "updatedAt": "2026-12-05T14:47:07.116Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "low",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1233",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet at the ticket's low effort over Haiku: Haiku workers in this run lost their claim tokens after context compaction.",
         "sessionId": null
       }
     }
