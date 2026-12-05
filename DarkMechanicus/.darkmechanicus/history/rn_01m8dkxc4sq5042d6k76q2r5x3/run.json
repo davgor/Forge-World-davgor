@@ -45480,8 +45480,15 @@
     },
     {
       "createdAt": "2026-12-05T07:06:23.184Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T07:51:19.637Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Facts 2 and 3, c2, the probe, report and record are good and carry over: the next attempt reuses work2/dm-1154 @ a374c7bd and only re-runs fact 1 once, within the remaining 30 min / $1 bound, and updates the report and record.",
+        "outcome": "rejected",
+        "reasons": [
+          "c1: fact 1 (screenshot location) is UNPROVEN only because the RDP desktop was not drawn (CaptureFailed 0x80070006). The person restored the desktop at 07:49Z (screen.ps1 -Out result ok, session 2, 2560x1600), so the ~40 s / ~$0.01 `--fact temp` run can now settle it."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -45578,12 +45585,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T07:44:48.294Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
       "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
-      "updatedAt": "2026-12-05T07:44:48.294Z",
+      "updatedAt": "2026-12-05T07:51:19.637Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45746,21 +45753,137 @@
       "createdAt": "2026-12-05T07:09:23.022Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "7 tests passed (with escHook.test.ts: 2 files, 30 tests) at 0f3e046e",
+            "name": "npx vitest run src/main/desktopControl/escDecision.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "23 tests passed: parsing, injected-clock watchdog (999/1001 ms, 2499/2501 ms, hook-exited), launch/source-order checks, fake-helper startEscHook",
+            "name": "npx vitest run src/main/desktopControl/escHook.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Run once at 2026-12-05T07:50:01Z under desktop.lock, after the person restored the RDP window (screen.ps1 result ok, nonBlack 3072, session 2, 2560x1600 at 07:49:38Z): 2/2 passed. 'flags a tagged SendInput Escape as injected, swallows it and decides no kill' passed (ping sent count 2 error 0 and round-tripped through the hook; self-test Escape sent count 2, hook line {vk:27,down:true,injected:true,lowerIl:false,own:true,kind:2}, no kill). 'reports its forced death (taskkill /F) as hook-exited within 200 ms' passed: 91.1 ms from taskkill spawn to the hook-exited decision. Earlier runs (before 07:49Z) failed the injected test only because the RDP desktop was not drawn (SendInput count 0, error 5); the death test then measured 148.9 ms.",
+            "name": "npx vitest run src/main/desktopControl/escHook.real.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (internal-only types are unexported)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "escDecision.ts shouldKill: Escape (vk 27 or key 'Escape') && down===true && injected===false && lowerIl!==true. escDecision.test.ts covers the testCase lines {vk:27,injected:true,down:true} -> no kill and {vk:27,injected:false,down:true} -> kill, plus lowerIl (with injected false or true), key-up, other keys (Enter, 0x41, 0xE8) and unknown provenance; escHook.test.ts 'decides physical-esc only for a physical Escape key-down' and the fake-helper test show the watchdog returns physical-esc only then."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "escHook.test.ts 'createEscWatchdog gaps with an injected clock': heartbeat gap 999 ms -> null, 1001 ms -> heartbeat-lost; ping gap 2499 ms -> null, 2501 ms -> ping-lost (heartbeats kept fresh); exited()/exit line -> hook-exited. startEscHook with fake timers and a fake helper also decides ping-lost, heartbeat-lost and hook-exited exactly once."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Source: escHook.ts Quit() = StopPings.Set(); pinger.Join(); lock(SendLock){unhooked=true}; UnhookWindowsHookEx(hook), asserted by escHook.test.ts 'stops the ping thread before it unhooks'. Host: escHook.real.test.ts run 07:50Z on the drawn desktop: the tagged SendInput Escape came back injected:true, own:true, kind:2 with no kill after a ping round-trip; taskkill /F of the helper decided hook-exited in 91.1 ms (<= 200)."
+          }
+        ],
+        "notes": "Deviation (agreed with the orchestrator): no fixture window or foreground check in escHook.real.test.ts. The only injected key is the helper's own tagged self-test Escape (SendInput with dwExtraInfo = 0x444D<<48 | 2<<32 | helper pid), which the helper's hook swallows, so no window receives it — the DM-1042 spike's esc-probe path (scripts/spike/desktop/esc-probe.mjs hook.send('esc')). It is sent only after ready(hook=true) and a liveness ping round-tripped through the hook. Desktop lock held only for real-test runs and released after each. Timing note: the 200 ms bound is measured from taskkill.exe spawn (includes taskkill start-up); measured 91.1 ms at 07:50Z and 148.9 ms in an earlier run on this loaded host, a risk under full-suite parallel load at acceptance. Product behaviour with no input desktop: pings fail, so a running control would fail closed with ping-lost after 2.5 s. Spike files (scripts/spike/desktop/escDecision.mjs etc.) left unchanged.\nDiscoveries:\n- title: Desktop-control host checks need a drawn RDP desktop\n  reason: On 2026-12-05 SendInput from the hook helper returned 0 with error 5 and screen.ps1's CopyFromScreen failed ('handle is invalid') in RDP session 2, so every SendInput/screenshot-based S8 check (escHook.real.test.ts injected Escape, overlay/live smoke) cannot pass while the person's RDP client is minimized; the S5 spikes ran only after a drawn-desktop check. A pre-flight drawn-desktop gate (or a note in the acceptance procedure) would turn this into a clear precondition instead of a test failure.\n  ticket: DM-1159"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92gjf6e874w82mk88nnhafs",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "ESC decision",
+            "location": "src/main/desktopControl/escDecision.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ESC hook helper + watchdog",
+            "location": "src/main/desktopControl/escHook.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Decision tests",
+            "location": "src/main/desktopControl/escDecision.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Watchdog/parsing/launch tests",
+            "location": "src/main/desktopControl/escHook.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real Windows helper test",
+            "location": "src/main/desktopControl/escHook.real.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1159",
+        "changedFiles": [
+          "src/main/desktopControl/escDecision.ts",
+          "src/main/desktopControl/escDecision.test.ts",
+          "src/main/desktopControl/escHook.ts",
+          "src/main/desktopControl/escHook.test.ts",
+          "src/main/desktopControl/escHook.real.test.ts"
+        ],
+        "commits": [
+          "0f3e046efe64b699c22a2d3f2f34d4f0b71c105e"
+        ],
+        "summary": "New src/main/desktopControl/escDecision.ts (shouldKill ported from scripts/spike/desktop/escDecision.mjs; also never kills on lowerIl) and escHook.ts: the WH_KEYBOARD_LL C# helper source is bundled (String.raw, never read from cwd, like windowsAgentJob.ts) and started as Windows PowerShell -EncodedCommand with Run(<ParentPid>, heartbeatMs, pingMs) built only from validated positive integers. The helper logs only Escape and its own tagged keys, swallows its tagged keys, and on exit stops its ping thread (StopPings.Set + pinger.Join), then blocks further tagged sends (lock(SendLock){unhooked=true}), then UnhookWindowsHookEx, then posts WM_QUIT (no Environment.Exit). 'sent' lines now carry SendInput's error code. Node side: strict table-driven parseHookLine; createEscWatchdog(now) decides heartbeat-lost (>1000 ms), ping-lost (>2500 ms), hook-exited (process exit or exit line) and physical-esc; startEscHook(options) resolves on ready(hook=true), rejects on hook-failed/early exit/spawn error/30 s silence, and calls onKill exactly once; stop() quits without a decision (force after 3 s). Spike files under scripts/spike/desktop are left unchanged (throwaway probe evidence, imported by no product code). Deviation agreed with the orchestrator: the real test injects only the helper's own tagged self-test Escape (SendInput, dwExtraInfo tag), which the hook swallows so no window receives it (the DM-1042 spike's esc-probe path); no fixture window/foreground check is used; it injects only after a liveness ping round-tripped through the hook."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T07:51:07.767Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
       "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
-      "updatedAt": "2026-12-05T07:41:46.930Z",
+      "updatedAt": "2026-12-05T07:51:07.767Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45879,6 +46002,35 @@
         "effort": "medium",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1167",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T07:53:42.374Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m92k3m76xezcgydm1rvxmqf0",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
+      "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
+      "updatedAt": "2026-12-05T07:54:03.201Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1154",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
