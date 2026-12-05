@@ -1253,21 +1253,112 @@
       "createdAt": "2026-12-05T12:03:48.164Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run on a1e04aa2: 4 files, 318 tests passed. The new antigravity describes failed (13) with the production change stashed, then passed.",
+            "name": "agentChatSessions.test.ts + restartResume.wiring.test.ts + agentChatWiring.test.ts + repairResume.wiring.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsconfigs clean on a1e04aa2",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests passed (snapshot schema gained optional mode)",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on all 7 changed files: 0 errors (launch/writeTurn split for complexity, describes split for max-lines)",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run coverage:changed -- --base origin/sprint/antigravity-s1: agentChatSessions.ts st 98.09% br 95.19% fn 97.14% ln 99.64%; agentChat.ts 100%; aggregate br 95.22% PASS. The script also reported FAIL for a related test: bootstrap.offlineIdentity.test.ts \"Unexpected agent process\" (host has Codex installed; untouched by this ticket, known host-specific, passes in CI).",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "139 tests passed with the extended fake",
+            "name": "acpProtocol.test.ts + fakeAntigravity.test.ts + antigravity fixtures.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite, coverage gate, whole-tree lint, deadcode, build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.test.ts \"antigravity native GUI start and resume\": argv [acp] from the fake launch log, statuses starting,idle,busy,idle, sessionId session-0001 + sessionStarted stored, set_mode auto written once before the prompt; second test reads the fake frame log: initialize, session/resume {sessionId: session-0001}, set_mode, session/prompt. restartResume.wiring.test.ts: Antigravity Magos resumed with the restart text; repairResume.wiring.test.ts extended to antigravity."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "\"antigravity native GUI approvals and Stop\": held approval replayed in a fresh snapshot and attention list, exactly one {id:102,result:{outcome:selected allow_once}} frame, second answer stale_prompt; Stop (interrupt) writes the cancelled reply + session/cancel, records decision cancelled + turn_stopped, goes idle; stop() with it held drops it, kills the process, revokes the grant."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "\"antigravity native GUI exit, sign-out and grants\": [crash] exit -> failed with masked stderr tail, token never pushed, pid dead, grant-1 revoked; -32000 start -> signed_out, auth_required item, no prompt, pid dead, grant revoked, run paused; \"grants and surfaces\": stop/untrack/quit each revoke and kill (rig pid checks)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "All pre-existing OMP, Claude and Codex tests in agentChatSessions.test.ts, agentChatWiring.test.ts, restartResume.wiring.test.ts, repairResume.wiring.test.ts pass unchanged (318 total); new \"the other GUI protocols keep their own branches\" asserts claude/omp/codex write no session/* frame and report no mode."
+          }
+        ],
+        "notes": "D3: per the orchestrator decision a prompt while busy is queued (translator queue) and never sent mid-turn; the queued count is pushed 1 then 0. The steer golden is synthetic, so agy's own mid-turn behaviour remains UNVERIFIED.\nApproval, cancel, image_result and subagent flows run on SYNTHETIC goldens (D1/D2/D6 UNVERIFIED). 0 live Antigravity turns used.\nThe Inquisitor review was a read-only model review (no subagent spawn tool in this host); its 10 findings and dispositions are in comment cm_01m931w51wtjhsq1bmtqj98csf.\nOut of scope kept: setModel (antigravity still refused unsupported_agent), modes chip, catalog, withDmClient/MCP bridge, child chats, host moves.\nDiscoveries:\n- title: Cover the Codex launch guard for missing thread parameters\n  reason: spawn() throws \"The Codex launch has no thread parameters.\" but no test reaches it (it is one of the pre-existing uncovered branches of agentChatSessions.ts, which sat about 95.07% branches before this ticket); the Antigravity twin is now tested by deleting the spec field in the rig startProcess.\n  ticket: DM-1222\n- title: bootstrap.offlineIdentity test depends on the host having no Codex installed\n  reason: src/main/desktop/bootstrap.offlineIdentity.test.ts fails locally with \"Unexpected agent process\" from detectCodex on this host, so npm run coverage:changed always reports a failed related test here.\n  ticket: DM-1222"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m931dja4n2e0fzsmn8ng4yd6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "session manager",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "fake agy",
+            "location": "src/main/agentChat/__fixtures__/fakeAntigravity.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1222",
+        "changedFiles": [
+          "src/main/agentChat/__fixtures__/fakeAntigravity.mjs",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/restartResume.wiring.test.ts",
+          "src/main/agents/repairResume.wiring.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "5e7ce5ba0efdf089aa14720f44c9dc9c0323e85d",
+          "a1e04aa26af8c2af9d365ae310f48c33c1dcb4a6"
+        ],
+        "summary": "agentChatSessions.ts gains an explicit Antigravity (ACP) branch beside every Codex one; nothing falls into the OMP/Claude else: Entry.acp/acpMode/signedOut, newEntry, heldPrompts, clearPrompts, translate -> acpLine, startFiles (no extra files), launch (sessionStarted helper), spawn -> startAcp (acpInitLines), writeTurn -> writeAcpTurn, encodeAnswer, keepState, encodeInterrupt, exitStatus, pauseIfSignedOut, claim() for thread_claim, storeToolImages.\n\nacpLine persists {sessionId, sessionStarted} once session/new|resume answered, applies the chat mode (session/set_mode only when it differs and the session offers it; unattended asks default), and admits the start only after the set_mode reply. Snapshot gains optional `mode` (antigravity only): the live session mode, the record mode when not live, unattended stays unattended, null for an unknown agy mode.\n\nD3 (orchestrator decision): a prompt sent while busy is queued by the translator (no session/prompt mid-turn), `queued` counts it, it is sent when the turn ends; the 5 s interrupt deadline is also cleared when an ended turn starts the queued one (Inquisitor finding 1).\n\nStop (interrupt) answers held requests cancelled + session/cancel and records the cancelled decisions/withdraws the prompts at once. agy -32000: a start ends signed_out with the auth_required item (process ended, grant revoked); mid-session it stops the process; the run is paused from agy's own refusal even though the entry was cancelled (Inquisitor finding 2). Exit detail: masked 2 KiB stderr tail.\n\nFake agy (fakeAntigravity.mjs, goldens still the source): FAKE_AGENT_CONTROL_LOG frame log, session/cancel and a cancelled reply end the turn with the cancel golden's response, FAKE_AGENT_SIGNED_OUT=1 refuses session/new|resume with the auth_required golden's -32000, `[crash]` prompt writes stderr (with the grant token) and exits 3.\n\nEdit plan posted as ticket comment cm_01m931w51wtjhsq1bmtqj98csf with the Inquisitor:DM-1222 approach review (read-only model review) and dispositions. 0 live Antigravity turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T12:36:00.165Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4b5f382c94531030548f7bd1b16ef4bf6ebbf1edde7d953c9f7aa4ac6baf5ae",
       "ticketId": "tk_01m92deah14rbnphkasx8sy3x1",
-      "updatedAt": "2026-12-05T12:09:04.641Z",
+      "updatedAt": "2026-12-05T12:36:00.165Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
