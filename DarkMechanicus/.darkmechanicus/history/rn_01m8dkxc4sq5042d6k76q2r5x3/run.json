@@ -45603,8 +45603,41 @@
     },
     {
       "createdAt": "2026-12-05T07:07:55.081Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T08:02:14.264Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "overlayWindows.test.ts: two fake displays -> two windows at bounds with pinned options and OVERLAY_CONTENT_PROTECTION false; display-added -> three; close() -> zero."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "windows.test.ts: allowed set = index.ts, cults/resumePdf.ts (pre-existing DM-1140) + overlayWindows.ts; options and constant asserted."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "overlayWindows.test.ts: invisible/minimized/moved/shrunk/destroyed -> onLost once next tick; rebuild does not."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Built-app overlay cannot be shown until dc-owner/dc-kill wire it; module-level host proof recorded (windows.ps1 topmost above fixture, display affinity 0x0). Per c4's text, DM-1168 desktop-enable and desktop-overlay-lost steps verify it in the built app."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "9341563080aa3fec062c352749da719825227e70",
+          "verification": "Inquisitor ACCEPT (no must-fix; own host probe with 3 forced rebuilds: onLost 0, 1 window per rebuild, close 0). Merged work2/dm-1158 (21272df6) at 93415630; windows.test + overlayWindows.test + fakeAgentCli.test 193/193 and typecheck passed on the integrated tip."
+        },
+        "notes": "c4 met:false here: the module is not wired into the built app until dc-owner/dc-kill; module-level host evidence (windows.ps1: overlay topmost above fixture, affinity 0x0, onLost 267 ms) is real; c4's own text assigns the built-app proof to dc-e2e-steps (DM-1168) desktop-enable/desktop-overlay-lost, which will carry it. Nits forwarded: covers() +-1 px tolerance on mixed scale.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -45674,22 +45707,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "overlayWindows.test.ts 'open' (two fake displays -> two windows at their bounds with pinned options, ignoreMouse, screen-saver, protection === OVERLAY_CONTENT_PROTECTION === false) and 'display rebuild' (display-added -> 3 windows at bounds; close() leaves 0, timer cleared, listeners removed)."
+            "note": "overlayWindows.test.ts: two fake displays -> two windows at bounds with pinned options and OVERLAY_CONTENT_PROTECTION false; display-added -> three; close() -> zero."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "windows.test.ts passes: allowed set extended by exactly desktopControl/overlayWindows.ts (one new BrowserWindow each in index.ts, cults/resumePdf.ts, overlay); new test asserts overlayWindowOptions(...) toEqual the pinned options and OVERLAY_CONTENT_PROTECTION === false, plus the setContentProtection(OVERLAY_CONTENT_PROTECTION)/setIgnoreMouseEvents(true)/screen-saver/showInactive calls and no focus()/show()."
+            "note": "windows.test.ts: allowed set = index.ts, cults/resumePdf.ts (pre-existing DM-1140) + overlayWindows.ts; options and constant asserted."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "overlayWindows.test.ts 'fail closed' it.each: made invisible, minimized, moved off its display, shrunk inside it, destroyed -> onLost exactly once on the next tick (not before, not again). 'display rebuild': display-added and a display change seen first by the tick (window moved with DPI) do not call onLost. Host check: hiding the real overlay window -> onLost 267 ms later."
+            "note": "overlayWindows.test.ts: invisible/minimized/moved/shrunk/destroyed -> onLost once next tick; rebuild does not."
           },
           {
             "criterionId": "c4",
             "met": false,
-            "note": "Partially shown: on the host the real module in the repo's Electron (not the built DM app) listed its overlay topmost at z2 directly above a topmost fixture with displayAffinity 0x0 via scripts/spike/desktop/windows.ps1 (host live overlay check). The built app cannot show the overlay until dc-kill/the enable path wire DesktopOverlay into main; the criterion names the dc-e2e-steps desktop-enable and desktop-overlay-lost steps as its cover, which belong to a later ticket. Screenshots of the exact page at 1024x768 and 1440x900 attached (offscreen render, since the RDP desktop was not drawn for GDI capture)."
+            "note": "Built-app overlay cannot be shown until dc-owner/dc-kill wire it; module-level host proof recorded (windows.ps1 topmost above fixture, display affinity 0x0). Per c4's text, DM-1168 desktop-enable and desktop-overlay-lost steps verify it in the built app."
           }
         ],
         "notes": "Visual evidence: im_01m92hccx2fxb2m26f51gte757 (1024x768) and im_01m92heahnv8nv99xwxvnsz7cx (1440x900) are the exact OVERLAY_PAGE rendered by an offscreen, never-shown Electron window over a grey backdrop at deviceScaleFactor 1.5; inspected: 4 px red border on all four edges, top-centre red tab with white text exactly 'A Skitarii agent is controlling the desktop', no Esc hint. A live desktop capture was attempted (scripts/spike/desktop/screen.ps1) and failed with 'The handle is invalid' because the RDP session was not drawn; the window list (windows.ps1) is the presence proof. Desktop lock held only for the ~70 s live check and released; all overlay/fixture processes I started were closed (afterClose list shows no overlay). Probe finding (not a product issue): an Electron process with no window-all-closed handler quits when its last window is destroyed and a window created right after gets ERR_FAILED loading; DM main keeps its main window open, so a rebuild there is unaffected (verified: destroy-first, create-first and destroy-wait rebuilds all load in a process with a window-all-closed handler).\nDiscoveries:\n- title: Prove the overlay in the built app once dc-kill wires it\n  reason: DM-1158 c4 asks for the built app's overlay listed topmost with affinity none; DesktopOverlay is not reachable from the app until the enable path and dc-kill land, so c4 here is shown only with the module in the repo's Electron. The desktop-enable and desktop-overlay-lost e2e steps must assert the windows.ps1 listing (z above fixture, displayAffinity 0x0).\n  ticket: DM-1158"
@@ -45733,12 +45766,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T07:26:11.081Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a147b3008fa811b5cdd7c300180b148e380eeb3d439e41f234a49013580af8b3",
       "ticketId": "tk_01m8j548r4v4sryegsksd5ndyv",
-      "updatedAt": "2026-12-05T07:26:11.081Z",
+      "updatedAt": "2026-12-05T08:02:14.264Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -46039,8 +46072,31 @@
     },
     {
       "createdAt": "2026-12-05T07:53:42.374Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T08:01:31.661Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/desktop-control-live-facts.md Verdicts: fact 1 PROVEN (07:55Z drawn-desktop run, omp-live-facts.temp.json), facts 2 and 3 PROVEN (07:24Z, omp-live-facts.json), with clock, cost table and unchanged config hash 400ac657..."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Both records: every omp-computer-*.png deleted, 0 in %TEMP% before/after, probe root removed; process lists before/after match apart from the probe query; no omp left."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "31f841bade3f7d362c3879f7fe8f45249ffd8b4a",
+          "verification": "Orchestrator review of the report and records: all three facts PROVEN with evidence; bounds 30 min/$1 held (total $0.0695); global config hash unchanged. Merged work2/dm-1154-r2 (3135438 on a374c7bd) into sprint/agent-gui-s8 at 31f841ba; escDecision.test.mjs 5/5 on the integrated tip."
+        },
+        "notes": "Attempt 1 rejected only for fact 1 (RDP desktop not drawn). Discovery for dc-kill (DM-1160): killing the job supervisor ends the tree in 3.7-5.5 ms vs 100-114 ms for the taskkill route.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -46078,12 +46134,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "docs/reports/desktop-control-live-facts.md Verdicts table: fact 1 PROVEN (omp-live-facts.temp.json facts.temp.routes display/window PROVEN, listings), fact 2 PROVEN, fact 3 PROVEN measured (omp-live-facts.json); Clock and cost: 07:55:07-07:55:21Z, $0.0080, cumulative $0.0695 within $1 and 30 min."
+            "note": "docs/reports/desktop-control-live-facts.md Verdicts: fact 1 PROVEN (07:55Z drawn-desktop run, omp-live-facts.temp.json), facts 2 and 3 PROVEN (07:24Z, omp-live-facts.json), with clock, cost table and unchanged config hash 400ac657..."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "Report Cleanup (c2): new run removed both probe-TEMP captures, shotsLeft {probeTemp:0, realTempNew:0}, probe root removed, %TEMP% omp-computer-*.png count 0 before/after; probeStillAlive [] and newOmpAfter []; before/after process lists for 07:24Z and 07:55Z runs; config.yml SHA-256 unchanged."
+            "note": "Both records: every omp-computer-*.png deleted, 0 in %TEMP% before/after, probe root removed; process lists before/after match apart from the probe query; no omp left."
           }
         ],
         "notes": "Prior commit a374c7bd from attempt 1 is the branch base. Markdown is not covered by any repo lint gate."
@@ -46135,12 +46191,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T07:58:21.239Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
       "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
-      "updatedAt": "2026-12-05T07:58:21.239Z",
+      "updatedAt": "2026-12-05T08:01:31.661Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -46155,26 +46211,172 @@
       "createdAt": "2026-12-05T08:00:17.616Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Run once at 9034f281: escDecision.test.ts + escHook.test.ts 2 files, 30 tests passed",
+            "name": "npx vitest run src/main/desktopControl/escDecision.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "23 tests passed at 9034f281 (same run as escDecision)",
+            "name": "npx vitest run src/main/desktopControl/escHook.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "Run once at 9034f281, 2026-12-05T08:01:47Z under desktop.lock, after screen.ps1 confirmed a drawn desktop (result ok, nonBlack 3073, session 2, 2560x1600): 3/3 passed - tagged Escape injected/swallowed/no kill; TerminateProcess (process.kill) -> hook-exited <= 200 ms measured from the kill call; taskkill /F -> exactly one hook-exited decision + goneWithin (untimed). The exact ms value was not captured (vitest console output was cut by my tail); not rerun to obtain it.",
+            "name": "npx vitest run src/main/desktopControl/escHook.real.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 9034f281",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 9034f281",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found at 9034f281",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "escDecision.ts shouldKill: Escape (vk 27 or key 'Escape') && down===true && injected===false && lowerIl!==true. escDecision.test.ts covers the testCase lines {vk:27,injected:true,down:true} -> no kill and {vk:27,injected:false,down:true} -> kill, plus lowerIl (with injected false or true), key-up, other keys (Enter, 0x41, 0xE8) and unknown provenance; escHook.test.ts 'decides physical-esc only for a physical Escape key-down' and the fake-helper test show the watchdog returns physical-esc only then."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "escHook.test.ts 'createEscWatchdog gaps with an injected clock': heartbeat gap 999 ms -> null, 1001 ms -> heartbeat-lost; ping gap 2499 ms -> null, 2501 ms -> ping-lost (heartbeats kept fresh); exited()/exit line -> hook-exited. startEscHook with fake timers and a fake helper also decides ping-lost, heartbeat-lost and hook-exited exactly once."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Source: escHook.ts Quit() = StopPings.Set(); pinger.Join(); lock(SendLock){unhooked=true}; UnhookWindowsHookEx(hook), asserted by escHook.test.ts 'stops the ping thread before it unhooks'. Host: escHook.real.test.ts run 07:50Z on the drawn desktop: the tagged SendInput Escape came back injected:true, own:true, kind:2 with no kill after a ping round-trip; Attempt 2 run 08:01Z at 9034f281: TerminateProcess of the helper reported hook-exited within 200 ms measured from the process.kill call; taskkill /F also yields exactly one hook-exited (untimed)."
+          }
+        ],
+        "notes": "Deviation 1 (agreed): no fixture window; only the helper's own tagged self-test Escape is injected and swallowed by its hook. Deviation 2 (orchestrator-directed after review): the c3 test wording \"taskkill /F within 200 ms\" is now split - the 200 ms bound is measured from process.kill(hook.pid) (TerminateProcess, same forced-kill semantics as taskkill /F) because taskkill.exe start-up under host load (351-395 ms seen by the reviewer) is not hook-reporting latency; a separate taskkill /F case asserts hook-exited, one decision and goneWithin without timing. Bound not raised. Helper fix: ready{hook:false,error} is flushed before the hook-failed exit line (not exercised on the host: SetWindowsHookEx did not fail)."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m92kfp6ggj2fqhdwf9npx6jr",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "ESC decision",
+            "location": "src/main/desktopControl/escDecision.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "ESC hook helper + watchdog",
+            "location": "src/main/desktopControl/escHook.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Decision tests",
+            "location": "src/main/desktopControl/escDecision.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Watchdog/parsing/launch tests",
+            "location": "src/main/desktopControl/escHook.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Real Windows helper test",
+            "location": "src/main/desktopControl/escHook.real.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1159-r2",
+        "changedFiles": [
+          "src/main/desktopControl/escDecision.ts",
+          "src/main/desktopControl/escDecision.test.ts",
+          "src/main/desktopControl/escHook.ts",
+          "src/main/desktopControl/escHook.test.ts",
+          "src/main/desktopControl/escHook.real.test.ts"
+        ],
+        "commits": [
+          "0f3e046efe64b699c22a2d3f2f34d4f0b71c105e",
+          "9034f28156c6b17909e70026fb8659792dac6f7c"
+        ],
+        "summary": "Attempt 2 on top of 0f3e046e (attempt 1, unchanged design). Fixes per review: escHook.real.test.ts now measures the 200 ms hook-exited bound from immediately before process.kill(hook.pid) (TerminateProcess), so it measures how fast helper death is REPORTED, not taskkill.exe start-up; a separate taskkill /F case asserts hook-exited, exactly one kill decision and goneWithin with no timing. Nit: escHook.ts helper now drains its writer queue (CompleteAdding + writer.Join) before Quit(\"hook-failed\"), so the ready{hook:false,error} line with the Win32 error reaches stdout. Attempt-1 summary: New src/main/desktopControl/escDecision.ts (shouldKill ported from scripts/spike/desktop/escDecision.mjs; also never kills on lowerIl) and escHook.ts: the WH_KEYBOARD_LL C# helper source is bundled (String.raw, never read from cwd, like windowsAgentJob.ts) and started as Windows PowerShell -EncodedCommand with Run(<ParentPid>, heartbeatMs, pingMs) built only from validated positive integers. The helper logs only Escape and its own tagged keys, swallows its tagged keys, and on exit stops its ping thread (StopPings.Set + pinger.Join), then blocks further tagged sends (lock(SendLock){unhooked=true}), then UnhookWindowsHookEx, then posts WM_QUIT (no Environment.Exit). 'sent' lines now carry SendInput's error code. Node side: strict table-driven parseHookLine; createEscWatchdog(now) decides heartbeat-lost (>1000 ms), ping-lost (>2500 ms), hook-exited (process exit or exit line) and physical-esc; startEscHook(options) resolves on ready(hook=true), rejects on hook-failed/early exit/spawn error/30 s silence, and calls onKill exactly once; stop() quits without a decision (force after 3 s). Spike files under scripts/spike/desktop are left unchanged (throwaway probe evidence, imported by no product code). Deviation agreed with the orchestrator: the real test injects only the helper's own tagged self-test Escape (SendInput, dwExtraInfo tag), which the hook swallows so no window receives it (the DM-1042 spike's esc-probe path); no fixture window/foreground check is used; it injects only after a liveness ping round-tripped through the hook."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T08:05:21.293Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
       "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
-      "updatedAt": "2026-12-05T08:00:17.616Z",
+      "updatedAt": "2026-12-05T08:05:21.293Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1159",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T08:04:27.580Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m92kqa9w9dx34g9ah608yp4d",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:e613951f523311b758b0e21f6657902478a6e87bfbb91cd03ec66b40d2b789d1",
+      "ticketId": "tk_01m8j548r47pz17qcvv7fj00yk",
+      "updatedAt": "2026-12-05T08:04:53.735Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "medium",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1155",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
