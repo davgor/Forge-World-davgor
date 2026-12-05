@@ -4318,21 +4318,132 @@
       "createdAt": "2026-12-05T15:15:56.335Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on every changed/added file under src/ scripts/ preview/ resources/: 0 errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean (node, web, integration-ui, preview, fireguard) after the sprint merge",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests passed (ipc.test.ts lists agents:mcp and the preload agentMcp line)",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "antigravityMcp.test (20+), agentMcpHandlers.test, terminalSessions.antigravity.test (19), humanWaitHost.test (26), chatSurfaceStart.test, guiMailDelivery.test, agentChatMail.test, toolingRecoveryDesktop.test (+3 tests), agentChatLaunch.test, agentChatSessions.descriptor.test, terminalFiles/LaunchSpec tests, mcpConfig.test, ipc.test, AgentPage.test: all pass. Wider runs src/main/terminals+desktop+agentChat (3932 pass; 1 fail bootstrap.offlineIdentity \"Unexpected agent process\", the known pre-existing host-Codex failure) and src/main/agents+cults+renderer agents+preload+integration (2221 pass; 3 fail: symlink EPERM on this Windows host in cultDocuments.test x2 and epicChatCleanup.test, unrelated).",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "vitest --coverage over 16 targeted files. Every added line/branch of mine is covered in antigravityMcp.ts, agentMcpHandlers.ts, humanWaitHost.ts, chatSurfaceStart.ts, toolingRecoveryDesktop.ts, mcpConfig.ts, agentChatLaunch.ts, terminalFiles.ts, terminalLaunchSpec.ts, handlers.ts, ipc.ts, AgentPage.tsx. Remaining uncovered on lines I touched are pre-existing logic: agentChatSessions.ts L1506 `firstMessage ?? null` branch, terminalSessions.ts L1301 OMP branch of the descriptor ternary (both covered by suites outside the targeted set); NativeTools.tsx covered after adding the null-message case. bootstrap.ts wiring is not unit-covered (as before).",
+            "name": "coverage (changed files, targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/test/coverage/deadcode/build full sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "antigravityMcp.test.ts: exact add argv ['mcp','add','-e','ELECTRON_RUN_AS_NODE=1','darkmechanicus','--',<exe>,<script>], launches have verbatimArguments:false and file = agy path (no shell), list names the entry, remove runs ['mcp','remove','darkmechanicus'], Cancel runs no add and is remembered, ensureForTerminal asks once; terminalSessions.antigravity.test.ts shows it through a real terminal start. Fake agy only; the real agy mcp add/remove was never run (only read-only `agy mcp list`: 'No MCP servers configured.')."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "terminalSessions.antigravity.test.ts: the spawned env carries DM_SKITARII_CLIENT_DESCRIPTOR (under agents/antigravity/<chat>/dm-client, holding no grant) and DM_SESSION_TOKEN whether the person confirmed or cancelled; instructions contain the dm_call native text only with the entry and 'There is no MCP server in this chat' otherwise; project-less chats get neither. terminalLaunchSpec.test.ts and terminalFiles.test.ts (dmClientOf) cover the env/file unit."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Mail: agentChatMail.test.ts (real ledger and transcript row: one paste across repeated sweeps, delivered from the transcript, nothing more) + chatSurfaceStart.test.ts; board: guiMailDelivery.test.ts 'an Antigravity terminal recipient' (one paste, receipt present pastes nothing, stopped stays pending with a problem and starts nothing); recovery message and advisory: toolingRecoveryDesktop.test.ts (pasted once via pasteIfRunning with the ledger claim first, delivered from the transcript); human-wait wake: humanWaitHost.test.ts terminal describes (one paste at ten minutes, none after keyboard input). CAVEAT: a stopped terminal-surface recovery recipient is still switched to the GUI and sent (existing DM-1230 behaviour kept per the orchestrator brief); the human-wait wake is guarded by the host's own once-only state and not recorded in the delivery ledger (no ledger source exists for wakes, as for GUI wakes)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "antigravityMcp.test.ts 'changes nothing when the person cancels, and a repository folder is never touched': a scratch workspace folder keeps the same listing and file content after register and unregister; the module only runs agy's own commands and writes only the app's own consent file."
+          }
+        ],
+        "notes": "Live turns used: 0. UNVERIFIED: the real `agy mcp list` output format once an entry exists (none is configured on this host and add was forbidden); entryBlock() parses tolerantly (name at line start, indented continuation lines, JSON-escaped backslashes, Windows case) and a mismatch would show as 'stale' so Register replaces it rather than failing silently. The terminal busy state is not read; the wake is pasted straight away at ten minutes. Cult and desktop tools are not in the bridge registry at this tip so no GUI-only gating was needed. Human-wait: the terminal's exit is not hooked; a wake whose terminal stopped is simply dropped at ten minutes.\n\nDiscoveries:\n- title: Confirm agy mcp list output format once a real entry exists\n  reason: antigravityMcp.ts status() parses an inferred listing format because no server was configured and agy mcp add may not be run here; the e2e ticket's confirmed registration step should record one real listing in a fixture and assert status() reads it as registered.\n  ticket: DM-1246\n- title: Stopped terminal-surface Antigravity chats still switch surface for recovery messages\n  reason: AC c3 says a stopped terminal chat keeps its messages pending, but DM-1230's #sendAntigravity switches such a chat to the GUI to deliver recovery; mail and board messages now stay pending. Decide whether recovery should do the same.\n  ticket: DM-1230"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93cdc9frw3b7ecwa42q24e6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "global bridge entry",
+            "location": "src/main/desktop/antigravityMcp.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1246",
+        "changedFiles": [
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatMail.test.ts",
+          "src/main/agentChat/agentChatSessions.descriptor.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/humanWaitHost.test.ts",
+          "src/main/agentChat/humanWaitHost.ts",
+          "src/main/agents/chatSurfaceStart.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/agents/guiMailDelivery.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/main/cults/cultWake.test.ts",
+          "src/main/desktop/__mocks__/fakeAgy.ts",
+          "src/main/desktop/agentMcpHandlers.test.ts",
+          "src/main/desktop/agentMcpHandlers.ts",
+          "src/main/desktop/antigravityMcp.test.ts",
+          "src/main/desktop/antigravityMcp.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktop/handlers.ts",
+          "src/main/desktop/ipc.test.ts",
+          "src/main/desktop/ipc.ts",
+          "src/main/desktop/mcpConfig.test.ts",
+          "src/main/desktop/mcpConfig.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalSessions.antigravity.test.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeDm.ts",
+          "src/renderer/src/agents/AgentPage.test.tsx",
+          "src/renderer/src/agents/AgentPage.tsx",
+          "src/renderer/src/agents/NativeTools.tsx",
+          "src/renderer/src/epic/__mocks__/fakeBackend.ts",
+          "src/shared/desktop/api.ts"
+        ],
+        "commits": [
+          "7fa0637b0ba66ed9920c10ae98f96d4e4f3f3c98",
+          "738bc757e72f6b0fb487ef1fd4ce87945b2ab14f",
+          "70bb222ac42d49335109fd3722c03074f31b52a2"
+        ],
+        "summary": "Native tools in the agy terminal. New src/main/desktop/antigravityMcp.ts (status/register/unregister/ensureForTerminal over agy's own `mcp list|add|remove`, shell-free via planCliLaunch, serialized, one native confirmation with Cancel default, decline remembered in userData/antigravity-mcp.json). Terminal launches of an Antigravity chat of a folder now get the dm-client descriptor + env var (writeLaunchDmClient via dmClientOf); instructions name native tools (and mail tools) only when the entry is registered, else the CLI text. GUI launch leaves its own session server out while the global entry is registered and current (P8: global wins). Deliveries to a RUNNING Antigravity terminal are pasted once through the existing paste transport, claimed in the ledger first and confirmed from the transcript: mail (deliverMailOnSurface pasteMail), board messages (pasteBoardOnSurface holdsWhileStopped), recovery messages and advisories (toolingRecoveryDesktop). A stopped terminal chat's mail/board stay pending (delivered when it next runs); a stopped terminal-surface recovery recipient keeps the DM-1230 behaviour (switched to GUI, then sent). Human wait: humanWaitHost arms at the tool call for a terminal chat (timer from the call), the wake is pasted, and the person's keyboard input (TerminalSessions.write, minus the terminal's own query replies) cancels it. Agent page: Native tools row with Register / Remove registration (IPC agents:mcp, id + action only). Merged origin/sprint/antigravity-s1 (conflicts in chatSurfaceStart.ts and bootstrap.ts resolved; cult mail lead kept for GUI)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:46:56.138Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:08898ea588b01c00a027aed1ca9f4f27e1abe6cfc539b7a88a29c097db37ff05",
       "ticketId": "tk_01m92ewq14v7t7a6f9tcv8a23g",
-      "updatedAt": "2026-12-05T15:34:38.612Z",
+      "updatedAt": "2026-12-05T15:46:56.138Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -4345,8 +4456,36 @@
     },
     {
       "createdAt": "2026-12-05T15:30:12.179Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:44:56.918Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "orchestratorStart.test.ts + workerCatalog.test.ts: Start run with Antigravity queues the run and starts an Antigravity orchestrator GUI chat whose first message names agents/antigravity/<chat>/host-catalog.json, validating against hostCatalog with hostType antigravity and canSelectWorkerModel true; hosts.test.ts registers it."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "workerCatalog.test.ts: agy/ models plus OMP's provider/id models when Skitarii is connected and signed in; knowledge orchestrator.antigravity-worker-models (skills.test.ts) tells the Magos to start every claimed worker with summon_agent on the claimed host and model, wait_agent loop with heartbeats."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "restartResume.wiring.test.ts Antigravity Magos case: resumed on its session with the restart message (existing from DM-1222, re-run on the integrated head)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "6a916389b9153858609760f015a12418f5b75e8f",
+          "verification": "Merged origin/work/dm-1237 head 8545efc4 --no-ff; npm run lint exit 0; npm run typecheck clean; vitest src/core + src/cli + src/mcp + scripts + workerCatalog + orchestratorStart + restartResume.wiring + bootstrap.workerCatalog: 9224 passed, 7 skipped; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Review had the worker fix two sprint-branch failures in the same knowledge area introduced by DM-1236: builtin.test.ts 400-token limit (agy/ guidance split into orchestrator.skitarii-agy-workers) and server.test.ts tool vocabulary (now includes the real CHILD_OPERATION_NAMES). SKILLS_VERSION 1.29.0.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -4379,17 +4518,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "orchestratorStart.test.ts 'Start run with an Antigravity Magos': GUI orchestrator chat, kickoff names file, hostCatalog.parse valid, hostType antigravity, canSelectWorkerModel true; hosts.test.ts registers it"
+            "note": "orchestratorStart.test.ts + workerCatalog.test.ts: Start run with Antigravity queues the run and starts an Antigravity orchestrator GUI chat whose first message names agents/antigravity/<chat>/host-catalog.json, validating against hostCatalog with hostType antigravity and canSelectWorkerModel true; hosts.test.ts registers it."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "orchestratorStart.test.ts and workerCatalog.test.ts: agy/ and OMP ids when Skitarii signed in; skills.test.ts checks the knowledge fact's summon_agent rule"
+            "note": "workerCatalog.test.ts: agy/ models plus OMP's provider/id models when Skitarii is connected and signed in; knowledge orchestrator.antigravity-worker-models (skills.test.ts) tells the Magos to start every claimed worker with summon_agent on the claimed host and model, wait_agent loop with heartbeats."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "restartResume.wiring.test.ts 'resumes an Antigravity GUI Magos live at the marker on its stored agy session' (pre-existing from DM-1222, passes)"
+            "note": "restartResume.wiring.test.ts Antigravity Magos case: resumed on its session with the restart message (existing from DM-1222, re-run on the integrated head)."
           }
         ],
         "notes": "Live turns: 0. Discoveries:\n- title: Split orchestrator.skitarii-worker-models below 400 tokens\n  reason: core/knowledge/builtin.test.ts fails on the sprint branch: that fact is 583 tokens (limit 400), after DM-1236 added the agy/ paragraph.\n  ticket: DM-1236"
@@ -4425,12 +4564,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T15:36:54.794Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:cdabc76b64d7bacee27d9a6a08e4e94abc1d9b1e1313e79f44401579484489af",
       "ticketId": "tk_01m92deah1w1vebfmjr03h4q8h",
-      "updatedAt": "2026-12-05T15:36:54.794Z",
+      "updatedAt": "2026-12-05T15:44:56.918Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
