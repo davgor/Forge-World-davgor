@@ -254,7 +254,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:e939f26ef3e25a63b6f97bf4bbca5fc76dc3495f93f5a62d87a9e8e7eec33443",
       "ticketId": "tk_01m92deah1yyess5gacj1j2agy",
-      "updatedAt": "2026-12-05T11:01:58.291Z",
+      "updatedAt": "2026-12-05T11:29:41.572Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -298,21 +298,94 @@
       "createdAt": "2026-12-05T11:26:13.068Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "89 tests",
+            "name": "npx vitest run acpProtocol.test.ts + fixtures.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five projects clean; tsconfig.node re-run clean after final edit",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "stmts 100, branch 97.89, funcs 100, lines 100",
+            "name": "coverage:changed (acpProtocol.ts via vitest --coverage)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/full coverage/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "acpProtocol.test.ts replays init, turn_text, tool_command, edit_file, image_in, image_result, cancel, resume, resume_unknown, error, account_disabled, auth_required; status sequences asserted; session/new, resume, prompt, cancel frames equal the .in.jsonl after id remap; every written frame is schema-valid. Where the recording differs (resume_unknown follows with session/load) only session/resume is compared."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "'acp resume' tests: stored id -> session/resume; recorded -32603 'Failed to read session' -> session/new + one context_reset (session_lost); other errors/codes -> error item + failed, no new session."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "'acp secrets' tests: grant and claim tokens split across chunks (text and thinking) and in tool input/output are masked in deltas, final items and state."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "'acp server requests': session/request_permission (id 100 from tool_command) and fs/read_text_file get -32601, an error item, no allow_once reply."
+          }
+        ],
+        "notes": "No live turns used. Deviations: fixture ins use the probe's clientInfo/clientCapabilities, so initialize is checked by value+schema, not .in equality. Send images take TurnImage (mime, base64). acpInitLines start takes {clientVersion, agent, session}: agent is an AgentId because the auth_required item needs one and AGENT_KINDS has no antigravity yet. internalEvents is always [].\nDiscoveries:\n- title: Add antigravity to AGENT_KINDS / agentIdSchema\n  reason: auth_required items need a valid AgentId; the test uses a custom id because 'antigravity' is not in agentKinds.ts AGENT_KINDS.\n  ticket: DM-1219"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92z8r2cb55ktke7rcn12qj4",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "translator",
+            "location": "src/main/agentChat/acpProtocol.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "tests",
+            "location": "src/main/agentChat/acpProtocol.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1219",
+        "changedFiles": [
+          "src/main/agentChat/acpProtocol.ts",
+          "src/main/agentChat/acpProtocol.test.ts",
+          "src/main/agentChat/__fixtures__/antigravity/auth_required.in.jsonl",
+          "src/main/agentChat/__fixtures__/antigravity/auth_required.synthetic.out.jsonl",
+          "src/main/agentChat/__fixtures__/antigravity/provenance.json"
+        ],
+        "commits": [
+          "541ad08a8190007fdf39d1e8cb52c343b9d90eac"
+        ],
+        "summary": "Added src/main/agentChat/acpProtocol.ts (createAcpState, acpInitLines, translateAcpLine, encodeAcpCommand; AcpSessionSpec type defined here) and acpProtocol.test.ts replaying goldens. Added synthetic auth_required fixtures + provenance entry. Permission requests are refused -32601 (next ticket). Only init/resume/resume_unknown/error/account_disabled are real recordings; the rest are synthetic."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T11:38:02.332Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ce00e8c0552f770276a24229df125ffc83655932001142a13765707e724c1f5b",
       "ticketId": "tk_01m92deah15c2rfsxz0v60hqh5",
-      "updatedAt": "2026-12-05T11:26:55.458Z",
+      "updatedAt": "2026-12-05T11:38:02.332Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
