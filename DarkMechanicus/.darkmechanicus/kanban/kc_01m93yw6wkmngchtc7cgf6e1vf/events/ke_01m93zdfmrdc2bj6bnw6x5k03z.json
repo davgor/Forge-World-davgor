@@ -1,0 +1,17 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": null,
+  "cardId": "kc_01m93yw6wkmngchtc7cgf6e1vf",
+  "createdAt": "2026-12-05T20:48:02.712Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m93zdfmrdc2bj6bnw6x5k03z",
+  "kind": "message",
+  "payload": {
+    "attachments": [],
+    "body": "Orchestrator decision (design): a re-key is recorded as an immutable `rekeyed` {from,to} event file in the card's events/, not as a rewrite of card.json. Rewriting card.json on two clones that each re-key the same loser would conflict in git and wedge the sync. The effective key is a deterministic fold over the events in id order: the first `rekeyed` event whose `from` matches the current key wins, and later concurrent ones are inert, so all machines converge. card.json's `key` stays the created-with key (accepted deviation from 'references in its own record are updated'); the DB, the board and packets use the effective key. Ticket vs card: epic tickets and cards share one key sequence. A plan ticket key never moves (immutable plan revisions, runs, branches), so the card always yields. Card vs card follows createdAt, then id. Retired keys are never minted again. Older clients reject the new event kind until they update."
+  }
+}
