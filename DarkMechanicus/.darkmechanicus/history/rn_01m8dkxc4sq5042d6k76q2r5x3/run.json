@@ -45496,7 +45496,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
       "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
-      "updatedAt": "2026-12-05T07:11:26.977Z",
+      "updatedAt": "2026-12-05T07:28:10.489Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45511,21 +45511,140 @@
       "createdAt": "2026-12-05T07:07:55.081Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 24913,
+            "height": 1155,
+            "id": "im_01m92hccx2fxb2m26f51gte757",
+            "label": "DM-1158 overlay page rendered at 1024x768 (exact OVERLAY_PAGE, offscreen Electron, grey backdrop)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "85639710cdfa944ba76f47290b12a234a3fad51f5f56a40466e2d0a74a72ddf4",
+            "width": 1536
+          },
+          {
+            "bytes": 28478,
+            "height": 1353,
+            "id": "im_01m92heahnv8nv99xwxvnsz7cx",
+            "label": "DM-1158 overlay page rendered at 1440x900 (exact OVERLAY_PAGE, offscreen Electron, grey backdrop)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8c4bcffe22ace5ed86e4512514ed8c46014def6d43984aa0825dfcd18a8a33bd",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 14 tests passed at 21272df6 (1.04 s)",
+            "name": "npx vitest run src/main/windows.test.ts src/main/desktopControl/overlayWindows.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "all five tsc projects, no errors",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting the test describes and making the overlay a class (first run flagged max-lines-per-function and no-useless-spread; fixed)",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found (DesktopOverlay is consumed by dc-kill/enable later)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Under the desktop lock: the real module bundled into an Electron main with a topmost DM-1041 fixture. windows.ps1: overlay 'Dark Mechanicus desktop control' at z2 directly above the topmost fixture (z3), 2561x1601 at 0,0 on the single 2560x1600 display, topmost, transparent (click-through), noActivate, displayAffinity 0x0; foreground not ours. Hiding the overlay from outside its controller code -> onLost after 267 ms (next tick), once. close() -> 0 overlay windows, none listed. GDI whole-desktop capture failed ('The handle is invalid': the RDP session was not drawn), so no live desktop screenshot.",
+            "name": "host live overlay check (real Electron, fixture, windows.ps1)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "overlayWindows.test.ts 'open' (two fake displays -> two windows at their bounds with pinned options, ignoreMouse, screen-saver, protection === OVERLAY_CONTENT_PROTECTION === false) and 'display rebuild' (display-added -> 3 windows at bounds; close() leaves 0, timer cleared, listeners removed)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "windows.test.ts passes: allowed set extended by exactly desktopControl/overlayWindows.ts (one new BrowserWindow each in index.ts, cults/resumePdf.ts, overlay); new test asserts overlayWindowOptions(...) toEqual the pinned options and OVERLAY_CONTENT_PROTECTION === false, plus the setContentProtection(OVERLAY_CONTENT_PROTECTION)/setIgnoreMouseEvents(true)/screen-saver/showInactive calls and no focus()/show()."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "overlayWindows.test.ts 'fail closed' it.each: made invisible, minimized, moved off its display, shrunk inside it, destroyed -> onLost exactly once on the next tick (not before, not again). 'display rebuild': display-added and a display change seen first by the tick (window moved with DPI) do not call onLost. Host check: hiding the real overlay window -> onLost 267 ms later."
+          },
+          {
+            "criterionId": "c4",
+            "met": false,
+            "note": "Partially shown: on the host the real module in the repo's Electron (not the built DM app) listed its overlay topmost at z2 directly above a topmost fixture with displayAffinity 0x0 via scripts/spike/desktop/windows.ps1 (host live overlay check). The built app cannot show the overlay until dc-kill/the enable path wire DesktopOverlay into main; the criterion names the dc-e2e-steps desktop-enable and desktop-overlay-lost steps as its cover, which belong to a later ticket. Screenshots of the exact page at 1024x768 and 1440x900 attached (offscreen render, since the RDP desktop was not drawn for GDI capture)."
+          }
+        ],
+        "notes": "Visual evidence: im_01m92hccx2fxb2m26f51gte757 (1024x768) and im_01m92heahnv8nv99xwxvnsz7cx (1440x900) are the exact OVERLAY_PAGE rendered by an offscreen, never-shown Electron window over a grey backdrop at deviceScaleFactor 1.5; inspected: 4 px red border on all four edges, top-centre red tab with white text exactly 'A Skitarii agent is controlling the desktop', no Esc hint. A live desktop capture was attempted (scripts/spike/desktop/screen.ps1) and failed with 'The handle is invalid' because the RDP session was not drawn; the window list (windows.ps1) is the presence proof. Desktop lock held only for the ~70 s live check and released; all overlay/fixture processes I started were closed (afterClose list shows no overlay). Probe finding (not a product issue): an Electron process with no window-all-closed handler quits when its last window is destroyed and a window created right after gets ERR_FAILED loading; DM main keeps its main window open, so a rebuild there is unaffected (verified: destroy-first, create-first and destroy-wait rebuilds all load in a process with a window-all-closed handler).\nDiscoveries:\n- title: Prove the overlay in the built app once dc-kill wires it\n  reason: DM-1158 c4 asks for the built app's overlay listed topmost with affinity none; DesktopOverlay is not reachable from the app until the enable path and dc-kill land, so c4 here is shown only with the module in the repo's Electron. The desktop-enable and desktop-overlay-lost e2e steps must assert the windows.ps1 listing (z above fixture, displayAffinity 0x0).\n  ticket: DM-1158"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92gfsa9sxwmby52m3qbvjms",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Overlay windows module",
+            "location": "src/main/desktopControl/overlayWindows.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Overlay windows tests",
+            "location": "src/main/desktopControl/overlayWindows.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "App windows scan test",
+            "location": "src/main/windows.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1158",
+        "changedFiles": [
+          "src/main/desktopControl/overlayWindows.ts",
+          "src/main/desktopControl/overlayWindows.test.ts",
+          "src/main/windows.test.ts"
+        ],
+        "commits": [
+          "21272df6c31e7110a39b46b2c4a07d4f352a50a8"
+        ],
+        "summary": "New src/main/desktopControl/overlayWindows.ts: exported class DesktopOverlay (open(onLost)/close()/windowCount(), injectable OverlayDeps: screen, window factory, interval) creating one BrowserWindow per screen.getAllDisplays() entry with the probed options (overlayWindowOptions: transparent, frameless, focusable:false, skipTaskbar, not resizable/movable/minimizable/maximizable/fullscreenable, hasShadow:false, alwaysOnTop, show:false; sandboxed, javascript:false, in-memory partition dm-desktop-overlay), then setIgnoreMouseEvents(true), setAlwaysOnTop(true,'screen-saver'), setContentProtection(OVERLAY_CONTENT_PROTECTION=false), loadURL(data: page), setBounds, showInactive(). Every 500 ms it re-asserts screen-saver + moveTop (never focus). Rebuilds on display-added/removed/metrics-changed, and also when the tick itself sees a changed display set before the event (so a DPI change is a rebuild, not a loss). After any rebuild, a window destroyed, !isVisible(), minimized or whose getBounds() no longer covers its display bounds calls onLost (latched: once per open); a page that fails to load also reports lost, unless close/rebuild replaced the window. close() destroys all windows synchronously, clears the timer and unsubscribes. Page: static, script-free, CSP default-src 'none'; style-src 'unsafe-inline', 4px rgba(255,64,64,0.85) border and top-centre note exactly 'A Skitarii agent is controlling the desktop' (no Esc hint). windows.test.ts: allowed new BrowserWindow set is now cults/resumePdf.ts (pre-existing, DM-1140), desktopControl/overlayWindows.ts and index.ts, one each; new test pins overlayWindowOptions and OVERLAY_CONTENT_PROTECTION=false and the setIgnoreMouseEvents/setAlwaysOnTop/setContentProtection/showInactive calls. Note: ticket text says the set is 'exactly index.ts and overlayWindows.ts' but resumePdf.ts landed later (DM-1140); per c2 ('extended by exactly the overlay module') it is kept. Not wired into the app yet: dc-kill wires onLost to overlay-lost and the enable path opens it."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T07:26:11.081Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:a147b3008fa811b5cdd7c300180b148e380eeb3d439e41f234a49013580af8b3",
       "ticketId": "tk_01m8j548r4v4sryegsksd5ndyv",
-      "updatedAt": "2026-12-05T07:11:21.514Z",
+      "updatedAt": "2026-12-05T07:26:11.081Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -45554,7 +45673,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
       "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
-      "updatedAt": "2026-12-05T07:11:28.422Z",
+      "updatedAt": "2026-12-05T07:28:22.209Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45569,21 +45688,105 @@
       "createdAt": "2026-12-05T07:10:52.728Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "179/179 passed (5 new computer persona cases: enabled signature, disabled x2 (default overlay, enabled: false), [computer] replay+PNG+no input, [computer] with computer use off).",
+            "name": "npx vitest run src/main/agentChat/fakeAgentCli.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found.",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          },
+          {
+            "detail": "Promoted fixture launched via spike fixture.mjs, fake [computer title=<fixture>] run: foreground was hwnd 0 (RDP session not drawing, no window in front), reply \"foreground mismatch before click … Input sent: none\", fixture state clicks=0 text=\"\" keys=[], omp-computer-1.png in TEMP, 12 eval frames. Separate UIA lookup (no input) on the fixture found \"Probe button\" centre (1024,701) vs fixture-reported buttonPhysical (1025,701).",
+            "name": "Live fixture check (manual, desktop lock held)",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "fakeAgentCli.test.ts: \"OMP computer persona with computer.enabled in its --config answers /computer status enabled and get_state carries the prelude marker\" (status equals the recorded command_output, systemPrompt contains the marker, response agentInvoked:false, no agent_start) and \"... with the default overlay / computer.enabled: false answers /computer status disabled and get_state has no prelude marker\". Implementation: computerConfig/computerStatus/stateReply/query in fakeAgentCli.mjs."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "fakeAgentCli.test.ts \"OMP computer persona replays the recorded eval turn, leaves one omp-computer-1.png in its TEMP and sends no input without the fixture in front\": frame sequence equals the recording (text deltas collapsed), tool_execution_* frames deep-equal the recording, TEMP holds exactly omp-computer-1.png, reply reports foreground mismatch and \"Input sent: none\". computerDrive.ps1 runs Require-Fixture (GetForegroundWindow title -ceq fixture title) before click, text and Escape. Positive input delivery to the fixture was NOT exercised live: this host's RDP session had no foreground window (GetForegroundWindow = 0) during the locked run; the UIA click target was verified without input. Positive drive is the later dc-e2e-steps desktop-drive step."
+          }
+        ],
+        "notes": "Design choices: (1) the persona is OMP behaviour keyed on the real --config, not a new FAKE_AGENT_PERSONA value, so e2e only has to write the overlay; (2) get_state gets systemPrompt only while enabled, to keep existing init goldens byte-identical (a test passes --config to initialize); (3) the recorded turn is read from the docs transcript at runtime rather than duplicated as a golden, and kept out of the generic *.out.jsonl replay loop because it drives the desktop; (4) omp-computer-1.png is the swatch fixture image, never a real screen capture. Disabled status text after \"display=active, \" is [INFERENCE] (the report truncates it with …); only the prefix is asserted. Gap: no live positive SendInput run (no foreground window in the RDP session on this host during my lock).\nDiscoveries:\n- title: Desktop-control live input steps need a drawn, foreground-capable desktop session on the host\n  reason: During DM-1167's locked live check, GetForegroundWindow returned 0 and a desktop capture of the fixture area was blank white (rdp-tcp#0 session, idle). Any S8 step that sends real input (dc-e2e-steps desktop-drive, injected ESC) will fail closed here until the RDP session is restored/visible.\n  ticket: DM-1167"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92gn6sry5be8018vkcdxa65",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Promoted desktop fixture",
+            "location": "scripts/desktop-fixture.electron.cjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Fake persona desktop driver",
+            "location": "src/main/agentChat/__fixtures__/computerDrive.ps1",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1167",
+        "changedFiles": [
+          "scripts/desktop-fixture.electron.cjs",
+          "scripts/spike/desktop/fixture.electron.cjs",
+          "scripts/spike/desktop/fixture.mjs",
+          "src/main/agentChat/__fixtures__/computerDrive.ps1",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/fakeAgentCli.test.ts"
+        ],
+        "commits": [
+          "73d7a5252cecb64c001df07e8db46dd59dd3d460"
+        ],
+        "summary": "fakeAgentCli.mjs gains the OMP computer-use persona. Every OMP run reads its real --config overlay (computer: block, enabled/display): `/computer status` is answered as OMP does (command_output `Computer use: enabled · prelude: active · configured: display=all, maxWidth=3840, maxHeight=2400, backgroundFallback=takeover`, identical to the recorded line, or `Computer use: disabled · prelude: inactive · configured: display=active, …`, then response {agentInvoked:false}, no turn); get_state carries systemPrompt with \"The `computer` eval prelude is enabled.\" only while the overlay enables it (no systemPrompt key otherwise, so existing init goldens stay byte-identical). `[computer]` / `[computer title=\"<t>\"]` replays the recorded turn from docs/reports/desktop-control-backend/omp-computer-use.rpc.redacted.jsonl (read at runtime, prompt id and user echo rewritten): frames up to the eval tool_execution_start go out, then it copies images/swatch.png to <os.tmpdir() = TEMP>/omp-computer-1.png and runs the new __fixtures__/computerDrive.ps1, which checks GetForegroundWindow title == the fixture title before click (UI Automation \"Probe button\" centre, SendInput), before typing \"hello\" (Unicode SendInput) and before an injected Escape (SendInput VK_ESCAPE); any mismatch stops all further input. The reply reports outcome, input sent and the screenshot. With computer use off in the overlay the turn captures and sends nothing. Off Windows the check reports \"could not be read\" and sends nothing. scripts/spike/desktop/fixture.electron.cjs was git-moved to scripts/desktop-fixture.electron.cjs (default title \"DM desktop fixture\", state file unchanged); spike fixture.mjs now launches the promoted file. Default fixture title for [computer] is \"DM desktop fixture\"."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T07:29:16.589Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:37e9d5052b8c57ac46f1ae5960b5177aca57a15d90c085e88b6e8feda7240196",
       "ticketId": "tk_01m8j548r584j8n82wvqbwc345",
-      "updatedAt": "2026-12-05T07:11:28.494Z",
+      "updatedAt": "2026-12-05T07:29:16.589Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
