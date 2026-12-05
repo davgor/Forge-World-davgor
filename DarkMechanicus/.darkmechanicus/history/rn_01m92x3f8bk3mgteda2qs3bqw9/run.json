@@ -800,23 +800,133 @@
     },
     {
       "createdAt": "2026-12-05T11:44:39.492Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-05T12:01:57.260Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatLaunch.test.ts: argv ['acp'] for absent/auto/default/accept-edits/plan with acpSession.mode (auto when absent); ['acp','--dangerously-skip-permissions'] only for unattended."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "pickChatAgent.test.ts: signed-in Antigravity picked only when no signed-in Skitarii/Claude/Codex, GUI surface."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatLaunch.test.ts + fakeAntigravity.test.ts: fake CLI started with the real argv via agentChatRig('antigravity') replays turn_text (synthetic golden) byte for byte."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "arbitrationRules.test.ts: Antigravity Magos approval excluded with reason unsupported_kind."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "07e998e0284852af86edda921151c138d2be3741",
+          "verification": "Merged origin/work/dm-1221 head d37352dd (lint follow-up of submitted d10e262d) --no-ff; oxlint on changed files clean, the changed test files 436/436 passed, npm run typecheck 0 errors; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Integrated head d37352dd adds a lint-only follow-up to the submitted d10e262d. mcpServers stays [] until the bridge ticket; secrets never go in mcpServers env (DM-1216). The fake does not simulate cancel/steer or resume of other session ids; DM-1222 extends it as needed.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npm run typecheck, all 5 projects",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "63 files / 1324 tests: fakeAntigravity, agentChatLaunch, fakeAgentShim, fakeAgentCli, src/shared/agents, arbitrationRules, chatRecords, chatStore, renderer agents",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "started, hit the 280 s local limit before reporting; left to the acceptance node",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint/full test/coverage/deadcode/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatLaunch.test.ts: argv ['acp'] for absent/auto/default/accept-edits/plan with acpSession.mode (auto when absent); ['acp','--dangerously-skip-permissions'] only for unattended."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "pickChatAgent.test.ts: signed-in Antigravity picked only when no signed-in Skitarii/Claude/Codex, GUI surface."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatLaunch.test.ts + fakeAntigravity.test.ts: fake CLI started with the real argv via agentChatRig('antigravity') replays turn_text (synthetic golden) byte for byte."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "arbitrationRules.test.ts: Antigravity Magos approval excluded with reason unsupported_kind."
+          }
+        ],
+        "notes": "The golden argv in provenance includes --disable-telemetry; per the ticket the spec argv is exactly ['acp'] (no other flag). Fake: session/resume of any id other than session-0001 answers the resume_unknown golden; session/cancel and a second prompt (steer) are not simulated. Discoveries:\n- title: agentChatSessions must branch on protocol antigravity\n  reason: GUI_PROTOCOL_KINDS now admits antigravity, so chatRecords/ChatHeader treat it as GUI; agentChatSessions has no antigravity branch yet (out of scope here), so a started antigravity GUI chat is not wired until that ticket lands.\n  ticket: DM-1221"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m930agj4k6c5c8raq38zx73a",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1221",
+        "changedFiles": [
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "src/main/agentChat/__fixtures__/fakeAntigravity.d.mts",
+          "src/main/agentChat/__fixtures__/fakeAntigravity.mjs",
+          "src/main/agentChat/__mocks__/agentChatRig.ts",
+          "src/main/agentChat/__mocks__/fakeAgentShim.ts",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/fakeAntigravity.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/magos/arbitrationRules.test.ts",
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/shared/agents/chat.ts",
+          "src/shared/agents/pickChatAgent.test.ts",
+          "src/shared/agents/pickChatAgent.ts"
+        ],
+        "commits": [
+          "d10e262d6e6d70648b2db186916bf009f97aacfe"
+        ],
+        "summary": "agentChatLaunch now builds the antigravity spec: argv ['acp'] (+ --dangerously-skip-permissions only for stored mode unattended), acpSession {cwd, sessionId, mcpServers: [], systemPromptAppend, mode(auto when absent)} reusing AcpSessionSpec; chatRecordSchema/ChatPatch permissionMode; GUI_PROTOCOL_KINDS and DEFAULT_GUI_ORDER gain antigravity; fakeAntigravity.mjs persona replays goldens byte for byte, dispatched from fakeAgentCli on argv acp, logs skipPermissions; shim and rig kinds extended; antigravity added to FOLLOWS_SHIMS so the .cmd fake shim runs on Windows. 0 live turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-05T11:57:23.417Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:1a95f24da4fac60b5232e426de6106409c6fb49ae7c05d4ef0e0204d47a4f1e3",
       "ticketId": "tk_01m92deah1f4vwznaxfw3tr7wn",
-      "updatedAt": "2026-12-05T11:49:04.315Z",
+      "updatedAt": "2026-12-05T12:01:57.260Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -943,7 +1053,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:518e518515959c95631f969bed891ed8534a2dfb5aab89ecbbb98bf748069d7f",
       "ticketId": "tk_01m92ewq4vt12zkazz9j80vd5f",
-      "updatedAt": "2026-12-05T11:51:43.103Z",
+      "updatedAt": "2026-12-05T11:56:45.512Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
