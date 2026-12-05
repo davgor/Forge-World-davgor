@@ -46691,21 +46691,131 @@
       "createdAt": "2026-12-05T08:40:13.827Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "Serial run of 31 files (desktopControl, machineOwner, desktopOverlayCallers, agentChatSessions, agentChatIpc, agentChatWiring, ompModels, ompProtocol, restartResume, repairResume.wiring, preload, shared agentChat, fakeAgentChat, agentChatLaunch, ompSession, all 16 bootstrap*.test.ts): first run 739 passed/7 failed in 3 bootstrap files (my startup spawned the PowerShell probe, which their child_process mock forbids). Fixed via fixture mock; those 3 files then 7/7 passed, and the edited core files reran 223/223 passed.",
+            "name": "npx vitest run (targeted files)",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 projects clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting describes/complexity",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports found",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "Not rerun after the probe-restart change; it needs the desktop lock and real helpers. Logic covered by fake-probe unit tests",
+            "name": "machineOwner.real.test.ts (host, desktop lock)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "desktopControl.test.ts: one dialog, relaunch --resume <same id>, overlay ends with computer block, TEMP=TMP=computer dir, phase active only after both signatures; cancel => no relaunch/owner; disabled status or missing marker => status-unconfirmed, owner cleared"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "desktopControl.test.ts refusal suites: Claude, Codex, terminal surface, non-Windows, second chat (conflict), other instance holding mutex (conflict, note names A chat), race lost at acquire; dialogs/hooks/launches empty"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Relaunch after Stop and after owner exit (desktopControl.test), restart resume (restartResume.test), lazy resume on send (desktopControl.test), Techmarine boot resume (repairResume.wiring.test reading config.yml): no computer block, owner null, phase off"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Strict schema {folder,chatId,on}: agentChat.test (shared) and agentChatIpc.test refuse args/env/path/tempDir/config/computer/confirmed/non-boolean on; channel passes only ref, on and sender"
+          }
+        ],
+        "notes": "Placeholder kill: hook onKill routes to the same force stop (needed because acquire takes an onKill); dc-kill DM-1160 replaces it. Owner record folder for project-less chats is written as (no folder). Not done here: overlay windows/ESC wiring beyond acquire (dc-kill), lock enforcement (dc-lock DM-1166), renderer toggle (dc-ui).\nDiscoveries:\n- title: Bootstrap tests depend on the desktop-control probe being mocked\n  reason: Any new Windows-only subprocess started by startDesktopBridge fails 7 bootstrap tests (child_process mocked to throw); desktopBridgeFixture now mocks createMachineOwner. Later dc-* tickets that start helpers at startup need the same seam.\n  ticket: DM-1156"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92nrt83s9pvjjfnc8ya8ktv",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Desktop-control owner",
+            "location": "src/main/desktopControl/desktopControl.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Owner tests",
+            "location": "src/main/desktopControl/desktopControl.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Shared test rig",
+            "location": "src/main/desktopControl/__mocks__/desktopControlRig.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1156",
+        "changedFiles": [
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/desktopOverlayCallers.test.ts",
+          "src/main/agentChat/ompModels.test.ts",
+          "src/main/agentChat/ompProtocol.test.ts",
+          "src/main/agentChat/ompProtocol.ts",
+          "src/main/agentChat/ompReducer.ts",
+          "src/main/agentChat/restartResume.test.ts",
+          "src/main/agents/repairResume.wiring.test.ts",
+          "src/main/desktop/__mocks__/desktopBridgeFixture.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/desktopControl/__mocks__/desktopControlRig.ts",
+          "src/main/desktopControl/desktopControl.test.ts",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/desktopControl/machineOwner.test.ts",
+          "src/main/desktopControl/machineOwner.ts",
+          "src/main/terminals/ompSession.ts",
+          "src/preload/index.test.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/agentChat.ts"
+        ],
+        "commits": [
+          "2243fc799568713d6211f515dd05cd818ba1abde"
+        ],
+        "summary": "New src/main/desktopControl/desktopControl.ts holds the single in-memory owner {folder,chatId,pid,since,phase}. agentChat:setDesktopControl {folder,chatId,on} (strict zod) added to AGENT_CHAT_CHANNELS, registered through the guard in agentChatIpc.ts and exposed in preload. Enable refuses before any dialog: non-Windows (unsupported), Claude/Codex (unsupported_agent), terminal surface (unsupported_agent), a local owner or pending enable (conflict), another instance holding the mutex (conflict; note names its chat via machineOwner.holder()). Then one native confirmation (Cancel default, modal to the requesting window; Cancel => cancelled, nothing changed), machineOwner.acquire (losing the race => conflict), force stop of the live process, relaunch of the same session via AgentChatSessions.start({computer: ComputerLaunch}) whose writeOverlay calls writeOmpFiles with computer and whose tempDir sets TEMP/TMP. Active only after /computer status => Computer use: enabled AND get_state systemPrompt marker (new OMP computer_status request captures command_output); else status-unconfirmed. Phases pushed as agentChat:event {type:desktop_control}; snapshots carry desktopControl phase. Owner process exit clears ownership; never persisted. Placeholder kill = plain force stop (hook onKill also routes to it). Terminal surface switch refused while holding (sessions dep holdsDesktopControl). machineOwner: created only on win32, release before dispose on quit, probe restart with doubling backoff (500ms..30s), fail-closed, probeFailing()+log after 3 exits in a row. desktopOverlayCallers.test tightened to exactly [desktopControl/desktopControl.ts]; Windows-only TEMP/TMP comment added in agentChatLaunch. desktopBridgeFixture mocks the mutex probe (bootstrap tests forbid subprocesses). Un-exported MachineHolder/AcquireResult (DM-1157) to keep deadcode clean. No renderer UI added (channel only; dc-ui adds the toggle), so no screenshots."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T09:13:38.805Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:71b3f791ba973bd882e1e95b6e8d46cedf94ba038ec00be62e6f7cd4890bc9e7",
       "ticketId": "tk_01m8j548r42za03jqca3gfj5qs",
-      "updatedAt": "2026-12-05T08:40:43.943Z",
+      "updatedAt": "2026-12-05T09:13:38.805Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
