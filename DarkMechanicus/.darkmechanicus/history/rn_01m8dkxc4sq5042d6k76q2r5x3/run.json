@@ -46861,8 +46861,15 @@
     },
     {
       "createdAt": "2026-12-05T09:23:30.217Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T10:08:15.404Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Fix: make the rig's fake probe keep reporting free on an unref'd interval cleared by dispose (or otherwise never go silent), so locked() reflects ownership only; do not raise timeouts or rerun. Everything else verified correct by the reviewer (kill order, all 13 reasons wired, supervisor-first kill route safe, quit bound, bootstrap merge). Optional nits: start owners.dispose() once the kill has started on quit; hoist the GUI kill ahead of terminals.endAgent like releaseFolder; attach a rejection handler to the void endDesktopControl in releasingChatOwners.",
+        "outcome": "rejected",
+        "reasons": [
+          "Targeted test failed when run once: desktopControl.test.ts:146 ('ends control with status-unconfirmed … Computer use: disabled') expected locked() false, got true (1741 ms). The rig's fake probe (__mocks__/desktopControlRig.ts:21-30,85) reports free only once; the new 1 s HOOK_WATCH_MS pushes the test past machineOwner's 1500 ms probe-silence fail-closed, so locked() reads true from silence. Host-speed dependent: a flake, which counts as a failure. It also makes the locked()===true checks at :113 and :186 pass vacuously after 1.5 s."
+        ]
+      },
       "evidence": {
         "checks": [
           {
@@ -46988,12 +46995,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "rejected",
       "submittedAt": "2026-12-05T09:55:42.398Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
       "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
-      "updatedAt": "2026-12-05T09:55:42.398Z",
+      "updatedAt": "2026-12-05T10:08:15.404Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -47290,21 +47297,247 @@
       "createdAt": "2026-12-05T09:27:21.339Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 492162,
+            "height": 768,
+            "id": "im_01m92tby4tskpfq7gb41rfbkbh",
+            "label": "DM-1165 desktop-header-off-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "83f165d2498d8d68e1b09177d2a1e34e42ba39f25c0aa40673145c6d4d5e6d4e",
+            "width": 1024
+          },
+          {
+            "bytes": 769209,
+            "height": 900,
+            "id": "im_01m92tdtvcyvbz4qt0v951cb4s",
+            "label": "DM-1165 desktop-header-off-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "260615f41303b1f71be7123fe397a5e6f055aa7795d12b05e5c42433c37609e4",
+            "width": 1440
+          },
+          {
+            "bytes": 492405,
+            "height": 768,
+            "id": "im_01m92tfgjdw8g61vdtt5t9d6h1",
+            "label": "DM-1165 desktop-header-starting-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "523220a4db3874588ab52fe0f41668f59f86984c66384a4bf23b2f501d7103f1",
+            "width": 1024
+          },
+          {
+            "bytes": 769431,
+            "height": 900,
+            "id": "im_01m92tha86t5ts40b8qa1m8ys5",
+            "label": "DM-1165 desktop-header-starting-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e9f2304252cb03734d5d9b3dd6004729b88e7163027834bc40aa4ffeb630d3bb",
+            "width": 1440
+          },
+          {
+            "bytes": 494105,
+            "height": 768,
+            "id": "im_01m92tk7hh8fhrgekvjwe9z464",
+            "label": "DM-1165 desktop-header-on-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "8761830b12e0547393fb21aff61f8a69137e7818575c0bebbd90089ef556d881",
+            "width": 1024
+          },
+          {
+            "bytes": 770732,
+            "height": 900,
+            "id": "im_01m92tmp4rherygd3nn2xwe0ym",
+            "label": "DM-1165 desktop-header-on-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "50ad2b9fe5f527ad9ce60105bab1f99f2da1b3fc67c7e8210a62e489ae876ef0",
+            "width": 1440
+          },
+          {
+            "bytes": 493697,
+            "height": 768,
+            "id": "im_01m92tp0qtjee56bsshgyjvcvc",
+            "label": "DM-1165 desktop-header-ended-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "6ab5fdf947f4921eaf9a0ab770108785d01efd2fe370eedfccde242a415ca45a",
+            "width": 1024
+          },
+          {
+            "bytes": 770861,
+            "height": 900,
+            "id": "im_01m92tqbtap6h3vn4afwnabyak",
+            "label": "DM-1165 desktop-header-ended-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "0526dda87e5b9f66b9b3b7d2d4256d6efca0c9f35e0cf1e3d37478632f3c4faf",
+            "width": 1440
+          },
+          {
+            "bytes": 427084,
+            "height": 768,
+            "id": "im_01m92tsaphcb09hy3t70dg6rfm",
+            "label": "DM-1165 desktop-tree-lock-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e3cdbbddb759bf1e4f84706a3484c6e020064d106719c2edc81419edbf03bad4",
+            "width": 1024
+          },
+          {
+            "bytes": 705207,
+            "height": 900,
+            "id": "im_01m92ttyfw4f14n20wvs3vk032",
+            "label": "DM-1165 desktop-tree-lock-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a890bef8a675c4921f15d9c5f86546c825d3954b43217fa73ae6561c5eed4133",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "On merged tip 0e62819a: AgentChat.test.tsx, AgentTree.test.tsx, notifier.test.ts, agentChatWiring.test.ts, capture-agent-chat.test.mjs, appSettings.test.ts, NotificationSettings.test.tsx, EpicAgentPanel.test.tsx, agentChatSessions.test.ts: 9 files, 627 tests passed. Pre-merge also agentChatModel, useAgentChat, EpicAgentPanel.reveal, bootstrap, bootstrap.notifications passed.",
+            "name": "npx vitest run (targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "clean on merged tip",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean on 0e62819a",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports (pre-merge)",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "151 states captured, failures [] (pre-merge commit 030f94ed; merge touched only main-side wiring)",
+            "name": "node scripts/capture-agent-chat.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test (full)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "AgentChat.test.tsx 'desktop control toggle/badge' describes: toggle only for omp catalog on Windows (none for Claude, Codex, watch-only, non-Windows); badge+Stop only while active (not starting/ending/off); Stop calls setDesktopControl {folder,chatId,on:false}. Captures desktop-header-* confirm."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "AgentTree.test.tsx: lock only on the owner's root row, never a thread row. agentChatWiring.test.ts: heartbeat-lost and hook-exited ends raise exactly one desktop_control notification and a needs-you item; stopped/physical-esc/quit raise none; real notifier gated by setting. notifier.test.ts: desktop_control on by default, deduped, off when disabled. Capture desktop-tree-lock."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "10 PNGs attached (5 states x 1024x768/1440x900), all opened and inspected; capture validator measured badge text contrast 9.44:1 on an opaque fill (>= 4.5:1) at both sizes."
+          }
+        ],
+        "notes": "Timings dependency: the pushed desktop_control event on the sprint tip carries only phase and reason (no overlay/tree timings; dc-kill DM-1160 not landed), so the Ended line renders 'Ended: <reason>' without '(overlay n ms, tree m ms)'; adding the parenthetical needs the timings field from DM-1160. Needs-you item lifetime: no dismiss channel exists, so the desktop_control item stays until the chat's control starts again (documented on attentionItemSchema). Tree owners in the epic tab come from pushes seen by this window plus snapshots of opened chats; a window opened after control started learns the owner only once that chat's snapshot is read. Badge contrast: #6b0a14 on opaque #ffd6d6 = 9.44:1 measured in the capture (computed independently also 9.44); the fill is opaque so the ratio holds over any glass/backdrop; badge fill vs header glass composite #1d1816 is 13.26:1. Captures: full capture-agent-chat.mjs run, 151 states, failures [] (held desktop.lock 03:53-03:57). Inspected all ten PNGs: header controls right-aligned, no overlap at 1024; lock sits after the Magos root row name only. EpicAgentPanel.test subscriber count +1 for the bridge's owners listener; appSettings 'extra event key' case now uses unknown_event (desktop_control is valid now).\nDiscoveries:\n- title: Dismiss affordance for desktop-control end needs-you items\n  reason: AttentionItem kind desktop_control (DM-1165) has no dismiss channel; it clears only when the chat's control starts again, so the amber needs-you dot can linger.\n  ticket: DM-1165\n- title: Render end timings on the header Ended line once dc-kill pushes them\n  reason: desktopControlStateSchema (src/shared/agents/agentChat.ts) has no timings; DesktopControlHeader shows 'Ended: <reason>' only.\n  ticket: DM-1165"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92rf3fvggt7fktke2yr38y6",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Header desktop control",
+            "location": "src/renderer/src/agentChat/DesktopControlHeader.tsx",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Desktop control owners store",
+            "location": "src/renderer/src/agentChat/useDesktopControlOwners.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "End reason text and policy",
+            "location": "src/shared/agents/desktopControlEnd.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Capture states",
+            "location": "scripts/capture-agent-chat.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1165",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/agentChatWiring.ts",
+          "src/main/desktop/appSettings.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/notify/notifier.test.ts",
+          "src/renderer/src/agentChat/AgentChat.test.tsx",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/ChatAgentsRail.tsx",
+          "src/renderer/src/agentChat/DesktopControlHeader.tsx",
+          "src/renderer/src/agentChat/agentChat.css",
+          "src/renderer/src/agentChat/agentChatModel.ts",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentChat/useDesktopControlOwners.ts",
+          "src/renderer/src/agentTree/AgentTree.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.tsx",
+          "src/renderer/src/agentTree/agentTree.css",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/settings/NotificationSettings.test.tsx",
+          "src/renderer/src/settings/NotificationSettings.tsx",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/desktopControlEnd.ts",
+          "src/shared/desktop/notificationSettings.ts"
+        ],
+        "commits": [
+          "030f94ed9da4d6bb13cf96129608b64719ebf615",
+          "a0507827ef7fb720f627a9bd15ecd786589bdd99",
+          "0e62819a850b6f8490642adccc2c9668cc086995"
+        ],
+        "summary": "Header: ChatDesktopControl (DesktopControlHeader.tsx) in ChatHeader. Only an OMP GUI chat (modelCatalog 'omp') gets a control; on Windows and not watch-only it offers 'Desktop control: Off' (aria-pressed=false) -> setDesktopControl {on:true}. From main's pushed desktop_control phase (snapshot desktopControl + reducer case): 'Starting desktop control' / 'Ending desktop control' notes; while active, light red badge 'Desktop control on' (role=status, #6b0a14 on opaque #ffd6d6) and 'Stop desktop control' (btn-danger) -> setDesktopControl {on:false}, never blocked by an in-flight enable; after an end, 'Ended: <reason in words>'; refusals shown as role=alert, Cancel silent. Tree: AgentTree desktopControl prop puts a lock (role=img, name 'Desktop control on') after the name on root rows only; fed by chat state in ChatAgentsRail and by a per-bridge owners store (useDesktopControlOwners: pushes + chat snapshots) in EpicAgentPanel. Notification: desktop_control added to NOTIFICATION_EVENTS (on by default; stored older settings load with it on), settings label 'Desktop control ended without you'. bootstrap routes desktopControl pushes to wiring.desktopControl: an off end whose reason is not the person's (stopped, physical-esc, quit) raises one desktop_control notification (per-end dedupe key) and a needs-you AttentionItem kind 'desktop_control' ('Desktop control ended: <reason>') via AgentChatSessions.desktopControlEnded; the item clears when that chat's control next starts. Captures: 5 states x 2 sizes in preview + capture-agent-chat.mjs with validated observations (badge contrast measured 9.44:1, fill alpha 1). Merged origin/sprint/agent-gui-s8 (DM-1164) and resolved conflicts in agentChatWiring.ts/bootstrap.ts."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T10:09:49.241Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:4b7f9afb28f83e67043bd7217f4790053ec59ac84e9261bcdcec46cdb863256e",
       "ticketId": "tk_01m8j548r5r8wzpnwyhbzwhjfs",
-      "updatedAt": "2026-12-05T10:06:49.699Z",
+      "updatedAt": "2026-12-05T10:09:49.241Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "medium",
@@ -47328,17 +47561,46 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:ce2558e144e7f23abf1cf81b760cc41f7bc7a23027d5c488be1c3d148733e916",
       "ticketId": "tk_01m8j548r43gzjwpd4vyj6q25h",
-      "updatedAt": "2026-12-05T10:06:49.136Z",
+      "updatedAt": "2026-12-05T10:10:40.932Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1161",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T10:10:24.936Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 2,
+      "id": "at_01m92txyh8q4d7g19rrfmtj0b0",
+      "kind": "work",
+      "number": 2,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:df87fec3815cd7879292fa48be795927d57d085fecf0c48d788cceb7c5218572",
+      "ticketId": "tk_01m8j548r4czswdmxnt4xnpecx",
+      "updatedAt": "2026-12-05T10:10:46.328Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1160",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
