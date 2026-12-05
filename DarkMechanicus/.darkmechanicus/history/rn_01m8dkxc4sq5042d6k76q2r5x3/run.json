@@ -49962,21 +49962,159 @@
       "createdAt": "2026-12-05T14:47:23.547Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 39429,
+            "height": 510,
+            "id": "im_01m93bxqjddkv9h07r5vatwkc4",
+            "label": "DM-1169 live run 2: desktop-live-overlay",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b06e06f8fe599167e2c483623380c7605c22477042f520c56acd3d93a0b9c74f",
+            "width": 1140
+          },
+          {
+            "bytes": 750960,
+            "height": 1152,
+            "id": "im_01m93bytm4zgb2yhefwdyd7va3",
+            "label": "DM-1169 live run 2: e2e-desktop-ended-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e035ac832250e73bfd6b14f19799c64389e5c6c2c952443b7b5021039f4460a1",
+            "width": 1536
+          },
+          {
+            "bytes": 839837,
+            "height": 1350,
+            "id": "im_01m93c00fdcze50mnhya0gdvm8",
+            "label": "DM-1169 live run 2: e2e-desktop-ended-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9261b19a7a91fa1b0d47c301ec2d0b45d959abbe6e94649881a2d29bfe5c2bbd",
+            "width": 2160
+          }
+        ],
+        "checks": [
+          {
+            "detail": "2 files, 54 tests",
+            "name": "npx vitest run scripts/desktop-live-smoke.test.mjs src/main/desktopControl/desktopControl.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "clean",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "clean",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "at 64ce58ab, 17.5 s",
+            "name": "desktop-live-smoke --rehearse",
+            "status": "passed"
+          },
+          {
+            "detail": "enable status-unconfirmed (array systemPrompt); fixed",
+            "name": "desktop-live-smoke --live run 1",
+            "status": "failed"
+          },
+          {
+            "detail": "28.4 s, $0.0661",
+            "name": "desktop-live-smoke --live run 2",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test / coverage / build (full)",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Run 2 record docs/reports/desktop-live-smoke.json: fixture clicks=1 text=hello. Stop end reason stop: main treeExitedMs 55 and overlayClosedMs 4.7; watch tree ended 9.2 ms after the decision and 10.8 ms after the click; keysAfterKill 0. Screenshots: overlay im_01m93bxq, ended header im_01m93byt/im_01m93c00. Run 1 failed first (see summary)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Run 2 record: crash step taskkill /F of the smoke main; all 7 pids gone 36-43 ms and the overlay window 2 ms after main exited; alive []. temp.clean true (real and isolated TEMP). config hash 400ac657... unchanged. Run 2 was not a rerun to green: run 1 failed on a product defect, which was fixed, and the orchestrator approved run 2."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Record dmProcesses: pid 20240 DarkMechanicus.exe 0.109.0.0 mutexProbe false lockAware false; lockAwareness.statement says the person DM was NOT lock-aware and that the guard caps exposure at about one action. guard.armedAt 15:06:11.330Z (after active, fixture in front); poll 50 ms, max gap 84 ms over 143 armed samples; not tripped. The arming state machine is covered in desktop-live-smoke.test.mjs."
+          }
+        ],
+        "notes": "Run 1 record: docs/reports/desktop-live-smoke.run1-failed.json. Spend: run 1 $0.0351 plus run 2 $0.0661 = $0.1012 cumulative. The guard kill uses the header off IPC, so the app end reason is stop; the guard records the reason foreground-left-fixture itself (no new product end reason). It did not trip in either run, so the live kill path is covered only by unit tests.\nDiscoveries:\n- title: Keep the fake OMP persona in line with real omp protocol shapes\n  reason: The fake returned get_state systemPrompt as a string while omp 18.20.2 returns an array, so DM-1156/DM-1168 passed on the fake while every real enable ended status-unconfirmed. Found by DM-1169 live run 1.\n  ticket: DM-1169"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93as3mvnwfjakwgbq5q94hp",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "live smoke",
+            "location": "scripts/desktop-live-smoke.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "tests",
+            "location": "scripts/desktop-live-smoke.test.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "run 2 record (passed)",
+            "location": "docs/reports/desktop-live-smoke.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "run 1 record (failed)",
+            "location": "docs/reports/desktop-live-smoke.run1-failed.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1169",
+        "changedFiles": [
+          "scripts/desktop-live-smoke.mjs",
+          "scripts/desktop-live-smoke.test.mjs",
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/spike/desktop/foreground.ps1",
+          "src/main/desktopControl/desktopControl.ts",
+          "src/main/agentChat/__fixtures__/fakeAgentCli.mjs",
+          "docs/reports/desktop-live-smoke.json",
+          "docs/reports/desktop-live-smoke.run1-failed.json"
+        ],
+        "commits": [
+          "fe5621323eeaf1822ae965f20fe75b4d8af14d72",
+          "bf06a6c6241126e9b73c7e9a89e90ce7a79c5755",
+          "64ce58ab61feaa88d43204d9f4a30846ecbca732",
+          "2f57c590ff21eba626dca2038cc6961e49dad296"
+        ],
+        "summary": "New scripts/desktop-live-smoke.mjs runs the built app in an isolated instance with real omp. omp is reached through an npm-style shim that pins haiku-4.5/minimal with --max-time 5m and --max-cost 0.24 per launch, and restores the real home only for omp sign-in. The smoke lists DM processes and classifies lock-awareness, runs a loop-mode foreground guard (foreground.ps1 -LoopMs 50) that arms only when control is active and the fixture is in front, drives the fixture, then runs Stop (DM-1168 kill watch) and the crash check, and checks the TEMP and config hash. It has a --rehearse mode on the fake persona. Tests: scripts/desktop-live-smoke.test.mjs. e2e-agent-chat.mjs exports a desktopLiveHarness object and adds agentOverrides/agentLaunches hooks. REAL RUN 1 (14:59:40Z, bf06a6c6) FAILED at enable: real omp 18.20.2 returns get_state systemPrompt as an array, and desktopControl.confirmed() only accepted a string, so every real enable ended status-unconfirmed. Spend $0.0351, 69.5 s; record docs/reports/desktop-live-smoke.run1-failed.json. FIX (approved by the orchestrator): confirmed() now accepts a string or an array, and the fake persona now emits an array. REAL RUN 2 (15:05:56Z, 64ce58ab, approved) PASSED in 28.4 s for $0.0661. Cumulative real spend: $0.1012."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:09:37.345Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d483f1b6f490accdf30c47ceb84fe29936aa6b04a99a924c03af1e2f4bd8762e",
       "ticketId": "tk_01m8j548r53dk12ey0m5yy1jrt",
-      "updatedAt": "2026-12-05T14:47:52.074Z",
+      "updatedAt": "2026-12-05T15:09:37.345Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
