@@ -1404,8 +1404,41 @@
     },
     {
       "createdAt": "2026-12-05T12:40:06.444Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T13:19:57.387Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "antigravityModels.test.ts: catalog for a not-running agent: fake agy receives exactly initialize, session/new, session/close (no session/prompt); second call within ten minutes starts no process; temp folder removed."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'antigravity model and effort chip': gemini-4-neon high -> session/set_model gemini-4-neon-high, record model+thinking, model_change item; re-sent after restart. antigravityModels.test.ts: a catalog-path choice passes checkModelChoice and reaches set_model."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.test.ts: Auto -> Unattended relaunches with --dangerously-skip-permissions and resumes session-0001; back relaunches without; busy/starting chats refused with a clear message."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatIpc.test.ts: agentChat:setMode via guardIpc, strict schema rejects unknown mode and extra fields, untrusted sender refused; non-Antigravity chats get unsupported_agent."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "dca336df59bfb53b27869f3b6f06452b25ac4c30",
+          "verification": "Merged origin/work/dm-1223 head de7ddddc (review fixes) --no-ff; orchestrator resolved an append-only conflict in agentChatSessions.test.ts with DM-1226's bridge describes (both kept); npm run lint exit 0; npm run typecheck clean; vitest src/main/agentChat + modelChoice + src/shared/agents + renderer agentChat + src/mcp: 2707 passed; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Review requested and got: (1) fix of the provider/id vs bare-id mismatch (bare id kept, Codex precedent; ModelPicker stores provider/id only for the omp catalog; agentModels('antigravity') = cli); (2) branch coverage on changed code (aggregate 95.19%; antigravityModels 100%). Pre-existing uncovered branches in agentChatIpc/codexModels/modelChoice untouched. Snapshot gains optional modes for the mode chip.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -1443,22 +1476,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "antigravityModels.test.ts: frames are exactly initialize, session/new, session/close, no session/prompt; second call within 10 min starts no process (pid count), expires at 10 min, refresh forces; temp folder gone."
+            "note": "antigravityModels.test.ts: catalog for a not-running agent: fake agy receives exactly initialize, session/new, session/close (no session/prompt); second call within ten minutes starts no process; temp folder removed."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "agentChatSessions.test.ts 'antigravity model and effort chip': set_model gemini-4-neon-high, record model/thinking, model_change item; resume process sends it again."
+            "note": "agentChatSessions.test.ts 'antigravity model and effort chip': gemini-4-neon high -> session/set_model gemini-4-neon-high, record model+thinking, model_change item; re-sent after restart. antigravityModels.test.ts: a catalog-path choice passes checkModelChoice and reaches set_model."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "agentChatSessions.test.ts 'antigravity permission mode': argv ['acp'] -> ['acp','--dangerously-skip-permissions'] -> ['acp'], session/resume with session-0001; busy refusals leave process untouched (same child, record unchanged)."
+            "note": "agentChatSessions.test.ts: Auto -> Unattended relaunches with --dangerously-skip-permissions and resumes session-0001; back relaunches without; busy/starting chats refused with a clear message."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "agentChatIpc.test.ts setMode: strict schema rejects unknown mode/extra field, untrusted sender refused by guardIpc, folder outside registry unauthorized; agentChatSessions.test.ts: claude/omp/codex chats refused unsupported_agent."
+            "note": "agentChatIpc.test.ts: agentChat:setMode via guardIpc, strict schema rejects unknown mode and extra fields, untrusted sender refused; non-Antigravity chats get unsupported_agent."
           }
         ],
         "notes": "0 live Antigravity turns. Decisions to review: (1) agentModels('antigravity') returns {kind:'catalog'} as the ticket says; the renderer's new-chat CatalogModelChoice stores provider/id, which checkModelChoice (bare id for antigravity) would refuse, so the renderer ticket must key antigravity by bare id. (2) Stored model is always re-sent after start/resume (fake agy session defaults equal gemini-4-neon/high, so a skip-when-equal rule would have broken c2). (3) Relaunch for unattended fires exit/launch listeners like any restart. (4) setMode in place returns the requested mode in its snapshot because agy answers later.\n\nDiscoveries:\n- title: Renderer new-chat model choice must key Antigravity by bare model id\n  reason: agentModels('antigravity') is now 'catalog' so NewChatFields shows CatalogModelChoice, which stores provider/id; main's checkModelChoice validates antigravity against the bare id (src/main/agents/modelChoice.ts CATALOG_KEYS), so start would be refused until the renderer keys it like Codex.\n  ticket: DM-1223"
@@ -1511,12 +1544,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T13:05:03.912Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ba3b3a3c04a81d12ae9d1bcdc83519f77d446eacb0798c8e3d1fb98bff8b8695",
       "ticketId": "tk_01m92deah10nkzmq12z2qw7scm",
-      "updatedAt": "2026-12-05T13:05:03.912Z",
+      "updatedAt": "2026-12-05T13:19:57.387Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1815,21 +1848,140 @@
       "createdAt": "2026-12-05T12:41:45.988Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "26/26 (npx vitest run src/main/agents/childChats.test.ts), both directions with fake OMP and fake agy.",
+            "name": "childChats.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "All pass (chatGrants 21 incl. 1 platform skip; part of the 225-test targeted run).",
+            "name": "chatHandlers.test.ts, chatGrants.test.ts, chat.test.ts, chatStore.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "New child-exclusion test passes; the pre-existing symlink test fails with EPERM (no symlink privilege on this host), same failure on the untouched base origin/sprint/antigravity-s1 (stash check).",
+            "name": "epicChatCleanup.test.ts",
+            "status": "failed"
+          },
+          {
+            "detail": "366/366.",
+            "name": "regression: agentChatSessions/agentChatWiring/agentChatMail/chatMailboxes/chatRecords tests",
+            "status": "passed"
+          },
+          {
+            "detail": "All five tsc projects clean.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests.",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on all 14 changed files: 0 errors (split runStart comment, unlisted() helper in epicChatCleanup, split describes).",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "Aggregate of 8 changed sources: stmts 98.30%, branches 95.90%, funcs 97.04%, lines 99.26% (ok). childChats.ts 100/99.08/100/100; agentChatSessions.ts 98.17/95.24/97.32/99.65; chatStore, chatMailboxOperations, epicChatCleanup, chat.ts ok. BELOW: chatHandlers.ts (branches 94.44, funcs 92.78) and chatRecords.ts (funcs 95.83): uncovered lines are pre-existing, none on the changed lines (chatHandlers 245-247 covered by the new test; chatRecords change is a type alias). Related-test failures: epicChatCleanup symlink EPERM and bootstrap.offlineIdentity 'Unexpected agent process' (known host-only issue where Codex is installed).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "full test suite, whole-tree lint, coverage gate, deadcode, build, Fireguard",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "childChats.test.ts 'summon, wait and message across hosts (c1)': OMP parent -> Antigravity child (wait returns the fake agy reply), Antigravity parent -> OMP child (wait reply, message continues the same pid/session), wait timeout -> running, stop -> exited."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "childChats.test.ts 'authority and refusals (c2)': launch grant role worker, allowSave false, identity with parentChatId so hasMailbox false (parent keeps its mailbox); 12 refusal cases each with code+message, no record and no spawn; ninth child capacity_exceeded; child never restarted after its parent ends; summoner refuses a child parent. chatGrants.test.ts 'a summoned child chat': grants row role worker, allow_save 0, no mailbox binding."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "childChats.test.ts 'the parent's thread (c3)': one thread item child:<id> with childChatId, pushed states running->done->running->failed; run parent + one claim token -> attempt binding (parent chat, child thread) and callsign Acolyte DM-77 verified; two tokens -> no verification/binding; child prompts listed/answered/notified on the parent."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "childChats.test.ts 'lifetime (c4)': for stopped, deleted, archived, untracked, removed with its agent, quit: both children exit (onExit seen) and both child grants revoked; summon racing a parent stop ends the child; reverse-direction endAgent('antigravity') ends the OMP child; threads end failed."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "chatHandlers.test.ts 'summoned child chats': list and listAll omit the child. epicChatCleanup.test.ts: CHILD (epicId + runId + parentChatId) never listed."
+          }
+        ],
+        "notes": "Live Antigravity turns: 0 (fake agy only).\nLimits/risks:\n- Not wired into bootstrap/control pipe (out of scope: separate tickets); onStatus/childThread are new AgentChatSessions members the wiring ticket will consume.\n- Thread state for a person/agent stop of a running child is 'failed' (THREAD_STATES has no 'stopped').\n- A child carries its parent's runId (ticket): an Antigravity child that signs out pauses the run through the existing pauseIfSignedOut path.\nDiscoveries:\n- title: Delete or reap child chat records when their parent chat is deleted\n  reason: ChatRecords.deleteChat removes only the parent; its children (hidden from every list by parentChatId) keep their records, transcripts and images forever. Their processes and grants do end (c4), but the records are unreachable orphans. Seen while addressing the approach review (finding M1).\n  ticket: DM-1231\n- title: Decide whether a summoned child's sign-out should pause its parent's run\n  reason: Children inherit the parent's runId, so agentChatSessions.pauseIfSignedOut pauses the whole run when a child host's sign-in is gone; a parent could instead see the child fail and continue.\n  ticket: DM-1231\n- title: epicChatCleanup symlink test needs a symlink-capable runner or a skip on hosts without the privilege\n  reason: 'refuses a tracked folder swapped for a symlink' fails with EPERM on this Windows host on the untouched sprint base too.\n  ticket: DM-1231"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m933k2r43k8kn39zg3k00kxh",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "child chats service",
+            "location": "src/main/agents/childChats.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "child chats rig tests",
+            "location": "src/main/agents/childChats.test.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "session manager hooks",
+            "location": "src/main/agentChat/agentChatSessions.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1231",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatGrants.test.ts",
+          "src/main/agents/chatHandlers.test.ts",
+          "src/main/agents/chatHandlers.ts",
+          "src/main/agents/chatMailboxOperations.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatStore.test.ts",
+          "src/main/agents/chatStore.ts",
+          "src/main/agents/childChats.test.ts",
+          "src/main/agents/childChats.ts",
+          "src/main/agents/epicChatCleanup.test.ts",
+          "src/main/agents/epicChatCleanup.ts",
+          "src/shared/agents/chat.test.ts",
+          "src/shared/agents/chat.ts"
+        ],
+        "commits": [
+          "50dd463b55e22cb57326d477d9306b8560819779",
+          "eafd04016b3cbb338738abafc75434eab9d9f906"
+        ],
+        "summary": "Cross-host subagents as ordinary GUI chats (main-process service + record changes, tested in process over agentChatRig with both fake CLIs). 0 live Antigravity turns.\n\n- Schema: chatRecordSchema.parentChatId (chatIdSchema, optional); thread item childChatId (optional); childThreadId(chatId) = `child:<chatId>`. NewChat, chatMetadata and NewChatRequest carry parentChatId.\n- New src/main/agents/childChats.ts, createChildChats(deps): summon/message/wait/stop/list/dispose. summon refuses (distinct messages, before any record or process): unknown parent (not_found), child parent / cult parent (unsupported), parent not running (invalid_state), unknown host (not_found via connectedAgent), non-OMP/Antigravity host (unsupported_agent), signed-out host (no_agent), checkModelChoice failures, label 1-120 / prompt 1-100,000 (invalid_input), 8 live children (capacity_exceeded). Creates the child in the parent's folder (agent host, role worker, allowSave false, surface gui, parentChatId, parent epicId/runId, title label, model/thinking), appends thread `child:<id>` (childChatId, label, running) through the manager so it is stamped, binds it via the existing claim() path when the prompt holds exactly one claim token, starts with the prompt as first message. Thread follows the child via onStatus (busy->running, idle after a turn->done, failed/signed_out or exit before finishing->failed). wait 1-150 s resolves idle/exited/failed with the last main-thread assistant_text (masked, <=20,000) or {state:'running'}.\n- Session manager (new members only, plus 4 localized hooks): onStatus, childThread; attention lists a child's prompts on its live parent (chatId parent, threadId child:<id>, thread callsign) and pushes the parent's list instead of the child's; answer(parent, promptId) routes to the child holding it; the arbiter gate gets the parent's ref and the child's thread/callsign (notifications land on the parent); start refuses a child whose parent is not running (invalid_state).\n- Lifetime: every exit of the parent's process (stop, delete, archive, untrack, agent removal, quit) stops its children via onExit; the manager revokes their grants. A summon racing a parent stop is stopped after start.\n- Lists: chatHandlers.folderChats (list + listAll) and epicChatCleanup exclude parentChatId. hasMailbox is false with parentChatId; mailboxChat carries it so the grant identity sees it.\n\nApproach: edit plan posted as comment cm_01m933xyvtp0hzhseacsfserjj before production code; read-only model review (Inquisitor:DM-1231 approach) findings addressed: H1 turn tracking (idle before first busy ignored), H2 summon/parent-stop race (re-check + test), H3 child restart refused when parent not running (manager guard), M2 limit counted synchronously before create/start, M3 child rows folded under parent and cleared on exit, M6 parentOf/childrenOf helpers, onStatus listener isolated with try/catch, L3 reverse-direction endAgent test. Not done (out of scope, see discoveries): M1 child records outliving a deleted parent."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T13:22:20.743Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:66bf88a7fd959dd7fd6482b046e38c35c905477321c8d15567034bce10ce2739",
       "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj",
-      "updatedAt": "2026-12-05T13:12:25.213Z",
+      "updatedAt": "2026-12-05T13:22:20.743Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -1844,21 +1996,93 @@
       "createdAt": "2026-12-05T13:11:00.635Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint clean on changed files",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean (before test-only moves; node tsconfig re-run clean after)",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "chatBridge, chatGrants, cliInstructions, terminalFiles, chatMailboxes, chatRecords, agentChatSessions(+descriptor) all pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "921 passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "not run",
+            "name": "coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatGrants.test.ts mailboxes by agent kind (endpoint me_...); bridge tools run get_agent_identity (chatBridge.test.ts). Fake-agy e2e not extended."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: five tools listed for mailbox descriptor only; each runs its command; 17 KiB refused without spawn. Send to a Skitarii endpoint is accepted by the fake dm echo, not a real peer."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Claude chat endpoint null in chatGrants.test.ts; existing tests unchanged and pass."
+          }
+        ],
+        "notes": "Mailbox flag travels in the descriptor (new optional key mailbox:true, parser updated) since the bridge had no other signal. Discovery: removeOmpFolder is also called for antigravity chats on deletion (harmless no-op); an antigravity chat folder cleanup does not exist."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m9358m8vwrx8a3ecpfwedg0j",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1227",
+        "changedFiles": [
+          "resources/skitarii/extension/dmClient.ts",
+          "src/main/agents/chatGrants.test.ts",
+          "src/main/agents/chatMailboxOperations.ts",
+          "src/main/agents/chatMailboxes.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/cliInstructions.test.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/mcp/chatBridge.ts"
+        ],
+        "commits": [
+          "7551b512f432e5a1485f9b12eefcdabe1b81fb92",
+          "34ebe7cd729b7e5a1f087aee5ee83fb348ce3f5a"
+        ],
+        "summary": "Antigravity chats are mailbox holders: hasMailbox/MAILBOX_AGENTS, launchHasMailbox (folder launches only), chatRecords cleanup admit antigravity. Descriptor gets optional mailbox:true (antigravity + bound endpoint); the bridge reads it and serves dm_agent_identity/peers, dm_message_send, dm_inbox_read/ack (the extension's own definitions) beside dm_call, for holders only. skitariiMailGuidance(host) gives an Antigravity variant (mail section, MCP server wording, no auto-arrival claims); taskGuidance gates on mcpBridge. 0 live turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T13:21:25.242Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7c3de3bb1ac9c8e5f67ead1eac9c576d68a01bc2c01859ba44cf3d281037a72b",
       "ticketId": "tk_01m92deah1jjba878w9bt2f4m3",
-      "updatedAt": "2026-12-05T13:11:00.635Z",
+      "updatedAt": "2026-12-05T13:21:25.242Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -1887,7 +2111,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5375552c9c9b888b16d8fa5b83473b5a3b0c85ef6dd27e5cd0d94149bc0e2ce2",
       "ticketId": "tk_01m92deah1k82ct8ag1g78jt39",
-      "updatedAt": "2026-12-05T13:13:02.881Z",
+      "updatedAt": "2026-12-05T13:18:48.930Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1895,6 +2119,35 @@
         "label": "Acolyte:DM-1229",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T13:20:44.137Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m935te39devd5s04bfmwndew",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
+      "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
+      "updatedAt": "2026-12-05T13:21:27.991Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "high",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1238",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "Deep/large ticket at planned effort high; Opus 5.5 is the match_capabilities pick for deep tickets in this run.",
         "sessionId": null
       }
     }
