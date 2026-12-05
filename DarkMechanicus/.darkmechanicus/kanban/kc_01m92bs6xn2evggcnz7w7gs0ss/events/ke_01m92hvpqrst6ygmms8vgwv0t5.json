@@ -1,0 +1,192 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92f3yze2apwvszapw9eh36d",
+  "cardId": "kc_01m92bs6xn2evggcnz7w7gs0ss",
+  "createdAt": "2026-12-05T07:31:54.232Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92hvpqrst6ygmms8vgwv0t5",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 250437,
+          "height": 900,
+          "id": "im_01m92hetsb27ga4dhte7ygynn2",
+          "label": "45fa9975 Skitarii chat docks OMP 19.4 planning form: 6 legend questions, defaults, context, Submit (1440x900)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "fa961b81ddab966007487f68017899ed84232a8be3c08220b69bfbb8a5b3eff3",
+          "width": 1440
+        },
+        {
+          "bytes": 185570,
+          "height": 768,
+          "id": "im_01m92hfvsb9v7c6zn62hj0sht8",
+          "label": "45fa9975 Skitarii chat docks OMP 19.4 planning form (1024x768)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "7ca726f6276f504c8f6c44bd93e2ea2f754051e6d51200a16a879243e27e449e",
+          "width": 1024
+        },
+        {
+          "bytes": 258043,
+          "height": 900,
+          "id": "im_01m92hgsnsdgkh80rgxe9xvs8q",
+          "label": "45fa9975 Unshowable (table) OMP form: its text and Decline only (1440x900)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "fa2d84e5931660a74d9d47759ac63392846e466a4ecdba2722904f6ad4521700",
+          "width": 1440
+        },
+        {
+          "bytes": 172530,
+          "height": 768,
+          "id": "im_01m92hhwkyhjxdgxxahsw89m4b",
+          "label": "45fa9975 Unshowable (table) OMP form: its text and Decline only (1024x768)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "2b802d77cc6a8addfe5ee843eabeac964a76ce5ea212970c8045166c3e92c875",
+          "width": 1024
+        },
+        {
+          "bytes": 9422,
+          "id": "im_01m92gkwrwyfm96rhqjcrd7bh7",
+          "label": "Real OMP 19.4.4 rpc-ui e2e: answers received; Decline -> cancelled (command, frames, script)",
+          "mime": "text/markdown",
+          "purpose": "evidence",
+          "sha256": "a4ae54ece604562c6298497903039522d5a2233999a670bcd28cc674736440c1"
+        }
+      ],
+      "checks": [
+        {
+          "detail": "PR #137 CI lint job success (run 47493465943); local oxlint exit 0",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI typecheck step success; local npm run typecheck exit 0",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI: 16 app shards, 17 Fireguard shards, test, harness-smoke, electron-scripts-windows all success on first run, no reruns",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI coverage job (merged shard coverage vs vitest.config.ts thresholds) success; not run locally",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI deadcode job success; local exit 0",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job success",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "Aggregate of changed files 97.00/95.05/99.20/98.62 meets thresholds; ompAskForm.ts 99.08% branches, ompPrompts.ts 95.45% branches. ompReducer.ts flagged below (92.32/90.12) but raised from main's 91.25/88.94. Script also exits 1 on unrelated local bootstrap.offlineIdentity.test (installed Codex on host; passes in CI).",
+          "name": "coverage:changed",
+          "status": "failed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Recorded 6-fieldset planning form docks as one prompt: legends are titles, radio/checkbox defaults preselected, context text as detail, no Answer box. Pinned by ompProtocol.test.ts + ask_form_prompts.json fixture; screenshots im_01m92hetsb27ga4dhte7ygynn2 (1440x900) and im_01m92hfvsb9v7c6zn62hj0sht8 (1024x768), inspected by worker and orchestrator."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "One {id,data} reply keyed by name with option values; tests cover radio, checkbox, lone checkbox, Other, text, number, and a mirror of OMP 19.4.4's reply validator that accepts ours and rejects labels/unknown fields. Real OMP 19.4.4 accepted it (isError:false) - see im_01m92gkwrwyfm96rhqjcrd7bh7."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Table forms, no-named-control forms and field-less forms show their text and only Decline, sending {id,cancelled:true}; free text never JSON-parsed (tests). Real OMP 19.4.4: tool result 'Ask tool was cancelled by the user', then OMP itself ends the turn (stopReason aborted, agent_end, session_settled); chat is idle and accepts the next message, not left waiting. Screenshots im_01m92hgsnsdgkh80rgxe9xvs8q, im_01m92hhwkyhjxdgxxahsw89m4b."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "form.sections frames, older select/input drive (new one-field test added), ask method, confirm/approval prompts and cancel-by-targetId for a held form prompt pinned in ompProtocol/ompReducer/ompAskForm/PendingPromptCard tests; existing tests changed only for the new form behaviour (old JSON-parse case)."
+        },
+        {
+          "criterionId": "c5",
+          "met": true,
+          "note": "Screenshots from capture-agent-chat.mjs on head 45fa9975 (Skitarii chat in epic-agent preview, same docked prompt component): planning form im_01m92hetsb27ga4dhte7ygynn2/im_01m92hfvsb9v7c6zn62hj0sht8, Decline im_01m92hgsnsdgkh80rgxe9xvs8q/im_01m92hhwkyhjxdgxxahsw89m4b. E2E vs real omp 19.4.4 (--mode rpc-ui, frames produced by the branch translator): agent received 'User answers' {db:Redis, extras:[queue,search,Mail], notes, agree:yes} instead of 'Ask input was cancelled'; record im_01m92gkwrwyfm96rhqjcrd7bh7."
+        },
+        {
+          "criterionId": "c6",
+          "met": true,
+          "note": "All DoD checks green in PR #137 CI on first run (https://github.com/davgor/DarkMechanicus/actions/runs/47493465943); squash-merged to main as 9a0e298c5cfb26e56d440fe574833f9724c1375e ('... (DM-1213) (#137)'), confirmed ancestor of origin/main."
+        }
+      ],
+      "merge": {
+        "branch": "dm-1213-omp-form-ask",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47493465943",
+        "commit": "9a0e298c5cfb26e56d440fe574833f9724c1375e",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/137"
+      },
+      "notes": "Ticket standards (rev 7, standalone Kanban) verification: PR #137 opened, CI green on first run with no reruns, squash-merged to main, merged revision 9a0e298c5cfb26e56d440fe574833f9724c1375e confirmed on origin/main by the orchestrator (git merge-base --is-ancestor; gh pr view mergeCommit). Closeout: pushed, remote verified, worktree removed, branch deleted locally and remotely, temp files cleaned (including attempt 1's leftovers).\nPrior attempt 1 left two unpushed commits; this attempt rebased, reviewed against OMP 19.4.4's own validator and fixed: lone checkbox sent as one string, Other text deduped, legend title fallback, LF-forced HTML fixture (.gitattributes), older one-field drive test.\nLimit (c3): OMP 19.4.4 treats {cancelled:true} as a user interrupt, so after Decline it ends the agent turn itself; the chat is idle and accepts the next message. {cancelled:true} kept as the card specifies (an empty data reply would misreport a decline as an answer).\nScreenshot caveat: captured in the epic-agent preview harness's Skitarii chat (same PendingPromptCard); its run header reads 'host Claude Code' from the preview fixture.\nSuperseded pre-rebase captures (not evidence): im_01m92gc2cqex91fk2t55125r4a, im_01m92gddkgabk3cs76764d2qdc, im_01m92getks2rqemq2xmhbdftsg, im_01m92gg3xqh3cmma3sfn05nqbf, im_01m92gak1r8p0ms3p64t18jjen.\n\nDiscoveries:\n- title: Make bootstrap.offlineIdentity.test hermetic against an installed Codex\n  reason: On this dev host 'leaves built-in agents disconnected after cancelling the picker' fails every run with 'Unexpected agent process' because the Codex locator finds a real Codex install; passes in CI.\n  ticket: DM-1213\n- title: Raise ompReducer.ts coverage to the per-file thresholds\n  reason: On origin/main ompReducer.ts was 91.25% statements / 88.94% branches, below the 97%/95% thresholds, so every OMP change is flagged BELOW by coverage:changed.\n  ticket: DM-1213",
+      "standardsRevision": 7
+    },
+    "number": 2,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #137",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/137",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR CI run",
+          "location": "https://github.com/davgor/DarkMechanicus/actions/runs/47493465943",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Planning form fixture",
+          "location": "src/main/agentChat/__fixtures__/omp/ask_form_planning.html",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Translated prompt fixture",
+          "location": "src/main/agentChat/__fixtures__/omp/ask_form_prompts.json",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        ".gitattributes",
+        "preview/epic-agent/agent.tsx",
+        "scripts/capture-agent-chat.mjs",
+        "scripts/capture-agent-chat.test.mjs",
+        "src/main/agentChat/__fixtures__/omp/ask_form_planning.html",
+        "src/main/agentChat/__fixtures__/omp/ask_form_prompts.json",
+        "src/main/agentChat/ompAskForm.ts",
+        "src/main/agentChat/ompAskForm.test.ts",
+        "src/main/agentChat/ompPrompts.ts",
+        "src/main/agentChat/ompReducer.ts",
+        "src/main/agentChat/ompProtocol.test.ts",
+        "src/renderer/src/agentChat/pendingPrompt.css"
+      ],
+      "commits": [
+        "9a0e298c5cfb26e56d440fe574833f9724c1375e"
+      ],
+      "summary": "OMP 19.4's single `form` ask request (raw html) is now held in Skitarii chats as one form prompt parsed by the existing parseAskForm: fieldset legends are the questions, the agent's defaults are preselected, Other is offered where OMP offers it, and the form's own text is the masked detail. Title = first heading, else a non-question outer legend, else 'Answer N questions'. Submit sends one extension_ui_response {id, data} keyed by field name with option values (radio string, checkbox array, lone checkbox one string, Other free text, text string), matching OMP 19.4.4's own reply validator. Forms parseAskForm cannot show (controls in <table>/<pre>, no named controls) show their text and only Decline, which sends {id, cancelled:true}; free text is never JSON-parsed into form data. form.sections frames, the older select/input drive, ask method, confirm/approval prompts and cancel-by-targetId are unchanged and pinned. Merged to main via PR #137 as 9a0e298c5cfb26e56d440fe574833f9724c1375e."
+    }
+  }
+}
