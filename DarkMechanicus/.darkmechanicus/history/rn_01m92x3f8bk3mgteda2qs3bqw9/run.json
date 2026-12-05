@@ -3305,21 +3305,176 @@
       "createdAt": "2026-12-05T14:31:08.104Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 172887,
+            "height": 768,
+            "id": "im_01m93b93fc19kz413483xb4c3k",
+            "label": "model-menu-two-hosts-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "a06390b92a7fb62e90953601681550771dae8fa72e8cf285fcbfc01fdeb06873",
+            "width": 1024
+          },
+          {
+            "bytes": 492870,
+            "height": 900,
+            "id": "im_01m93bac0zcs4x9wfn9bjhgf2y",
+            "label": "model-menu-two-hosts-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7fbb2159252b7b0e7faac8d5a8be4d127b9d5ce3d789b6f482be81f604df3c7b",
+            "width": 1440
+          },
+          {
+            "bytes": 197067,
+            "height": 768,
+            "id": "im_01m93bbgepz5qf8dhxah8bsxcn",
+            "label": "model-menu-move-disabled-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "c1014cdc45cb7d363d78107e70a50e8024633338c60b5ddcf264bd6130f1ef1d",
+            "width": 1024
+          },
+          {
+            "bytes": 492178,
+            "height": 900,
+            "id": "im_01m93bcm60fyewx39bk6cg51x6",
+            "label": "model-menu-move-disabled-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "12a750b834cf3dce7a3efc4b5547bc85b3b05001ebd59c060b126cd1a37d6ea6",
+            "width": 1440
+          },
+          {
+            "bytes": 172186,
+            "height": 768,
+            "id": "im_01m93bdzr6gbm2cejr4qth6b92",
+            "label": "transcript-host-change-1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "aa16bc22af5186d8303c137b4cef09f95b00d486bd32596782f8424e0f43cc45",
+            "width": 1024
+          },
+          {
+            "bytes": 530979,
+            "height": 900,
+            "id": "im_01m93bf6er8cmzkar4anmqmsyp",
+            "label": "transcript-host-change-1440",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "910768923cdd9caf52048bdac0ecbb34b9d7e2e8938d40548c69a83369529eb8",
+            "width": 1440
+          }
+        ],
+        "checks": [
+          {
+            "detail": "oxlint -c .oxlintrc.json over every changed file under src/ scripts/ preview/: no errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck, no errors",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "ModelPicker.test.tsx (29), useAgentChat, ChatTranscript, agentChatIpc, agentChatSessions.transfer, ompModels, capture-agent-chat.test.mjs, plus agentChat/agents/epic/antics/App.chats renderer dirs (126 files, 1985 tests) all pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "aggregate 98.29% stmts / 95.25% branches / 97.63% funcs / 99.37% lines. Per-file BELOW: agentChatIpc.ts branches 83.58% (uncovered branches at lines 52-55,123-124,142: pre-existing code, not the new modelCatalog code) and useAgentChat.ts 94.92% stmts/84.82% branches (pre-existing branches; its new transfer function has a test). The command also reports 'a related test failed': bootstrap.offlineIdentity (host with Codex installed, known to pass in CI). Also failing here on the base host for symlink/permission reasons, not touched: epicChatCleanup symlink test, two cultDocuments tests.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "model-menu-two-hosts, model-menu-move-disabled, transcript-host-change at 1024 and 1440: validateObservations and validateCapture clean; PNGs opened and inspected (headings, hint, disabled reason, marker line, no clipping). Other 16 host-metric-failing states not run.",
+            "name": "capture (new states)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint/test/coverage/deadcode/build sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ModelPicker.test.tsx 'lists the other host after the current one...' and 'reverses the groups in an Antigravity chat'; screenshot model-menu-two-hosts-1024/1440 (Antigravity group under the Skitarii models with 'Moves this chat to Antigravity')."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ModelPicker.test.tsx: Gemini 4 Neon + High calls transfer({agent:'antigravity',model:'gemini-4-neon',thinking:'high'}) once, setModel not called; same-host row still calls setModel; reverse case sends model 'anthropic/claude-sonnet-5-5' to agent 'omp'."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ModelPicker.test.tsx busy case: rows disabled, reason text shown, no call on click; absent group when no other (test 'shows no second group'); agentChatIpc.test.ts: no `other` field when otherHost is null; agentChatSessions.transfer.test.ts otherHost: null when signed out or not connected, absent for Claude; screenshot model-menu-move-disabled."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "ChatTranscript.test.tsx 'host moves': one .chat-notice line per host_change ('Moved to Antigravity · Gemini 4 Neon'); six PNGs attached (im_01m93b93fc19kz413483xb4c3k, im_01m93bac0zcs4x9wfn9bjhgf2y, im_01m93bbgepz5qf8dhxah8bsxcn, im_01m93bcm60fyewx39bk6cg51x6, im_01m93bdzr6gbm2cejr4qth6b92, im_01m93bf6er8cmzkar4anmqmsyp)."
+          }
+        ],
+        "notes": "Design choices: the transcript model label derives from the stored id (gemini-4-neon -> Gemini 4 Neon, claude-opus-5-5 -> Claude Opus 5.5) since the transcript has no catalog; ModelPicker keyed by catalog so it reloads after a move. Other host id is the built-in omp/antigravity id. Live Antigravity turns used: 0.\n\nDiscoveries:\n- title: agentChatIpc.ts branch coverage sits at 83.58% on the sprint base\n  reason: lines 52-55, 123-124, 142 are uncovered by the files coverage:changed runs; unrelated to DM-1239 but flags the file below the 95% branch threshold at acceptance.\n  ticket: DM-1239"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m939vb28v1jetgqzta6cnv7b",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "737f3ae05d69075303ea1406fc2daaf29714788a",
+            "label": "branch",
+            "location": "work/dm-1239",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-1239",
+        "changedFiles": [
+          "src/shared/agents/agentChat.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/renderer/src/agentChat/ModelPicker.tsx",
+          "src/renderer/src/agentChat/modelPicker.css",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/useAgentChat.ts",
+          "src/renderer/src/agentChat/turnGroups.ts",
+          "src/renderer/src/agents/ChatTranscript.tsx",
+          "src/renderer/src/agents/chatViewModel.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "plus the tests: ModelPicker, useAgentChat, ChatTranscript, agentChatIpc, agentChatSessions.transfer, ompModels and the modelsResult fixtures in App.chats, AgentChat, AgentChoice, AnticsStage.poke, EpicAgentPanel, EpicWorkspace.startRun, StartRunDialog tests"
+        ],
+        "commits": [
+          "5288bd39e2fac5d280f743f6cabd8355e8f364eb",
+          "737f3ae05d69075303ea1406fc2daaf29714788a"
+        ],
+        "summary": "agentChat:models now answers {current, other?}: for a Skitarii or Antigravity chat main adds the other host (agentId, displayName, options, kept) only when it is connected and not signed out (new AgentChatSessions.otherHost; agent-before-chat requests carry no other). ModelPicker lists the other host's group after the current one under its own heading with the hint 'Moves this chat to <host>', same effort control; a pick calls agentChat.transfer (agent, model stored as that host names it: provider/id for Skitarii, bare id for Antigravity, thinking) and never setModel; same-host rows still call setModel. Not movable (snapshot.transfer.allowed false): rows disabled with the snapshot reason; 'session kept' mark when the host holds a session. host_change items render as one Moved to <Host> · <Model label> notice (also kept outside the folded turn work). useAgentChat.transfer, FakeAgentChat modelsResult is now a ChatModelsView (all fixtures updated). Preview states model-menu-two-hosts, model-menu-move-disabled, transcript-host-change (1024/1440) in agent.tsx and STATES (162 states, bound 2445 s). ModelPicker was split into helpers/components to meet complexity limits."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:00:26.663Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b17e43d6b1e13813e80614ea0d2005d8ee56771d1c8fede0e987f4b97aa2dcf",
       "ticketId": "tk_01m92deah18kmwntaa2eafnjqd",
-      "updatedAt": "2026-12-05T14:39:37.156Z",
+      "updatedAt": "2026-12-05T15:00:26.663Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3348,7 +3503,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
       "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
-      "updatedAt": "2026-12-05T14:42:11.915Z",
+      "updatedAt": "2026-12-05T14:58:50.261Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -3363,21 +3518,91 @@
       "createdAt": "2026-12-05T14:47:07.116Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "all pass after updating handler counts in skitariiMessaging.test",
+            "name": "targeted tests (skitariiAgentSummon, terminalFiles, skitariiMessaging, recoveryClient, skitariiExtension; src/main/agentChat + src/main/terminals)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "921 passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean on changed files",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "3 changed sources, aggregate branches 96.01%; the tool's related-test failure was skitariiMessaging handler counts, fixed afterwards",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts first test: five tools, each op sent with token and args (host, model, effort, label, prompt)"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts: sub agent and summon:false get none; terminalFiles.test.ts: parentChatId and cultRole descriptors lack summon"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "skitariiAgentSummon.test.ts refusal test: capacity_exceeded code and message as isError text"
+          }
+        ],
+        "notes": "Live turns: 0. Registration happens at session_start (main only) since registerTool needs ctx.agent.kind. Descriptor summon is omp-kind only; Antigravity descriptors do not carry it."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93arkkcywkckzv7jtn1qv9f",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1233",
+        "changedFiles": [
+          "resources/skitarii/extension/agentSummon.ts",
+          "resources/skitarii/extension/dmClient.ts",
+          "resources/skitarii/extension/index.ts",
+          "resources/skitarii/extension/recoveryClient.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/main/terminals/terminalSessions.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/skitariiAgentSummon.test.ts",
+          "src/main/terminals/skitariiMessaging.test.ts"
+        ],
+        "commits": [
+          "87314024f3e5cd6223c4d60ceafc96952fbd3eca"
+        ],
+        "summary": "agentSummon.ts registers summon_agent/message_agent/wait_agent/stop_agent/list_agents at the main agent's session_start when the dm-client descriptor has summon:true (written for omp chats with no parent and no cult role). callControl gained per-call timeout/response-size limits for wait_agent. Refusals return 'op refused (dm: code): message' as an error result."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:57:17.159Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7ac3aaa6652acfb3495f9982e7ea03513842dbf60f3a9dac55c07aadf3b972b0",
       "ticketId": "tk_01m92deah14dwsbysrtnfvwtsm",
-      "updatedAt": "2026-12-05T14:47:07.116Z",
+      "updatedAt": "2026-12-05T14:57:17.159Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -3385,6 +3610,35 @@
         "label": "Acolyte:DM-1233",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet at the ticket's low effort over Haiku: Haiku workers in this run lost their claim tokens after context compaction.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:58:23.142Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m93bd7s6tkeqpp3hr70804mb",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:541c436c2116a5a4716a1c954bc1ff2be5e4a024c878a45a9293101ebb568fc7",
+      "ticketId": "tk_01m92deah12yrr5760ed9cb2yw",
+      "updatedAt": "2026-12-05T14:58:48.541Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1230",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
         "sessionId": null
       }
     }
