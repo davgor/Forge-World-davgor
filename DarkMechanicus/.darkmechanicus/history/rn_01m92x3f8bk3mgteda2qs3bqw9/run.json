@@ -3303,8 +3303,41 @@
     },
     {
       "createdAt": "2026-12-05T14:31:08.104Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:07:48.878Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ModelPicker tests: Skitarii chat with Antigravity connected+signed in shows a second group 'Antigravity' with hint 'Moves this chat to Antigravity'; reversed for an Antigravity chat. Orchestrator inspected model-menu-two-hosts-1024 (im_01m93b93fc19kz413483xb4c3k): ANTIGRAVITY heading, hint, catalog rows, effort control."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ModelPicker/useAgentChat tests: other-group pick calls agentChat.transfer with agent, model (provider/id for Skitarii, bare id for Antigravity) and effort; current-group pick calls setModel."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ModelPicker tests + model-menu-move-disabled captures: rows disabled with the snapshot reason when not movable; group absent when the other host is not connected or signed out (agentChat:models 'other' omitted; agentChatSessions.transfer otherHost tests)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "ChatTranscript tests: one marker line per host_change item; six captures attached (im_01m93b93fc19kz413483xb4c3k, im_01m93bac0zcs4x9wfn9bjhgf2y, im_01m93bbgepz5qf8dhxah8bsxcn, im_01m93bcm60fyewx39bk6cg51x6, im_01m93bdzr6gbm2cejr4qth6b92, im_01m93bf6er8cmzkar4anmqmsyp); orchestrator inspected transcript-host-change-1024: 'Moved to Antigravity · Gemini 4 Neon' quiet marker line between turns."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "028b218a5854528f84ccee61de31e7979ae074ed",
+          "verification": "Merged origin/work/dm-1239 (737f3ae0) --no-ff (auto-merged agentChatSessions.ts); npm run lint exit 0; npm run typecheck clean; vitest renderer agentChat/agents/epic/app + src/main/agentChat + src/main/agents + capture-agent-chat.test: 4269 passed, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator incl. two captures. agentChat:models now returns {current, other?}; ModelPicker split for complexity. Discovery: agentChatIpc.ts sits at 83.58% branch coverage on the sprint base (pre-existing).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -3409,22 +3442,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "ModelPicker.test.tsx 'lists the other host after the current one...' and 'reverses the groups in an Antigravity chat'; screenshot model-menu-two-hosts-1024/1440 (Antigravity group under the Skitarii models with 'Moves this chat to Antigravity')."
+            "note": "ModelPicker tests: Skitarii chat with Antigravity connected+signed in shows a second group 'Antigravity' with hint 'Moves this chat to Antigravity'; reversed for an Antigravity chat. Orchestrator inspected model-menu-two-hosts-1024 (im_01m93b93fc19kz413483xb4c3k): ANTIGRAVITY heading, hint, catalog rows, effort control."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "ModelPicker.test.tsx: Gemini 4 Neon + High calls transfer({agent:'antigravity',model:'gemini-4-neon',thinking:'high'}) once, setModel not called; same-host row still calls setModel; reverse case sends model 'anthropic/claude-sonnet-5-5' to agent 'omp'."
+            "note": "ModelPicker/useAgentChat tests: other-group pick calls agentChat.transfer with agent, model (provider/id for Skitarii, bare id for Antigravity) and effort; current-group pick calls setModel."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "ModelPicker.test.tsx busy case: rows disabled, reason text shown, no call on click; absent group when no other (test 'shows no second group'); agentChatIpc.test.ts: no `other` field when otherHost is null; agentChatSessions.transfer.test.ts otherHost: null when signed out or not connected, absent for Claude; screenshot model-menu-move-disabled."
+            "note": "ModelPicker tests + model-menu-move-disabled captures: rows disabled with the snapshot reason when not movable; group absent when the other host is not connected or signed out (agentChat:models 'other' omitted; agentChatSessions.transfer otherHost tests)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "ChatTranscript.test.tsx 'host moves': one .chat-notice line per host_change ('Moved to Antigravity · Gemini 4 Neon'); six PNGs attached (im_01m93b93fc19kz413483xb4c3k, im_01m93bac0zcs4x9wfn9bjhgf2y, im_01m93bbgepz5qf8dhxah8bsxcn, im_01m93bcm60fyewx39bk6cg51x6, im_01m93bdzr6gbm2cejr4qth6b92, im_01m93bf6er8cmzkar4anmqmsyp)."
+            "note": "ChatTranscript tests: one marker line per host_change item; six captures attached (im_01m93b93fc19kz413483xb4c3k, im_01m93bac0zcs4x9wfn9bjhgf2y, im_01m93bbgepz5qf8dhxah8bsxcn, im_01m93bcm60fyewx39bk6cg51x6, im_01m93bdzr6gbm2cejr4qth6b92, im_01m93bf6er8cmzkar4anmqmsyp); orchestrator inspected transcript-host-change-1024: 'Moved to Antigravity · Gemini 4 Neon' quiet marker line between turns."
           }
         ],
         "notes": "Design choices: the transcript model label derives from the stored id (gemini-4-neon -> Gemini 4 Neon, claude-opus-5-5 -> Claude Opus 5.5) since the transcript has no catalog; ModelPicker keyed by catalog so it reloads after a move. Other host id is the built-in omp/antigravity id. Live Antigravity turns used: 0.\n\nDiscoveries:\n- title: agentChatIpc.ts branch coverage sits at 83.58% on the sprint base\n  reason: lines 52-55, 123-124, 142 are uncovered by the files coverage:changed runs; unrelated to DM-1239 but flags the file below the 95% branch threshold at acceptance.\n  ticket: DM-1239"
@@ -3469,12 +3502,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T15:00:26.663Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:6b17e43d6b1e13813e80614ea0d2005d8ee56771d1c8fede0e987f4b97aa2dcf",
       "ticketId": "tk_01m92deah18kmwntaa2eafnjqd",
-      "updatedAt": "2026-12-05T15:00:26.663Z",
+      "updatedAt": "2026-12-05T15:07:48.878Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3503,7 +3536,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
       "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
-      "updatedAt": "2026-12-05T14:58:50.261Z",
+      "updatedAt": "2026-12-05T15:06:43.160Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -3617,21 +3650,89 @@
       "createdAt": "2026-12-05T14:58:23.142Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "all pass except epicChatCleanup symlink EPERM (Windows env, unrelated)",
+            "name": "targeted tests (toolingRecoveryDesktop, chatBridge, repairGui.wiring, repairResume.wiring, src/main/agents, src/main/terminals)",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc -p tsconfig.node.json clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint exit 0",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "agentContextDelivery.ts branches 86.21%, toolingRecoveryDesktop.ts branches 89.57% (pre-existing low branch coverage in large files), chatBridge 97.78%, cliInstructions 100%; aggregate 90.0% branches. Run also had bootstrap.offlineIdentity + one other env-related failures",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint/test/coverage/build sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "toolingRecoveryDesktop.test.ts 'escalates into a card and an Antigravity GUI Techmarine...' (agent antigravity, startup/prompt/connection)"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "toolingRecoveryDesktop.test.ts delivers each message once; available then resume closes; repairGui.wiring.test.ts one fake-agy turn on repeated delivery"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "repairResume.wiring.test.ts antigravity case (same session via session/resume, restart text once); closed incident refused by existing guard tests"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "toolingRecoveryDesktop.test.ts it.each codex/cursor: no card/chat, text 'OMP, Claude and Antigravity are supported'"
+          }
+        ],
+        "notes": "Discoveries:\n- title: Raise branch coverage of toolingRecoveryDesktop.ts and agentContextDelivery.ts\n  reason: coverage:changed shows 89.6% and 86.2% branches, below 95%, mostly pre-existing paths.\n  ticket: DM-1230"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93bd7s6tkeqpp3hr70804mb",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1230",
+        "changedFiles": [
+          "docs/runbooks/mcp-setup.md",
+          "src/main/agentChat/repairGui.wiring.test.ts",
+          "src/main/agents/agentContextDelivery.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/agents/toolingRecoveryDesktop.test.ts",
+          "src/main/agents/toolingRecoveryDesktop.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/mcp/chatBridge.ts"
+        ],
+        "commits": [
+          "5a59f26dc1f222b600de10b9aaf6abbb7c85931a"
+        ],
+        "summary": "Bridge now serves recover_tooling (extension tool, Null/Union schema builders added) over the control pipe. toolingRecoveryDesktop: transport admits antigravity with a three-host refusal text; #resumePending/#deliverNotice send Antigravity recovery messages and notices as ledger-claimed GUI turns (#sendAntigravity switches a terminal-surface chat to GUI first, but holds with a pending problem while its terminal still runs); agentContextDelivery treats the exact input text as receipt for antigravity as for claude; cliInstructions and mcp-setup runbook name Antigravity. Restart resume (repairResume) already generic; covered by repairResume.wiring antigravity case. Antigravity launches with a folder already get the full dm-client descriptor carrying recoveryAddress, so no new descriptor variant was needed. 0 live turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:07:54.229Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:541c436c2116a5a4716a1c954bc1ff2be5e4a024c878a45a9293101ebb568fc7",
       "ticketId": "tk_01m92deah12yrr5760ed9cb2yw",
-      "updatedAt": "2026-12-05T14:58:48.541Z",
+      "updatedAt": "2026-12-05T15:07:54.229Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
