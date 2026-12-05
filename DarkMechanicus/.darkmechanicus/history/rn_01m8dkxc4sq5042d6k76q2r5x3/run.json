@@ -50436,23 +50436,115 @@
     },
     {
       "createdAt": "2026-12-05T15:47:39.399Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-05T15:53:11.555Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Fix: state it as measured and cite the accepted run: 'the page-to-decision hop measured 1.8 ms on Stop and 1.8 ms on untrack (DM-1168 accepted attempt at_01m939r30rh2ar6m2d723qz3rp evidence run; reviewer's independent run 2.2/3.4 ms)'. Everything else verified correct; no other change.",
+        "outcome": "rejected",
+        "reasons": [
+          "The §10 'Stop IPC hop' row states 'about 1.5-2 ms' without a traceable source; the 1.5 ms is from a non-accepted DM-1168 run."
+        ]
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "14/14",
+            "name": "npx vitest run src/core/space/rubric.docs.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "6/6",
+            "name": "npx vitest run scripts/release-paths.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "docs only, no types changed",
+            "name": "npm run typecheck",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node; docs only",
+            "name": "npm run lint",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/design/desktop-control.md §10 table (lines 725-742): every item has a verdict and evidence; physical ESC PROVEN per x13 from S5, OMP+DM together UNPROVEN"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "docs/runbooks/agents.md ## Desktop control (lines 333-349): enable, border/note, physical Esc and Stop, lock across instances, elevated/fullscreen/secure-desktop limits"
+          }
+        ],
+        "notes": "S5 ESC figures are not in the repo; cited to the S5 checkpoint record and plan x13 as instructed. No UI change, no screenshots."
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m93e7er7a1byex97pdrp68fc",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "design",
+            "location": "docs/design/desktop-control.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "decision",
+            "location": "docs/decisions/0012-desktop-control.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "runbook",
+            "location": "docs/runbooks/agents.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "architecture",
+            "location": "docs/architecture.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1170-r2",
+        "changedFiles": [
+          "docs/design/desktop-control.md",
+          "docs/decisions/0012-desktop-control.md",
+          "docs/runbooks/agents.md",
+          "docs/architecture.md"
+        ],
+        "commits": [
+          "af8429b934f1be57192fdb88ef768f56d2aa4a60",
+          "c8029e06232bec6e333e5c52fc3881ca869254b8"
+        ],
+        "summary": "Docs-only, attempt 2. Design §10: physical ESC row split - press and callback-to-overlay PROVEN on this host by S5 esc-probe.mjs (kill 7.0 ms, overlay closed 6.6 ms, tree ended 119.6 ms, one display, RDP; figures from the S5 checkpoint record / plan x13, no repo copy), OMP+DM stops together UNPROVEN (S5 ran DM hook without OMP, desktop-control-overlay.md:218), S8 press is the S8 checkpoint step. §11 attributions corrected via git log -S: extra locks DM-1161 (337ee981, 634e13ed); Allow locked = DM-1161 main + DM-1163 renderer; others verified (OVERLAY_NOTE/CONTENT_PROTECTION DM-1158, VOICE_COMMANDS ext DM-1162 r2 6c39b9ca, elsewhere push DM-1163, kill DM-1160). Nits: Unidentified keydown from DM-1169 run 2 cited, DM-1168 hop ~1.5-2 ms, runbook settings narrowed, fullscreen line [INFERENCE], Where-things-are-kept row (computer folder, owner.json), beyond the original design. Decision record is 0012 (0010 and 0011 taken; renamed from 0010 in attempt 1). Same fix in 0012 and runbook."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "rejected",
+      "submittedAt": "2026-12-05T15:50:31.826Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:5f046040326d6db84c248561af0c00d0f4d705e3b154dab5a8cf21119c377636",
       "ticketId": "tk_01m8j548r5g7s37x2tyzdx6x8h",
-      "updatedAt": "2026-12-05T15:47:39.399Z",
+      "updatedAt": "2026-12-05T15:53:11.555Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
