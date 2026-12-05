@@ -1,0 +1,116 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m93z59eb6mr3fzq32yx8gycr",
+  "cardId": "kc_01m93z4fm59bh39ev51c5wqr4x",
+  "createdAt": "2026-12-05T21:12:14.691Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m940ssk3q5qhx3n28mh30a0m",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 968684,
+          "height": 1125,
+          "id": "im_01m9402ha0e11n8wn07mqk52dp",
+          "label": "dm1258-mid-drag",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "b6d181d5e13f2f28a17fe67a438e0940b802bdcd90ab95ede8cc15d8426ca9ed",
+          "width": 1800
+        },
+        {
+          "bytes": 865754,
+          "height": 1125,
+          "id": "im_01m9402h9g58ba0cs07qbv60ff",
+          "label": "dm1258-after-release",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "2e094de08b162f4dfa0a5ced79b7d3729c6745cea842cb121d28a8ef460a41f0",
+          "width": 1800
+        }
+      ],
+      "checks": [
+        {
+          "detail": "PR CI lint job (run 47568001980)",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job, typecheck step (run 47568001980)",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI test-shards app 16/16, fireguard-unit and fireguard shards (run 47568001980)",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI coverage job, merged shard coverage against the vitest.config.ts thresholds (run 47568001980)",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Dead Code Check workflow (run 47568001958); locally npm run deadcode reported no new dead exports",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job, build step (run 47568001980)",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "AnticsStage.test.tsx 'relays out in the same frame when the composer's edge moves' fires one resize, with no timer advanced and no frame ticked, and asserts data-antics-floor 496, --antics-band equal to data-antics-band with the band ending on the composer, and the door and dooders on the new floor. Passing locally (antics/agentChat/epic, 77 files, 1231 tests) and in PR CI."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "The window-edge test keeps the same actor elements across 10 resizes while the step count rises. The new 'runs the scene on while the composer is dragged a frame at a time' test makes 20 composer resizes with a frame between each: the floor follows each time, the step count rises by at least 8 and the actor elements persist. The existing carry-over tests pass. A mutation that drops the carried accumulator fails both drag tests."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Preview trace (antics-folder-1440), a 20-step drag of the composer height handle: at all 21 painted frames, sampled by a second ResizeObserver, the floor equals composer top - 4 and the door bottom and every dooder foot equal the floor (e.g. composer 591, floor 587, door 587 at release, with no jump after). antics-epic-1440: 21/21 frames, with the step count rising from 456 to 497 during the drag. 2 of 126 (folder) and 4 of 120 (epic) setInterval samples fell between input and render and were never painted. Screenshots mid-drag and after release are attached and inspected."
+        }
+      ],
+      "notes": "Verification: targeted vitest locally (antics, agentChat and epic: 77 files, 1231 tests), tsc -p tsconfig.web.json, oxlint and deadcode all clean, with no RELAYOUT_MS left in src, scripts or preview. PR #150 CI: all checks passed (run 47568001980; deadcode workflow 47568001958). The merged revision on main is 0e4a1bbb80748e48bb5d66477f1d0dab867a9b69, on top of DM-1257 555a6bf6. Main CI Checks run 47568542548 passed on the combined head, and Deploy 47568756945 succeeded. Released in v0.122.0, whose tag contains it.\n\nKnown property, not changed here: carriedScene restarts each dooder current task when the unit changes, so during a drag they re-plan every frame. They keep moving.\n\nCloseout: the branch was pushed, merged and deleted on the remote, the worktree removed, the local branch deleted and the preview servers stopped.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #150",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/150",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.122.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.122.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/dm-1258-antics-follow-composer (merged, deleted)",
+      "changedFiles": [
+        "src/renderer/src/antics/AnticsStage.tsx",
+        "src/renderer/src/antics/AnticsStage.test.tsx"
+      ],
+      "commits": [
+        "0e4a1bbb80748e48bb5d66477f1d0dab867a9b69"
+      ],
+      "summary": "The Antics scene now moves with the composer in the same frame. useStageSize measures in the ResizeObserver and MutationObserver callbacks under flushSync, and the 150 ms RELAYOUT_MS debounce is gone. The frame loop clock and the engine time bank (world.accumulator) carry across relayouts, so per-frame relayouts during a drag never freeze the dooders. Merged as 0e4a1bbb (#150) and released in v0.122.0."
+    }
+  }
+}

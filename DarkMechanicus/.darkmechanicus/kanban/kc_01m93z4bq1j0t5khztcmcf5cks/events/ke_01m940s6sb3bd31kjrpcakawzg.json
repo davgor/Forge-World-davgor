@@ -1,0 +1,113 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m93z594chzgn277c1wq530hg",
+  "cardId": "kc_01m93z4bq1j0t5khztcmcf5cks",
+  "createdAt": "2026-12-05T21:11:55.434Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m940s6sb3bd31kjrpcakawzg",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 861871,
+          "height": 960,
+          "id": "im_01m9402h92eeamqn20an4vn5ks",
+          "label": "dm1257-runless-orchestrator-magos",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "c42471129a3bc01f084395358d321d88aa1976d8deddcc7475cd61848b7caf77",
+          "width": 1706
+        }
+      ],
+      "checks": [
+        {
+          "detail": "PR CI lint job (run 47567536636)",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job, typecheck step (run 47567536636)",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI test-shards app 16/16, fireguard-unit and fireguard shards (run 47567536636)",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI coverage job, merged shard coverage against the vitest.config.ts thresholds (run 47567536636)",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Dead Code Check workflow (run 47567536563); locally npm run deadcode reported no new dead exports",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI build job, build step (run 47567536636)",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "AnticsStage.test.tsx 'the chat's lead and seed' asserts leadOf({role:'orchestrator'}) equals {id:'lead', role:'magos', state:'working', lead:true}; passing locally (13 files, 373 tests) and in PR CI."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "The same test still asserts the Magos for an orchestrator with runId rn_1, the Lexmechanic for a planner, the Techmarine repairing for a repair chat and null for a reviewer. useAnticsCast.test.ts asserts that a run-less orchestrator chat casts the Magos leading an Acolyte, and that worker and reviewer chats keep no lead. All pass."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "src/shared/agents/callsign.ts and callsign.test.ts are unchanged, and callsign.test.ts passed in the same local run and in PR CI."
+        },
+        {
+          "criterionId": "c4",
+          "met": true,
+          "note": "epic-agent preview, antics-folder-1440, with the folder chat temporarily set to {role:'orchestrator'} (a fixture edit that was not committed): data-antics-lead=magos; the Magos actor data-id=lead, data-role=magos, data-feet=615, equal to the floor at 615. Screenshot attached and inspected."
+        }
+      ],
+      "notes": "Verification: targeted vitest locally (antics + callsign, 373 tests), tsc -p tsconfig.web.json, oxlint and deadcode all clean. PR #149 CI: all 43 checks passed (deadcode in the CI Checks run was skipped by design; the separate Dead Code Check workflow passed). The merged revision on main is 555a6bf6cec45d988646fc44684ed75b8143f75f. Main CI Checks run 47568140811 passed on it. Released in v0.122.0, whose tag contains it.\n\nCloseout: the branch was pushed, merged and deleted on the remote, the worktree removed and the local branch deleted.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #149",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/149",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.122.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.122.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "fix/dm-1257-magos-lead (merged, deleted)",
+      "changedFiles": [
+        "src/renderer/src/antics/cast.ts",
+        "src/renderer/src/antics/useAnticsCast.ts",
+        "src/renderer/src/antics/AnticsStage.test.tsx",
+        "src/renderer/src/antics/useAnticsCast.test.ts"
+      ],
+      "commits": [
+        "555a6bf6cec45d988646fc44684ed75b8143f75f"
+      ],
+      "summary": "An orchestrator chat with no run now shows the Magos leading its Antics stage. leadOf (antics/cast.ts) falls back to the Magos for any orchestrator chat. rootCallsignOf is unchanged, so the callsign stays bound to a run for mail, browser ownership, the agent tree and tabs. Merged as 555a6bf6 (#149) and released in v0.122.0."
+    }
+  }
+}
