@@ -114,8 +114,41 @@
     },
     {
       "createdAt": "2026-12-05T11:00:02.155Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T11:25:02.123Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "docs/reports/antigravity-integration.md gives P1-P8 each an observation, GO/NO-GO/UNVERIFIED and a named fallback (summary table); live-turn count 2 (<=20). Model-turn behaviour UNVERIFIED: account disabled for ToS."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Met through the 'records NO-GO with the evidence' branch: no tool call possible; inherited-env canary absent from agy data; mcpServers[].env canary found in plaintext in conversations/<id>.db -> NO-GO for env-entry secrets, GO only via inherited spawn environment (report P1)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/core/space/fixtures/usage/antigravity/ holds two sanitised transcripts (HOME and ids normalised); orchestrator grep found no token, e-mail or C:\\Users path; report P3 documents row types, token fields (cache_read outside input_tokens), thinking absence."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Report and worker evidence: agy mcp list 'No MCP servers configured.' before and after; no dm1216-* folder under ~/.gemini."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "c2db4a85cd68845042878b2ec9ef8365bf53d3d4",
+          "verification": "Merged origin/work/dm-1216 (c90cc368) --no-ff into sprint/antigravity-s1 and pushed; investigation ticket adds a report, spike scripts and two jsonl fixtures, no product code; fixtures grep-checked by the orchestrator."
+        },
+        "notes": "Reviewed by the orchestrator (report, scripts, fixtures). Downstream decisions: bridge secrets via inherited env only (DM-1226); resume must resend mcpServers; unique MCP server name (global same-name entry wins); usage = input_tokens + cache_read_tokens.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -128,22 +161,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Report gives P1-P8 each an observation, GO/NO-GO/UNVERIFIED and fallback; live turns 2 (<=20). Many are UNVERIFIED because the account is blocked."
+            "note": "docs/reports/antigravity-integration.md gives P1-P8 each an observation, GO/NO-GO/UNVERIFIED and a named fallback (summary table); live-turn count 2 (<=20). Model-turn behaviour UNVERIFIED: account disabled for ToS."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "No completed tool call (403), so met via the NO-GO branch: P1 canary search shows inherited-env canary absent but env-entry canary stored plaintext in conversations/<id>.db => NO-GO for secrets in mcpServers env. Tool-call/permission behaviour itself UNVERIFIED."
+            "note": "Met through the 'records NO-GO with the evidence' branch: no tool call possible; inherited-env canary absent from agy data; mcpServers[].env canary found in plaintext in conversations/<id>.db -> NO-GO for env-entry secrets, GO only via inherited spawn environment (report P1)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Fixtures grep-clean (no token, e-mail, C:\\Users path); fields in report P3."
+            "note": "src/core/space/fixtures/usage/antigravity/ holds two sanitised transcripts (HOME and ids normalised); orchestrator grep found no token, e-mail or C:\\Users path; report P3 documents row types, token fields (cache_read outside input_tokens), thinking absence."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "No probe folder under ~/.gemini; agy mcp list identical before/after."
+            "note": "Report and worker evidence: agy mcp list 'No MCP servers configured.' before and after; no dm1216-* folder under ~/.gemini."
           }
         ],
         "notes": "Discoveries:\n- title: Never put secrets in ACP mcpServers env entries (persisted plaintext in conversations db)\n  reason: Canary in session/new mcpServers[].env found in <app data>/conversations/<id>.db; inherited env canary absent. Bridge ticket (DM-1226) must pass secrets via the spawn environment.\n  ticket: DM-1226\n- title: Re-run live P1/P2/P4/P5 probes when the Antigravity account is restored\n  reason: All agy turns return HTTP 403 disabled for ToS; tool-call, permission, system-prompt-hold and concurrent-turn behaviour unobserved.\n  ticket: DM-1216"
@@ -187,12 +220,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T11:20:10.611Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:07d32d12e150ca495926d4c81b9b67570424b7de0522f8905cdefdc70cf941b7",
       "ticketId": "tk_01m92deah1q9918hpyn5jfmtrx",
-      "updatedAt": "2026-12-05T11:20:10.611Z",
+      "updatedAt": "2026-12-05T11:25:02.123Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -258,6 +291,35 @@
         "label": "Acolyte:DM-1218",
         "modelId": "anthropic/claude-haiku-5-5",
         "rationale": "Override of recommended antigravity-cli/gpt-oss-120b-medium: antigravity-cli provider models draw on the person's signed-in Antigravity account, whose live use this epic caps at 80 turns; next-ranked low-cost model at the ticket's low effort.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T11:26:13.068Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m92z8r2cb55ktke7rcn12qj4",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:ce00e8c0552f770276a24229df125ffc83655932001142a13765707e724c1f5b",
+      "ticketId": "tk_01m92deah15c2rfsxz0v60hqh5",
+      "updatedAt": "2026-12-05T11:26:55.458Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1219",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Override of the low-cost Haiku pick: in this run both Haiku workers lost track near their 100k context (one stopped mid-task, one could not find its claim token); this translator needs codexProtocol.ts, its tests and 20+ goldens in context. Ticket effort medium kept.",
         "sessionId": null
       }
     }
