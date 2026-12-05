@@ -49613,21 +49613,165 @@
       "createdAt": "2026-12-05T13:54:45.701Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 35569,
+            "height": 510,
+            "id": "im_01m9394t1sd9eg28905f2565fy",
+            "label": "Overlay border and note drawn over the fixture (run 5)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "7677f1ac515ba4579fa0befff70caff75b2797d62bac9d354025522d5d35124f",
+            "width": 1140
+          },
+          {
+            "bytes": 539789,
+            "height": 1152,
+            "id": "im_01m9395zxhpvwre79049fh98yq",
+            "label": "Header: Desktop control on with Stop (run 5)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "b09e8b952c61ced7d7775e79015ea0186c9dfc8c85cb2444cfff36a29df39975",
+            "width": 1536
+          },
+          {
+            "bytes": 547399,
+            "height": 1152,
+            "id": "im_01m93973ppgtmyhmew33rvgpzk",
+            "label": "Header ended: you stopped it (overlay 5 ms, tree 22 ms) (run 5)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "bb47bba3a9f591c6d759a63f4dc4483a187ca302265d77c94cddfc845662f694",
+            "width": 1536
+          },
+          {
+            "bytes": 827461,
+            "height": 1152,
+            "id": "im_01m93988jhy23j12nb2pg0tk9m",
+            "label": "Lock note on Magos and Lexmechanic cards (run 5)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "708cbf3d1a2a10069b1a6548bb1f6567b186a87f73576d2819ce6d92f63700c6",
+            "width": 1536
+          },
+          {
+            "bytes": 699811,
+            "height": 1152,
+            "id": "im_01m9399cksypj5y37x4s6wg8t4",
+            "label": "Instance B lock elsewhere note (run 5)",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "d1f30faff76ff10d5a95ef73402bfa9b1d09d30f093a3cd17442f7c2a28a54d1",
+            "width": 1536
+          }
+        ],
+        "checks": [
+          {
+            "detail": "136 passed, 1 skipped (sh shim, unrelated)",
+            "name": "npx vitest run scripts/e2e-agent-chat.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "No new dead exports",
+            "name": "npm run deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "built once for the e2e runs",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "run 5 all ok, once, zero retries; runs 1-4 failed on harness causes (see summary)",
+            "name": "e2e desktop-* (12 steps, built app)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "run5 verdict (C:/Users/davgo/AppData/Local/Temp/dm1168r2-evidence/run5-verdict.json): enable overlay topmost z2 above fixture z3, displayAffinity 0x0 (windows.ps1); drive clicks 1, text hello, Escape trusted; injected-esc held 2156 ms, still active; lock 6 calls refused desktop_control_active; stop page->overlay gone 6.6 ms, page->tree ended 10.7 ms (main 5.1/21.8, tree after decision 9.2), keysAfterKill 0. Images im_01m9394t1sd9eg28905f2565fy (overlay over fixture), im_01m9395zxhpvwre79049fh98yq (header on), im_01m93973ppgtmyhmew33rvgpzk (ended with timings), im_01m93988jhy23j12nb2pg0tk9m (lock note)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "run5: failclosed hook-exited main 3.6/17.3, tree after decision 7.3; overlay-lost decided 164.9 ms after the hide (<=500), overlay 167 / tree 170.4 ms from the hide; untrack main 3.6/19.4, page->overlay 6.9; quit main 3.0/15.9 inside a 1285 ms quit, helpers exited; crash: overlay 2.1 ms and all pids <= 39.4 ms after main exit (<= 1000), alive []; single-owner conflict x2, B approveAndAdvance/startRun desktop_control_active, B lifted after A stopped (im_01m9399cksypj5y37x4s6wg8t4); restart-off phase off, computer use off."
+          }
+        ],
+        "notes": "Stop's bound start is the click's arrival in the page (approved by the Magos); on this loaded host the full click chain includes 13.6-29.4 ms of SendInput time, reported, not bounded. Mapping the renderer performance epoch onto the helper's precise system time carries about 1 ms uncertainty [INFERENCE]. The real TEMP had no omp-computer-*.png after the runs. The DM-1167 nit (drive child not killed on Stop) did not bite (0 keys after), so fakeAgentCli.mjs is unchanged.\nDiscoveries:\n- title: Make the desktop fixture's always-on-top optional for steps that click the app\n  reason: scripts/desktop-fixture.electron.cjs raise() sets alwaysOnTop at screen-saver level, so the fixture covers app UI; DM-1168 had to move the app window below it (run 1 failure).\n  ticket: DM-1168"
+      },
       "failure": null,
       "fencingToken": 2,
       "id": "at_01m937rqt5g5xmsvh2gnee4m9c",
       "kind": "work",
       "number": 2,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "e2e harness",
+            "location": "scripts/e2e-agent-chat.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "UIA helper",
+            "location": "scripts/e2e-native-dialog.ps1",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "run5 verdict",
+            "location": "C:/Users/davgo/AppData/Local/Temp/dm1168r2-evidence/run5-verdict.json",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work2/dm-1168-r2",
+        "changedFiles": [
+          "scripts/e2e-agent-chat.mjs",
+          "scripts/e2e-agent-chat.test.mjs",
+          "scripts/e2e-native-dialog.ps1"
+        ],
+        "commits": [
+          "31747aff5d0609b35dfa85edb4778da5ab368bd3",
+          "bdd7f535e39f4de5aa2940475223463b34fa2a90",
+          "fcc289e0044c136d26f590c3c4e71cbeee997dc6",
+          "03221f1d63ffde78288fb48011901ad05b307318",
+          "fcc86d95086474747f55493c57f59cfdceae2a19",
+          "6f3b488fc977847e18b7fba34eb4653d93cf0df8"
+        ],
+        "summary": "Attempt 2. scripts/e2e-agent-chat.mjs: 12 desktop-* steps against the built app (npm run build of this branch, source-build wrapper mode). Must-fixes: (1) the helper watchKill now clicks Stop itself at its t0 (SendInput, refused unless the app window is under the point); Stop's 10 ms / 150 ms bounds are asserted from the click's arrival in the page (trusted renderer click event, performance epoch mapped onto the watch's GetSystemTimePreciseAsFileTime t0) - independent of main and before its decision, approved by the Magos; main's overlayClosedMs/treeExitedMs and the tree's end after the decision are asserted too; the full click->gone chain, SendInput time and IPC hop are reported as measurements. (2) KILL_WATCH_LEAD_MS removed: the watch polls every hwnd/pid once and writes an armed line {armed,startedAt}; anything already gone => unarmed, no action, step fails; the harness triggers (quit, taskkill, Stop click) only after the armed line. (3) A failed desktop-crash ends that step's own pids the watch never saw exit (taskkill /F per pid, no /T). Nits: instance B gets an isolated TEMP; desktop-drive checks every omp-computer-*.png in the real TEMP. Harness: the app window is moved below the always-on-top fixture and resized back before the watch clicks (new wrapper/main 'move' message); untrack also clicks via the watch. overlay-lost asserts gone <= 510 / tree <= 650 ms from the hide.\nEvidence run 5 (tip 31747aff, every step once, zero retries, all 12 ok): stop click->page 20.9 ms (SendInput call 13.6), hop page->decision 1.5, page->overlay gone 6.6, page->tree ended 10.7, full click->overlay 27.5 / ->tree 31.6, main overlay 5.1 tree 21.8, tree after decision 9.2, 0 keys after. failclosed kill->decision 10.1, overlay 13.7, tree 17.4, main 3.6/17.3. overlay-lost hide->decision 164.9 (<=500), overlay 167, tree 170.4, main 2.1/14.2. untrack click->page 21.6, hop 3.3, page->overlay 6.9, page->tree 11.7, main 3.6/19.4. quit ask->decision 1.0, overlay 4.0, tree 6.9, main 3.0/15.9, quit 1285 ms exit 0. crash: main exited 98.9 ms after taskkill was asked; overlay window gone 2.1 ms and all 6 pids 22.3-39.4 ms after main died; alive [].\nEarlier runs of this attempt (each once, zero retries): run1 desktop-stop failed - the fixture is always-on-top over the app's Stop button (harness), fixed by moving the app below it. run2 desktop-stop failed the bound measured from the SendInput call: click->overlay 42.1 ms (SendInput returned after 29.4 ms, page at 34.7, hop 3.3, main close 4.2) - reported to the Magos, bound start moved to the click's arrival in the page (approved). run3 and run4 desktop-stop kill timings passed (main overlay 5/4 ms, tree 21/19 ms) but the capture size check failed (1025x769 after the move at 150 %), fixed by resizing back. run5 all 12 ok."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:22:51.984Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:8c9e7281d439d4465c988bd32c192ef7a23f3257b13f6a8c34623f58ca85ae24",
       "ticketId": "tk_01m8j548r5s7y9zws9tkama152",
-      "updatedAt": "2026-12-05T13:55:08.116Z",
+      "updatedAt": "2026-12-05T14:22:51.984Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
