@@ -1,0 +1,119 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m91htgb7kv6phken63aeb471",
+  "cardId": "kc_01m91hsrevmp7pndnbagypgqpb",
+  "createdAt": "2026-12-05T00:26:34.520Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m91sgx4rg4qtsg6gvzvbp63p",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "Passed locally on e637233d and 6ed862f0, in PR CI for #131 and #132, and in main CI Checks run 47452094517 on f2bfb089.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Passed locally on 255a25c4, e637233d and 6ed862f0, and in main CI Checks run 47452094517.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI passed for #131 (16 app shards plus fireguard) and #132 (41 passed, 1 skipped). Main CI Checks run 47452094517 on f2bfb089 passed. The earlier main run 47448691767 on d318697a failed on a Windows forgeGit.test timeout; PR #132 fixed the test's cost rather than rerunning it.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "Coverage job passed in main CI Checks run 47452094517. coverage:changed against origin/main showed 100% statements, branches, functions and lines on all three changed source files.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Passed locally and in Dead Code Check run 47452094527 on f2bfb089.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "Passed locally and in PR CI. Deploy run 47452838697 built and published v0.107.0 (mac arm64/x64 dmg, Windows Setup and Portable).",
+          "name": "build",
+          "status": "passed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Regression tests written first and failing before the fix (6 failures on the old code): ompSession.test.ts parses the overlay YAML and checks the orchestrator grants on fresh and resumed starts, that the role is not built-in, that a missing, invalid or empty catalog grants nothing, that an unreadable catalog fails the start, and that non-orchestrator chats get no grants. orchestratorStart.test.ts covers Start run through a real terminal start and after a restart. agentChatSessions.test.ts covers the GUI surface. On the real OMP 19.2.1 runtime, task with model anthropic/claude-haiku-5-5:low was refused with the old overlay ('Per-call model anthropic/claude-haiku-5-5 is not approved for agent \"task\"') and accepted with the new one (subagent spawned, answered OK, on model anthropic/claude-haiku-5-5:low)."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "The independent reviewer (InquisitorDM1210, a separate agent) approved: it checked the OMP 19.2.1 approval semantics against the binary, both start paths, start ordering, and YAML injection safety. Its two minor findings and two nits were fixed in e637233d. PR CI passed for #131 and #132; both were squash-merged by the normal method with no admin bypass. Main CI Checks 47452094517, Dead Code Check 47452094527 and Deploy 47452838697 all succeeded on f2bfb089."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Deployed as v0.107.0 (release commit f62f30aa, GitHub release published 2026-12-05T00:25:13Z, containing d318697a and f2bfb089). Availability is reported to the caller via recover_tooling. The installed app on this host is still 0.104.0 until the person updates it. After the update the caller's chat must restart so its overlay is rewritten with the grants. Until then the documented workaround applies: register_host with canSelectWorkerModel false."
+        }
+      ],
+      "merge": {
+        "branch": "main",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47452094517",
+        "commit": "f2bfb0899ddb44e02417c3a05acaf48761a41914",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/131"
+      },
+      "notes": "Ticket standards rev 7. Each PR was opened and merged to main once its CI passed. The merged revision was confirmed on origin/main: d318697a then f2bfb089, released as f62f30aa v0.107.0. Closeout: remote branches fix/dm-1210-* deleted, worktrees removed, temp files cleaned, coordinating checkout on main and clean. Main CI failed once, on a Windows forgeGit.test timeout; I diagnosed and fixed the test's cost and never accepted a rerun.\n\nDiscoveries:\n- title: Fix agentProcess.test.ts failures (host-local and in CI)\n  reason: src/main/agentChat/agentProcess.test.ts 'preserves literal argv, Unicode cwd and env-only values through the owned launcher' fails on this macOS host on unmodified origin/main but passes in CI. A different test in the same file ('escalates a real process tree... within 5 seconds') failed in main CI run 47414806426. Possible flake or environment dependence.\n  ticket: DM-1210",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #131 OMP per-call model grants",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/131",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR #132 forgeGit sync test headroom",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/132",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Release v0.107.0",
+          "location": "https://github.com/davgor/DarkMechanicus/releases/tag/v0.107.0",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        "src/main/terminals/ompSession.ts",
+        "src/main/agents/workerCatalog.ts",
+        "src/main/terminals/ompSession.test.ts",
+        "src/main/agents/orchestratorStart.test.ts",
+        "src/main/agentChat/agentChatSessions.test.ts",
+        "src/mcp/skills.test.ts",
+        "src/core/version.ts",
+        "skills/knowledge/orchestrator/skitarii-worker-models.md",
+        "docs/reports/omp-cli.md",
+        "src/main/desktop/forgeGit.test.ts"
+      ],
+      "commits": [
+        "414dc343ad090e384476011e64e01a53bea3dc49",
+        "255a25c4b124b3ae7bea16805591831bd08c6775",
+        "e637233d34689c4857d55a9933c3b9131e7d2c3f",
+        "6ed862f0d1c45c13eda3b61ace1efe1e2023445c",
+        "d318697a6ac7917d3ffca99761f7bca14f0debc7",
+        "f2bfb0899ddb44e02417c3a05acaf48761a41914"
+      ],
+      "summary": "Root cause: OMP 19.2.1's task tool approves a per-call model only if a modelRoles entry outside project settings names it, it is the agent's own frontmatter model, or it is the parent's model. task.perCallModel: on only enables the parameter. The app's orchestrator overlay set perCallModel but named no model, so every host-catalog model except the parent's was refused (model_not_approved). Fix (PR #131): on every start, fresh or resumed and from both the GUI and terminal paths, writeOmpFiles reads the chat's own host-catalog.json (shared path ompWorkerCatalogPath) and adds modelRoles: { darkmechanicus-workers: [catalog ids] }. This custom role leaves the chat's model and built-in roles unchanged. A missing, invalid or empty catalog grants nothing; a catalog that exists but cannot be read fails the start. Docs and the skill fact are updated (SKILLS_VERSION 1.27.0). PR #132 cut the cost of the forgeGit.test round-trip sync test, which timed out on Windows in main CI at 15 s (85 git processes in one test), by splitting it into three tests with every assertion kept and no timeout raised. Released in v0.107.0."
+    }
+  }
+}
