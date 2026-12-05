@@ -1,0 +1,69 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "TC1 Staged screenshot keeps scale. Start: the folder chat stage at 1440 wide, default composer, nothing docked. Action: stage one image so the composer grows by its thumbnail row. Expected: data-antics-unit and the stage's backdrop size are unchanged; data-antics-floor moves up by the composer's growth; props and dooders stay on the floor. Verify: vitest in AnticsStage.test.tsx plus a preview trace and screenshots, inspected."
+    },
+    {
+      "id": "c2",
+      "text": "TC2 Docked card and composer drag keep scale. Start: the same stage. Action: dock a prompt card above the composer, then drag the composer's height edge. Expected: the unit and backdrop size stay the same while the floor follows; the floor band's tier logic still holds. Verify: vitest in AnticsStage.test.tsx."
+    },
+    {
+      "id": "c3",
+      "text": "TC3 Default look unchanged. Start: a chat with a default-height composer and nothing docked. Action: lay out the stage. Expected: the same unit, floor and backdrop as before this change (within 1e-3 for the unit and 1 px for positions). Verify: vitest comparing against the previous derivation."
+    },
+    {
+      "id": "c4",
+      "text": "TC4 Window resize still rescales. Start: a mounted stage. Action: resize the surface (the window). Expected: the unit and backdrop follow the new size as before. Verify: vitest in AnticsStage.test.tsx."
+    },
+    {
+      "id": "c5",
+      "text": "TC5 Fit still wins. Start: a short chat where the composer grows until the platforms no longer fit above the floor, or the props tier no longer fits the band. Expected: the unit shrinks just enough (the headroom cap or shrunkStage) and no prop leaves the stage. Verify: vitest in sceneMap.test.ts / AnticsStage.test.tsx."
+    },
+    {
+      "id": "c6",
+      "text": "TC6 Pure shift. Start: a running scene. Action: the composer grows with the surface unchanged. Expected: the relayout is a layoutShift (same engine, step count continuing), not a carriedScene rebuild, so the dooders keep their tasks. Verify: vitest."
+    }
+  ],
+  "body": "Follow-up to DM-1258. The person reported the scene resizing whenever a screenshot is staged. On main (v0.122+), pasting one image into the folder chat's composer (preview antics-folder-1440) adds a thumbnail row: the composer goes from 133 to 205 px, the floor follows in the same frame (615 to 543), and the scene shrinks about 10% (data-antics-unit 0.8413 to 0.7613). The backdrop also rescales whenever the stage is height-bound, which is the person's case on a 1568-px-wide window. The person chose: let the composer grow, but keep the scene's scale; the floor and dooders shift up without shrinking.\n\nCause: measureStage lays the scene out for a stage whose height comes from the floor line (stageHeightFor), and sceneUnit and the backdrop's cover size both derive from that height. So any change in the composer's height (staged images, a docked prompt or to-do card, a dragged composer edge) rescales everything.\n\nDecision (orchestrator): the scale (scene unit and backdrop size) follows the chat surface, not the floor edges. It is taken from a reference floor line a fixed depth above the lowest floor edge's bottom: the composer's bottom, which never moves with its contents. That depth is the default composer card plus FLOOR_GAP, so a chat with a default-height composer and nothing docked looks exactly as today. The actual floor line still lands FLOOR_GAP above the highest floor edge. The backdrop keeps the reference size and moves so its painted floor stays on the actual floor line. The unit still shrinks when it must: the actual floor's headroom cap (platforms must fit above it) and the floor band's fit (shrunkStage / maxUnit) still apply. A window or surface resize still rescales as before.",
+  "createdAt": "2026-12-05T21:16:01.515Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "src/renderer/src/antics/AnticsStage.tsx",
+    "src/renderer/src/antics/sceneMap.ts",
+    "src/renderer/src/antics/AnticsStage.test.tsx",
+    "src/renderer/src/antics/sceneMap.test.ts",
+    "merged PR on main",
+    "released version"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m9410pzyrfvm4nrtef6kv418",
+  "key": "DM-1259",
+  "priority": "normal",
+  "references": [],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m9410pzyrfvm4nrtef6kv418",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Keep the Antics scene's scale when the composer or a docked card changes height",
+  "updatedAt": "2026-12-05T21:16:01.515Z"
+}
