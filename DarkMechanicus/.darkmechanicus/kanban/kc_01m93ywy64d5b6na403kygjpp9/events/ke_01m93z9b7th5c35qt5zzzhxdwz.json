@@ -1,0 +1,17 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": null,
+  "cardId": "kc_01m93ywy64d5b6na403kygjpp9",
+  "createdAt": "2026-12-05T20:45:47.130Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m93z9b7th5c35qt5zzzhxdwz",
+  "kind": "message",
+  "payload": {
+    "attachments": [],
+    "body": "Orchestrator decision (design): c2 and the 'Wanted' baseline rule conflict. c2's record arrives in origin's tree, yet the rule says to block only on problems absent from both trees. Computing origin's own problem set would need a second full import of origin's tree, and attributing problems by path or blob is unsafe for key collisions. Decision: the baseline is this checkout's accepted reconcile problem set per member, persisted machine-locally in the world's .git dir. Validate blocks only on problems not in that set. Blocked problems never join the set, so retries stay blocked until the record is fixed. A fixed problem leaves the set. On first validation with no stored baseline (upgrade or new member), the current problems are adopted, which unblocks the live stall. c2 is read as 'a problem new to this checkout's accepted set'. Accepted tradeoff: an invalid record that another clone published as fast-forward commits blocks this side's merges, with an error naming the member, path and reason."
+  }
+}
