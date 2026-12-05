@@ -4316,8 +4316,41 @@
     },
     {
       "createdAt": "2026-12-05T15:15:56.335Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T15:59:15.408Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "antigravityMcp tests + bootstrap.antigravityMcp.test.ts (fake agy, isolated config): after one confirmation (Cancel default) `agy mcp add -e ELECTRON_RUN_AS_NODE=1 darkmechanicus -- <app> <out/main/chatBridge.js>` runs without a shell, list then names darkmechanicus, Remove runs `agy mcp remove darkmechanicus`; declining runs nothing and is remembered. The real agy was only queried read-only (`agy mcp list`: none configured)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "terminalSessions/terminalFiles tests: an Antigravity terminal launch carries the descriptor variable and token in its environment; native-tool instructions only when the entry is registered, CLI text otherwise."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Delivery tests: mail, board message, recovery message and human-wait wake to a running Antigravity terminal are each pasted once (ledger claim first) and marked delivered from the transcript; for a stopped terminal chat they stay pending (review aligned recovery to this criterion: pending, then pasted once at start, no surface switch)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "antigravityMcp test asserts the fake workspace (.agents/mcp_config.json) is untouched by registration."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "de1e820e629fe271b366035401aca5fb49ee9d03",
+          "verification": "Merged origin/work/dm-1246 head a78d00d8 --no-ff (auto-merged bootstrap.ts, terminalFiles.ts); npm run lint exit 0; npm run typecheck clean; vitest src/main + src/mcp + src/shared + resources/skitarii + renderer agents: 9350 passed, 66 skipped, 4 failed = epicChatCleanup + 2 cultDocuments symlink EPERM and bootstrap.offlineIdentity (all pre-existing host-only); pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Decisions: c3 governs stopped terminal chats (recovery stays pending, overriding DM-1230's GUI switch for that case); GUI launch omits its own bridge entry while the global entry is registered and current (DM-1216 P8). Unverified: real `agy mcp list` format with an entry (parsed format inferred; mismatch reads as stale and Register replaces). Human-wait wake has no ledger entry (host state keeps it once).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -4355,22 +4388,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "antigravityMcp.test.ts: exact add argv ['mcp','add','-e','ELECTRON_RUN_AS_NODE=1','darkmechanicus','--',<exe>,<script>], launches have verbatimArguments:false and file = agy path (no shell), list names the entry, remove runs ['mcp','remove','darkmechanicus'], Cancel runs no add and is remembered, ensureForTerminal asks once; terminalSessions.antigravity.test.ts shows it through a real terminal start. Fake agy only; the real agy mcp add/remove was never run (only read-only `agy mcp list`: 'No MCP servers configured.')."
+            "note": "antigravityMcp tests + bootstrap.antigravityMcp.test.ts (fake agy, isolated config): after one confirmation (Cancel default) `agy mcp add -e ELECTRON_RUN_AS_NODE=1 darkmechanicus -- <app> <out/main/chatBridge.js>` runs without a shell, list then names darkmechanicus, Remove runs `agy mcp remove darkmechanicus`; declining runs nothing and is remembered. The real agy was only queried read-only (`agy mcp list`: none configured)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "terminalSessions.antigravity.test.ts: the spawned env carries DM_SKITARII_CLIENT_DESCRIPTOR (under agents/antigravity/<chat>/dm-client, holding no grant) and DM_SESSION_TOKEN whether the person confirmed or cancelled; instructions contain the dm_call native text only with the entry and 'There is no MCP server in this chat' otherwise; project-less chats get neither. terminalLaunchSpec.test.ts and terminalFiles.test.ts (dmClientOf) cover the env/file unit."
+            "note": "terminalSessions/terminalFiles tests: an Antigravity terminal launch carries the descriptor variable and token in its environment; native-tool instructions only when the entry is registered, CLI text otherwise."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Mail: agentChatMail.test.ts (real ledger and transcript row: one paste across repeated sweeps, delivered from the transcript, nothing more) + chatSurfaceStart.test.ts; board: guiMailDelivery.test.ts 'an Antigravity terminal recipient' (one paste, receipt present pastes nothing, stopped stays pending with a problem and starts nothing); recovery message and advisory: toolingRecoveryDesktop.test.ts (pasted once via pasteIfRunning with the ledger claim first, delivered from the transcript); human-wait wake: humanWaitHost.test.ts terminal describes (one paste at ten minutes, none after keyboard input). CAVEAT: a stopped terminal-surface recovery recipient is still switched to the GUI and sent (existing DM-1230 behaviour kept per the orchestrator brief); the human-wait wake is guarded by the host's own once-only state and not recorded in the delivery ledger (no ledger source exists for wakes, as for GUI wakes)."
+            "note": "Delivery tests: mail, board message, recovery message and human-wait wake to a running Antigravity terminal are each pasted once (ledger claim first) and marked delivered from the transcript; for a stopped terminal chat they stay pending (review aligned recovery to this criterion: pending, then pasted once at start, no surface switch)."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "antigravityMcp.test.ts 'changes nothing when the person cancels, and a repository folder is never touched': a scratch workspace folder keeps the same listing and file content after register and unregister; the module only runs agy's own commands and writes only the app's own consent file."
+            "note": "antigravityMcp test asserts the fake workspace (.agents/mcp_config.json) is untouched by registration."
           }
         ],
         "notes": "Live turns used: 0. UNVERIFIED: the real `agy mcp list` output format once an entry exists (none is configured on this host and add was forbidden); entryBlock() parses tolerantly (name at line start, indented continuation lines, JSON-escaped backslashes, Windows case) and a mismatch would show as 'stale' so Register replaces it rather than failing silently. The terminal busy state is not read; the wake is pasted straight away at ten minutes. Cult and desktop tools are not in the bridge registry at this tip so no GUI-only gating was needed. Human-wait: the terminal's exit is not hooked; a wake whose terminal stopped is simply dropped at ten minutes.\n\nDiscoveries:\n- title: Confirm agy mcp list output format once a real entry exists\n  reason: antigravityMcp.ts status() parses an inferred listing format because no server was configured and agy mcp add may not be run here; the e2e ticket's confirmed registration step should record one real listing in a fixture and assert status() reads it as registered.\n  ticket: DM-1246\n- title: Stopped terminal-surface Antigravity chats still switch surface for recovery messages\n  reason: AC c3 says a stopped terminal chat keeps its messages pending, but DM-1230's #sendAntigravity switches such a chat to the GUI to deliver recovery; mail and board messages now stay pending. Decide whether recovery should do the same.\n  ticket: DM-1230"
@@ -4438,12 +4471,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T15:46:56.138Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:08898ea588b01c00a027aed1ca9f4f27e1abe6cfc539b7a88a29c097db37ff05",
       "ticketId": "tk_01m92ewq14v7t7a6f9tcv8a23g",
-      "updatedAt": "2026-12-05T15:46:56.138Z",
+      "updatedAt": "2026-12-05T15:59:15.408Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -4692,6 +4725,84 @@
       "number": 4,
       "recordedBy": "dm CLI",
       "row": 4,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 at de1e820e",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck clean at de1e820e",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "vitest src/main + src/mcp + src/shared + resources/skitarii + renderer agents: 9350 passed, 66 skipped; the only 4 failures are pre-existing host-only tests unrelated to the sprint (epicChatCleanup and 2 cultDocuments symlink EPERM without Windows symlink privilege; bootstrap.offlineIdentity with Codex installed), which fail identically on the sprint base; src/core + src/cli + src/mcp + scripts at 6a916389: 9224 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "de1e820e629fe271b366035401aca5fb49ee9d03",
+      "createdAt": "2026-12-05T16:01:06.960Z",
+      "id": "rk_01m93f03cgx1vymc5rw5thsqv8",
+      "number": 5,
+      "recordedBy": "dm CLI",
+      "row": 5,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 at de1e820e",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck clean at de1e820e",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "vitest src/main + src/mcp + src/shared + resources/skitarii + renderer agents: 9350 passed, 66 skipped; the only 4 failures are pre-existing host-only tests unrelated to the sprint (epicChatCleanup and 2 cultDocuments symlink EPERM without Windows symlink privilege; bootstrap.offlineIdentity with Codex installed), which fail identically on the sprint base; src/core + src/cli + src/mcp + scripts at 6a916389: 9224 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "de1e820e629fe271b366035401aca5fb49ee9d03",
+      "createdAt": "2026-12-05T16:01:42.251Z",
+      "id": "rk_01m93f15vbqx3xs8zyac7gs1dk",
+      "number": 6,
+      "recordedBy": "dm CLI",
+      "row": 8,
+      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
+    },
+    {
+      "checks": [
+        {
+          "detail": "npm run lint exit 0 at de1e820e",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck clean at de1e820e",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "vitest src/main + src/mcp + src/shared + resources/skitarii + renderer agents: 9350 passed, 66 skipped; the only 4 failures are pre-existing host-only tests unrelated to the sprint (epicChatCleanup and 2 cultDocuments symlink EPERM without Windows symlink privilege; bootstrap.offlineIdentity with Codex installed), which fail identically on the sprint base; src/core + src/cli + src/mcp + scripts at 6a916389: 9224 passed",
+          "name": "affected tests",
+          "status": "passed"
+        }
+      ],
+      "commit": "de1e820e629fe271b366035401aca5fb49ee9d03",
+      "createdAt": "2026-12-05T16:02:12.435Z",
+      "id": "rk_01m93f23ak1wm985he12qssrma",
+      "number": 7,
+      "recordedBy": "dm CLI",
+      "row": 9,
       "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
     }
   ],
