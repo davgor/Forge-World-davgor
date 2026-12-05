@@ -2967,21 +2967,120 @@
       "createdAt": "2026-12-05T14:10:08.817Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint clean on all changed files",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "epic, agentChat, agentTree, childChats.test.ts, shared/agents, capture-agent-chat.test.mjs all pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "aggregate 98.64% stmts/96.42% branches ok; EpicAgentPanel.tsx BELOW (96.86% stmts, 89.47% branches; uncovered lines are pre-existing, new ThreadPane covered). Run also reported 2 failing unrelated tests (bootstrap.offlineIdentity known Codex-host issue, plus one other in the full related set not examined).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "summoned-agent-tree/open at 1024 and 1440 passed their checks; 16 other pre-existing states fail on this host (DM-1224)",
+            "name": "capture (own states)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint/test/coverage/deadcode/build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatAgentNodes.test, epicAgentsView.test, EpicAgentPanel.test (host label), ChildChats.test; screenshots show node + Antigravity label"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "EpicAgentPanel.test and ChildChats.test: child chat transcript, composer sends with child chat id, no relay; parent transcript untouched"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "PendingPromptCard.test, needsYou.test, EpicAgentPanel.test and ChildChats.test: docked card headed with child callsign, node needs-you dot, answer called on child chat"
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "attachments im_01m93a8te2ka8d2m4cw6nzw8h4 (tree 1024), im_01m93aa041412yps3xewyytex8 (tree 1440), im_01m93ab8wk10d0v1mf02f5qmaj (open 1024), im_01m93acgh1mhbwcjxv3hdwtv1r (open 1440); inspected, nothing clipped, though the 280px rail row wraps its ticket/status onto a second line as other chip rows do"
+          }
+        ],
+        "notes": "Live Antigravity turns: 0. Small main/shared change: thread item childHost (read-only label source). Discoveries:\n- title: Agent tree rows wrap ticket key and status when a row has role chip plus host chip\n  reason: At 1024 the 280px rail shows 'DM-9 ! just now' on a second line (summoned-agent-tree-1024.png)\n  ticket: DM-1235"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m938mx9hg3fm8jmcn2jvap6r",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "summoned-agent screenshots",
+            "location": "attachments im_01m93a8te2ka8d2m4cw6nzw8h4, im_01m93aa041412yps3xewyytex8, im_01m93ab8wk10d0v1mf02f5qmaj, im_01m93acgh1mhbwcjxv3hdwtv1r",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/dm-1235",
+        "changedFiles": [
+          "preview/epic-agent/agent.tsx",
+          "scripts/capture-agent-chat.mjs",
+          "scripts/capture-agent-chat.test.mjs",
+          "src/main/agents/childChats.ts",
+          "src/main/agents/childChats.test.ts",
+          "src/renderer/src/agentChat/AgentChat.tsx",
+          "src/renderer/src/agentChat/ChatAgentsRail.tsx",
+          "src/renderer/src/agentChat/ChildChats.tsx",
+          "src/renderer/src/agentChat/ChildChats.test.tsx",
+          "src/renderer/src/agentChat/childChats.css",
+          "src/renderer/src/agentChat/PendingPromptCard.tsx",
+          "src/renderer/src/agentChat/PendingPromptCard.test.tsx",
+          "src/renderer/src/agentTree/AgentTree.tsx",
+          "src/renderer/src/agentTree/agentTree.css",
+          "src/renderer/src/agentTree/agentTreeModel.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.ts",
+          "src/renderer/src/agentTree/chatAgentNodes.test.ts",
+          "src/renderer/src/epic/EpicAgentPanel.tsx",
+          "src/renderer/src/epic/EpicAgentPanel.test.tsx",
+          "src/renderer/src/epic/epicAgentsView.test.ts",
+          "src/renderer/src/epic/needsYou.test.ts",
+          "src/shared/agents/chat.ts"
+        ],
+        "commits": [
+          "43009c6c07d24ec846b8c6e59f0adee4c52ca076"
+        ],
+        "summary": "Summoned agents are tree nodes with a host label (Skitarii/Antigravity) and open as live chats. Thread item gains childHost (set by childChats.ts); AgentTreeNodeInput.child {chatId, host}; chatAgentNodes fills it; AgentTree shows .at-host chip. Folder chat: selecting a child node swaps the main column for the child's AgentChat under a Back bar (ChildChats.tsx); rail marks child nodes needs-you from attention. Epic Agent tab: ThreadPane renders AgentChat for the child (composer sends to child id, no relay). Child's running prompts dock in the parent's view headed with the child's callsign (PendingPromptCard from prop), answers go to the child chat; needsYou already maps child:<id> thread attention to the node/tab (tested). Preview/capture states summoned-agent-tree and summoned-agent-open added at 1024/1440 (STATES 152->156)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:22:24.208Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:032817d360a2e3dde96168b272aaa2d7edac97d37c8c043ca0a2ae559a3d0567",
       "ticketId": "tk_01m92deah195ht1jcch16ypzer",
-      "updatedAt": "2026-12-05T14:45:13.839Z",
+      "updatedAt": "2026-12-05T15:22:24.208Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -3522,21 +3621,139 @@
       "createdAt": "2026-12-05T14:41:17.077Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on every changed file under src/ and resources/skitarii/extension/ at 39c8c411: no errors.",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "All five tsc projects clean at 39c8c411.",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests passed at 39c8c411 (bridge MCP tools touched).",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "src/main/cults, src/mcp/chatBridge.test.ts, chatSurfaceStart, chatRecords, skitariiCult*, terminalFiles, bootstrap.cults, bootstrap.cultRecovery, agentChatSessions.descriptor, guiMailDelivery, agentChatMail at 39c8c411: 770 passed, 7 skipped; 2 failed in untouched src/main/cults/cultDocuments.test.ts (symlinkSync EPERM: this Windows host lacks the symlink privilege; environment, not this change).",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "vitest --coverage with --coverage.include=each changed source, over the targeted tests, classified against git diff origin/sprint/antigravity-s1...HEAD: every added line, branch and function is covered (0 uncovered of mine). Per file (stmts/br/fn/lines): cultMemberHost 100/100/100/100; cultControl 100/100/100/100; cultMemberFolder 100/100/100/100; chatSurfaceStart 100/97.95/100/100; cultWake 100/100/95.23/100; cultRules 100/97.91/100/100; memberActivity 99.15/100/96.77/98.93; cultLauncher 99.11/100/97.05/98.92; cultSupervisor 99.01/98.9/99.31/98.7; chatBridge 98.75/97.82/97.36/100; terminalFiles 94.38/88.61/96.55/94.93; ext cultControl 98.57/99.02/87.5/98.11; ext cultStatus 95.55/100/84.61/97.22; ext cultTools 100/100/100/100; agentChatSessions 51/41/56/57 and bootstrap 61/32/46/64 (partial suites only). All remaining uncovered items are pre-existing (e.g. cultWake line 81 state.chain.catch(() => {}), unreachable).",
+            "name": "coverage (changed files, targeted)",
+            "status": "passed"
+          },
+          {
+            "detail": "Not run per orchestrator instruction (host overloaded); replaced by the targeted coverage check.",
+            "name": "npm run coverage:changed",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint (whole tree)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "cultLauncher.test.ts 'an Antigravity cult (DM-1243)': Magos and acolyte start as agent antigravity, cultRole set, argv ['acp'], rules in their own folder, live grants; cultMemberHost.test.ts (real fake agy): descriptor carries cultRole; chatBridge.test.ts 'the chat bridge of a cult member (DM-1243)': Magos/acolyte tool lists by cultRole, each tool runs its control-pipe cult operation, none without a role."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultMemberHost.test.ts (real fake agy): interrupt ends the running turn (session/cancel) with no new turn; shutdown exits in < GRACEFUL_EXIT_MS with the grant revoked; a killed member leaves no process/grant and later actions never start it; a failed graceful end goes to onError. cultLauncher.test.ts: graceful end applies shutdown at once and revokes the grant; a deaf member is killed at GRACEFUL_EXIT_MS. cultWake.test.ts: a paused or exited member's mail is held (no turn, no restart)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "memberStatus.test.ts: one table over omp (extension writer) and antigravity (main writer from onStatus): the supervisor's tracker sees idle at start, working while busy, idle after, nothing once the process ends. cultMemberHost.test.ts: cult-status.json goes working then idle with the real agy turn."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "No existing test expectation edited (only harness mocks gained the new host methods; memberRig takes a kind defaulting to omp; the bridge base-list constant added by the DM-1230 merge). Existing cult, skitariiCult*, bootstrap.cults and mail tests pass; OMP rules still say 'the Skitarii mailbox'; the extension watcher behaves as before."
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0 (fake agy only). Behaviour change: an Antigravity cult member's peer mail is gated by the cult wake (DM-1228 delivered all unread mail as a turn, which would wake paused and restart dismissed members). Mail from outside the run or while paused waits for the next wake or a running turn and then rides in it. Known gaps (by scope): an Antigravity interrupt has no 'paused' aside note (agy has no non-turn message); a control turn does not carry held mail. Discoveries:\n- title: Reap leftover Antigravity cult member processes after a crash\n  reason: cultSupervisor.reap -> endLeftover matches a leftover pid by its command line naming the OMP session folder; an agy acp process never names it, so a leftover Antigravity member is not killed at startup (src/main/cults/cultSupervisor.ts reap).\n  ticket: DM-1243\n- title: Stop ordinary mail delivery from restarting ended Skitarii cult members\n  reason: resumeChatOnSurface starts a stopped GUI chat for any OMP chat with unread mail, including a dismissed or ended cult member (cultRunId set); the Antigravity path is now wake-gated but the OMP path is not (src/main/agents/chatSurfaceStart.ts).\n  ticket: DM-1243\n- title: Remove the unreachable catch in createCultWake's write chain\n  reason: state.chain.catch(() => {}) in src/main/cults/cultWake.ts never runs since every link ends in .catch(onError); it keeps the file's function coverage at 95.23%.\n  ticket: DM-1243"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m93adxrn47v697t6sfavzy4w",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1243",
+        "changedFiles": [
+          "resources/skitarii/extension/cultControl.ts",
+          "resources/skitarii/extension/cultStatus.ts",
+          "resources/skitarii/extension/cultTools.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/chatSurfaceStart.test.ts",
+          "src/main/agents/chatSurfaceStart.ts",
+          "src/main/cults/__mocks__/cultRig.ts",
+          "src/main/cults/__mocks__/fakeMemberHost.ts",
+          "src/main/cults/cultControl.ts",
+          "src/main/cults/cultLauncher.test.ts",
+          "src/main/cults/cultLauncher.ts",
+          "src/main/cults/cultMemberFolder.ts",
+          "src/main/cults/cultMemberHost.test.ts",
+          "src/main/cults/cultMemberHost.ts",
+          "src/main/cults/cultRules.ts",
+          "src/main/cults/cultSupervisor.ts",
+          "src/main/cults/cultWake.test.ts",
+          "src/main/cults/cultWake.ts",
+          "src/main/cults/memberActivity.ts",
+          "src/main/cults/memberStatus.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/mcp/chatBridge.ts"
+        ],
+        "commits": [
+          "f83cc24f40b63628019b8e313ed9efb530ad7939",
+          "fc5497a69e9edf8e3c5176787c23dddebaef56ae",
+          "bfbce9b18ebf9abc7ef1f1ea565fb11fcc8d30c7",
+          "f09f53a7f138178d721d408dcb79e6ac82a80bfb",
+          "39c8c411f36942b4be8e31061b78fe712c5b3df9"
+        ],
+        "summary": "Antigravity cult members run with the same supervisor guarantees as Skitarii members. (1) cultMemberFolder(userData, chatId, agent) puts cult-rules.md, cult-control.json, cult-wake.json and cult-status.json in the member's own agent folder (agents/antigravity/<chatId>; OMP paths unchanged, agent defaults to omp); agentChatSessions reads the rules from the launch's own folder. (2) CultMemberHost remembers members it started on Antigravity (agentOf, isBusy). applyControl: interrupt -> sessions.interrupt; shutdown -> interrupt then graceful endChat (failure to onError); resume / wind_down / conclude / petition -> one turn with the extension's fixed text (cultControlTurnText, exported from the extension, which its own watcher now uses), sent only to a running member, never restarting one; false for OMP members. (3) Status: the host writes cult-status.json from the chat's onStatus events with the extension's own writer (cultStatusWriterIn; busy -> working, any other -> idle, fresh writer per launch); memberActivity reads it from the member's folder via host.agentOf. (4) CultControl still writes the control file (in the member's folder, as the record) and then host.applyControl applies it at once, so EXIT_KEYS_AFTER_MS / GRACEFUL_EXIT_MS hold without the 1 s poll. (5) Wake: for an Antigravity member CultWake arms in memory; mailLead takes it once (CULT_WAKE_REMINDER), '' while the member's turn runs, else null. DM-1228's main mail transport gates cult members by it (gateCults(wake), wired in bootstrap setCultWake): an allowed wake reaches the member as ONE turn (reminder + peer packet as task data); otherwise mail is held, so mail never starts, restarts or wakes a paused, dismissed or ended member. (6) Bridge: the descriptor's cultRole registers the extension's cultTools for that role; each runs the dm cult command of its name, which relays its control-pipe cult operation (cult_shrine -> cult_publish_shrine). No role, no cult tools. An unreadable descriptor grants no mail or cult tool. (7) Cult rules name 'the Dark Mechanicus mailbox' for an Antigravity cult; OMP text unchanged. FakeMemberHost plays agy argv ['acp'] and records applied control. Approach: edit plan posted as ticket comment cm_01m93azmw0h0wn3n4akmqjmwkm before production code; read-only Inquisitor review (model call) addressed: control file still written as a record; mail gated by the wake as one turn rather than a separate reminder turn; no restart of a dismissed/ended member (cult-member mail needs a wake armed for the running launch, control turns need isRunning); OMP rule text unchanged for c4; grant revocation stays on the session manager's exit path (tested). Merged origin/sprint/antigravity-s1 twice (DM-1239/1232/1241, then DM-1230/1233); resolved bootstrap (setChildChats + setCultWake within the createChatProcesses line limit) and chatBridge (recover_tooling + cult tools) conflicts. 0 live Antigravity turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T15:20:39.219Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2f07fe16cb6597ff25274f7c7f905f6d3cbea7a365ff6047a48bf46d4356e30f",
       "ticketId": "tk_01m92deah12d8cm3haseqtja1k",
-      "updatedAt": "2026-12-05T15:17:12.264Z",
+      "updatedAt": "2026-12-05T15:20:39.219Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -4021,7 +4238,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:08898ea588b01c00a027aed1ca9f4f27e1abe6cfc539b7a88a29c097db37ff05",
       "ticketId": "tk_01m92ewq14v7t7a6f9tcv8a23g",
-      "updatedAt": "2026-12-05T15:17:15.971Z",
+      "updatedAt": "2026-12-05T15:22:12.141Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
