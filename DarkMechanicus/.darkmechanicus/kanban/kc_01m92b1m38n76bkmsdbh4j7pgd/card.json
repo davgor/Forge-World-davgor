@@ -1,0 +1,62 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "Bubble paints behind panes. Starting condition: a folder GUI chat with the Antics backdrop and a dooder bubble showing where a glass pane (transcript or composer) overlaps it. Action: let the bubble appear (BUBBLE_FIRST_MS) and read paint order. Expected: the pane's text and glass paint over the bubble; no bubble pixels sit on top of pane content. Verification: a unit/DOM test asserting the bubble layer's computed z-index/tree position sits below the panes (no z-index above auto, placed before the panes or inside the stage), plus the updated capture-agent-chat check and a captured screenshot inspected by a reviewer."
+    },
+    {
+      "id": "c2",
+      "text": "Epic Agent tab too. Starting condition: an epic Agent tab with Antics on. Action: trigger a bubble behind the tab strip, the selected chat and the rail. Expected: same layering as the folder chat. Verification: capture-agent-chat epic capture, with the screenshot attached as evidence."
+    },
+    {
+      "id": "c3",
+      "text": "Bubble is visible in open backdrop space and still placed over its speaker. Starting condition: a bubble whose speaker stands where no pane covers the backdrop. Action: show the bubble and move the speaker while it is shown. Expected: the bubble is fully legible and tracks its speaker as before. Verification: existing AnticsBubble/AnticsStage placement tests stay green; screenshot inspected."
+    },
+    {
+      "id": "c4",
+      "text": "Menus, popovers and dialogs stay above bubbles without the lift rule. Starting condition: the composer model menu (or Browser rail Sites popover) open, and a Stop/Start-or-reopen dialog open, each while a bubble shows. Action: open each one. Expected: the bubble never covers them, and the `:has([aria-haspopup][aria-expanded='true'])` z-index: 2 lift rule is deleted. Verification: the 'bubble over an open menu' capture still passes its check; a test or grep confirms the rule is gone."
+    },
+    {
+      "id": "c5",
+      "text": "Docs and harness agree with the code. Starting condition: the change applied. Action: read docs/design/antics.md (Speech bubbles -> Rendering, and Glass and contrast), the AnticsBubble.tsx/anticsStage.css comments and the capture-agent-chat assertions. Expected: they describe bubbles behind the panes; no text still claims 'above the panes' glass' or z-index 1. Verification: review, plus capture-agent-chat.test.mjs updated to the new layer expectation and passing."
+    },
+    {
+      "id": "c6",
+      "text": "Definition of Done: npm run lint, typecheck, the antics tests and scripts/capture-agent-chat.test.mjs pass locally; full suite in PR CI; merged to main with the revision recorded; card set to Ready for human review."
+    }
+  ],
+  "body": "## Bug\n\nReported by the person: the text the dooders (Antics backdrop actors) say while they watch the GUI appears in front of the agent window. It should appear behind it.\n\n## Where\n\nSurfaces with the Antics backdrop: the folder GUI chat (`AgentChat.tsx`, `ChatStage` -> `LiveChatStage`) and the epic **Agent** tab (`EpicAgentPanel.tsx`, `EpicStage`).\n\n## Cause (observed on origin/main f62f30aa, v0.107.0)\n\nThe placement is deliberate (DM-1085), so this is a design reversal, not a typo:\n\n- `src/renderer/src/antics/anticsStage.css`: `.antics-bubbles` is the stage's sibling at `z-index: 1`. That beats every `z-index: auto` glass pane, so bubbles paint over the header, transcript, composer and Agents rail. The stage itself (`.antics-stage`) is at `z-index: 0` behind the panes.\n- The same file lifts a glass pane with an open popup to `z-index: 2` (`:where(.agent-chat, .eap) :is(.glass, .glass-strong):has([aria-haspopup][aria-expanded='true'])`). It exists only so a bubble never covers an open menu. Once bubbles sit behind the panes, that rule is dead weight.\n- `src/renderer/src/antics/AnticsBubble.tsx` (doc comment) and `AnticsStage.tsx` (`AnticsBubbles` rendered as the stage's sibling, placed via `:scope > .antics-bubbles > .antics-bubble`).\n- `docs/design/antics.md`, section \"Speech bubbles\" -> Rendering, says the layer is \"above the panes' glass so the line is never blurred\". The \"Glass and contrast\" section relies on it too.\n- `scripts/capture-agent-chat.mjs` (around lines 262-280) asserts \"the bubble layer follows the stage above the glass: z-index 1\". `scripts/capture-agent-chat.test.mjs` (around lines 415 and 1102) pins `zIndex: '1'`. Captures `bubble` and `bubble over an open menu` are in `ANTICS_CAPTURES`.\n\n## Wanted\n\nBubbles belong to the scene. They paint above the stage art and dooders, and below every glass pane (header, tab strip, transcript, composer, rail, docked cards), menus, popovers and dialogs. Where a bubble falls under a pane it is covered by that pane's glass, the same as the dooder under it. Where it falls in open backdrop space it reads as it does today.\n\nSuggested approach (the worker decides): keep the bubble layer before the panes in paint order at the stage's level. For example, a `z-index: 0` sibling placed right after the stage in tree order, or the layer moved inside `.antics-stage`. Then delete the open-popup lift rule and its comment, and keep bubble placement (`placeBubble`) working. Do not give the surface a stacking context of its own: dialogs must still stack against the page (see the comment at the top of `anticsStage.css`).\n\n## Accepted consequence\n\nA bubble partly under a pane is blurred and tinted by the glass (`--glass-blur-antics` 4 px, tint 0.86). The person asked for that. Pane text contrast stays covered: the bubble fill is already in the blurred-display contrast set (`scripts/antics/check-atlas.mjs`, `fills`).\n\n## Out of scope\n\nBubble timing, text selection, jokes, placement math, the cult chamber's `.cc-bubble` (a different feature), and the Gradient backdrop.",
+  "createdAt": "2026-12-05T05:32:48.203Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m92b1m38n76bkmsdbh4j7pgd",
+  "key": "DM-1211",
+  "priority": "normal",
+  "references": [],
+  "size": "small",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m92b1m38n76bkmsdbh4j7pgd",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Draw the Antics dooders' speech bubbles behind the chat panes, not over them",
+  "updatedAt": "2026-12-05T05:32:48.203Z"
+}
