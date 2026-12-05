@@ -1,0 +1,73 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92wfwrh1f2s5gg9742rm2cy",
+  "cardId": "kc_01m92wbvdhg7bhe7n0bm5xtgh3",
+  "createdAt": "2026-12-05T11:16:44.995Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92yqda4vfrb8bwyazxvx91z",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 210367,
+          "height": 350,
+          "id": "im_01m92wyahm71n5fm3ae3dfgcj8",
+          "label": "dm1250-ten-lines-hover",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "038d9109271a66e2d6a02e0055eeda915fb9a64a411a534ed0eddf705b8410dc",
+          "width": 800
+        },
+        {
+          "bytes": 290301,
+          "height": 350,
+          "id": "im_01m92wyahmhgejbdsvvfpmgb6f",
+          "label": "dm1250-resized",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "b209f4ca048c32d11f37d81c12882d9c55dcaa2e0017a58f40bb9ccf1a29167a",
+          "width": 800
+        }
+      ],
+      "checks": [],
+      "criteria": [],
+      "notes": "Merged revision on main: 47e794ada4af47f036d0f3fca7125566ea1d2dbe.\n\nAcceptance criteria:\nTC1: ChatComposer.test.tsx \"keeps its height while lines are typed and after a send\". The preview also kept the height at 80px with 10 lines typed and the transcript at 403px.\nTC2: \"drags the bottom edge down...\" covers grow, the one-line floor and the 60% pane cap. In the preview, real-mouse drags of -30 and +14 landed exactly.\nTC3: \"drags the right edge left...\" plus \"caps the width at a narrow column\". In the preview, a -100px pointer drag narrowed the card from 608 to 408px.\nTC4: \"keeps the size across a send and a remount\" (localStorage). The preview harness clears localStorage on load, so persistence across a reload was verified by the unit test only.\nTC5: \"steps each edge with the arrow keys and restores its default on double-click\".\nTC6: screenshots attached: the 10-line composer with the handles revealed on hover, and the resized composer. Captured in preview/epic-agent ?state=agent-composer at a 1280x800 viewport in headless Chromium.\n\nDefects found and fixed during verification: Chromium coalesced the final pointermove into pointerup, so pointerup now applies its own point (unit test added). The narrow card wrapped Send to the left, so Send now uses margin-left:auto. A 24px minimum height clipped a line, so the minimum is now 32px and the default 80px.\n\nChecks: vitest across agentChat, epic, antics and styles (76 files, 1245 tests) passed, as did tsc -p tsconfig.web.json and oxlint. Local fireguard graded A. On #141, every PR check passed except deadcode, which did not block the merge and flagged 3 unused exports. #142 made those exports module-private; fireguard then required a graded test update and failed its tautology-ratio gate, so I added a narrow-column width test and removed 3 redundant mock assertions. All #142 checks passed before its merge.\n\nCloseout: both branches were pushed, merged and deleted on the remote, the worktree was removed and temporary files were cleaned.",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #141",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/141",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "PR #142",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/142",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "feat/resizable-chat-composer, fix/composer-resize-deadcode (merged, deleted)",
+      "changedFiles": [
+        "src/renderer/src/agentChat/ComposerResize.tsx",
+        "src/renderer/src/agentChat/ChatComposer.tsx",
+        "src/renderer/src/agentChat/chatComposer.css",
+        "src/renderer/src/agentChat/ChatComposer.test.tsx",
+        "src/renderer/src/styles.test.ts"
+      ],
+      "commits": [
+        "5b99a66fa03c52b188641946f1e73b97359c6c45",
+        "47e794ada4af47f036d0f3fca7125566ea1d2dbe"
+      ],
+      "summary": "The GUI chat composer keeps a fixed size the person sets, instead of auto-growing as lines are typed. The bottom-edge handle changes the height (one line up to 60% of the chat pane) and the right-edge handle changes the width (280px up to the reading column). Arrow keys step either one, and double-click resets it. The size persists in localStorage and is shared by every GUI chat. Merged to main as 5b99a66f (#141) and 47e794ad (#142, a follow-up for the deadcode and fireguard checks)."
+    }
+  }
+}
