@@ -1415,12 +1415,12 @@
       "outputs": null,
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
+      "state": "running",
       "submittedAt": null,
       "supersededAt": null,
       "ticketContentHash": "sha256:ba3b3a3c04a81d12ae9d1bcdc83519f77d446eacb0798c8e3d1fb98bff8b8695",
       "ticketId": "tk_01m92deah10nkzmq12z2qw7scm",
-      "updatedAt": "2026-12-05T12:40:06.444Z",
+      "updatedAt": "2026-12-05T12:47:30.162Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1433,23 +1433,103 @@
     },
     {
       "createdAt": "2026-12-05T12:40:39.643Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-05T12:47:41.803Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "terminalLaunchSpec.test.ts DM-1225 block: started session -> agy --conversation <id>; new chat -> agy with first prompt pasted; --mode auto default, accept-edits/plan --mode, unattended --dangerously-skip-permissions, Ask no flag. Flags confirmed in agy 1.5.25 --help (orchestrator)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts: idle Antigravity GUI chat -> Terminal -> GUI; the GUI start sends session/resume with the same id (rig). P6 GO, so no fallback needed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "terminalLaunchSpec.test.ts: non-UUID id (\"'; rm -rf\") never reaches argv; checkedSessionId covers antigravity."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "97dae84ef929a658793da1f8bfed0aec7c05dfd7",
+          "verification": "Merged origin/work/dm-1225 (0010306b) --no-ff at 97dae84e; npm run lint exit 0; npm run typecheck exit 0; src/main/terminals + agentChatSessions + ChatHeader tests: 1194 passed, 22 skipped (pre-existing platform skips); pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Terminal-to-GUI direction (conversation created in the terminal opened over ACP) remains UNVERIFIED (P6).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "terminalLaunchSpec, terminalLoginSpec, terminalSessions*, ChatHeader, agentChatSessions antigravity: all pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage:changed",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "terminalLaunchSpec.test.ts DM-1225 block: started session -> agy --conversation <id>; new chat -> agy with first prompt pasted; --mode auto default, accept-edits/plan --mode, unattended --dangerously-skip-permissions, Ask no flag. Flags confirmed in agy 1.5.25 --help (orchestrator)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts: idle Antigravity GUI chat -> Terminal -> GUI; the GUI start sends session/resume with the same id (rig). P6 GO, so no fallback needed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "terminalLaunchSpec.test.ts: non-UUID id (\"'; rm -rf\") never reaches argv; checkedSessionId covers antigravity."
+          }
+        ],
+        "notes": "0 live turns. Reverse P6 direction unverified."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m933h1yv4y1d9ejy97scpxh2",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1225",
+        "changedFiles": [
+          "src/main/terminals/terminalLaunchSpec.ts",
+          "src/main/terminals/terminalLaunchSpec.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/renderer/src/agents/ChatHeader.test.tsx"
+        ],
+        "commits": [],
+        "summary": "antigravityLaunch now emits mode flags (--mode auto|accept-edits|plan, none for default/Ask, --dangerously-skip-permissions for unattended) and --conversation <uuid> when started; fresh start pastes first prompt. checkedSessionId accepts antigravity (non-UUID dropped). Only terminalLaunchSpec.ts changed in production code; P6 GO so no fallback."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-05T12:44:45.573Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d8f667dc2a083fa7bb47f7173407b47802490b0b1eab25544f665db54e6d6ec8",
       "ticketId": "tk_01m92deah1dkdn6wkdmb50savj",
-      "updatedAt": "2026-12-05T12:40:39.643Z",
+      "updatedAt": "2026-12-05T12:47:41.803Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -1478,7 +1558,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:81e49e0fa594a8888654cb0da55a89a7dc4a74ee2f9d12489021925128da0999",
       "ticketId": "tk_01m92deah14w737qfsy6wxzemz",
-      "updatedAt": "2026-12-05T12:42:28.444Z",
+      "updatedAt": "2026-12-05T12:44:36.992Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1507,7 +1587,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:66bf88a7fd959dd7fd6482b046e38c35c905477321c8d15567034bce10ce2739",
       "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj",
-      "updatedAt": "2026-12-05T12:42:41.600Z",
+      "updatedAt": "2026-12-05T12:46:35.267Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
