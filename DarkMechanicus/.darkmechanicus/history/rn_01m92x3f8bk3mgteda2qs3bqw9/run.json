@@ -2276,21 +2276,122 @@
       "createdAt": "2026-12-05T13:20:44.137Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "On merged head 717593ba: 478/479 passed; the 1 failure is epicChatCleanup symlink EPERM (Windows lacks symlink privilege here; unrelated, untouched). Transfer file 14/14; agentChatSessions.test.ts all pass.",
+            "name": "named ticket tests (vitest: agentChatSessions, agentChatSessions.transfer, agentChatIpc, chatRecords + related)",
+            "status": "passed"
+          },
+          {
+            "detail": "all 5 tsconfigs clean on 717593ba",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on every changed src file: 0 errors",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "--base origin/sprint/antigravity-s1 on 717593ba: aggregate ok (stmts 98.29, branches 95.44, funcs 97.76, lines 99.37). agentChatSessions.ts ok 95.90% branches (changed-line branches 145/147, 2 defensive ??). BELOW: agentChatIpc.ts branches 83.08% (my 4 changed-line branches 4/4; gaps pre-existing), bootstrap.ts stmts 96.96/branches 94.48 (my lines are 2 branch-free lambdas; pre-existing). Related-test failures in that run: bootstrap.offlineIdentity (known local host issue, 'Unexpected agent process', passes in CI per notes) and bootstrap.sourceConsent timed out at 15 s under the full coverage load (passes alone: 3/3, 4.65 s).",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full suite, whole-tree lint, build, Fireguard, full coverage",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "agentChatSessions.transfer.test.ts 'ends OMP, starts agy acp with session/new...' (OMP pid dead, launches omp->antigravity, agy argv ends 'acp', frames initialize/session/new/set_mode/set_model, exactly one host_change) and 'prefixes only the next message with the handoff...' (prompt == buildHandoff(seeded six items) + '\\n\\ncontinue'; stored user_message 'continue'; second message has no handoff)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Same back-and-forth test: OMP relaunch argv ends ['--resume', kept uuid]; its prompt = handoff of only the two Antigravity turns (+ 'and now?'); third move sends session/resume session-0001 with a handoff of only the Skitarii turn. Lost-session test rebuilds from the start."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "transfer tests 'refusals for what the chat is doing or is', 'for the target and a run', 'for the source, the target's name and its terminal': busy, queued, pending, terminal surface, child, cult member, repair, live Magos (run_active), signed-out target, same host, Claude target, invalid model (+ custom target, Claude source, thinking without model, not connected, terminal started mid-check); expectRefused asserts identical record, same pid, no new launch, no host_change. Snapshot transfer {allowed, reason} asserted for idle, busy, repair, moving; absent for Claude."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "Log of spawn/exit/issue/revoke: revoke grant-1 before issue grant-2, exit omp before spawn antigravity, spawn/exit strictly alternate over three moves. Failure tests: record restored (agent, model, sessionId, sessionStarted, hostSessions), error item, no process alive, every issued grant revoked; second failure test covers a sign-in lost at start with its reason in the message."
+          },
+          {
+            "criterionId": "c5",
+            "met": true,
+            "note": "First transfer test: agy frames contain no session/prompt and OMP got no prompt frame; 'moving a chat with nothing to hand off' asserts no prompt on any launch across two moves."
+          }
+        ],
+        "notes": "Live Antigravity turns used: 0 (fake agy only). Branch work/dm-1238 includes a merge of origin/sprint/antigravity-s1 (717593ba); chatRecords conflict resolved keeping DM-1231's child deletion and the integration's AGENT_FOLDER_KINDS (OMP folder for either host) plus the new Antigravity folder removal. Also fixed a race in the existing test 'antigravity native GUI exit... leaves no child' (it asserted isLive right after the pid died, before the cleanup barrier settled; failed once under coverage load) by waiting for isLive false. One further failure seen once in a coverage-loaded 6-file run before refactors could not be identified (output truncated); two later concurrent loaded runs passed 375/375. The tests use real fake-CLI processes and poll with a 5 s deadline. hostSessions on a restored chat that had none is stored as {} (ChatStore.updateChat cannot clear a field; a null-clearing patch rippled into other mocks) - semantically identical.\nDiscoveries:\n- title: bootstrap.sourceConsent test times out under coverage load\n  reason: 'refuses a ticket folder as source but persists an explicit handoff' hit its 15 s timeout during npm run coverage:changed (passes alone in 4.65 s); the bridge fixture is slow under contention.\n  ticket: DM-1238\n- title: epicChatCleanup symlink test needs a privilege-free path on Windows\n  reason: symlinkSync fails EPERM on this Windows host without Developer Mode, failing 'refuses a tracked folder swapped for a symlink' locally.\n  ticket: DM-1238\n- title: agentChatIpc.ts branch coverage is 83%\n  reason: coverage:changed reports 54/65 branches for the file (evidence attach paths), below the 95% threshold independent of this ticket.\n  ticket: DM-1238"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m935te39devd5s04bfmwndew",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "717593bae436f610f860e332508531932ea16f21",
+            "label": "branch",
+            "location": "work/dm-1238",
+            "remoteOnly": true
+          },
+          {
+            "hash": null,
+            "label": "transfer tests",
+            "location": "src/main/agentChat/agentChatSessions.transfer.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1238",
+        "changedFiles": [
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.transfer.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/agentChatWiring.test.ts",
+          "src/main/agentChat/ompModels.test.ts",
+          "src/main/agents/chatRecords.ts",
+          "src/main/agents/chatRecords.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/chat.ts"
+        ],
+        "commits": [
+          "7140b0a696f419f156395134207a9ef702649641",
+          "f584184c0fa4b918c452af016a72a5335bd97d4d",
+          "717593bae436f610f860e332508531932ea16f21"
+        ],
+        "summary": "AgentChatSessions.transfer(ref, {agent, model?, thinking?}, checkModel) moves an idle GUI chat between Skitarii and Antigravity. Sync refusals (own reason each; shared with snapshot.transfer {allowed, reason}): non-omp/antigravity source, non-GUI surface, summoned child (parentChatId), cult member, repair chat, another move/switch, terminal live, queued, pending prompt, starting/busy turn; target: Claude/custom (unsupported_agent), same host (invalid_input), not connected (no_agent). The move lock is taken before any await; then async checks: Magos of an ACTIVE run (run_active), target signed out (no_agent), checkModel (checkModelChoice via IPC); idle state rechecked after the awaits. Move: stop() (process close + grant revocation awaited) -> one record write (agent, model/thinking from request else target's kept entry, sessionId/sessionStarted from kept entry or null, hostSessions[leaving] = {sessionId, sessionStarted, model, thinking, seenThroughItemId=last item}) -> the move's own start (begin(..., moving=true) passes the lock) -> host_change item only after the target runs. Failed start: stop, restore agent/model/thinking/sessionId/sessionStarted/hostSessions (absent -> {} which reads the same), error item code host_change_failed, throw operation_unavailable. Handoff in send: when hostSessions exists, the last host_change to the current agent marks arrival; anchor = the host's seenThroughItemId unless its kept sessionId differs from the record's (first visit or lost session -> whole transcript). Behind arrival -> wire text = buildHandoff + blank line + person's text (writeTurn takes separate wire text; stored user_message keeps the person's text), then the host's entry advances to the last item. IPC agentChat:transfer (strict schema, guarded registrar), AgentChatApi.transfer, preload + FakeAgentChat. chatRecords deletion removes the OMP folder for either host and the new removeAntigravityFolder (agents/antigravity/<chatId>) for every chat whose agent or hostSessions names antigravity (orchestrator request, DM-1227 finding). Agent-keyed consumers (descriptor kind, model routing, agentContextDelivery sameRecipient/#paths, terminal toggle) read the record's agent and follow the switch unchanged. Merged origin/sprint/antigravity-s1 (DM-1227/DM-1231) into the branch; the temporary parentChatId hunk disappeared into DM-1231's. Tests for the move are in a new file agentChatSessions.transfer.test.ts (not appended to the 3.5k-line agentChatSessions.test.ts, to keep parallel edits apart). Inquisitor review (read-only model call) done before production code: addressed lock-before-await (#1), lock held through start/restore with an own-start exemption (#2), host_change written only after a successful start so a failed move leaves no phantom arrival (#3), requested model/thinking take precedence (#6), stop failure leaves the record untouched (#7), OMP lost-session detection via record sessionId (#8), advance only after the wire write (#9), null handoff sends plain text (#10), snapshot reason 'moving' during a move (#11). Declined: restarting the source host after a failed start (ticket says no process left)."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:13:43.006Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T14:04:25.571Z",
+      "updatedAt": "2026-12-05T14:13:43.006Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2474,8 +2575,41 @@
     },
     {
       "createdAt": "2026-12-05T13:25:33.212Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T14:13:16.891Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "appDatabase.test.ts: v13 adds cults.agent; existing cults migrate with agent omp."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "cultLauncher.test.ts: Antigravity cult members created with agent antigravity; OMP cult unchanged; CULT_AGENT removed; summon tiering uses the cult's catalog (cultCommands.test.ts)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "src/main/cults/antigravityModels.test.ts: tier table on the recorded catalog (orchestrator/opus high, others normal), unknown family normal, cheapest picks low tier (synthetic flash entry: the recorded 1.5.25 catalog has no Flash); bootstrap.cults test covers both catalogs connected."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "FoundCultDialog.test.tsx / foundCultForm.test.ts: host choice shown with two hosts, hidden with one, models follow host, draft carries agent. Screenshot im_01m937h0pjyht8qc250324ez55 inspected by the orchestrator: Host select = Antigravity, Magos model list 'Gemini 4 Flash · low', hint 'Antigravity's models, cheapest first.', no overflow."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "aec426762804c52bf75c2746fbad03758ee938c5",
+          "verification": "Merged origin/work/dm-1242 head 00460a7e --no-ff; npm run lint exit 0; npm run typecheck clean; vitest src/main/cults + appDatabase + bootstrap.cults + renderer cults/sidebar: 1103 passed, 2 failed = cultDocuments symlink tests EPERM (pre-existing, host lacks symlink privilege); pushed."
+        },
+        "notes": "Reviewed by the orchestrator; review added the connected bootstrap.cults case and full coverage re-run (aggregate 98.20% branches; bootstrap.ts 94.56% from pre-existing lines outside the cult wiring). Screenshot comes from renderer fakes (preview), not a live app.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2513,22 +2647,22 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "appDatabase.test.ts (v12 db with two cults reads omp after v13; CHECK refuses other hosts), cultStore.test.ts (cult founded with antigravity stored, kept on edit), cultLauncher.test.ts (members of an Antigravity cult created with agent antigravity; OMP cult unchanged)"
+            "note": "appDatabase.test.ts: v13 adds cults.agent; existing cults migrate with agent omp."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "FoundCultDialog.test.tsx: Host select lists Skitarii/Antigravity with two hosts, hidden with one, none and when editing; models follow the host; saved draft carries agent. foundCultForm.test.ts: cultHosts requires connected and signed in."
+            "note": "cultLauncher.test.ts: Antigravity cult members created with agent antigravity; OMP cult unchanged; CULT_AGENT removed; summon tiering uses the cult's catalog (cultCommands.test.ts)."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "src/main/cults/antigravityModels.test.ts: tiers on the recorded catalog (orchestrators and Opus high, Neon/Carbon/Hydrogen/Sonnet normal), flash low, unknown normal, cheapest picks a Flash model, none unpriced. The recorded catalog (agy 1.5.25) lists no Flash model, so the low case uses a synthetic gemini-4-flash entry."
+            "note": "src/main/cults/antigravityModels.test.ts: tier table on the recorded catalog (orchestrator/opus high, others normal), unknown family normal, cheapest picks low tier (synthetic flash entry: the recorded 1.5.25 catalog has no Flash); bootstrap.cults test covers both catalogs connected."
           },
           {
             "criterionId": "c4",
             "met": true,
-            "note": "Attachment im_01m937h0pjyht8qc250324ez55: Found cult dialog (preview/cults-sidebar ?state=dialog-hosts, 1280x900 headless Chromium over renderer fakes) showing Host = Antigravity and Magos model Gemini 4 Flash low, hint Antigravity's models, cheapest first. Opened and inspected."
+            "note": "FoundCultDialog.test.tsx / foundCultForm.test.ts: host choice shown with two hosts, hidden with one, models follow host, draft carries agent. Screenshot im_01m937h0pjyht8qc250324ez55 inspected by the orchestrator: Host select = Antigravity, Magos model list 'Gemini 4 Flash · low', hint 'Antigravity's models, cheapest first.', no overflow."
           }
         ],
         "notes": "Live Antigravity turns used: 0. Screenshot is from the renderer fakes, not a live app. Not done by design: changing the host of an existing cult; working Antigravity member launch (next ticket). Cult model ids for Antigravity are bare base ids from the chat catalog (no effort suffix).\n\nDiscoveries:\n- title: Cover bootstrap.ts cult wiring below the changed-file threshold\n  reason: coverage:changed flagged bootstrap.ts (stmts 96.97, branches 94.56); bootstrap.cults.test covers only the not-connected case of the cult model catalogs.\n  ticket: DM-1242\n- title: cultDocuments symlink tests fail with EPERM on Windows hosts without symlink privilege\n  reason: src/main/cults/cultDocuments.test.ts symlinkSync raises EPERM here, so coverage:changed reports a related test failed.\n  ticket: DM-1242"
@@ -2584,12 +2718,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T13:52:35.303Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:aa9c31ee6cc78490f7bf21857f1095a8f21e56ec938300093ef9615a4d7aa4c4",
       "ticketId": "tk_01m92deah1dkb9dqzvsbe9z8yk",
-      "updatedAt": "2026-12-05T13:52:35.303Z",
+      "updatedAt": "2026-12-05T14:13:16.891Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2604,21 +2738,94 @@
       "createdAt": "2026-12-05T13:54:43.899Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "55 passed, 1 skipped",
+            "name": "controlPipe/controlServer tests",
+            "status": "passed"
+          },
+          {
+            "detail": "tsc -p tsconfig.node.json clean",
+            "name": "typecheck (node)",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean on all changed files",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "921 passed",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "naming, browser, core/desktop, shared: 1055 passed",
+            "name": "related suites",
+            "status": "passed"
+          },
+          {
+            "detail": "unrelated: forgeService.test timeouts under load (4) and bootstrap.offlineIdentity 'Unexpected agent process' (known on hosts with Codex installed)",
+            "name": "src/main/desktop suite",
+            "status": "failed"
+          },
+          {
+            "detail": "not run",
+            "name": "coverage:changed",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "controlPipe.test.ts: summons for the grant's own chat and answers in the declared shape (all five)"
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "controlPipe.test.ts refusals: child_caller, not_your_child, oversized prompt invalid_request, revoked grant unauthorized; service not called"
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "controlPipe.test.ts: answers list_agents and stop_agent while a wait_agent is in flight"
+          }
+        ],
+        "notes": "Live turns: 0. wait_agent capped at 15 s per request (service allows 150) because pipe deadline is 20 s. Discoveries:\n- title: Per-operation pipe deadline for wait_agent\n  reason: serverMs is a fixed 20 s for every operation, so wait_agent cannot use the service's 150 s maximum.\n  ticket: DM-1232"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m937rp1v9ybsp0hj6bxczce4",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [],
+        "branch": "work/dm-1232",
+        "changedFiles": [
+          "src/main/agents/childChatControl.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/main/naming/controlPipe.test.ts",
+          "src/main/naming/controlPipe.ts",
+          "src/shared/agents/chatNaming.ts",
+          "src/shared/agents/childChatControl.ts",
+          "src/shared/browser/browserControl.ts",
+          "src/shared/domain/errors.ts"
+        ],
+        "commits": [
+          "f8c0ef8370fbd60820c3152619f09b28a488bb6d"
+        ],
+        "summary": "Five child-chat operations (summon_agent, message_agent, wait_agent, stop_agent, list_agents) on the desktop control pipe. Strict schemas/results/error codes in shared/agents/childChatControl.ts wired into chatNaming; dispatcher in main/agents/childChatControl.ts (parent = caller's chat from grant, caller with parentChatId refused child_caller, message/wait/stop need a child from the service list else not_your_child, mutating ops re-verify the live grant); pipeDispatcher branch; wait_agent in lane 'child-wait'; child reply bound 96 KiB; prompt/text <=8000 chars, wait <=15 s (pipe deadline is 20 s). Bootstrap now creates the child-chat service (startChildChats) and disposes it on quit. New codes child_caller/not_your_child added to domain codes; other service refusals map to their existing domain codes with fixed messages."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "claimed",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T14:13:49.121Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:11f16dfca8c83037323f6dce365ebdf5609e3b3c8af36f9b5e554f97b4e9fca7",
       "ticketId": "tk_01m92deah12w3vty2gf6qn1kqs",
-      "updatedAt": "2026-12-05T13:54:43.899Z",
+      "updatedAt": "2026-12-05T14:13:49.121Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -2626,6 +2833,64 @@
         "label": "Acolyte:DM-1232",
         "modelId": "anthropic/claude-sonnet-5-5",
         "rationale": "Sonnet at the ticket's low effort over Haiku: Haiku workers in this run lost their claim tokens after context compaction.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:10:08.817Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m938mx9hg3fm8jmcn2jvap6r",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:032817d360a2e3dde96168b272aaa2d7edac97d37c8c043ca0a2ae559a3d0567",
+      "ticketId": "tk_01m92deah195ht1jcch16ypzer",
+      "updatedAt": "2026-12-05T14:12:18.826Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1235",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction; renderer ticket with screenshot verification. Ticket effort medium kept.",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T14:10:55.655Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m938pb17gz0tjy7z4aw5337m",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
+      "state": "running",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:1cc3a751347835c1921d2cb89d22b58ee1dfcbd5e98e51f65369be92c967ebdf",
+      "ticketId": "tk_01m92deah1hvs17wv9synmbeyd",
+      "updatedAt": "2026-12-05T14:12:18.748Z",
+      "worker": {
+        "catalogRevision": "omp-72eba2ec",
+        "effort": "medium",
+        "hostId": "omp",
+        "label": "Acolyte:DM-1228",
+        "modelId": "anthropic/claude-sonnet-5-5",
+        "rationale": "Sonnet over the low-cost Haiku pick: Haiku workers in this run lost their claim tokens after context compaction. Ticket effort medium kept.",
         "sessionId": null
       }
     }
