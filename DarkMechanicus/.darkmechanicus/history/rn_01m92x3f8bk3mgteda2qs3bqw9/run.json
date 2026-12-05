@@ -1406,21 +1406,117 @@
       "createdAt": "2026-12-05T12:40:06.444Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "oxlint on every changed file: no findings",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck clean",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "antigravityModels, agentChatSessions, agentChatIpc, codexModels, modelChoice, chatHandlers.models, shared/agents tests pass",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "2 related tests fail locally for environment reasons (epicChatCleanup symlink EPERM on Windows; bootstrap.offlineIdentity 'Unexpected agent process', known local-only). Aggregate branches 94.08% (below 95), statements 98.07, functions 97.80, lines 99.45. antigravityModels.ts 97.7/92.5/91.3/100; agentChatSessions.ts 98.1/94.7/97.3/99.7; remaining gaps are mostly in pre-existing branches of agentChatIpc, codexModels, modelChoice, bootstrap.",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full lint/test/coverage/deadcode/build sweeps",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "antigravityModels.test.ts: frames are exactly initialize, session/new, session/close, no session/prompt; second call within 10 min starts no process (pid count), expires at 10 min, refresh forces; temp folder gone."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'antigravity model and effort chip': set_model gemini-4-neon-high, record model/thinking, model_change item; resume process sends it again."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.test.ts 'antigravity permission mode': argv ['acp'] -> ['acp','--dangerously-skip-permissions'] -> ['acp'], session/resume with session-0001; busy refusals leave process untouched (same child, record unchanged)."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatIpc.test.ts setMode: strict schema rejects unknown mode/extra field, untrusted sender refused by guardIpc, folder outside registry unauthorized; agentChatSessions.test.ts: claude/omp/codex chats refused unsupported_agent."
+          }
+        ],
+        "notes": "0 live Antigravity turns. Decisions to review: (1) agentModels('antigravity') returns {kind:'catalog'} as the ticket says; the renderer's new-chat CatalogModelChoice stores provider/id, which checkModelChoice (bare id for antigravity) would refuse, so the renderer ticket must key antigravity by bare id. (2) Stored model is always re-sent after start/resume (fake agy session defaults equal gemini-4-neon/high, so a skip-when-equal rule would have broken c2). (3) Relaunch for unattended fires exit/launch listeners like any restart. (4) setMode in place returns the requested mode in its snapshot because agy answers later.\n\nDiscoveries:\n- title: Renderer new-chat model choice must key Antigravity by bare model id\n  reason: agentModels('antigravity') is now 'catalog' so NewChatFields shows CatalogModelChoice, which stores provider/id; main's checkModelChoice validates antigravity against the bare id (src/main/agents/modelChoice.ts CATALOG_KEYS), so start would be refused until the renderer keys it like Codex.\n  ticket: DM-1223"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m933g1hcetqc9k44z7eh1pn8",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "catalog",
+            "location": "src/main/agentChat/antigravityModels.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "catalog tests",
+            "location": "src/main/agentChat/antigravityModels.test.ts",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1223",
+        "changedFiles": [
+          "src/main/agentChat/antigravityModels.ts",
+          "src/main/agentChat/antigravityModels.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatIpc.ts",
+          "src/main/agentChat/agentChatIpc.test.ts",
+          "src/main/agentChat/codexModels.ts",
+          "src/main/agentChat/codexModels.test.ts",
+          "src/main/agents/modelChoice.ts",
+          "src/main/agents/modelChoice.test.ts",
+          "src/main/desktop/bootstrap.ts",
+          "src/preload/index.ts",
+          "src/renderer/src/__mocks__/fakeAgentChat.ts",
+          "src/shared/agents/agentChat.ts",
+          "src/shared/agents/agentChat.test.ts",
+          "src/shared/agents/models.ts",
+          "src/shared/agents/models.test.ts"
+        ],
+        "commits": [
+          "103d77229533c975e9915cb3a33895e5a4600631",
+          "19e4267f65bb9fef2cb66b9190c0f86cac32d242"
+        ],
+        "summary": "antigravityModels.ts: catalog from the live session (AgentChatSessions.antigravityModelList) else a zero-turn catalog session (initialize, session/new in a temp folder, session/close, stdin closed), 30 s timeout, 10 min cache per agent/path/version, in-flight dedupe, DomainErrors, temp folder removed; routed by routeChatModels (now takes {codex, antigravity, omp}). ChatModelCatalog gains 'antigravity'; agentModels('antigravity') = catalog; checkModelChoice validates bare ids against it. AgentChatSessions.setModel: live antigravity gets session/set_model (wire id rebuilt), record + model_change; stored choice re-sent after every session start/resume (applyAcpModel, always sent when a model is stored). AgentChatSessions.setMode + agentChat:setMode (strict zod, guardIpc via registrar, unsupported_agent for non-antigravity): in place set_mode among default/accept-edits/auto/plan, to/from unattended requires idle with nothing pending/queued then stop + start (resume same session id, argv flag toggled); busy refused untouched. Snapshot gains optional modes. Preload, AgentChatApi and FakeAgentChat entries added."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T13:05:03.912Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:ba3b3a3c04a81d12ae9d1bcdc83519f77d446eacb0798c8e3d1fb98bff8b8695",
       "ticketId": "tk_01m92deah10nkzmq12z2qw7scm",
-      "updatedAt": "2026-12-05T12:47:30.162Z",
+      "updatedAt": "2026-12-05T13:05:03.912Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1542,23 +1638,169 @@
     },
     {
       "createdAt": "2026-12-05T12:41:11.570Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-05T13:10:22.041Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator ran npm run build on the integrated head b0dce6d9: out/main/chatBridge.js emitted (21,959 bytes); chatBridge.test.ts lists dm_call with descriptor+token (stdio-entry test); worker smoke-ran the built file."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: dm_call runs the descriptor's dm as `call <cmd> -` with shell:false and the token in env only; returns data or code+message; token absent from results and logs."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.descriptor.test.ts + agentChatSessions.test.ts read every frame written to the fake agy: exactly one 'darkmechanicus' server on session/new and session/resume, no dmg_ anywhere; agentChatLaunch.test.ts: entry command/args/env hold no token."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatSessions.test.ts bridge scenario: fake agy starts the real bridge (esbuild-bundled), dm_call reaches a fake dm; chat shows a completed dm_call tool card with the fake dm's data."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "b0dce6d985e2f720564a2e16a393f9f77820343b",
+          "verification": "Merged origin/work/dm-1226 (5bfbb555) --no-ff (auto-merged agentChatSessions.test.ts with DM-1225); npm run lint exit 0; vitest src/mcp/chatBridge + src/main/agentChat/ + terminalFiles/terminalEnv/cliInstructions: 1465 passed, 3 skipped; npm run typecheck exit 0; npm run build exit 0; pushed."
+        },
+        "notes": "Reviewed by the orchestrator; approach reviewed by an Inquisitor model call (comment cm_01m933swjqgey2tba71q36zvaz). Decisions: bridge server runs under the dm CLI runtime (app executable / dev Electron with ELECTRON_RUN_AS_NODE=1) rather than node in development - accepted, it matches the descriptor's pinned runtime. Project-less Antigravity chats get no bridge for now (discovery). A real dm_call from agy over ACP is UNVERIFIED (account disabled). Risk for DM-1246: a global agy MCP entry named darkmechanicus overrides the GUI one.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "chatBridge.test.ts 15/15; agentChatSessions.descriptor.test.ts 4/4; agentChatLaunch, terminalFiles, terminalEnv, cliInstructions all pass; agentChatSessions.test.ts DM-1226 bridge tests + updated start test pass. coverage:changed ran 94 related files: 1962 passed, 1 failed (bootstrap.offlineIdentity, see notes)",
+            "name": "targeted tests",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0 at 5bfbb555",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "emits out/main/chatBridge.js (21.9 kB); its chunks import no electron; smoke: node out/main/chatBridge.js with descriptor+token env answered initialize (serverInfo darkmechanicus 0.115.0) and tools/list [dm_call], exit 0 on stdin end",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "detail": "9 files, 921 tests",
+            "name": "npm run test:contracts",
+            "status": "passed"
+          },
+          {
+            "detail": "npx oxlint -c .oxlintrc.json on all 15 changed files: 0 errors (refactored complexity/max-lines instead of relaxing rules)",
+            "name": "lint (changed files)",
+            "status": "passed"
+          },
+          {
+            "detail": "--base origin/sprint/antigravity-s1: every changed file ok - agentChatLaunch.ts br 98.82%, agentChatSessions.ts br 95.36%, cliInstructions.ts 100%, terminalEnv.ts 100%, terminalFiles.ts br 99.03%, chatBridge.ts 100/100/100/100; aggregate st 98.51% br 96.50% fn 97.80% ln 99.71%. Exit 1 only because related test bootstrap.offlineIdentity.test.ts failed with 'Unexpected agent process' (host has Codex installed; known host-only failure that passes in CI, unrelated to this change)",
+            "name": "coverage:changed",
+            "status": "failed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "full test suite",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "coverage (full)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "lint (whole tree)",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "deadcode",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator ran npm run build on the integrated head b0dce6d9: out/main/chatBridge.js emitted (21,959 bytes); chatBridge.test.ts lists dm_call with descriptor+token (stdio-entry test); worker smoke-ran the built file."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: dm_call runs the descriptor's dm as `call <cmd> -` with shell:false and the token in env only; returns data or code+message; token absent from results and logs."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "agentChatSessions.descriptor.test.ts + agentChatSessions.test.ts read every frame written to the fake agy: exactly one 'darkmechanicus' server on session/new and session/resume, no dmg_ anywhere; agentChatLaunch.test.ts: entry command/args/env hold no token."
+          },
+          {
+            "criterionId": "c4",
+            "met": true,
+            "note": "agentChatSessions.test.ts bridge scenario: fake agy starts the real bridge (esbuild-bundled), dm_call reaches a fake dm; chat shows a completed dm_call tool card with the fake dm's data."
+          }
+        ],
+        "notes": "Live Antigravity turns: 0 (frozen epic-wide); no zero-turn agy calls were needed. A real agy MCP tool call over ACP stays UNVERIFIED (account disabled); the fake bridge scenario is the end-to-end proof, as the orchestrator directed.\nDeviation, by design: the entry's command is the dm CLI's own runtime (grant.command: the app executable; in development the project's Electron) with ELECTRON_RUN_AS_NODE=1, rather than `node` from PATH in development as mcpConfig.ts does. This matches dmClientRuntime (the descriptor the bridge reads already pins that runtime) and avoids depending on a `node` on agy's PATH.\nbootstrap.offlineIdentity.test.ts fails locally with 'Unexpected agent process' (this host has Codex installed); known host-only failure, passes in PR CI, untouched by this ticket.\nRisk for DM-1246 (orchestrator note, DM-1216 finding): a same-name global agy MCP entry `darkmechanicus` (~/.gemini/config/mcp_config.json) silently wins over the GUI-passed one, which would hide the bridge; the name was kept as planned.\n\nDiscoveries:\n- title: Give project-less Antigravity GUI chats a bridge descriptor\n  reason: writeLaunchDmClient returns null for an Antigravity launch with reach (project-less), so those chats get no mcpServers entry and keep CLI-only instructions; the plain DmClient descriptor pins one folder and the world-mail descriptor format is not readable by the bridge's DmClient. Needs a reach-aware bridge (per-folder token files) if project-less Antigravity chats should have dm_call.\n  ticket: DM-1226\n- title: Keep the chat grant out of agy's whole process environment\n  reason: the bridge receives DM_SESSION_TOKEN by inheritance (DM-1216 P1), which means every child agy starts (user-configured global MCP servers, shell tool commands) also inherits the grant, and a model can print it into agy's plaintext conversation DB. Same as every other chat kind today; a per-launch secret file read by the bridge (descriptor-adjacent, 0600, removed at launch end) would narrow it.\n  ticket: DM-1226\n- title: Warn when a global agy MCP entry named darkmechanicus shadows the chat bridge\n  reason: DM-1216 observed that a same-name global entry wins silently over the GUI-passed server; the Antigravity install/doctor surface (DM-1246) could detect `darkmechanicus` in agy's mcp_config.json and warn or rename.\n  ticket: DM-1226"
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m933j14jr0pvhnd40jm4mt5v",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "chat bridge entry and tool registry",
+            "location": "src/mcp/chatBridge.ts",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "fake agy bridge scenario",
+            "location": "src/main/agentChat/__fixtures__/fakeAntigravity.mjs",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/dm-1226",
+        "changedFiles": [
+          "electron.vite.config.ts",
+          "src/main/agentChat/__fixtures__/fakeAntigravity.mjs",
+          "src/main/agentChat/agentChatLaunch.test.ts",
+          "src/main/agentChat/agentChatLaunch.ts",
+          "src/main/agentChat/agentChatSessions.descriptor.test.ts",
+          "src/main/agentChat/agentChatSessions.test.ts",
+          "src/main/agentChat/agentChatSessions.ts",
+          "src/main/agents/cliInstructions.test.ts",
+          "src/main/agents/cliInstructions.ts",
+          "src/main/terminals/terminalEnv.test.ts",
+          "src/main/terminals/terminalEnv.ts",
+          "src/main/terminals/terminalFiles.test.ts",
+          "src/main/terminals/terminalFiles.ts",
+          "src/mcp/chatBridge.test.ts",
+          "src/mcp/chatBridge.ts"
+        ],
+        "commits": [
+          "5bfbb555fa6752363c0f317267cf3a21d119c4ce"
+        ],
+        "summary": "New build entry chatBridge (src/mcp/chatBridge.ts -> out/main/chatBridge.js): a stdio MCP server (MCP SDK McpServer with low-level tools/list + tools/call handlers) on BoundedStdioServerTransport with a small tool registry (BridgeTool {name, description, inputSchema, call}). dm_call is taken from the Skitarii extension's own mailTools() definition through a JSON-Schema TypeBuilder, so name, description, parameters, argument validation and result text (DM_CALL_DATA_NOTE + inert JSON, or the CLI's code/message) are identical, and it runs through the same DmClient: descriptor-pinned runtime + cli.js, shell-free `call <cmd> -`, token re-added only to the child, output redacted. Descriptor path and grant come from the inherited env (DM_SKITARII_CLIENT_DESCRIPTOR, DM_SESSION_TOKEN; any letter case on Windows); without either it lists no tools, logs one reason line to stderr and answers a call with that reason. stdin end/SIGINT/SIGTERM cancel running dm children and exit.\n\nLaunch wiring: writeLaunchDmClient writes an Antigravity launch of a folder the full DM client descriptor (mailbox or not) under userData/agents/antigravity/<chatId>/dm-client/<generation>.json (dmClientDescriptorPath/dmClientDir take a kind; chat id validated); project-less Antigravity chats get none. terminalEnv's dmClientEnv accepts omp or antigravity. Session manager withDmClient now also runs for antigravity and returns TerminalFiles.antigravity.dmClient (removed at launch end by the existing dropDmClient). agentChatLaunch: env names the descriptor; acpSession.mcpServers = exactly one entry {name:'darkmechanicus', command: the dm CLI's runtime (grant.command, the app executable; dev Electron in development, as dmClientRuntime does, not `node` on PATH), args:[<dir of pinned cli.js>/chatBridge.js], env:[ELECTRON_RUN_AS_NODE=1]} only when the launch has a descriptor, on session/new and again on session/resume. The token is never in the entry (agy persists entry env in plaintext, DM-1216 P1). Instructions: cliInstructions mcpBridge option replaces the no-MCP-server paragraph for Antigravity GUI chats of a folder (writeTerminalFiles/terminalInstructions pass it).\n\nFake agy: `bridge` prompt starts the session's first mcpServers entry with its own env + entry env, does MCP initialize/tools/list/tools/call dm_call get_capabilities and reports a call_mcp_tool tool_call + completed/failed tool_call_update with the result text. The session e2e test bundles the real bridge with esbuild beside a fake dm cli.js in the rig's app folder.\n\nProcess: edit plan posted as ticket comment cm_01m933swjqgey2tba71q36zvaz; Inquisitor:DM-1226 approach review run as a read-only model call (no subagent tool on this host). Dispositions: (1) token arrives by inheritance - observed by DM-1216 (canary), live tool call UNVERIFIED (account disabled), fake does full inherit; (2) token in agy's env reaches all agy children - existing design for every chat kind and mandated by the ticket, out of scope, recorded as discovery; (3) one agy process per chat - the session manager spawns one per chat; (4) redaction - DmClient redacts results/stderr, bridge logs only fixed text, tests assert no token in results/logs/frames; (5) descriptor trust - parseDmClientDescriptor shape/target checks reused unchanged; (7) resume - entry re-sent every launch with current paths (tested); (8) empty list kept as the ticket requires, call explains; (9) descriptor-exists drives mcpServers and env, project-less tested both branches; (10) stdin end + signals cancel children; (11) entry guard follows mcp.js convention. 0 live Antigravity turns."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-05T13:07:02.950Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:81e49e0fa594a8888654cb0da55a89a7dc4a74ee2f9d12489021925128da0999",
       "ticketId": "tk_01m92deah14w737qfsy6wxzemz",
-      "updatedAt": "2026-12-05T12:44:36.992Z",
+      "updatedAt": "2026-12-05T13:10:22.041Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -1587,7 +1829,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:66bf88a7fd959dd7fd6482b046e38c35c905477321c8d15567034bce10ce2739",
       "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj",
-      "updatedAt": "2026-12-05T12:46:35.267Z",
+      "updatedAt": "2026-12-05T13:01:23.792Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -1672,50 +1914,3 @@
           "name": "typecheck",
           "status": "passed"
         },
-        {
-          "detail": "acpProtocol, models, antigravity fixtures, src/core/space, usage, metricsView: 834 passed; DM-1221 changed tests 436 passed",
-          "name": "affected tests",
-          "status": "passed"
-        }
-      ],
-      "commit": "0052e98de601d5d643f3656cf653a2046212cd84",
-      "createdAt": "2026-12-05T12:04:52.844Z",
-      "id": "rk_01m931fhfcb4cpph2k538jeg46",
-      "number": 3,
-      "recordedBy": "dm CLI",
-      "row": 3,
-      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
-    },
-    {
-      "checks": [
-        {
-          "detail": "npm run lint exit 0 at bf6c38dc",
-          "name": "lint",
-          "status": "passed"
-        },
-        {
-          "detail": "npm run typecheck exit 0 at bf6c38dc",
-          "name": "typecheck",
-          "status": "passed"
-        },
-        {
-          "detail": "npx vitest run src/main/agentChat/ + src/main/agents/repairResume.wiring.test.ts: 1346 passed",
-          "name": "affected tests",
-          "status": "passed"
-        }
-      ],
-      "commit": "bf6c38dc43d516938cfbc9d1f99dc3ae66f3c914",
-      "createdAt": "2026-12-05T12:39:33.681Z",
-      "id": "rk_01m933f1hhkhf6gjyy6eej8sg4",
-      "number": 4,
-      "recordedBy": "dm CLI",
-      "row": 4,
-      "sprintId": "sp_01m92d9raykp3f56g1j66db09b"
-    }
-  ],
-  "runId": "rn_01m92x3f8bk3mgteda2qs3bqw9",
-  "skillVersion": "1.27.0",
-  "startedAt": "2026-12-05T10:51:00.221Z",
-  "state": "running",
-  "updatedAt": "2026-12-05T10:51:00.221Z"
-}
