@@ -48953,8 +48953,31 @@
     },
     {
       "createdAt": "2026-12-05T12:28:56.697Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T12:54:43.065Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Active/off tests for every listed control: CheckpointScreen, KanbanCardPanel (approve, kick back, send kick back), DeleteCardControl (Delete…, Delete card), StartCardDialog, StartRunDialog, OriginPromptCard (Allow once/Always allow; Deny enabled), NotificationSettings (loosening only), GrantsCard YOLO, role cards and relay composer (EpicAgentPanel), Restart now (App.footer), docked approval Allow in owner and non-owner chats (PendingPromptCard; Deny enabled), ChatComposer non-owner lock; other-window note via desktop_control_elsewhere push; desktop_control_active refusal note (api/dm.test.ts)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "8 captures attached and inspected: desktop-locked-checkpoint, desktop-locked-kanban, desktop-locked-origin and desktop-locked-elsewhere at 1024x768 and 1440x900; capture checks assert the lock notes and enabled/disabled states."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/agent-gui-s8",
+          "commit": "55dfb8668792999ae456ae6a8dc8e36fbccbbb79",
+          "verification": "Inquisitor re-review ACCEPT (attempt 1 rejected: several c1 locks, incl. the binding docked Allow, had no test). Reviewer mutation-checked the docked Allow and Restart now locks, confirmed tests-only diff since e02167ef, matched all 8 captures by sha256 to the inspected attempt-1 PNGs; 301 tests, typecheck, lint. Sprint fast-forwarded to 55dfb866; 89 files 1365 passed / 1 skipped and typecheck on the integrated tip."
+        },
+        "notes": "Main-side addition (orchestrator decision): desktop_control_elsewhere push + read-only agentChat:desktopElsewhere channel so every window shows the other-window lock. Nits: neutral note when the probe has never reported; Delete… note cramped at 1024; Kanban message and Orchestrator-messages boxes show no lock (main refuses the send).",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "attachments": [
           {
@@ -49079,12 +49102,12 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "Each lock has an active-vs-off test, each proven to bite by mutation: PendingPromptCard.test.tsx (docked Allow, non-owner and owner chat, Deny enabled), App.footer.test.tsx (Restart now), EpicAgentPanel.test.tsx (role cards, relay composer chatId=ownerId), api/dm.test.ts (refusal note + elsewhere), KanbanCardPanel.test.tsx (Approve/Kick back/Delete…/Start/Delete card/Send kick back), ChatComposer.test.tsx (composer, Stop enabled), plus attempt-1 tests for checkpoint, origin, grants, notifications, start run."
+            "note": "Active/off tests for every listed control: CheckpointScreen, KanbanCardPanel (approve, kick back, send kick back), DeleteCardControl (Delete…, Delete card), StartCardDialog, StartRunDialog, OriginPromptCard (Allow once/Always allow; Deny enabled), NotificationSettings (loosening only), GrantsCard YOLO, role cards and relay composer (EpicAgentPanel), Restart now (App.footer), docked approval Allow in owner and non-owner chats (PendingPromptCard; Deny enabled), ChatComposer non-owner lock; other-window note via desktop_control_elsewhere push; desktop_control_active refusal note (api/dm.test.ts)."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "desktop-locked-checkpoint/kanban/origin (+elsewhere) at 1024x768 and 1440x900 captured offscreen by scripts/capture-agent-chat.mjs in attempt 1, re-inspected (checkpoint-1024, kanban-1440, origin-1024 show disabled controls with the exact note, Deny/Stop enabled) and attached: im_01m933gba8yc9cqcs7fxy4w2fh, im_01m933hn8kxvvbhj7358gbg7fv, im_01m933js91str54g35j1ype8wb, im_01m933kzbwyybcaw6vf1mk37mq, im_01m933n2pyawjhvz7z11p8mgh3, im_01m933p72besjxe52thhxzvdky, im_01m933qbf7gcnzgp9xdyre2qf0, im_01m933re8v067j61hk7rar34wm"
+            "note": "8 captures attached and inspected: desktop-locked-checkpoint, desktop-locked-kanban, desktop-locked-origin and desktop-locked-elsewhere at 1024x768 and 1440x900; capture checks assert the lock notes and enabled/disabled states."
           }
         ],
         "notes": "Captures unchanged from attempt 1 (no code changes this attempt). Mutation proof: 7 scratch removals, each failed its matching new test, files restored with git checkout."
@@ -49212,17 +49235,46 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T12:45:40.494Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:f8dc95532dcd57bbb2a568e85e98b259a2d20904e36763a336e1625ed7e78803",
       "ticketId": "tk_01m8j548r5sxfetftkt3rp5q9r",
-      "updatedAt": "2026-12-05T12:45:40.494Z",
+      "updatedAt": "2026-12-05T12:54:43.065Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
         "hostId": "omp-windows-agent-gui",
         "label": "Acolyte:DM-1163",
+        "modelId": "anthropic/claude-opus-5-5",
+        "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
+        "sessionId": null
+      }
+    },
+    {
+      "createdAt": "2026-12-05T12:56:34.998Z",
+      "decidedAt": null,
+      "decision": null,
+      "evidence": null,
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m934e6xp8d1vxvhqmsmhcn3p",
+      "kind": "work",
+      "number": 1,
+      "outputs": null,
+      "reconciledAt": null,
+      "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
+      "state": "claimed",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8c9e7281d439d4465c988bd32c192ef7a23f3257b13f6a8c34623f58ca85ae24",
+      "ticketId": "tk_01m8j548r5s7y9zws9tkama152",
+      "updatedAt": "2026-12-05T12:56:34.998Z",
+      "worker": {
+        "catalogRevision": "20261127-run2",
+        "effort": "high",
+        "hostId": "omp-windows-agent-gui",
+        "label": "Acolyte:DM-1168",
         "modelId": "anthropic/claude-opus-5-5",
         "rationale": "recommended by match_capabilities (only eligible model; host cannot select per-task model)",
         "sessionId": null
