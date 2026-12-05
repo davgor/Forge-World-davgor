@@ -1,0 +1,168 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92hdgvzqhsj2d3q8c09mjrg",
+  "cardId": "kc_01m8epxybr7f3a7sw5t44mn4bj",
+  "createdAt": "2026-12-05T08:37:43.156Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92nm73mzq42drvbcxvyw8x4",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "attachments": [
+        {
+          "bytes": 10104,
+          "id": "im_01m92k9b1wct8d6nqga0yvqtks",
+          "label": "DM-1061 c3 packaged app: agent process tree, chat stop, app quit, job kill-on-close",
+          "mime": "text/markdown",
+          "purpose": "evidence",
+          "sha256": "f3a43377ef8aef9c99d022a50bdb617bc28257f506bd9d15579fa02b5abf3bfd"
+        },
+        {
+          "bytes": 2678,
+          "id": "im_01m92kb1p64683yvtz8fhptxh2",
+          "label": "DM-1061 c2 per-launch supervisor timings before/after",
+          "mime": "text/markdown",
+          "purpose": "evidence",
+          "sha256": "e08589e318997879f27dd6c44dbfa52d8dbfefffad97c44401f96818c5816780"
+        },
+        {
+          "bytes": 450948,
+          "height": 1152,
+          "id": "im_01m92kcyym8cg5p2xrrtbabwpt",
+          "label": "DM-1061 packaged app: Magos and Lexmechanic GUI chats running (coord-tabs)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "742b59648ddb393b274684efd28b5e74e29d636b08bbb082abd64d2bc82d73f4",
+          "width": 1536
+        },
+        {
+          "bytes": 467669,
+          "height": 1152,
+          "id": "im_01m92ken2p69te7saj11ef3cfk",
+          "label": "DM-1061 packaged app: Lexmechanic chat stopped from its tab (coord-close)",
+          "mime": "image/png",
+          "purpose": "evidence",
+          "sha256": "61691b6278ff1948a95bc4703881e16c99ca509c4f6fefc9eb0730d4cc142290",
+          "width": 1536
+        }
+      ],
+      "checks": [
+        {
+          "detail": "Green in PR CI run 47497277037 on final head 3fbca747 (one local max-lines-per-function hit fixed before push).",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run typecheck locally and in PR CI.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI run 47497277037: 16 Windows app shards + 15 Fireguard shards pass, Fireguard grade A. First run on 437c2d34 failed Fireguard's AST tautology gate (0.14); fixed in f9115bc6 by rewriting agentProcess.test.ts stub assertions, not by rerun. Post-merge main CI run 47497808838 on 61614aff: success.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "CI coverage on merge: statements 98.2%, branches 95.54%, functions 98.43%, lines 98.96% (thresholds met). Not run locally.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Locally and Dead Code Check workflow.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "npm run build locally (assembly inlined once in out/main/index.js) and in CI; Deploy run 47498352998 packaged Windows and mac successfully.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "windowsAgentJob.ts 100% statements/branches(9/9)/functions/lines; thresholds met, but the command exits 1 because the unrelated bootstrap.offlineIdentity.test.ts fails on this host only (local Codex install detected); it passes in CI. Recorded as a discovery.",
+          "name": "coverage:changed",
+          "status": "failed"
+        },
+        {
+          "detail": "No IPC, commands, MCP tools or shared types touched.",
+          "name": "test:contracts",
+          "status": "skipped"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "SUPERVISOR_SCRIPT in windowsAgentJob.ts has no Add-Type/TypeDefinition/csc (unit test in windowsAgentJob.test.ts); decoded supervisor command line from the packaged app shows [Reflection.Assembly]::Load and no Add-Type (attachment im_01m92k9b1wct8d6nqga0yvqtks). Assembly bytes live only inside the app's own bundle in app.asar (1 inlined occurrence, 0 'Add-Type -TypeDefinition'), loaded from memory; nothing in userData/temp. AMSI/Defender did not flag the load."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "Locally windowsAgentJob.test.ts 19/19 pass, processTreeReal.test.ts 3 pass/1 skipped (pre-existing skip); both green in PR CI. Timings (attachment im_01m92kb1p64683yvtz8fhptxh2): idle A/B median 384 -> 284 ms (n=30); full CPU load 1802 -> 1450 ms (n=15); via startAgentProcess 375 -> 305 ms (n=20); Add-Type step ~110 ms removed, Assembly.Load ~3 ms (30 ms cold). The card's three slow tests already bypass the supervisor on main (agentChatRig ownedJob=false), so they were unchanged (~0.2-0.4 s)."
+        },
+        {
+          "criterionId": "c3",
+          "met": true,
+          "note": "Packaged app (electron-builder --win --dir, from 437c2d34; later commits changed only tests/comments) driven by scripts/e2e-agent-chat.mjs with an isolated profile plus a Win32_Process watcher (attachment im_01m92k9b1wct8d6nqga0yvqtks): stopping the Lexmechanic chat removed its whole tree (supervisor, node CLI, conhost, grandchild) while Magos kept running; quitting the app left 0 of 9 agent-tree PIDs alive 2 s later; killing only a supervisor took its CLI tree down in 28 ms with the app still holding the CLI pipes, i.e. job KILL_ON_JOB_CLOSE. Screenshots im_01m92kcyym8cg5p2xrrtbabwpt, im_01m92ken2p69te7saj11ef3cfk (inspected by worker and orchestrator)."
+        }
+      ],
+      "merge": {
+        "branch": "dm-1061-prebuilt-agent-job",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47497277037",
+        "commit": "61614aff5fdef8a339b8447d98f9f9298f40afef",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/138"
+      },
+      "notes": "Ticket standards rev 7 verification: PR #138 opened, final head CI green (run 47497277037), squash-merged to main as 61614aff5fdef8a339b8447d98f9f9298f40afef (confirmed on origin/main by orchestrator; main CI run 47497808838 success; Deploy 47498352998 success). Closeout: remote and local branch deleted, worktree removed, temp/scratch files removed. Design: build-time define instead of a virtual module, because several scripts bundle src with esbuild or tsx outside Vite; a free identifier only fails if such a script actually launches a supervised agent, and vi.stubGlobal covers the missing/variant-assembly tests. Warm-up global setup kept: CI cold first launch still costs ~2-3.7 s (PowerShell/.NET cold start). Orchestrator reviewed the diff: C# body unchanged, framing reads are exact and unbuffered, no fallback to Add-Type. Possible orphan attachments from an earlier timed-out add_attachment batch (ids unknown).\n\nDiscoveries:\n- title: Make bootstrap.offlineIdentity.test.ts hermetic against locally installed agent CLIs\n  reason: 'leaves built-in agents disconnected...' fails every time on a machine with Codex installed: locateCodex finds the user's codex.exe and the fixture probe throws 'Unexpected agent process'; passes on CI runners. It makes coverage:changed exit 1 locally.\n  ticket: DM-1061\n- title: Reconsider agentChatRig's Windows supervisor bypass\n  reason: With the per-launch compile gone a supervised launch costs ~0.25 s more than a bare one; agentChatRig (ownedJob=false) could exercise the real supervisor again at ~0.3 s per launch in rig tests. Left unchanged as out of scope.\n  ticket: DM-1061",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "PR #138",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/138",
+          "remoteOnly": true
+        },
+        {
+          "hash": null,
+          "label": "Supervisor C# source",
+          "location": "src/main/agentChat/ownedAgentJob.cs",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Build-time assembly compiler",
+          "location": "scripts/agentJobAssembly.mjs",
+          "remoteOnly": false
+        }
+      ],
+      "branch": "dm-1061-prebuilt-agent-job",
+      "changedFiles": [
+        "electron.vite.config.ts",
+        "vitest.config.ts",
+        "scripts/agentJobAssembly.mjs",
+        "scripts/agentJobAssembly.d.mts",
+        "scripts/agentJobAssembly.test.mjs",
+        "scripts/live-codex.mjs",
+        "src/main/agentChat/ownedAgentJob.cs",
+        "src/main/agentChat/windowsAgentJob.ts",
+        "src/main/agentChat/windowsAgentJob.test.ts",
+        "src/main/agentChat/agentProcess.test.ts",
+        "src/main/agentChat/__mocks__/agentChatRig.ts",
+        "src/test/warmAgentJob.ts"
+      ],
+      "commits": [
+        "61614aff5fdef8a339b8447d98f9f9298f40afef",
+        "437c2d34111af7a19cbdce4539398a98ea4343d0",
+        "f9115bc637575c57f90034d17045e7aeae5314ed",
+        "eead76c9080f70b5d8ab8827f1c0e1cf7dd77899",
+        "3fbca747215df18c98615098a560fdcb42cda540"
+      ],
+      "summary": "The Windows agent job supervisor no longer compiles C# per launch. Its C# moved unchanged (plus a header comment) to src/main/agentChat/ownedAgentJob.cs; scripts/agentJobAssembly.mjs compiles it once at build time with the Windows-shipped .NET Framework 4 csc.exe, and electron.vite.config.ts (main) and vitest.config.ts inline the bytes as base64 via define (__DM_AGENT_JOB_ASSEMBLY__; empty off Windows). windowsAgentJob now sends a DMA1 frame (length + assembly) ahead of the existing DMJ1 launch frame on stdin; the -EncodedCommand PowerShell host reads it with exact unbuffered reads, calls [Reflection.Assembly]::Load(bytes) and exits with [OwnedAgentJob]::Run(). Nothing is written to userData/temp at runtime and no binary is committed. Malformed/oversized/empty assembly frames fail setup with exit 1 before any CLI starts (no Add-Type fallback). live-codex.mjs skips the new frame; warmAgentJob.ts and agentChatRig.ts comments updated with measured costs. Merged to main as 61614aff (PR #138)."
+    }
+  }
+}

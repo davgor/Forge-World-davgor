@@ -1,0 +1,103 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "An OMP 19.4.x `form` request carrying the 6-fieldset Antigravity planning form from chat_57a97f7c (radio groups handoff/subagent/name/live, checkbox groups extras/assume) is docked as ONE form prompt. Its 6 questions use the legends as titles, the checked defaults are preselected, and its detail shows the form's context text; no bare 'Answer' textbox appears."
+    },
+    {
+      "id": "c2",
+      "text": "Submitting that prompt sends exactly one extension_ui_response {id, data} keyed by field name with option values (radio: one string; checkbox: string array; Other: free text). OMP's own validation rules (unknown field, wrong type, unknown or disabled option, single-select carrying two values) accept it. Unit tests cover radio, checkbox, Other and text fields."
+    },
+    {
+      "id": "c3",
+      "text": "A `form` request whose HTML parseAskForm cannot show (controls inside <table>, or no named controls) shows the form's text and a Decline action that sends {id, cancelled:true}. Free text is never JSON-parsed into form data, and the chat's turn continues after Decline."
+    },
+    {
+      "id": "c4",
+      "text": "Existing OMP prompt behaviour is unchanged: `form.sections` frames, the select/input ask drive for older OMP, the `ask` method, confirm/approval prompts and `cancel` targeting a held form prompt. The existing ompPrompts/ompReducer/ompAskForm/PendingPromptCard tests pass unchanged or are updated only where the behaviour above is new."
+    },
+    {
+      "id": "c5",
+      "text": "Visual proof: an inspected screenshot of a Skitarii chat docking the planning form (questions, defaults, context text, Submit), and one of the Decline fallback, attached as evidence. An end-to-end check against real OMP 19.4.4 shows the agent receiving the person's answers instead of 'Ask input was cancelled'."
+    },
+    {
+      "id": "c6",
+      "text": "Definition of Done: lint, typecheck, test, coverage, deadcode and build pass. PR CI is green and merged to main, and the merged revision is recorded."
+    }
+  ],
+  "attachments": [
+    {
+      "bytes": 958136,
+      "height": 1246,
+      "id": "im_01m92bxjgsacc9tvj21c06g3a9",
+      "label": "Lexmechanic ask form shown as a dead Answer box (OMP 19.4.4)",
+      "mime": "image/png",
+      "purpose": "reference",
+      "sha256": "823debca03db8a5bec3244929a6c1607c9456693e23060cb34f1db98e0fea8ac",
+      "width": 2128
+    }
+  ],
+  "body": "## Problem\nIn a Lexmechanic (OMP) chat, the agent's `ask` tool can no longer be answered. The person sees the raw HTML only inside the `ask` tool card. The docked prompt has no title and no questions, just one **Answer** textarea with **Submit answer**. Free text sent there is refused. The `ask` call stays pending until the turn is interrupted, then OMP reports `Ask input was cancelled`, so the planning conversation is stuck. This happened twice in chat `chat_57a97f7c-3d4b-45eb-9547-98e34a828837` (2026-12-05, 05:31 and 05:35 UTC; OMP session lines 119/121 and 129/131). The person's screenshot shows the second ask: a form with 6 fieldsets of radios and checkboxes.\n\n## Root cause (verified)\n- The installed OMP was updated to **19.4.4** on 2026-12-04 (`omp --version`; `omp.exe` mtime). Its RPC `ask` no longer sends a sequence of `select`/`input` requests. It sends **one** `extension_ui_request` `{ id, method: \"form\", html, timeout }` carrying the agent's raw form HTML, with no `title` and no `form.sections`. This is the bundled function `kt` in omp.exe.\n- OMP validates the reply in `xt`. Accepted shapes are `{cancelled:true}` or `{ data: { <field name>: value } }`:\n  - A choice field takes an option `value` (a string), or an array for a multi (checkbox) field.\n  - An Other value is a free string.\n  - A text or number field takes a string (a number is allowed for number/range).\n  - Booldeck card names take booleans.\n  - Hidden inputs are carried by OMP itself.\n  - Unknown names are rejected.\n- `src/main/agentChat/ompPrompts.ts` `formFields()` reads only `frame.form.sections[].blocks[]`, so this frame yields **zero fields**. `ompHoldPrompt` then holds a bare question with an empty title (`approval_request.summary: \"\"`, `tool: \"form\"`), and `offerText` adds the lone `Answer` option. `freeAnswer()` for `method: 'form'` `JSON.parse`s the typed text into `data`, so ordinary text is refused, and a JSON object would be sent unvalidated.\n- `ompReducer.askTool` already parses the same HTML with `parseAskForm` (`ompAskForm.ts`). That drive only engages for `select`/`input`/`editor` requests, never for `form`.\n\n## Change\n1. Handle OMP's `form` request carrying `html`:\n   - Parse it with the existing inert `parseAskForm` (one parser, no second convention).\n   - Hold one form prompt using the existing `askPromptForm` fields, with defaults preselected and Other where OMP offers it.\n   - Its title is the form's first heading or legend, falling back to `Answer N questions`.\n   - Its `detail` is the form's non-control text (the agent's context paragraphs and lists), masked and clipped like other details.\n2. Answer it with one `extension_ui_response` `{ id, data }`:\n   - Data is keyed by field `name`, carrying option **values** (not labels) or an array for checkbox groups.\n   - An Other value is free text, and a text field is a string.\n   - Nothing is sent that OMP's `xt` would reject.\n   - The transcript records the existing `question: answer` summary.\n3. Keep the older shapes working: `form.sections` frames, and the `select`/`input` drive for older OMP. Pin both with the existing tests.\n4. When the HTML cannot be shown as one form (`parseAskForm` returns null, e.g. controls inside `<table>`/`<pre>`, or no named controls):\n   - Do not show a dead Answer box.\n   - Show the form's text and a **Decline** action that sends `{ id, cancelled: true }`, so the agent's turn continues and the chat is not left waiting.\n   - Never `JSON.parse` the person's free text as form data.\n5. A cancel request from OMP (`method: \"cancel\"`, `targetId`) for the form removes the docked prompt (existing behaviour; pin it for `form`).\n\n## Out of scope\n- Rendering images, tables or booldeck swipe cards inside the prompt. Booldeck card names stay unanswered (omitted), which OMP accepts.\n- Changing the agents' guidance on how to write forms.\n",
+  "createdAt": "2026-12-05T05:45:41.145Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 2,
+  "id": "kc_01m92bs6xn2evggcnz7w7gs0ss",
+  "key": "DM-1213",
+  "priority": "high",
+  "references": [
+    {
+      "hash": "f0a7f277fd0386f87b355463074ab2f084ba919a",
+      "kind": "file",
+      "label": "OMP UI request → held prompt (form.sections only)",
+      "location": "src/main/agentChat/ompPrompts.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "4d5ce30be42d92f7523714702ee162c8eaef372e",
+      "kind": "file",
+      "label": "Ask form drive; parses ask HTML but only drives select/input",
+      "location": "src/main/agentChat/ompReducer.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "6c9ad31f829d0a4a9607efe95873846bd6e5309d",
+      "kind": "file",
+      "label": "Inert HTML form parser",
+      "location": "src/main/agentChat/ompAskForm.ts",
+      "remoteOnly": false
+    },
+    {
+      "hash": "4762339ca05c3975c2b109d28c68859898fe3b94",
+      "kind": "file",
+      "label": "Docked prompt UI",
+      "location": "src/renderer/src/agentChat/PendingPromptCard.tsx",
+      "remoteOnly": false
+    }
+  ],
+  "size": "medium",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m92bs6xn2evggcnz7w7gs0ss",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Answer OMP 19.4 HTML ask forms in Skitarii chats instead of a dead Answer box",
+  "updatedAt": "2026-12-05T05:48:53.815Z"
+}

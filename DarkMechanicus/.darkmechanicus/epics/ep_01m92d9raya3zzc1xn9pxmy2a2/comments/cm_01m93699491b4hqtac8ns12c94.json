@@ -1,0 +1,13 @@
+{
+  "author": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "body": "## DM-1231 review follow-up (Acolyte:DM-1231)\n\nCommit `45a25c21d13dc4807ad4a9aea8ae4c2744de5c32` on `work/dm-1231` (attempt stays submitted).\n\n1. **Deleting a parent deletes its children** (orchestrator decision): `chatRecords` deletion removes every chat whose `parentChatId` is the deleted chat (record, transcript, images, bindings) before the parent's record; `agentChatSessions.deleteChat` first stops the children's processes and waits for their tool-image work, then drops their entries. Archiving the parent keeps its children. Tests: `chatRecords.test.ts` 'deletes a chat's summoned children with it, and only its own'; `childChats.test.ts` 'deleting or archiving the parent (c4)' (records, transcripts, images gone and grants revoked on delete; kept on archive).\n2. **A child's sign-out pausing the parent's run: kept by decision**, same as any worker chat signing out in a run; the person must sign in. No change.\n3. **A stopped child's thread shows `failed`**: accepted for now. Discovery: add a distinct stopped thread state (THREAD_STATES has only running/done/failed).\n\nChecks after the change: childChats + chatRecords + chatHandlers tests 128/128; agentChatSessions.test.ts 249/249; oxlint on changed files 0 errors; npm run typecheck clean.",
+  "createdAt": "2026-12-05T13:28:50.569Z",
+  "epicId": "ep_01m92d9raya3zzc1xn9pxmy2a2",
+  "format": "darkmechanicus.comment",
+  "formatVersion": 1,
+  "id": "cm_01m93699491b4hqtac8ns12c94",
+  "ticketId": "tk_01m92deah1m0fmbmmfs4251zxj"
+}

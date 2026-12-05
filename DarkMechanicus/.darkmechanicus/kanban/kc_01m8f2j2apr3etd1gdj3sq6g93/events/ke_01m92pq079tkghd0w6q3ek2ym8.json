@@ -1,0 +1,141 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": "ka_01m92hewbjcr1pjv1ksrjj5zcb",
+  "cardId": "kc_01m8f2j2apr3etd1gdj3sq6g93",
+  "createdAt": "2026-12-05T08:56:42.985Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m92pq079tkghd0w6q3ek2ym8",
+  "kind": "submitted",
+  "payload": {
+    "evidence": {
+      "checks": [
+        {
+          "detail": "PR CI run 47500014769 on head 2de90b44, plus a local run. Main CI Checks run 47500660658 on merged d97e2ab2 also passed.",
+          "name": "lint",
+          "status": "passed"
+        },
+        {
+          "detail": "Ran locally on the worktree. In CI it runs inside the build job, which passed on PR head 2de90b44 and on main d97e2ab2.",
+          "name": "typecheck",
+          "status": "passed"
+        },
+        {
+          "detail": "PR CI run 47500014769 passed: 16 Windows app shards, the fireguard-unit shard, the test aggregate and Fireguard. Main CI Checks run 47500660658 on d97e2ab2 also passed. Locally, forgeManifest.test.ts had 12 passed. An earlier head, 01a801bf, failed Fireguard's test-quality gate (vi.fn assertions graded tautological); 2de90b44 fixed the cause, and nothing was rerun to get green.",
+          "name": "test",
+          "status": "passed"
+        },
+        {
+          "detail": "The PR CI coverage job (pr-checks.yml merges the shard coverage against the vitest.config.ts thresholds) passed in run 47500014769 and on main in run 47500660658. Full npm run coverage was not run locally because CI runs it.",
+          "name": "coverage",
+          "status": "passed"
+        },
+        {
+          "detail": "Dead Code Check runs 47500014667 (PR head) and 47500660712 (main d97e2ab2), plus a local run.",
+          "name": "deadcode",
+          "status": "passed"
+        },
+        {
+          "detail": "Build job in PR CI run 47500014769 and in main CI Checks run 47500660658. Deploy run 47500957614 on main also succeeded.",
+          "name": "build",
+          "status": "passed"
+        },
+        {
+          "detail": "forgeManifest.ts was at 100% on every measure. The command still exited non-zero because 8 related tests in other files failed locally under heavy shared-host load: 4 git-heavy 15 s timeouts (forgeResolver x3, learningWorkflow x1), a scratch-folder EPERM in workspace.forgeForce, the symlink EPERM in epicChatCleanup, and the agent-probe test in bootstrap.offlineIdentity. All of them passed in PR and main CI. They are recorded as discoveries below.",
+          "name": "coverage:changed",
+          "status": "failed"
+        }
+      ],
+      "criteria": [
+        {
+          "criterionId": "c1",
+          "met": true,
+          "note": "Holder: a kernel handle (System, PID 4) left by createForge's hard-link-then-delete. Sprint 4 recorded it with a handle lister and an A/B: link-and-delete was refused 5-9 of 120 times and plain write, rename or exclusive copy 0 of 120; createForge then updateForge was refused 8 of 150 times before the fix and 0 of 150 after (commit 8f9e9611, run rn_01m8dkxc4sq5042d6k76q2r5x3). The report cites this under 'Sprint 4's capture'. DM-1065's own captures with holders.exe: the current writers had 0 refusals; in the reader control NTFS named the node reader at 10 of 11 refusals; git status reads were refused but gone within 50 ms; no Dark Mechanicus in-process holder. See the report's Results section and docs/reports/forge-rename-eperm-data/*.jsonl. Limit: the PID 4 hold no longer reproduces on this host (0 vs Sprint 4's 5-9/120). The report records that as unexplained, listing the Defender and OS versions."
+        },
+        {
+          "criterionId": "c2",
+          "met": true,
+          "note": "The holder was Dark Mechanicus's own publish pattern. Its handle lifetime was already fixed in 8f9e9611, with regression tests in src/main/desktop/forgeManifest.test.ts (no second name of the manifest is ever deleted). The decision to keep the bounded backoff for brief other-process readers (git children, owners) is documented in the report's Conclusion, the RENAME_PAUSES_MS doc comment and docs/runbooks/auto-update.md. A new Windows test in src/core/repo/forgeManifest.test.ts shows a real reader holding the manifest is refused and then replaced after the first pause; it ran in the Windows CI shards."
+        }
+      ],
+      "merge": {
+        "branch": "dm-1065-forge-rename-eperm",
+        "checksUrl": "https://github.com/davgor/DarkMechanicus/actions/runs/47500660658",
+        "commit": "d97e2ab24044a98322a41ab503477e0e34190904",
+        "pullRequest": "https://github.com/davgor/DarkMechanicus/pull/140"
+      },
+      "notes": "Ticket standards (revision 7) followed. Worker branch dm-1065-forge-rename-eperm was worked in its own worktree from origin/main. PR #140 had CI green on head 2de90b44 (CI Checks 47500014769, Dead Code Check 47500014667, Security Audit 47500014620). The orchestrator reviewed it against c1/c2 and sent it back once to cite Sprint 4's recorded A/B and to reconcile today's non-reproduction. PR #140 was then squash-merged to main as d97e2ab24044a98322a41ab503477e0e34190904, and its presence on origin/main was verified. Main CI on d97e2ab2 passed (CI Checks 47500660658, Dead Code Check 47500660712, Deploy 47500957614). Closeout: pushed and remote verified; worktree removed; local and remote branch deleted; scratch folders and the second A/B worktree removed. Temporary capture instrumentation in replaceForgeFile was never committed. Limits: holders.exe answers in 32-47 ms, so shorter holds show as 'no holder'. The local suite runs were on a heavily loaded shared host; run 1 of 12 had 2 forgeService.test.ts 15 s timeouts with no rename refusal involved. Local verification stayed failed under its own name (coverage:changed) and was not replaced by a CI pass.\n\nDiscoveries:\n- title: storageMigration journal still publishes with hard-link-then-delete\n  reason: src/core/repo/storageMigration.ts:398 (beginJournal) runs linkSync(temp, file) and then deletes the temp. That is the pattern that left a kernel PID 4 handle on forge-world.json. It is still on main; the Sprint 4 retro already recorded it under DM-768.\n  ticket: DM-1065\n- title: bootstrap.offlineIdentity test depends on agents installed on the host\n  reason: Locally, 'leaves built-in agents disconnected after cancelling the picker or selecting a missing program' fails with 'Unexpected agent process'. detectCodex/probeAgent reaches the test's runProcess stub, which only answers the AppX query. It passes in CI.\n  ticket: DM-1065\n- title: Runbook says CI does not check coverage thresholds\n  reason: docs/runbooks/auto-update.md step 3 says coverage thresholds are checked locally, not by the GitHub workflow. pr-checks.yml now has a coverage job that merges the shard coverage against the vitest.config.ts thresholds.\n  ticket: DM-1065\n- title: Git-heavy forge tests time out under local load\n  reason: In a local coverage:changed run, 3 forgeResolver.test.ts tests and 1 learningWorkflow.test.ts test timed out at 15 s. In an earlier run, 2 forgeService.test.ts force-retirement tests did too. All passed in CI; they are sensitive to host load.\n  ticket: DM-1065",
+      "standardsRevision": 7
+    },
+    "number": 1,
+    "outputs": {
+      "artifacts": [
+        {
+          "hash": null,
+          "label": "Investigation report and backoff decision",
+          "location": "docs/reports/forge-rename-eperm.md",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Non-elevated holder capture helper (C#)",
+          "location": "docs/reports/forge-rename-eperm-data/holders.cs",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Rename stress/capture harness",
+          "location": "docs/reports/forge-rename-eperm-data/holder-capture.mjs",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Captured run data",
+          "location": "docs/reports/forge-rename-eperm-data/standalone.jsonl",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Positive control captures",
+          "location": "docs/reports/forge-rename-eperm-data/controls.jsonl",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "Instrumented suite run data",
+          "location": "docs/reports/forge-rename-eperm-data/suite.jsonl",
+          "remoteOnly": false
+        },
+        {
+          "hash": null,
+          "label": "PR #140",
+          "location": "https://github.com/davgor/DarkMechanicus/pull/140",
+          "remoteOnly": true
+        }
+      ],
+      "branch": "main",
+      "changedFiles": [
+        "docs/reports/forge-rename-eperm.md",
+        "docs/reports/forge-rename-eperm-data/holders.cs",
+        "docs/reports/forge-rename-eperm-data/holder-capture.mjs",
+        "docs/reports/forge-rename-eperm-data/standalone.jsonl",
+        "docs/reports/forge-rename-eperm-data/controls.jsonl",
+        "docs/reports/forge-rename-eperm-data/suite.jsonl",
+        "docs/runbooks/auto-update.md",
+        "src/core/repo/forgeManifest.ts",
+        "src/core/repo/forgeManifest.test.ts"
+      ],
+      "commits": [
+        "d97e2ab24044a98322a41ab503477e0e34190904",
+        "516600f4e1296fae903bf740ba9aa984d87bcf14",
+        "ec9ad0f9f4f35499826365d9b2c7f276dbf1168d",
+        "01a801bf71a9179c8e747d2a1b8e14599bc6c5e1",
+        "2de90b4436026f4b03ea7a351553c9bcf216155a"
+      ],
+      "summary": "Holder named: the recorded forge-world.json EPERM refusals (DM-918, Sprint 2, DM-767) came from a kernel handle (System, PID 4). Dark Mechanicus's own createForge caused it with its old hard-link-then-delete publish. Sprint 4 isolated that handle with a handle lister and a recorded A/B and fixed it in 8f9e9611, with regression tests. DM-1065 cites that evidence and re-tests on this host. It adds a non-elevated capture helper (holders.cs: NTFS FileProcessIdsUsingFileInformation plus Restart Manager RmGetList over a named pipe) and a stress harness. The current writers had 0 refusals in 46,486 standalone renames (current, fixture and hard-link patterns; Search-indexed and unindexed folders; back to back, parallel and spaced). They also had 0 file-system refusals in 12 instrumented runs of the 32 forge test files, and 8 runs with the pre-Sprint-4 hard-link createForge had none either. Positive controls were refused as expected: a second node reader was named by NTFS at 10 of 11 refusals, and a git status loop was refused 6 of 401 times, each clearing after the first 50 ms pause. An audit shows that every in-process manifest access is synchronous, so the app holds no handle during its own rename. Decision: keep the bounded 2,550 ms backoff, recorded in docs/reports/forge-rename-eperm.md, the RENAME_PAUSES_MS doc comment and the auto-update runbook. New tests in src/core/repo/forgeManifest.test.ts: a real Windows reader holding the manifest is refused with EPERM and the replace succeeds once it closes (this ran in Windows CI shards), an error with no code is thrown at once, and forgeWorldAt refuses a folder at the manifest name or non-portable project folder names. Today's 0/N for the hard-link pattern, against Sprint 4's 5-9/120, is unexplained; the report records it with the Defender and OS versions. Merged to main as d97e2ab2 via PR #140."
+    }
+  }
+}

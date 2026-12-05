@@ -1,0 +1,67 @@
+{
+  "acceptanceCriteria": [
+    {
+      "id": "c1",
+      "text": "TC1 Default. Start: no stored size. Action: open a GUI agent chat. Expected: the transcript pane fills the chat as before. Verify: a unit test (no inline size) and a screenshot."
+    },
+    {
+      "id": "c2",
+      "text": "TC2 Height. Start: the default pane. Action: drag the bottom edge up 150px, then down past the maximum. Expected: the pane is 150px shorter and the scene behind it shows; past the maximum it stops at the cap. Verify: a unit test with pointer events and a preview capture."
+    },
+    {
+      "id": "c3",
+      "text": "TC3 Width. Start: the default pane. Action: drag the right edge left 200px. Expected: the right edge follows the pointer (1:1, left-anchored) and is clamped to between the minimum and the column. Verify: a unit test."
+    },
+    {
+      "id": "c4",
+      "text": "TC4 Static. Start: a sized pane. Action: type 10 lines in the composer and receive messages. Expected: the pane's size does not change. Verify: a unit test."
+    },
+    {
+      "id": "c5",
+      "text": "TC5 Persistence, keyboard and reset. Start: a sized pane. Action: remount it, press the arrow keys on a handle, then double-click the handle. Expected: the size persists, each key moves one step, and the double-click returns the pane to filling the chat. Verify: a unit test."
+    },
+    {
+      "id": "c6",
+      "text": "TC6 No regressions. Start: none. Action: run the composer resize tests, the Antics stage and poke tests, and the styles tests. Expected: they pass. Verify: vitest."
+    }
+  ],
+  "body": "The person clarified DM-1250: the window they want to resize is the agent chat's transcript pane (the glass panel where the messages appear), not only the message box. DM-1250's composer resize stays.\n\nChange: the transcript pane (AgentChat Messages, .agent-chat-scroll) gets the same edge handles. Dragging the bottom edge sets its height and dragging the right edge sets its width; arrow keys step a focused handle and double-click resets it. By default it still fills the chat. Once the person sizes it, it keeps that fixed size: it doesn't change as text is typed or messages arrive, and gives way only when the window is too small to fit it. The size persists in localStorage and is shared by every GUI chat. The handle code becomes one shared edge-resize module used by both the composer and the transcript.",
+  "createdAt": "2026-12-05T18:24:31.703Z",
+  "createdBy": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "expectedArtifacts": [
+    "src/renderer/src/agentChat/edgeResize.tsx",
+    "src/renderer/src/agentChat/AgentChat.tsx",
+    "src/renderer/src/agentChat/agentChat.css",
+    "merged PR on main"
+  ],
+  "format": "darkmechanicus.kanban-card",
+  "formatVersion": 1,
+  "generation": 1,
+  "id": "kc_01m93q6pbmwf8prn3pztxmvhpy",
+  "key": "DM-1252",
+  "priority": "normal",
+  "references": [],
+  "size": "small",
+  "standards": {
+    "prompts": [
+      "Epic ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nThe orchestrator reviews test coverage and passing evidence for each acceptance criterion.\nIntegrate into the epic worktree and verify integration before marking the ticket Accepted.\nRecord the tested and integrated revisions.\n\nStandalone Kanban ticket\nRun the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence.\nAfter merge to main, mark the card Ready for human review. The person determines completion.\nOpen a pull request, fix failing checks, and merge to main once CI passes.\nConfirm and record the merged revision on main.\n\nKanban closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes\n\nALL Tickets: If you encounter CI failures, it becomes your responsibility to resolve them. If you are blocked on an unrelated CI failure that is hitting locally, please run in CI first before declaring blocked. If it fails in CI still, debug and fix the issue. When encountering a blocker attempt to self resolve, even if it means you need to adjust the ticket.\n\nVerify tests either in PR, or via a github workflow dispatch. They have sharding done so it will progress faster and allow for multiple work items to be tested simultainiously. \n\nDelivery Standards notices: your claim packet already pins a Delivery Standards revision. When a notice repeats that same revision number, nothing has changed: do not call get_project, re-read the standards, or reply about them; continue the current step. Re-read only when the notice shows a different revision number, and even then keep following the revision pinned to your existing claim. Orchestrators pass this rule to every worker and reviewer they start.\n\nLease and pacing: heartbeat at start and then at least every 4 minutes, and before any step expected to take over 3 minutes; on \"busy\", repeat the identical call until it succeeds. Start writing code within about 10 minutes of reading the packet, then read further only where a failing typecheck or test points."
+    ],
+    "rules": [
+      {
+        "disposition": "compliant",
+        "id": "kc_01m93q6pbmwf8prn3pztxmvhpy",
+        "kind": "kanban",
+        "promptIndex": 0,
+        "reason": "Created under the approved project standards.",
+        "revision": 7,
+        "source": "creation",
+        "workflow": "custom"
+      }
+    ]
+  },
+  "title": "Agent chat transcript pane: person-resizable (bottom edge = height, right edge = width)",
+  "updatedAt": "2026-12-05T18:24:31.703Z"
+}

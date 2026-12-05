@@ -1,0 +1,17 @@
+{
+  "actor": {
+    "label": "dm CLI",
+    "role": "orchestrator"
+  },
+  "attemptId": null,
+  "cardId": "kc_01m93t6bjhtb39tk7rf4dnkyg1",
+  "createdAt": "2026-12-05T19:19:49.816Z",
+  "format": "darkmechanicus.kanban-event",
+  "formatVersion": 1,
+  "id": "ke_01m93tbysrfs88asx1mec3g0c6",
+  "kind": "message",
+  "payload": {
+    "attachments": [],
+    "body": "Scope changed by the person before any work began. The hover cue is no longer needed: the person found the handles. The new request: Follow-up to DM-1252. The person can find the resize handles (the hover-cue idea is dropped) and wants to drag the transcript pane taller, all the way down to the composer, so it covers the background scene completely.\n\nCause: the Antics floor band (.antics-band, `flex: 0 0 var(--antics-band)`) never shrinks. A sized pane (`flex: 0 1 auto`) can therefore grow only into the room the band leaves, so its maximum is the default fill height.\n\nChange: the band may shrink (`flex-shrink` with a large weight, `min-height: 0`), so a sized pane taller than the default takes the band's room before it would shrink itself, down to the composer. An unsized pane still fills (flex 1) and leaves the band open as before. The stage measures the band from pane height plus band height, which stays constant, so the scene's layout is stable.\n\nAcceptance:\nTC1 Covers the background. Start: an agent chat on the Antics backdrop with the default layout (band open). Action: drag the transcript's bottom edge down to the composer. Expected: the pane grows over the floor band until it meets the activity line or composer, the band closes to 0 and the scene is fully covered. Verify: preview capture plus the measured pane and band heights.\nTC2 Default unchanged. Start: no stored size. Action: open the chat. Expected: the band is open at its stage size and the pane fills the rest as before. Verify: the existing AnticsStage tests and a preview measurement.\nTC3 Shrink back. Start: the pane covering the band. Action: drag it up, or double-click to reset. Expected: the band reopens. Verify: a preview measurement.\nTC4 Stylesheet contract. Start: none. Action: run AnticsStage.test.tsx. Expected: the band declaration asserts that it may shrink (flex-shrink and min-height 0). Verify: vitest."
+  }
+}
