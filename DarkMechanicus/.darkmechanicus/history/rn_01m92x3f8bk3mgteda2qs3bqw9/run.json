@@ -2032,8 +2032,36 @@
     },
     {
       "createdAt": "2026-12-05T13:11:00.635Z",
-      "decidedAt": null,
-      "decision": null,
+      "decidedAt": "2026-12-05T13:44:23.069Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "chatGrants.test.ts: an Antigravity chat grant is bound to a mailbox endpoint (me_...); chatBridge.test.ts runs get_agent_identity through the bridge."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "chatBridge.test.ts: the five mail tools are listed only for a mailbox descriptor, each runs its dm command with the given arguments (send accepted by a fake dm), oversize body refused without running a command."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "chatGrants.test.ts: Claude and Codex chats get no endpoint (Codex case added in review)."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/antigravity-s1",
+          "commit": "e81c3324bef6532f4ba4534e028e00dea69eb905",
+          "verification": "Merged origin/work/dm-1227 head 9e4e9df5 --no-ff; orchestrator resolved conflicts with DM-1231 (hasMailbox now admits omp+antigravity and still refuses children; both chatGrants describes kept) and moved the agent-folder kinds into a constant to keep deleteChat under the complexity limit (e81c3324). npm run lint exit 0; typecheck clean; vitest src/mcp + src/main/agents + terminalFiles + descriptor test: 1718 passed, 1 failed = epicChatCleanup symlink EPERM (pre-existing host-only); chatRecords tests 33 passed after the fix; pushed."
+        },
+        "notes": "Reviewed by the orchestrator. Mailbox guidance for Antigravity omits automatic peer-body delivery until DM-1228. Worker's coverage re-run showed bootstrap.offlineIdentity (host-only) and a forgeService test that failed once under parallel load and passes alone: recorded as a discovery for the acceptance node's CI run, not caused by this change.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
       "evidence": {
         "checks": [
           {
@@ -2071,17 +2099,17 @@
           {
             "criterionId": "c1",
             "met": true,
-            "note": "chatGrants.test.ts mailboxes by agent kind (endpoint me_...); bridge tools run get_agent_identity (chatBridge.test.ts). Fake-agy e2e not extended."
+            "note": "chatGrants.test.ts: an Antigravity chat grant is bound to a mailbox endpoint (me_...); chatBridge.test.ts runs get_agent_identity through the bridge."
           },
           {
             "criterionId": "c2",
             "met": true,
-            "note": "chatBridge.test.ts: five tools listed for mailbox descriptor only; each runs its command; 17 KiB refused without spawn. Send to a Skitarii endpoint is accepted by the fake dm echo, not a real peer."
+            "note": "chatBridge.test.ts: the five mail tools are listed only for a mailbox descriptor, each runs its dm command with the given arguments (send accepted by a fake dm), oversize body refused without running a command."
           },
           {
             "criterionId": "c3",
             "met": true,
-            "note": "Claude chat endpoint null in chatGrants.test.ts; existing tests unchanged and pass."
+            "note": "chatGrants.test.ts: Claude and Codex chats get no endpoint (Codex case added in review)."
           }
         ],
         "notes": "Mailbox flag travels in the descriptor (new optional key mailbox:true, parser updated) since the bridge had no other signal. Discovery: removeOmpFolder is also called for antigravity chats on deletion (harmless no-op); an antigravity chat folder cleanup does not exist."
@@ -2115,12 +2143,12 @@
       },
       "reconciledAt": null,
       "revisionId": "rv_01m92wapq23gjj41y13rbdk1c6",
-      "state": "submitted",
+      "state": "accepted",
       "submittedAt": "2026-12-05T13:21:25.242Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7c3de3bb1ac9c8e5f67ead1eac9c576d68a01bc2c01859ba44cf3d281037a72b",
       "ticketId": "tk_01m92deah1jjba878w9bt2f4m3",
-      "updatedAt": "2026-12-05T13:21:25.242Z",
+      "updatedAt": "2026-12-05T13:44:23.069Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "low",
@@ -2178,7 +2206,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:c1f460c69fbc9d95fddc83a5b705df2f0bc6915fdb6c7b4e94b8d8bab2e26588",
       "ticketId": "tk_01m92deah13vbfmrhtpq3n9y2z",
-      "updatedAt": "2026-12-05T13:30:09.673Z",
+      "updatedAt": "2026-12-05T13:42:00.058Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "high",
@@ -2207,7 +2235,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:9090021f3d7b53d0e67905e70e2c9cd518fd795787d0a2fffa11bbbd7005aaa7",
       "ticketId": "tk_01m92deah1hb7cbn2xyzttead1",
-      "updatedAt": "2026-12-05T13:33:17.884Z",
+      "updatedAt": "2026-12-05T13:36:06.156Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
@@ -2236,7 +2264,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:aa9c31ee6cc78490f7bf21857f1095a8f21e56ec938300093ef9615a4d7aa4c4",
       "ticketId": "tk_01m92deah1dkb9dqzvsbe9z8yk",
-      "updatedAt": "2026-12-05T13:26:36.707Z",
+      "updatedAt": "2026-12-05T13:38:47.398Z",
       "worker": {
         "catalogRevision": "omp-72eba2ec",
         "effort": "medium",
