@@ -45482,21 +45482,108 @@
       "createdAt": "2026-12-05T07:06:23.184Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "1 file, 5 tests passed",
+            "name": "npx vitest run scripts/spike/desktop/escDecision.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "exit 0",
+            "name": "npm run typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "oxlint clean after splitting launchOmp/main and reducing complexity",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "detail": "no exports changed (new standalone .mjs script only)",
+            "name": "npm run deadcode",
+            "status": "skipped"
+          },
+          {
+            "detail": "final run 07:24:35-07:25:09Z, verdicts temp UNPROVEN / resume PROVEN / kill PROVEN, $0.0088, config unchanged, probeStillAlive []",
+            "name": "live probe: node scripts/spike/desktop/omp-live-facts.mjs --fact all",
+            "status": "passed"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm test",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run coverage",
+            "status": "skipped"
+          },
+          {
+            "detail": "left to the acceptance node",
+            "name": "npm run build",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": false,
+            "note": "The report docs/reports/desktop-control-live-facts.md gives a verdict for each fact with its evidence: file listings for fact 1, command_output text and get_state marker for fact 2, and per-route timings for fact 3. It also gives the clock (per-run start and end, 07:16:20-07:25:09Z), the cost ($0.0615 total) and the unchanged config hash 400ac657... (before = after). Fact 1 is UNPROVEN only because the host desktop is not drawn (precondition n5), so the display capture failed. Every fact has a verdict, but fact 1 is not settled. The orchestrator judges whether c1 counts as met; I report it unmet until fact 1 is re-run on a drawn desktop."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "omp-live-facts.json shows cleanup.removedProbeScreenshots (1 window capture in the probe TEMP, deleted), cleanup.shotsLeft {probeTemp:0, realTempNew:0} and probeRootRemoved true. It also shows processes.probeStillAlive [] across 52 tracked probe processes (pid and start time matched), processes.newOmpAfter [], and the before/after process lists, which are identical except for the probe's own CIM query. The fixture is closed. find on %TEMP% shows no dmlive-* or omp-computer-*.png left."
+          }
+        ],
+        "notes": "The host desktop is not drawn: screen.ps1 CopyFromScreen fails with 'The handle is invalid' (RDP session 2, Active), checked at 07:17Z and 07:24Z. The orchestrator was informed and asked the person to restore the RDP window. Earlier runs had two probe bugs, both fixed and described in the report: the marker parse missed omp's array system prompt, and the window verdict read a redacted path. Kill repetitions ran before any eval, so the eval worker is in the timed tree only once (product route, 98.9 ms). Token usage was not self-reported; the orchestrator reads the host session files.\nDiscoveries:\n- title: Use the job supervisor's own termination as the desktop-control kill\n  reason: In omp-live-facts.json facts.kill, TerminateProcess of the windowsAgentJob supervisor ended the whole real OMP tree in 3.7-5.5 ms through JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE. The product's taskkill /t /f route took 100-114 ms. The 10-100 ms difference is the window in which takeover input can still land (design §6.2), so dc-kill should consider supervisor termination first and killProcessTree as the follow-up.\n  ticket: DM-1154\n- title: Re-run fact 1 (display screenshot location) on a drawn desktop\n  reason: computer.screenshot({silent:true}) failed with CaptureFailed 0x80070006 on this undrawn RDP desktop, so the display-capture save location remains UNPROVEN. dc-screens depends on it. The window capture did save under the launch TEMP.\n  ticket: DM-1154\nScreen re-checked once a minute 07:26-07:44Z: still not drawn. Submitted with fact 1 UNPROVEN as the 30-minute bound from 07:16:20Z neared, per the orchestrator's instruction."
+      },
       "failure": null,
       "fencingToken": 1,
       "id": "at_01m92gczjg4daj0548ea7kn4qe",
       "kind": "work",
       "number": 1,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Live-facts probe script",
+            "location": "scripts/spike/desktop/omp-live-facts.mjs",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Live-facts report",
+            "location": "docs/reports/desktop-control-live-facts.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Live-facts JSON record (redacted)",
+            "location": "docs/reports/desktop-control-live-facts/omp-live-facts.json",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work2/dm-1154",
+        "changedFiles": [
+          "scripts/spike/desktop/omp-live-facts.mjs",
+          "docs/reports/desktop-control-live-facts.md",
+          "docs/reports/desktop-control-live-facts/omp-live-facts.json"
+        ],
+        "commits": [
+          "a374c7bd30c527e972d9aa764353bb18a0b05b6e"
+        ],
+        "summary": "Added scripts/spike/desktop/omp-live-facts.mjs, a bounded live probe of real omp 18.20.2 run under the product's windowsAgentJob supervisor in DM's GUI argv shape. Each run uses a unique %TEMP%\\dmlive-* root, Haiku 4.5, and OMP's --max-time/--max-cost, plus a 30 min harness bound. Also added the redacted JSON record and the report docs/reports/desktop-control-live-facts.md. Fact 2 (resume with the default overlay) is PROVEN: same session id; '/computer status' gave 'Computer use: disabled · prelude: inactive'; the get_state marker was false. Fact 3 (forced-stop timing) is PROVEN and measured. The product route (taskkill /pid supervisor /t /f) ended the tree in 100-114 ms, and 98.9 ms with the eval worker alive, against O:167's 135 ms. Supervisor TerminateProcess alone (job kill-on-close) took 3.7-5.5 ms. OMP root TerminateProcess took 46-51 ms for the tree. Fact 1 (screenshot location) is UNPROVEN. computer.screenshot({silent:true}) failed with CaptureFailed 0x80070006 because this RDP desktop is not drawn (screen.ps1 fails the same way; precondition n5). The same session's silent window capture was saved in the probe TEMP and nothing reached the real %TEMP%, but that does not settle the display capture. Total model spend was $0.0615 across 5 runs (07:16:20-07:25:09Z). The global config hash was unchanged. No screenshots or processes were left behind."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m92ebbytnqf0853njxnnzk66",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-05T07:44:48.294Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:d4a94499aaf3ac6f899c0e3dcac6dcab57b43ca14e9a7c8c60bf246a140d6019",
       "ticketId": "tk_01m8j548r4y3q0ybpxhxkvqn5y",
-      "updatedAt": "2026-12-05T07:28:10.489Z",
+      "updatedAt": "2026-12-05T07:44:48.294Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
@@ -45673,7 +45760,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:5258e3dabd6ace0982279b7876249f1f364b88cc280cf974f378f8bf6a8beb30",
       "ticketId": "tk_01m8j548r44qavz5awwsb49eeb",
-      "updatedAt": "2026-12-05T07:28:22.209Z",
+      "updatedAt": "2026-12-05T07:41:46.930Z",
       "worker": {
         "catalogRevision": "20261127-run2",
         "effort": "high",
