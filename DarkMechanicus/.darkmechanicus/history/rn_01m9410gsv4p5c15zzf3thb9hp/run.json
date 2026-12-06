@@ -1386,6 +1386,107 @@
         "rationale": null,
         "sessionId": null
       }
+    },
+    {
+      "createdAt": "2026-12-06T05:47:20.198Z",
+      "decidedAt": "2026-12-06T05:47:20.198Z",
+      "decision": {
+        "decidedBy": "dm CLI",
+        "notes": "Retain prior accepted DM-1185 (at_01m8yz8mq87948hnp8ayva3p1y); all three criteria verified in the earlier run, and origin/sprint/gamedev-skills-artis-s2 is still exactly e1023aabcaa1fece69ff92a922e89ee78710c133. No new implementation or check claimed.",
+        "outcome": "accepted",
+        "reasons": []
+      },
+      "evidence": {
+        "checks": [
+          {
+            "detail": "strict oxlint on changed files; CI lint https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "lint",
+            "status": "passed"
+          },
+          {
+            "detail": "npm run typecheck; CI https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "typecheck",
+            "status": "passed"
+          },
+          {
+            "detail": "Named suites 47 files/961 tests locally; all test shards in https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "test",
+            "status": "passed"
+          },
+          {
+            "detail": "coverage:changed PASS locally; merged Windows coverage gate passed in https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "coverage",
+            "status": "passed"
+          },
+          {
+            "detail": "CI deadcode https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "deadcode",
+            "status": "passed"
+          },
+          {
+            "detail": "CI build https://github.com/davgor/DarkMechanicus/actions/runs/47220831931",
+            "name": "build",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Orchestrator verified: kanbanRecords.test.ts \"runs the 13-command rich board through the workspace commands\" asserts <=1,848 adapter calls against the recorded baseline 3,697 and the unchanged records digest 1cd958cb…; measured 1,771 (47.9%). Passed in exact-head Windows CI https://github.com/davgor/DarkMechanicus/actions/runs/47220831931 (shard 8, 204 ms)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Orchestrator verified: Existing safety tests unchanged and passing; new refusal cases for moved, symlinked, replaced and retired stores plus a linked records folder, each refusing before any write. All passed in https://github.com/davgor/DarkMechanicus/actions/runs/47220831931 (shard 8)."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Orchestrator verified: Exact-head sharded Windows CI https://github.com/davgor/DarkMechanicus/actions/runs/47220831931 passed every job with unchanged timeouts/retries. Merged Windows V8: workspace.ts 97.9/95.71/100/98.85, database.ts 99.09/96.25/100/98.96, finalizer.ts 98.86/95.05/99.13/99.01, paths.ts 100/100/100/100, portable.ts 100/96.98/100/100. kanbanRecords file 2,485 ms with 11 tests; its 5 original tests took 1,589 ms vs 2,003 ms in Sprint 1 run 47137685542 (file total grew only from 6 added tests)."
+          }
+        ],
+        "notes": "Local measurements: baseline 3,697 (twice, same digest), intermediate 2,089/2,083/1,945, final 1,771. test:contracts not run: only the core-internal guardTransactions guard signature changed."
+      },
+      "failure": null,
+      "fencingToken": 1,
+      "id": "at_01m94y8yr6jcp9rvc4wny4hd38",
+      "kind": "carry_forward",
+      "number": 1,
+      "outputs": {
+        "artifacts": [],
+        "branch": "sprint/gamedev-skills-artis-s2",
+        "changedFiles": [
+          "src/core/commands/kanbanRecords.test.ts",
+          "src/core/db/database.ts",
+          "src/core/repo/finalizer.test.ts",
+          "src/core/repo/finalizer.ts",
+          "src/core/repo/paths.ts",
+          "src/core/repo/portable.ts",
+          "src/core/workspace.ts"
+        ],
+        "commits": [
+          "e1023aabcaa1fece69ff92a922e89ee78710c133"
+        ],
+        "summary": "Storage fence runs once per command and is shared by its lookups and flush until the first await; write transactions still run it under the lock. Per-flush containment memo for reads and staging only; every write, rename and removal re-checks. 13-command rich board 3,697 -> 1,771 adapter calls with identical records."
+      },
+      "reconciledAt": null,
+      "revisionId": "rv_01m91cm4r9ajyf9108mz0s4jzv",
+      "state": "accepted",
+      "submittedAt": null,
+      "supersededAt": null,
+      "ticketContentHash": "sha256:8a7acc4762dd3677762b51f19e08787195c5ade32e0bd52e3c949b2b57f5351c",
+      "ticketId": "tk_01m8yxe3ypwmse3378f6jyr4w7",
+      "updatedAt": "2026-12-06T05:47:20.198Z",
+      "worker": {
+        "catalogRevision": null,
+        "effort": null,
+        "hostId": null,
+        "label": "dm CLI",
+        "modelId": null,
+        "rationale": null,
+        "sessionId": null
+      }
     }
   ],
   "checkpoints": [
@@ -1408,7 +1509,7 @@
   "hostCatalogId": null,
   "number": 2,
   "ownerMachineId": "mc_01m41707wstg1crxjbt3jw2ap5",
-  "pauseReason": null,
+  "pauseReason": "Sprint 2 entry criteria n1 and n4 not met: Capabilities epic is backlog, Artis epic is running, neither completed. No new Sprint 2 claims. Sprint 1 learning card remains independent.",
   "reports": [
     {
       "content": {
@@ -1951,6 +2052,6 @@
   "runId": "rn_01m9410gsv4p5c15zzf3thb9hp",
   "skillVersion": "1.27.0",
   "startedAt": "2026-12-05T21:16:24.004Z",
-  "state": "running",
-  "updatedAt": "2026-12-06T00:15:08.436Z"
+  "state": "paused",
+  "updatedAt": "2026-12-06T05:47:24.663Z"
 }
