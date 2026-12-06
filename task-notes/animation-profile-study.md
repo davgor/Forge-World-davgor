@@ -19,4 +19,10 @@ Active neighboring chat: Extract Code Vein character editor (01a249f9-20d4-7c00-
 
 Starting evidence: Code Vein II Steam app 2362060, prior build 25298786 at D:/SteamLibrary/steamapps/common/CodeVein2. Prior IoStore inventory and CUE4Parse parser/conversion source available. Current identities must be checked. Wuthering Waves installation not yet established. Roughly 610 GB free on C and 229 GB on D at discovery.
 
+Additional owner: /root/animation_verification owns Saved/Verification/AnimationStudy/Verification; reviews decoder semantics against installed Unreal source and verifies actual worker outputs independently.
+
+Observed progress: Wuthering Waves located at D:/SteamLibrary/steamapps/common/Wuthering Waves, resource patches report 3.7.0. Initial probe mounted three unencrypted config paks; animation extraction remains blocked by encrypted archives while supported local key/config paths are investigated. No Wuthering animation extraction claimed.
+
+Timing review: installed Unreal source uses (NumKeys - 1) intervals over SequenceLength; RateScale multiplies runtime playback rate and does not change source duration. Existing CUE4Parse DTO and legacy converter timing fields do not consistently preserve this. Profiles must retain source length and rate separately and label source sampling versus exported timing. Additive conversion, sparse tracks, root lock and missing montage references need explicit validation, not just parser success.
+
 Status: extraction and profiling incomplete; worker results pending. No animation extraction acceptance claimed.
