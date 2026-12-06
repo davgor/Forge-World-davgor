@@ -1,5 +1,13 @@
 # Bifrost Walker — Code Vein II character-editor extraction
 
+## Active continuation — 2026-12-06
+
+The user requested deeper recovery so the editor can be reproduced as-is locally for learning/testing, then changed into an original implementation. The full runnable outcome remains required; extraction alone is not completion.
+
+Acceptance: A1 recover meaningful editor rules/data with byte-bound evidence; A2 identify native dependencies and resolve the prior native-analysis bottleneck; A3 build and execute a faithful local learning implementation with the necessary assets; A4 verify edit/cancel/commit/save/reload and record fidelity gaps; A5 retain reproducible tools/evidence and update this bundle. A3/A4 remain unmet.
+
+Work ownership: root owns native analysis, integration, task record, and any future Unreal session (none acquired yet). A separate cooked-data worker will own only `Saved/Verification/CodeVein2/Continuation/CookedDecoder/`. No worker may mutate the existing bundle or launch an editor. Native analysis is running; cooked decoder is ready for assignment. Both feed A1/A2; implementation and runtime verification depend on their evidence. Prior failures below are preserved. Do not raise timeouts, retry for green, or guess missing behavior.
+
 **Incomplete: a runnable standalone editor was not produced.** Cooked assets, static metadata, and a replacement implementation brief are available locally. The original requested runtime acceptance remains open.
 
 Target confirmed by the user: Code Vein II, Steam app 2362060, build 25298786. The Forge World project is `Bifrost-Walker`, repository `https://github.com/davgor/Bifrost-Walker.git`. Resolve its local source checkout using `Bifrost-Walker/.darkmechanicus/local/source-checkout.json`.
