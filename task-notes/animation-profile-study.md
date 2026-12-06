@@ -1,5 +1,15 @@
 # Animation profile study â€” 2026-12-06
 
+## Current status (supersedes historical checkpoints below)
+
+Code Vein II A1–A3 complete and independently accepted, with 22 explicit partial-default clips. Canonical: 27,992 packages / 27,636 animation profiles. All 49,177 short library links pass; game/search/decode UI verified. Final CV producer storage: 88,091 data files / 38,677,140,408 bytes plus 576 supporting files / 764,001,573 bytes. No CV producer jobs remain.
+
+Wuthering Waves A1 complete: active 3.8 content, 626,099 package headers, 152,768 selected animation/skeleton packages including 127,541 sequences, plus five codec dependencies. Public keys resolved blocker. Diverse 48-clip pilot had one source SHA gate failure: header hashes encrypted prefix only, not whole uncompressed payload. Correcting precise span metadata; independent non-CUE reader has verified other 110 extracted files byte-for-byte. Bulk extraction will proceed after corrected pilot acceptance; estimated output ~74 GiB with conservative 4x allowance, ~508 GiB available.
+
+Root A4 pending combined Wuthering canonical. Current library contains accepted CV only. Compact HTML 14,970,351 bytes (previous 52,790,588), with unchanged verified JSON/CSV. Producer code is prepared for absolute checkout paths on next build. Shared tool copies need refresh at final. HTTP server session 4481 remains owned/running for UI verification and must be stopped at final. No CUA activity open; tab1 is a temporary test tab.
+
+## Request and historical work log
+
 Requested: deepen the current Code Vein II investigation into animations, add Wuthering Waves, extract and store animations and reusable profiles for learning.
 
 Scope: local reference library. Source games and active character-editor study stay unchanged. Bulk assets remain in ignored ExternalAssets; no game runtime integration or distribution requested. Preserve failed probes; no retries, timeout increases or skipped tests to obtain a pass.
