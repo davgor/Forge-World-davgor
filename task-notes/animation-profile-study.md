@@ -88,3 +88,11 @@ CV canonical SHA256 b581690ec1fad56e5aaafcc4b54002dca72ab3631fe257a71427832a7da0
 Root catalog initially failed 5,614 file links because normal Windows paths exceeded MAX_PATH. Extended-path IO confirmed source files existed. Changed implementation creates short same-file hardlinks under AnimationStudy/Files, retaining original paths and filesystem-identity manifest. Canonical game files untouched. Changed catalog verification running, no unchanged rerun. Final CV preview regenerated from canonical 667-bone source.
 
 Wuthering active 3.8 mount inventory covers 626,099 uasset paths; near-final count exceeds 127k sequences. Sample clips and composition assets decode. Full extraction is active and no longer key-blocked. Worker checks disk headroom (root observed 508.32 GiB free) before large decode. Do not end task until actual extraction and integration accepted or a concrete irreducible blocker is documented.
+
+## Wuthering bulk checkpoint
+
+Corrected diverse pilot accepted: 52 decodes (32 raw additive), all 112 source files independently reproduced without CUE (AES prefix/Oodle). All 131 selected source indexes independently verified (129 encrypted, two plain). Whole selected archives SHA256 pinned: 61,897,052,157 bytes. Neither 40-hex manifest field matched indexSHA1 among 87 rows; semantics unknown, do not claim these are index hashes. Relative numeric mount ordering is an explicit inference; patches include7/18/20. Source selection excludes legacy outer3.7 tree.
+
+Three disjoint export shards now active under ExternalAssets/WutheringWaves/Animations/Current/shard-00, shard-01, shard-02. Planned152,773 packages including152,768 animation/skeleton +fivecodec dependencies. At worker checkpoint~11k exported, two no-bone-track cases retained for classification. RAM2.2GiB free and disk>490GiB; worker monitors 100GiB disk reserve. Root schema inspected montage+sequence rows and is compatible. Canonical must prefix artifact paths; standalone skeleton index requested.
+
+Root final catalog generator now compacts UI columns, adds Game filter, and resolves checkoutabsolute. Changes tested in CV UI; full JSON/CSV identical until next absolute-path build. Tools copies need refresh after final combined build. All content ignored by git check-ignore.
