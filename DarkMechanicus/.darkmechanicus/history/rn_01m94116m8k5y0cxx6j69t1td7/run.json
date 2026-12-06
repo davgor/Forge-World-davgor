@@ -1330,21 +1330,144 @@
       "createdAt": "2026-12-06T05:47:35.215Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 47469,
+            "height": 576,
+            "id": "im_01m94z0v60gm2wx1ch6qm9zywg",
+            "label": "Artis violet role card final capture",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "19fc422acd348e0304296c9716c8941f8a9ec99610834e70557548e6cbb7cd25",
+            "width": 1690
+          },
+          {
+            "bytes": 225742,
+            "height": 341,
+            "id": "im_01m94ykc6pvtts904fhq5hhswp",
+            "label": "Artis herd atlas preview",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "e2c1f2bbbfbfab669904818a535fea3c698cc748d231a1ec39f056b770ee9df3",
+            "width": 1690
+          }
+        ],
+        "checks": [
+          {
+            "detail": "4 tests passed after violet highlight was moved to --role-artis-highlight; preview test asserts component is disabled and does not launch.",
+            "name": "npx vitest run src/renderer/src/agentRoles/ArtisArt.test.tsx",
+            "status": "passed"
+          },
+          {
+            "detail": "32 tests passed, including Artis remains off workstations.",
+            "name": "npx vitest run src/renderer/src/antics/engine/behaviors.test.ts",
+            "status": "passed"
+          },
+          {
+            "detail": "38 tests passed.",
+            "name": "npx vitest run scripts/antics/check-atlas.test.mjs",
+            "status": "passed"
+          },
+          {
+            "detail": "All seven Artis action atlases passed frames, anchors, margins and action coverage.",
+            "name": "node scripts/antics/check-atlas.mjs src/renderer/src/assets/antics/artis --role artis",
+            "status": "passed"
+          },
+          {
+            "detail": "Contrast set passed; limiting layer remains Lexmechanic herd at 4.50:1.",
+            "name": "node scripts/antics/check-atlas.mjs --contrast-set",
+            "status": "passed"
+          },
+          {
+            "detail": "Renderer/web typecheck passed.",
+            "name": "npx tsc --noEmit -p tsconfig.web.json",
+            "status": "passed"
+          },
+          {
+            "detail": "76 files/995 tests passed, but changed-file coverage below thresholds: aggregate statements 94.86%, branches 92.86%; behaviors.ts 94.63% statements/92.81% branches; anticsArt.ts 96.55% statements/81.82% branches. ArtisArt.tsx and AgentRoleCard.tsx are 100%; the Artis no-station case is explicitly covered.",
+            "name": "npm run coverage:changed -- --base sprint/artis-windows-r2",
+            "status": "failed"
+          },
+          {
+            "detail": "Wrong runner for Vitest suite (Vitest could not find current suite); the correct npx vitest command passed 38 tests.",
+            "name": "node --test scripts/antics/check-atlas.test.mjs",
+            "status": "failed"
+          },
+          {
+            "detail": "Left to the acceptance node.",
+            "name": "Full acceptance gates",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "check-atlas.mjs --role artis passed for all seven sheets; --contrast-set passed (outputs above)."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "ArtisArt.test passed; docs/antics/sprites-artis.md records each sheet hash and herd provenance, atlas anchors passed; actual Vite preview screenshots attached. Role card was visibly violet, disabled, and preview-only; herd frame gallery shows six stages."
+          }
+        ],
+        "notes": "Visual evidence: actual Vite root preview at http://127.0.0.1:5182/preview/antics/actions.html; final role-card screenshot and filtered herd gallery captured at 1440x1000 CSS viewport and inspected; no browser errors. Herd candidates failing transparency/margins were not committed; selected source and sanitized provenance were committed. Changed-file coverage failed as detailed; other full acceptance gates left to acceptance node."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m94y9ddfc6t314ytgffvhvs9",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "2ef688b0f6cd4532a36146632f720af2aadfc7b65638c6e7d96f83b423c35dae",
+            "label": "Artis herd source image",
+            "location": "build/antics/artis-originals/artis-herd-command-1.png",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Sanitized herd provenance",
+            "location": "build/antics/artis-originals/herd-command.provenance.json",
+            "remoteOnly": false
+          },
+          {
+            "hash": null,
+            "label": "Artis atlas provenance",
+            "location": "docs/antics/sprites-artis.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-win-1206",
+        "changedFiles": [
+          "build/antics/artis-originals/artis-herd-command-1.png",
+          "build/antics/artis-originals/herd-command.provenance.json",
+          "docs/antics/sprites-artis.md",
+          "preview/antics/actions.tsx",
+          "src/renderer/src/agentRoles/AgentRoleCard.tsx",
+          "src/renderer/src/agentRoles/agentRoles.css",
+          "src/renderer/src/agentRoles/ArtisArt.test.tsx",
+          "src/renderer/src/antics/engine/behaviors.test.ts",
+          "src/renderer/src/antics/engine/behaviors.ts",
+          "src/renderer/src/assets/antics/artis/atlas.json",
+          "src/renderer/src/assets/antics/artis/herd.png",
+          "src/renderer/src/styles.css"
+        ],
+        "commits": [
+          "04f45b7a1d5e273ca7546fcc0be6cc2dffe9fa28"
+        ],
+        "summary": "Completed DM-1206 role-card and Artis lead herd atlas work. Added a non-selectable component-only role-card preview, corrected the Artis hood highlight to a named violet token, recorded exact herd provenance and rejected-trial summary without raw logs, and kept Artis off station actions. Commit 04f45b7a1d5e273ca7546fcc0be6cc2dffe9fa28."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m9491xvsddv4vjjkb79nn528",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-06T06:03:39.135Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:562c9badbe9474b8123a3b98288bef7da4fdcaa8211e648bfd67fb7e1a2fa000",
       "ticketId": "tk_01m91cdnx8366f34b0nb1r8a4p",
-      "updatedAt": "2026-12-06T05:48:30.718Z",
+      "updatedAt": "2026-12-06T06:03:39.135Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "medium",
