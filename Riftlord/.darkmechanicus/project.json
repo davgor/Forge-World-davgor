@@ -1,5 +1,42 @@
 {
   "createdAt": "2026-12-06T04:16:53.389Z",
+  "deliveryStandards": {
+    "policy": {
+      "epicCloseout": {
+        "cleanTemporaryFiles": true,
+        "push": true,
+        "removeWorktree": true,
+        "verifyRemote": true
+      },
+      "epicTicket": {
+        "acceptance": "The orchestrator reviews test coverage and passing evidence for each acceptance criterion.",
+        "delivery": "Record the tested and integrated revisions.",
+        "integration": "Integrate into the epic worktree and verify integration before marking the ticket Accepted.",
+        "verification": "Run the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence."
+      },
+      "kanban": {
+        "acceptance": "After merge to main, mark the card Ready for human review. The person determines completion.",
+        "delivery": "Confirm and record the merged revision on main.",
+        "integration": "Open a pull request, fix failing checks, and merge to main once CI passes.",
+        "verification": "Run the named ticket tests. Diagnose and fix flakes and timeouts. A rerun alone cannot establish passing evidence."
+      },
+      "kanbanCloseout": {
+        "cleanTemporaryFiles": true,
+        "push": true,
+        "removeWorktree": true,
+        "verifyRemote": true
+      },
+      "prompts": {
+        "epic": "Before closing the epic, compare the final integrated result with the original outcome and every acceptance criterion. Confirm the complete deliverable, build, editor/gameplay tests, packaged runtime evidence and asset availability. Preserve failed evidence and the fixes. Push and verify the remote commit and identify the exact build for human acceptance. Clean only owned temporary files and remove owned worktrees after integration is verified. A handoff, long elapsed time or exhausted budget is not completion. Report any remaining gap explicitly; do not rename required work as optional. Epic closeout: Push: yes. Verify remote: yes. Clean temporary files: yes. Remove worktree: yes.",
+        "planned": "Give every implementation ticket specific test cases with starting condition, action, expected result and verification method. Plan each sprint around a complete playable or usable deliverable. Prefer long autonomous execution between human checkpoints; do not split work merely to create checkpoints. Keep coupled changes together and split only independently verifiable deliverables. Riftlord uses UE 5.9.0 Preview 2, exact build in Config/engine-version.json, C++ core systems and Blueprint/data-driven content. Initial scope is one player plus three NPC companions, with co-op later. Record asset ownership, dependencies and reproducibility before execution. Gameplay features and monetization decisions require their own approved scope.",
+        "sprint": "Complete the combined usable deliverable before requesting a human checkpoint. Run python Scripts/validate_repo.py, pwsh -File Scripts/Build.ps1, pwsh -File Scripts/Test.ps1, and pwsh -File Scripts/Package.ps1 on the integrated revision, plus each named gameplay suite. Launch the packaged build and exercise the promised acceptance loop; preserve visual and relevant performance evidence. Source-policy CI or editor startup alone cannot prove gameplay acceptance. Resolve failures and outstanding workers, open/review the sprint PR, pass CI, merge and verify the remote revision. Identify the exact packaged artifact, commit, engine build, controls and acceptance cases for the person. Keep engine and bulk-asset changes deliberate and reproducible. Human interaction occurs at the completed-deliverable checkpoint unless a genuine scope, authority or external blocker requires it sooner. Only the person may approve, request corrections or replan; never auto-approve or advance a checkpoint.",
+        "ticket": "Run each ticket’s named tests and affected checks. A flaky test is failing: never rerun to get green, increase a timeout, add retries or skip tests. Preserve failure evidence, diagnose and fix the cause before new verification. Resolve routine implementation choices autonomously within approved scope. No stubs or partial features may be presented as complete. Use the actual granted role and pinned standards revision. One agent owns an Unreal Editor session at a time; transfer project/map, dirty assets and running jobs with acknowledged release. One named writer per binary asset. Never force-add ignored bulk assets.\n\nEpic tickets: reviewer checks each acceptance criterion, orchestrator integrates into the epic worktree and verifies integration before acceptance. Record tested and integrated revisions.\n\nStandalone Kanban: open a PR, fix failures, pass CI and the affected Unreal checks, merge to main, verify and record the remote revision, then mark Ready for human review. The person determines completion.\n\nKanban closeout: push and verify remote; clean only owned temporary files and remove owned worktrees after integration is confirmed. GitHub source-policy CI alone is not proof of an Unreal build or gameplay pass. See Docs/Delivery.md for command entry points."
+      },
+      "setupDecision": "edited",
+      "sprint": "Verify the combined deliverable and required tests. Open the sprint PR, resolve failures, merge and own deployment through rollout. Confirm the deployed revision, then tell the person which version to install and what to verify. At checkpoint the person can accept, request corrections or replan the next sprint."
+    },
+    "revision": 1
+  },
   "format": "darkmechanicus.project",
   "formatVersion": 1,
   "keyPrefix": "RIF",
