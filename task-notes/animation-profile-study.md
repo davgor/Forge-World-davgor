@@ -96,3 +96,13 @@ Corrected diverse pilot accepted: 52 decodes (32 raw additive), all 112 source f
 Three disjoint export shards now active under ExternalAssets/WutheringWaves/Animations/Current/shard-00, shard-01, shard-02. Planned152,773 packages including152,768 animation/skeleton +fivecodec dependencies. At worker checkpoint~11k exported, two no-bone-track cases retained for classification. RAM2.2GiB free and disk>490GiB; worker monitors 100GiB disk reserve. Root schema inspected montage+sequence rows and is compatible. Canonical must prefix artifact paths; standalone skeleton index requested.
 
 Root final catalog generator now compacts UI columns, adds Game filter, and resolves checkoutabsolute. Changes tested in CV UI; full JSON/CSV identical until next absolute-path build. Tools copies need refresh after final combined build. All content ignored by git check-ignore.
+
+Wuthering manifest semantics now identified independently: thirdcolumn whole .pak SHA1, fourthcolumn whole .sig SHA1. All87 signatures-file hashes match; worker verifying all87 archiveSHA1, all131 alreadySHA256 pinned. This is file identity, not cryptographic signature validation. Numeric priority runtime behavior remains inferred.
+
+Wuthering ~32k exported; independent216 novel representatives fromfirst10077rows passed432sourceentries/13,020,503numericcomponents. Incremental full-source audit covers28166immutable completedrows now, with cursor advancing only afterpass and per-row SHA/filehash/size/mtime/inode forfinalcanonicalreconciliation.
+
+Bulk flagged one new source SHAspan edge: encrypted uncompressed61-byte payload hashes61ciphertextbytes excludingAESpadding. Repair code will use min(CompressedSize,encryptionLimit), preserve failure, verify changed case independently, and revisit affectedrows. Five no-bone-track clips awaiting source empty/curveonly/unsupported classification; never substitute fabricated motion.
+
+Wuthering v7 exception pilot accepted independently: five sequences genuinely contain no sampled bone/float-curve channels. Final decode_status no_sampled_channels; frames/rate null, track_count/curve_count0, no decoded file; duration, raw_serialized_bone_sample_count and notifies preserved. Root generator/filter/verifier now supports this status (Tools copies need finalrefresh). Tiny61-byte source hash excludes3AESpaddingbytes, independently reconstructed exactpayload. All87manifest wholePAKSHA1 passed.
+
+Root inventory sum found152780 selected objects vs152768packages (12extraobjects); worker alerted to reconcile object identities, including127541sequences and121aimoffsets (1172D+4 1D). Canonical final counts must use object counts, not package count.
