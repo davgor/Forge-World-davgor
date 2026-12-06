@@ -793,7 +793,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:528f3ea9f1c1fd1c69bdf28f159ac0ccd150208016d6b0d7b11bea4ed917541b",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-06T01:25:29.064Z",
+      "updatedAt": "2026-12-06T01:27:22.277Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "medium",
@@ -808,21 +808,84 @@
       "createdAt": "2026-12-06T01:24:24.662Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "checks": [
+          {
+            "detail": "npx vitest run src/main/terminals/ompSkitariiExtension.test.ts src/main/terminals/terminalLaunchSpec.test.ts src/main/agentChat/agentChatLaunch.test.ts — 3 files, 119 tests passed.",
+            "name": "targeted vitest",
+            "status": "passed"
+          },
+          {
+            "detail": "Base sprint/artis-windows-r2; no changed source files under coverage (1 changed test file). No source coverage thresholds evaluated.",
+            "name": "coverage:changed",
+            "status": "passed"
+          },
+          {
+            "detail": "Guard succeeded; Vite built main/preload/renderer; electron-builder 26.18.1 created artifacts/dm1196-windows/win-unpacked on win32 x64 without publishing.",
+            "name": "packaging-guard + electron-vite build + electron-builder --win dir --x64 --publish never",
+            "status": "passed"
+          },
+          {
+            "detail": "Invoked OMP 19.4.4 with isolated --profile dm1196-fixture, dedicated session-dir and packaged extension -e directory. It exited before session start with “No default model selected”; isolated profile has no global config. No credentials or shared configuration were used.",
+            "name": "OMP 19.4.4 isolated profile runtime discovery",
+            "status": "failed"
+          },
+          {
+            "detail": "git diff --check clean.",
+            "name": "diff check",
+            "status": "passed"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Existing launch implementation sends -e followed by extension directory in src/main/agentChat/agentChatLaunch.ts and src/main/terminals/terminalLaunchSpec.ts; targeted launch tests passed (119 tests across extension and both launch suites). Commit 4cc428cf."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "resources/skitarii/extension/package.json declares omp.extensions [\"./index.ts\"]; ompSkitariiExtension.test.ts checks manifest name/private flag, listed file exists, agents/skills README folders and lint coverage. Packaged manifest and entry included in Windows inventory."
+          },
+          {
+            "criterionId": "c3",
+            "met": false,
+            "note": "Unpacked Windows inventory confirms package.json, index.ts, agents and skills outside app.asar. Actual OMP session, tool enumeration, fixture-agent discovery, sanitized transcript, and GUI launch are unmet: both isolated CLI proof invocations exited before session start because the private profile has no configured default model. Inventory: artifacts/dm1196-windows/resource-inventory.txt; no real session excerpt."
+          }
+        ],
+        "notes": "Build output retained untracked under artifacts/dm1196-windows; isolated packaging evidence, not committed."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m94f7gypqcy4vgf1mcw18y55",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Windows unpacked Skitarii extension inventory",
+            "location": "artifacts/dm1196-windows/resource-inventory.txt",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-win-1196",
+        "changedFiles": [
+          "src/main/terminals/ompSkitariiExtension.test.ts"
+        ],
+        "commits": [
+          "4cc428cfedeace37550bf406a139ac660e73d2cd"
+        ],
+        "summary": "Reused the existing DM-1196 implementation and commit. Targeted launch/extension tests, changed-file coverage, guard, Vite build, and Windows x64 non-publishing directory packaging passed. The packaged resource inventory is at artifacts/dm1196-windows/resource-inventory.txt. Required actual OMP session/agent discovery proof could not be completed: OMP 19.4.4 CLI starts only after a default model is configured; private isolated profile had none and both CLI launches exited before session creation. No shared OMP config or installed desktop was changed."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m9491xvsddv4vjjkb79nn528",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-06T01:29:23.160Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:7cfd234b8f3ff14c45d250c1a44f66dbfb3fe44209a3e7c3bc68c596031dfd4e",
       "ticketId": "tk_01m91cdnx818q6cc47csm5dgkc",
-      "updatedAt": "2026-12-06T01:24:54.979Z",
+      "updatedAt": "2026-12-06T01:29:23.160Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "low",
