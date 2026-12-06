@@ -2,11 +2,13 @@
 
 ## Current status (supersedes historical checkpoints below)
 
-Code Vein II A1�A3 complete and independently accepted, with 22 explicit partial-default clips. Canonical: 27,992 packages / 27,636 animation profiles. All 49,177 short library links pass; game/search/decode UI verified. Final CV producer storage: 88,091 data files / 38,677,140,408 bytes plus 576 supporting files / 764,001,573 bytes. No CV producer jobs remain.
+COMPLETE: extraction, profiling, storage and independent verification for both games, with explicit fidelity limits. All owners completed A1-A4.
 
-Wuthering Waves A1 complete: active 3.8 content, 626,099 package headers, 152,768 selected animation/skeleton packages including 127,541 sequences, plus five codec dependencies. Public keys resolved blocker. Diverse 48-clip pilot had one source SHA gate failure: header hashes encrypted prefix only, not whole uncompressed payload. Correcting precise span metadata; independent non-CUE reader has verified other 110 extracted files byte-for-byte. Bulk extraction will proceed after corrected pilot acceptance; estimated output ~74 GiB with conservative 4x allowance, ~508 GiB available.
+Code Vein II: 27,636 profiles; 21,271 decoded bone streams, 22 explicitly partial streams, one curve-only sequence, 6,342 compositions and 357 standalone skeletons. Wuthering Waves: 150,220 profiles; 127,508 decoded bone streams, seven curve-only sequences, 26 source sequences with no sampled channels, 22,679 compositions and 2,560 standalone skeletons. Public maintainer keys resolved the historical Wuthering archive blocker.
 
-Root A4 pending combined Wuthering canonical. Current library contains accepted CV only. Compact HTML 14,970,351 bytes (previous 52,790,588), with unchanged verified JSON/CSV. Producer code is prepared for absolute checkout paths on next build. Shared tool copies need refresh at final. HTTP server session 4481 remains owned/running for UI verification and must be stopped at final. No CUA activity open; tab1 is a temporary test tab.
+Combined offline library: C:/Users/davgo/Documents/GitHub/Bifrost-Walker/ExternalAssets/AnimationStudy/index.html. Final catalog audit passed all 177,856 profiles and 330,529 unique short file links with zero errors. Raw packages, skeletons, decoded data, profiles, tools, provenance and manifests are stored locally. Exact game-runtime playback equivalence is not established; numeric motion audits are sampled, source/storage audits cover all canonical files.
+
+Final shared manifest verified: 31 files / 798,416,048 bytes; SHA256 838b8d8a4f41457f17fed293993f4c12d280e03093f5dcdf76c8d18e3250e0f5. Hardlink payloads independently covered by catalog and game manifests. Report: Saved/Verification/AnimationStudy/Integration/final-shared-manifest-verification.json. Temporary server stopped, browser test tabs closed, no remaining owned jobs. Bulk files ignored by Git; source games and project runtime unchanged.
 
 ## Request and historical work log
 
@@ -21,9 +23,9 @@ Acceptance:
 - A4: provide reproducible tools and readable learning index; independently verify outputs and retain unresolved gaps.
 
 Owners:
-- /root/code_vein_animations — running, A1–A3 Code Vein II. Owns Bifrost-Walker/ExternalAssets/CodeVein2/Animations and Saved/Verification/AnimationStudy/CodeVein2.
-- /root/wuthering_animations — running, A1–A3 Wuthering Waves. Owns Bifrost-Walker/ExternalAssets/WutheringWaves/Animations and Saved/Verification/AnimationStudy/WutheringWaves.
-- /root — running, integration, A4, independent verification, this record. Code checkout C:/Users/davgo/Documents/GitHub/Bifrost-Walker.
+- /root/code_vein_animations — complete, A1–A3 Code Vein II. Owns Bifrost-Walker/ExternalAssets/CodeVein2/Animations and Saved/Verification/AnimationStudy/CodeVein2.
+- /root/wuthering_animations — complete, A1–A3 Wuthering Waves. Owns Bifrost-Walker/ExternalAssets/WutheringWaves/Animations and Saved/Verification/AnimationStudy/WutheringWaves.
+- /root — complete, integration, A4, independent verification, this record. Code checkout C:/Users/davgo/Documents/GitHub/Bifrost-Walker.
 
 Active neighboring chat: Extract Code Vein character editor (01a249f9-20d4-7c00-8a1a-86ff0c4715a0) owns its Continuation directories, REA active native target and Blender/editor resources. This study does not mutate those resources. Existing extraction/tools may be read and copied into owned paths.
 
@@ -132,3 +134,7 @@ Browserfound realsizefailure for104763880-byte originalHTML (nativepipe frame li
 Actualnewbrowser tab2loadedall177856, verifiedfilters Wuno-sampled26/curves7/CVpartial22, WusearchAttack01onehit4.5s136samples30Hz, noconsoleerrors; finalscreenshot1280x720readable. Botholdtab1andnewtab2CLOSED; browser-completeemitted. HTTPserver4481STOPPEDviaCtrlC, sessionreportedexit1fromintentionaltermination. No browser/serverlefttopreserve. SharedToolsreportsupdated; Notesfinalbodywrittenbutfirstparagraphstill sayscombinedlinkauditrunning. After98611passes: replacependingline, copyfinalreport, create&checksharedmanifest excludingFiles aliases, updatecurrenttaskstatus, finalconcisewith22partialdisclosed andlinks.
 
 CORRECTION: combinedvalidator98611 FAILED with TypeError, nofinalreport:133Wutheringclips haveoneposeandintentionalnullinferredrate. Failure preservedcatalog-combined-first-failure.json; all133sourceNumFrames=1,decodedframes=1andchannelkeycounts<=1 independentlyconfirmed. Fixedchecker distinguishesone-sample/no-intervalfrommultisampleinvalidrate. Also usesextendedpathresolution toavoidMAX_PATHfallbackwalk;133actualold/newresolvedpaths comparedidentically. Diagnosisreportpassed; data/UIunchanged. Changedfullvalidatorstartedagain (newsessionfromnexttoolresult); mustawaitbeforefinal. HTTPstoppedandbrowserclosedremaintrue. SharedNotes nowdocuments133singleposeframes.
+
+## Final completion
+
+Changed catalog validator session 74436 passed with zero errors. Its prior single-sample failure and source-backed correction remain recorded. Final shared manifest verification passed and the current manifest digest matches the report. A1-A4 complete with the limits above.
