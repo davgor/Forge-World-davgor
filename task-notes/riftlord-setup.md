@@ -1,6 +1,6 @@
 # Riftlord repository setup
 
-Status: running; waiting for repository visibility, engine foundation and asset policy decisions.
+Status: running; UE 5.9 Preview 2 installing through Epic Games Launcher.
 Owner: current coordinating Codex session. No workers or editor operations active.
 
 ## Requested outcome
@@ -13,9 +13,9 @@ Game direction: fast third-person anime-styled action RPG; Warframe-inspired pro
 
 | ID | Result and verification | State | Evidence / next action |
 | --- | --- | --- | --- |
-| A1 | Separate Riftlord source repository and correct Forge World membership; verify origins, manifest and private checkout mapping | blocked | User confirmed new member, not registry rename. Await private remote versus local-only decision. |
-| A2 | UE project foundation and repeatable setup/build commands; verify using selected installed engine | blocked | Installed Engine/Build/Build.version reports UE 5.8.2. Await C++/Blueprint and platform decision. |
-| A3 | Git excludes agreed heavy assets and generated output; verify representative paths with git check-ignore | blocked | Await all binary assets versus designated bulk asset folders. |
+| A1 | Separate Riftlord source repository and correct Forge World membership; verify origins, manifest and private checkout mapping | blocked | User confirmed new member, not registry rename. Public https://github.com/davgor/Riftlord created; source initialized at C:/Users/davgo/Documents/GitHub/Riftlord. Forge membership pending. |
+| A2 | UE project foundation and repeatable setup/build commands; verify using selected installed engine | blocked | User selected UE 5.9 for agent tools. C++ foundation with Blueprint support; Windows-first. Preview 2 installation active. |
+| A3 | Git excludes agreed heavy assets and generated output; verify representative paths with git check-ignore | blocked | Gameplay .uasset/.umap use LFS; bulk art/audio/vendor folders and source art ignored; 20 MiB per-file policy. Verification pending. |
 | A4 | Forge setup workflow and delivery standards match supported Dark Mechanicus formats; verify loading/validation | ready | Read Forge World instructions, existing standards and forgeSetup.ts schema. Implement after project creation. |
 | A5 | Repository records game direction and foundation limits accurately | ready | Product direction above; implementation scope is repository preparation, not the complete game. |
 
@@ -27,10 +27,10 @@ Game direction: fast third-person anime-styled action RPG; Warframe-inspired pro
 - Forge World stays on main. Project branches belong in the source checkout.
 - No tests or CI reruns to obtain green; diagnose failures before rechecking changed work.
 
-## Pending decisions
+## Confirmed decisions
 
-1. UE 5.8.2, Windows-first C++ with Blueprint support versus Blueprint-only.
-2. Private davgor/Riftlord remote versus local-only.
-3. Track gameplay binary assets with designated bulk exclusions versus exclude all .uasset/.umap.
+1. UE 5.9 Preview 2, Windows-first C++ with Blueprint support; exact engine pin after installation.
+2. Public davgor/Riftlord remote.
+3. Track small gameplay binary assets with LFS; ignore designated bulk asset folders.
 
-No game source, remote, project registration or engine build has been created yet.
+Remote and source scaffold created. Game features remain planned. No successful engine build or project registration yet. Dark Mechanicus CLI reports reader; do not bypass its grant boundary. Project registration and standards will use normal app setup controls if available.
