@@ -62,3 +62,11 @@ v2 was deliberately checkpointed after10,671 complete JSONL records, no partial 
 Independent81-clip checkpoint audit covered observed skeleton/pose/codec/interpolation combinations: all source hashes/maps/sample counts passed;5,612,740 numeric components checked. It does not accept remaining failed or unfinished packages.
 
 Root shared catalogue/preview tools also copied under ExternalAssets/AnimationStudy/Tools. Current HTML/JSON/CSV are preliminary only; regenerate from canonical profiles, finalize notes and source-bound preview, verify links/UI, copy final audit evidence, stop test server4481, and update this record before final response. Overall outcome must remain explicitly incomplete due Wuthering unless keys/export arrive (user said none available).
+
+## Wuthering key blocker resolved — resume extraction
+
+A final primary-source public-tool check found the mapping maintainer's commit21757cc025d5c7660fa4ad485411f4c5e35aa025 (yarik0chka/wuwa-keys, published3.8.0 update). Offline CUE4Parse header validation passed for all557 encrypted archive paths, with no missing/rejected keys. Evidence is in Saved/Verification/AnimationStudy/WutheringWaves/PublicSupport/public-support-report.json and header-checks.json. This resolves the missing-key blocker; the earlier blocked bundle remains historical and unchanged. Header acceptance is not payload extraction or animation completion.
+
+/root/wuthering_animations was resumed to resolve active launcher/content patch ordering, mount actual archives, inventory classes and extract/decode/profile/store animations. Use validated public data; do not upload game files or launch the game. Current Wuthering acceptance A1–A4 remains running. The user's lack of a personal key/export is no longer a blocker.
+
+Code Vein II three v3 partitions completed17,033 records. Final31 exceptional records are being repaired/verified:6 mannequin property schemas,2 short reference-pose cases,1 curve-only facial animation (4 float curves, bone sampling not applicable),22 clips with missing source defaults for5 virtual bones/7 channel groups. For those22, all encoded channels are retained but unknown default-dependent channels are omitted and explicitly masked; status decoded_partial_defaults, not complete full poses. No fabricated defaults accepted. Canonical library and final full audit pending.
