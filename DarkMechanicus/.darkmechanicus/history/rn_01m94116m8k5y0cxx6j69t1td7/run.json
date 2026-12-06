@@ -779,21 +779,131 @@
       "createdAt": "2026-12-06T01:24:15.918Z",
       "decidedAt": null,
       "decision": null,
-      "evidence": null,
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 732713,
+            "height": 1024,
+            "id": "im_01m94fqegrngak7hfenjbvrffs",
+            "label": "Eevee GPU render 1024x1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "32a38fb87b55f87ae701c9fecf5852e35b72af78c0450890578a000aa70e8955",
+            "width": 1024
+          },
+          {
+            "bytes": 918959,
+            "height": 1024,
+            "id": "im_01m94fqzdtwkabqe1r344rfzmt",
+            "label": "Cycles OptiX GPU render 1024x1024",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "fd24ac1dcdb1852d6e2978b03bfafef13fea12da75c975c6a80882af92252ccc",
+            "width": 1024
+          },
+          {
+            "bytes": 20553,
+            "id": "im_01m94fw2s6semnf4fay2723fns",
+            "label": "Final Windows Blender toolchain findings",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "1dac787ee1ef6ad00b3ccd487c6543b74307da0c8ba737cebb1f4a933d06af72"
+          }
+        ],
+        "checks": [
+          {
+            "detail": "405,726,688-byte official 5.2.5 ZIP matched official SHA-256; extracted in 78.52 s and absolute Windows x64 Blender 5.2.5 LTS build 5f2fd03c4701 launched successfully with scratch paths.",
+            "name": "Portable Blender fallback download/hash/extract/version",
+            "status": "passed"
+          },
+          {
+            "detail": "19,800-triangle textured fixture at 1024²; Eevee 1.041 s; Cycles 16 samples 1.950 s with RTX 5080 OptiX/CUDA enumerated; output PNGs attached and inspected.",
+            "name": "Eevee/Cycles GPU render",
+            "status": "passed"
+          },
+          {
+            "detail": "All matching processes had exited; removed the attempt-owned temp root and verified it no longer existed.",
+            "name": "Attempt temp cleanup",
+            "status": "passed"
+          },
+          {
+            "detail": "No authorization to download/install additional uv. Existing uv 0.12.11 scratch-only isolation evidence is recorded from prior attempt.",
+            "name": "Pinned uv 0.13.13 isolated binary",
+            "status": "skipped"
+          },
+          {
+            "detail": "No authorization to install the isolated MCP package/add-on; no query or viewport capture claimed.",
+            "name": "Windows OMP live MCP scene query and viewport capture",
+            "status": "skipped"
+          },
+          {
+            "detail": "Investigation-only ticket; no product code or automated tests.",
+            "name": "Product automated tests",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Q1-Q6 command findings, release pins and Windows/macOS artifact hashes are in docs/decisions/0013-artis-blender-toolchain.md; official Blender ZIP hash verified natively; existing uv scratch-dir resolution described."
+          },
+          {
+            "criterionId": "c2",
+            "met": false,
+            "note": "Not met: no authorized MCP install; no live Windows OMP scene query or viewport capture. Do not substitute headless scene output or GPU render images."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "The record selects Blender Lab MCP provisionally, documents DM-1201 module/installer contract and Sprint 2 consequences, includes inspected GPU render attachments, records cleanup, and states no existing install/preferences changed."
+          }
+        ],
+        "notes": "Attachments: im_01m94fqegrngak7hfenjbvrffs (Eevee), im_01m94fqzdtwkabqe1r344rfzmt (Cycles), im_01m94fw2s6semnf4fay2723fns (final record). Signature check returned UnknownError; Zone.Identifier absent, no SmartScreen bypass. Early render-script probes exposed fixable harness issues; final render completed and was inspected."
+      },
       "failure": null,
       "fencingToken": 3,
       "id": "at_01m94f78dess4mwrb8xp1241rp",
       "kind": "work",
       "number": 3,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": "1dac787ee1ef6ad00b3ccd487c6543b74307da0c8ba737cebb1f4a933d06af72",
+            "label": "Windows Artis Blender toolchain decision record",
+            "location": "docs/decisions/0013-artis-blender-toolchain.md",
+            "remoteOnly": false
+          },
+          {
+            "hash": "32a38fb87b55f87ae701c9fecf5852e35b72af78c0450890578a000aa70e8955",
+            "label": "Eevee render evidence",
+            "location": "temp evidence attachment",
+            "remoteOnly": true
+          },
+          {
+            "hash": "fd24ac1dcdb1852d6e2978b03bfafef13fea12da75c975c6a80882af92252ccc",
+            "label": "Cycles OptiX render evidence",
+            "location": "temp evidence attachment",
+            "remoteOnly": true
+          }
+        ],
+        "branch": "work/artis-win-1192",
+        "changedFiles": [
+          "docs/decisions/0013-artis-blender-toolchain.md"
+        ],
+        "commits": [
+          "26489bbe649878e09a02eb94ebfd2e4427db63cc"
+        ],
+        "summary": "Completed native Windows Blender release-pin, scratch isolation, authorized portable ZIP download/hash/extract/headless launch, existing uv isolation evidence review, and GPU rendering investigation. Updated decision record, attached PNG renders and final Markdown record, removed the attempt-owned temp root. Lab MCP was selected provisionally; no install or live OMP query/capture was attempted because package installation was not authorized. Commit 26489bbe649878e09a02eb94ebfd2e4427db63cc."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m9491xvsddv4vjjkb79nn528",
-      "state": "running",
-      "submittedAt": null,
+      "state": "submitted",
+      "submittedAt": "2026-12-06T01:37:00.075Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:528f3ea9f1c1fd1c69bdf28f159ac0ccd150208016d6b0d7b11bea4ed917541b",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-06T01:27:22.277Z",
+      "updatedAt": "2026-12-06T01:37:00.075Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "medium",
