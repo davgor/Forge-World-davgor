@@ -38,3 +38,15 @@ Wuthering Waves A1/A2/A3: blocked. 560 real Unreal archive paths, 557 encrypted/
 Root independently verified the current Wuthering storage manifest: 3,053 files / 51,739,991 bytes, zero missing/hash/size errors. Manifest digest 555449a137fdda56ca6692049742b6428920f058cd8d7174d00d1a7d89f76a43; final additions may require updated verification. Full task remains incomplete because Wuthering clips and profiles are unavailable.
 
 Integration: root owns Saved/Verification/AnimationStudy/Integration and ExternalAssets/AnimationStudy. build_catalog.py will consume canonical per-package profiles and create an offline searchable index, JSON and CSV. render_profile_preview.py renders exact stored sample poses (no interpolation, meshes or runtime); probe preview observed. Final index and notes await stable canonical output.
+
+## Decoder correction — active
+
+Original bulk export failed at package 9,742 with native access violation in CUE4Parse nReadACLData through additive reference conversion. 9,741 completed records and all stored cooked bytes retained. Some earlier metadata failures came from native notify schema gaps; exact recovered mappings-v2 are prepared.
+
+Deeper validation found serialized virtual-bone definitions were not appended by CUE4Parse to its reference skeleton: e.g. raw skeleton 658 bones, source animation references index 666. Thus earlier decoded output omitted virtual tracks and native bind-pose lookup could exceed array bounds. Earlier numeric/hash audits remain valid only within the raw-skeleton subset; full decode acceptance is withdrawn. The verifier annotated its reports accordingly. This is not a flaky run: code and coverage defects must be fixed before a changed run.
+
+Worker is constructing virtual bones/rest transforms according to installed Unreal source, guarding native payload/array bounds, and preserving raw additive deltas rather than unsafe reference-pose reconstruction. Corrected outputs will use Decoded-v2/Skeletons-v2; earlier outputs retained. All earlier decoded sequences require corrected export, composition metadata can be reused. Exact crash-triggering clip and short additive failures must pass corrected probes before resuming bulk work.
+
+Preliminary library UI was opened via local HTTP and search/decoded filtering/rendering verified. It is prominently marked provisional and Wuthering blocked. Catalogue source selection will prefer canonical-profiles.jsonl once final output is verified. Root HTTP test server session 4481, bound127.0.0.1:8766, must be stopped at final cleanup. Browser test tab unmarked/temporary.
+
+Wuthering frozen manifest now3,056 files/51,751,316 bytes, SHA256040bacac8130475f78f1f8a3b8d6ac7db9b1f5fc6093ec65cf14ccf667829144. Root final storage audit and independent reviewer source/footer audit passed. Bounded investigation accepted as blocked; animation extraction remains unmet. Wuthering worker completed with no pending processes.
