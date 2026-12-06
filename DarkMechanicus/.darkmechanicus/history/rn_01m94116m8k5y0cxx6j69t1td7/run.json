@@ -1993,7 +1993,7 @@
       "supersededAt": null,
       "ticketContentHash": "sha256:7cfd234b8f3ff14c45d250c1a44f66dbfb3fe44209a3e7c3bc68c596031dfd4e",
       "ticketId": "tk_01m91cdnx818q6cc47csm5dgkc",
-      "updatedAt": "2026-12-06T07:58:22.375Z",
+      "updatedAt": "2026-12-06T08:04:17.684Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "low",
@@ -2006,23 +2006,147 @@
     },
     {
       "createdAt": "2026-12-06T07:54:57.940Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-06T08:05:21.603Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ADR §§1–6 covers the Windows commands/results and exact Windows/Darwin pins. Verified 0.13.13 and Windows hash/closure in transcript; Darwin is compatibility metadata."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Native OMP tool-call transcript im_01m9560dkc3s9mp5t68dqcedzv; viewport im_01m955yd21wncc20z4rgqz42j5, 768×481, visibly matches the query’s sole DM1192_MCP_Orange_Torus mesh. Worker inspected it; independent visual review requested from orchestrator before acceptance."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ADR §§3, 5–6 recommends the bounded community route, keeps Lab offline NO-GO, preserves prior GPU evidence, installer boundaries and Sprint 2 consequences, and records process/listener/scratch deletion. No global install/config writes."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/artis-windows-r2",
+          "commit": "ee00ff685a88a3e8689dd456280507d86b835442",
+          "verification": "Merged tested ec4dac52; diff check passed; scratch directory removal verified. Native session log links OMP get_scene_info and look(solid viewport) to independent image inspection."
+        },
+        "notes": "Reviewed earlier Blender ZIP/GPU tests plus exact 33-file manifest, offline uv install/check and both actual native OMP dispatch results. Visual reviewer saw orange torus and correctly noted pixels alone do not prove a viewport. Separate resulting transcript binds viewport mode, active mesh/1536 faces and exact 768x481 inspected output hash. No inference or broad security guarantee claimed; runtime approved only for the bounded fixture.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "attachments": [
+          {
+            "bytes": 54569,
+            "height": 481,
+            "id": "im_01m955yd21wncc20z4rgqz42j5",
+            "label": "DM-1192 OMP MCP solid viewport — orange torus",
+            "mime": "image/png",
+            "purpose": "evidence",
+            "sha256": "9f63903cd676097367a42aea199cd502463031dfc47ab43390999fe908506d04",
+            "width": 768
+          },
+          {
+            "bytes": 12313,
+            "id": "im_01m9560dkc3s9mp5t68dqcedzv",
+            "label": "DM-1192 native OMP tool transcript, offline uv and 33-file Windows hash proof",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "a09d637177636028bd8688ee032eee529a39c6b30a7a1f272c38caf90855f8ef"
+          },
+          {
+            "bytes": 25012,
+            "id": "im_01m9563zxws2vw0kyw75azq8pv",
+            "label": "DM-1192 final Windows Blender / uv / MCP decision",
+            "mime": "text/markdown",
+            "purpose": "evidence",
+            "sha256": "152926c31ee0d55cab8f38abda2007405b1bc3278d6c1c085c035204d861cec0"
+          }
+        ],
+        "checks": [
+          {
+            "detail": "Reused prior Windows native attempt 3 evidence: 405,726,688-byte 5.2.5 ZIP matched SHA-256 and absolute Blender launched with scratch paths; prior transcript im_01m94fw2s6semnf4fay2723fns.",
+            "name": "Portable Blender fallback download/hash/extract/version",
+            "status": "passed"
+          },
+          {
+            "detail": "33 exact manifest files verified by Windows SHA-256; 31 pinned wheels installed offline, pip check compatible; absolute CPython 3.12.10 and all four uv directories verified.",
+            "name": "Pinned uv 0.13.13 isolated binary and dependency closure",
+            "status": "passed"
+          },
+          {
+            "detail": "Native OMP dispatch query 842 ms (single torus, 1,536 faces), look 310 ms (768×481 PNG); exact args and provider native records attached. Driver is fixed, with zero inference and no socket workaround.",
+            "name": "Windows OMP live MCP scene query and viewport capture",
+            "status": "passed"
+          },
+          {
+            "detail": "Reused prior attempt 3 reported measurements (19,800 tris, 1024², Eevee 1.041 s/Cycles 1.950 s); reopened both prior sample attachments im_01m94fqegrngak7hfenjbvrffs / im_01m94fqzdtwkabqe1r344rfzmt. No new GPU benchmark.",
+            "name": "Eevee/Cycles GPU render",
+            "status": "passed"
+          },
+          {
+            "detail": "OMP RPC exit 0, Blender PID and tracked MCP descendants gone, no listener remaining and owned scratch root verified absent.",
+            "name": "Attempt temp cleanup",
+            "status": "passed"
+          },
+          {
+            "detail": "Investigation and decision record only; no product code changed. Full gates left to sprint acceptance.",
+            "name": "Product automated tests",
+            "status": "skipped"
+          }
+        ],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "ADR §§1–6 covers the Windows commands/results and exact Windows/Darwin pins. Verified 0.13.13 and Windows hash/closure in transcript; Darwin is compatibility metadata."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Native OMP tool-call transcript im_01m9560dkc3s9mp5t68dqcedzv; viewport im_01m955yd21wncc20z4rgqz42j5, 768×481, visibly matches the query’s sole DM1192_MCP_Orange_Torus mesh. Worker inspected it; independent visual review requested from orchestrator before acceptance."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "ADR §§3, 5–6 recommends the bounded community route, keeps Lab offline NO-GO, preserves prior GPU evidence, installer boundaries and Sprint 2 consequences, and records process/listener/scratch deletion. No global install/config writes."
+          }
+        ],
+        "notes": "The evidence establishes native Windows OMP discovery and tool dispatch, not inference, production access to real scenes, packet-level isolation, or multi-angle parity. Prior renders and portable-install transcript are preserved in attempt 3 and linked in the decision; not rerun during this narrowly consented MCP probe."
+      },
       "failure": null,
       "fencingToken": 5,
       "id": "at_01m955jn0m1xxq75r34s3cpm6v",
       "kind": "work",
       "number": 5,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Windows Blender toolchain decision",
+            "location": "docs/decisions/0013-artis-blender-toolchain.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-win-1192",
+        "changedFiles": [
+          "docs/decisions/0013-artis-blender-toolchain.md"
+        ],
+        "commits": [
+          "ec4dac52ebe956603d41b49387bd4af6f34b3a8c"
+        ],
+        "summary": "Verified Windows OMP native MCP scene query and matching solid GUI viewport through the pinned offline community stack with fixed dispatch and no model inference. Preserved Lab offline NO-GO, portable ZIP/GPU observations and installer/cleanup contract."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m9491xvsddv4vjjkb79nn528",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-06T08:04:55.850Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:528f3ea9f1c1fd1c69bdf28f159ac0ccd150208016d6b0d7b11bea4ed917541b",
       "ticketId": "tk_01m91cdnx723nw8ymy443jccz1",
-      "updatedAt": "2026-12-06T07:59:06.391Z",
+      "updatedAt": "2026-12-06T08:05:21.603Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "medium",
@@ -2035,23 +2159,88 @@
     },
     {
       "createdAt": "2026-12-06T07:59:13.256Z",
-      "decidedAt": null,
-      "decision": null,
-      "evidence": null,
+      "decidedAt": "2026-12-06T08:02:16.327Z",
+      "decision": {
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Integrated decision separately traces both migration designs through the MCP argument parser, Skitarii client and messaging peer schemas, domain grants, role storage and tests; documents authority boundaries."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Pinned Windows 19.4.4 discovery and two-task parent-only question/answer handoff independently verified. Claude parity and hosted vision not claimed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Guarded child exposed read/report_issue only, parent retained interactive and Skitarii tools. Recorded limitations: frontmatter alone insufficient and fixture does not prove credential isolation."
+          }
+        ],
+        "decidedBy": "dm CLI",
+        "integration": {
+          "branch": "sprint/artis-windows-r2",
+          "commit": "64c823ba69b1109a645c5456dc2e47ec7aa6fd99",
+          "verification": "Verified merged decision and separate candidate A/B inventory on integration; native evidence attachment and independent Windows review reused."
+        },
+        "notes": "Reviewed native evidence plus corrected Q1 source/test inventory; docs-only repair, integration diff check passed. No claim of production credential isolation.",
+        "outcome": "accepted",
+        "reasons": [],
+        "standardsRevision": 7
+      },
+      "evidence": {
+        "checks": [],
+        "criteria": [
+          {
+            "criterionId": "c1",
+            "met": true,
+            "note": "Integrated decision separately traces both migration designs through the MCP argument parser, Skitarii client and messaging peer schemas, domain grants, role storage and tests; documents authority boundaries."
+          },
+          {
+            "criterionId": "c2",
+            "met": true,
+            "note": "Pinned Windows 19.4.4 discovery and two-task parent-only question/answer handoff independently verified. Claude parity and hosted vision not claimed."
+          },
+          {
+            "criterionId": "c3",
+            "met": true,
+            "note": "Guarded child exposed read/report_issue only, parent retained interactive and Skitarii tools. Recorded limitations: frontmatter alone insufficient and fixture does not prove credential isolation."
+          }
+        ],
+        "notes": "No product code changes or new runtime probes. The original native evidence attachment was not modified."
+      },
       "failure": null,
       "fencingToken": 5,
       "id": "at_01m955teb835pzt0gemgp8q0d6",
       "kind": "work",
       "number": 5,
-      "outputs": null,
+      "outputs": {
+        "artifacts": [
+          {
+            "hash": null,
+            "label": "Updated Artis harness decision",
+            "location": "docs/decisions/0011-artis-persona-harness.md",
+            "remoteOnly": false
+          }
+        ],
+        "branch": "work/artis-win-1191",
+        "changedFiles": [
+          "docs/decisions/0011-artis-persona-harness.md"
+        ],
+        "commits": [
+          "c5a73ed4d8"
+        ],
+        "summary": "Expanded Q1 inventory separately for fifth artist role vs worker persona, distinguishing MCP --role parsing from Skitarii peer-role filters and documenting test coverage and compatibility/authority consequences."
+      },
       "reconciledAt": null,
       "revisionId": "rv_01m9491xvsddv4vjjkb79nn528",
-      "state": "running",
-      "submittedAt": null,
+      "state": "accepted",
+      "submittedAt": "2026-12-06T08:01:55.532Z",
       "supersededAt": null,
       "ticketContentHash": "sha256:2d723f4e7f2564e60982583a9d56a1e315fa5adc145a214541acce2556adc804",
       "ticketId": "tk_01m91cdnx7j68nf78hvmm18gc5",
-      "updatedAt": "2026-12-06T07:59:45.915Z",
+      "updatedAt": "2026-12-06T08:02:16.327Z",
       "worker": {
         "catalogRevision": "omp-03dc6d84",
         "effort": "medium",
