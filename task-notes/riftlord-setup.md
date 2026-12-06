@@ -13,10 +13,10 @@ Game direction: fast third-person anime-styled action RPG; Warframe-inspired pro
 
 | ID | Result and verification | State | Evidence / next action |
 | --- | --- | --- | --- |
-| A1 | Separate Riftlord source repository and correct Forge World membership; verify origins, manifest and private checkout mapping | blocked | User confirmed new member, not registry rename. Public https://github.com/davgor/Riftlord created; source initialized at C:/Users/davgo/Documents/GitHub/Riftlord. Forge membership pending. |
-| A2 | UE project foundation and repeatable setup/build commands; verify using selected installed engine | blocked | User selected UE 5.9 for agent tools. C++ foundation with Blueprint support; Windows-first. Preview 2 installation active. |
-| A3 | Git excludes agreed heavy assets and generated output; verify representative paths with git check-ignore | blocked | Gameplay .uasset/.umap use LFS; bulk art/audio/vendor folders and source art ignored; 20 MiB per-file policy. Verification pending. |
-| A4 | Forge setup workflow and delivery standards match supported Dark Mechanicus formats; verify loading/validation | ready | Read Forge World instructions, existing standards and forgeSetup.ts schema. Implement after project creation. |
+| A1 | Separate Riftlord source repository and correct Forge World membership; verify origins, manifest and private checkout mapping | running | User confirmed new member, not registry rename. Public https://github.com/davgor/Riftlord created; source initialized at C:/Users/davgo/Documents/GitHub/Riftlord. Forge membership registered through the app; project pj_01m94s3b4dcfg07d0fh9v9bcxd; code mapping read back in UI. Remote has no source commit yet. |
+| A2 | UE project foundation and repeatable setup/build commands; verify using selected installed engine | running | User selected UE 5.9 for agent tools. C++ foundation with Blueprint support; Windows-first. Preview 2 installation active. |
+| A3 | Git excludes agreed heavy assets and generated output; verify representative paths with git check-ignore | running | Gameplay .uasset/.umap use LFS; bulk art/audio/vendor folders and source art ignored; 20 MiB per-file policy. Verification pending. |
+| A4 | Forge setup workflow and delivery standards match supported Dark Mechanicus formats; verify loading/validation | ready | Saved and read back Delivery Standards revision 1 through the app. Setup workflow pending final source revision. Automatic onboarding terminal hit provider rate limit and is idle; no grant borrowed or fabricated. |
 | A5 | Repository records game direction and foundation limits accurately | ready | Product direction above; implementation scope is repository preparation, not the complete game. |
 
 ## Verified context
@@ -33,4 +33,4 @@ Game direction: fast third-person anime-styled action RPG; Warframe-inspired pro
 2. Public davgor/Riftlord remote.
 3. Track small gameplay binary assets with LFS; ignore designated bulk asset folders.
 
-Remote and source scaffold created. Game features remain planned. No successful engine build or project registration yet. Dark Mechanicus CLI reports reader; do not bypass its grant boundary. Project registration and standards will use normal app setup controls if available.
+Remote, source scaffold and Forge member created. Game features remain planned. No successful engine build yet. Launcher verification at 93 percent; source policy, PowerShell/Python syntax and engine mismatch rejection passed. Whitespace check initially found trailing blank lines; fixed before passing. Dark Mechanicus CLI reports reader; do not bypass its grant boundary. Project registration and standards will use normal app setup controls if available.
