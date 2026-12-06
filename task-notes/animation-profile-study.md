@@ -50,3 +50,15 @@ Worker is constructing virtual bones/rest transforms according to installed Unre
 Preliminary library UI was opened via local HTTP and search/decoded filtering/rendering verified. It is prominently marked provisional and Wuthering blocked. Catalogue source selection will prefer canonical-profiles.jsonl once final output is verified. Root HTTP test server session 4481, bound127.0.0.1:8766, must be stopped at final cleanup. Browser test tab unmarked/temporary.
 
 Wuthering frozen manifest now3,056 files/51,751,316 bytes, SHA256040bacac8130475f78f1f8a3b8d6ac7db9b1f5fc6093ec65cf14ccf667829144. Root final storage audit and independent reviewer source/footer audit passed. Bounded investigation accepted as blocked; animation extraction remains unmet. Wuthering worker completed with no pending processes.
+
+## Corrected extraction checkpoint
+
+Independent v8 probe accepted: six packages, five decoded sequences including exact earlier native crash/additive failures; original IoStore BLAKE3 matched, source track maps fully represented, ACL sample/header/hash checks passed, 46 virtual rest transforms independently recomputed. Earlier non-additive raw-bone channels unchanged. Native buffer length/header size, map bounds, allocation checks are now enforced before decode; additive delta scale default remains zero. Earlier v1 decoded coverage remains superseded.
+
+v2 then exposed guarded retarget-reference size variants (no native crash): Human raw3420+26 virtual bones, some supplied retarget poses contain3441 transforms (21 virtuals). Independent v9 audit proved all21 source virtual transforms match the declared source/target order; missing five defaults can be derived. Profiles preserve exact original transform-array SHA256/length and label derived suffix. No arbitrary padding/truncation accepted.
+
+v2 was deliberately checkpointed after10,671 complete JSONL records, no partial tail. v3 has17,033 targets:14,269 unfinished,2,402 decode repairs and362 notify mapping repairs. Three owned, isolated process roots are running under ExternalAssets/CodeVein2/Animations/Partitions/v3-00, v3-01, v3-02, with frozen binaries/mappings and disjoint writes. Canonical profiles will reuse valid earlier metadata/expanded-motion records and prefix partition artifact paths, retaining artifact_root for internal relative references. Full canonical acceptance still pending.
+
+Independent81-clip checkpoint audit covered observed skeleton/pose/codec/interpolation combinations: all source hashes/maps/sample counts passed;5,612,740 numeric components checked. It does not accept remaining failed or unfinished packages.
+
+Root shared catalogue/preview tools also copied under ExternalAssets/AnimationStudy/Tools. Current HTML/JSON/CSV are preliminary only; regenerate from canonical profiles, finalize notes and source-bound preview, verify links/UI, copy final audit evidence, stop test server4481, and update this record before final response. Overall outcome must remain explicitly incomplete due Wuthering unless keys/export arrive (user said none available).
