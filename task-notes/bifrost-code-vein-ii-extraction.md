@@ -87,3 +87,16 @@ MaterialSolver worker reports numeric VM9073, uniform packing8192 and three boun
 body_solver now owns FaceSelection (new files only), recovering native head/mouth selection and side effects. Root supplied14611ae10,14611cab0,14611b010,146144570,14615eb30 REA evidence. Head selection resets four eye controls to native .5, keeps ears, preserves compatible mouth or suffix-selects, and remaps male beard style. Beard row+60 is an enum byte, not a bool. UI integration requires compatible head/teeth graph evidence first. Earlier missing-procedure analysis is preserved; corrected entry-seeded carrier resolved14615eb30.
 
 build_learning_bundle.py now shares copy_runtime with relocation staging and includes MaterialStudy/PakIndexRecovery allowlisted evidence and PortabilityEvidence. Full archive not yet built; mesh/surface/raw guards remain mandatory. MaterialSolver/FaceSelection/localization outputs still need integration into the builder after worker acceptance.
+
+
+## Head selection integration accepted (bounded)
+
+Full original-editor acceptance remains open. FaceSelection final DLL SHA2565a32ba667dbc83404fe7ecb7f45aed3309f67061641ce2cfb77ea01c1f9a41ba is frozen and manifest25files verified. It passes4686 native/composed cases. Native bFallbackEnabled defaults true at14610ead8; original No_Teeth nested refresh quirk is investigated but deliberately not exposed through ordinary adapter/UI.
+
+Root head-component-coverage.json verifies18heads/126compatiblemouth associations, all mouths PPABP_Head_Default and matching names/parents. All18heads inherit same recovered graph; their per-row limits vary. EditorViewport now exposes head+compatibleteeth selectors and original recovered English face labels. head-selection-integration-v1 PASS18heads126mouths, native-reset state, ear preservation, geometry changes, cancel/load. character-integration-v3 PASS40 regression checks. Rendered Male9 and Female3 were viewed; original material fidelity still absent.
+
+Root observed actual head Male1->Male3 (four eye controls reset .5, compatible Default teeth), Jagged teeth selection, cancel to originalMale1, then load existing committedFemale1. character-ui-verification-v3.json pins source/DLL hashes/actions. Owned oldPID17784 closed after committedstate observed; current ownedBlenderPID2704/window27133780 is committedFemale1 inFace tab. FaceSelection and all prior loadedDLLs are frozen.
+
+MaterialSolver accepted numeric checkpoint93files/6788302bytes; root verified every allowlist hash, VM9073/packing8192/color3x8192/API16 reports. Initial hair D3D12 failure was unsigned DXIL; validator signing fixed cause, both reports/containers retained. worker continues InputChain to recover source texture/UV/sampler behavior, no renderer acceptance yet.
+
+body_solver now owns AccessorySolver, recovering full placement (body/height/socket dependencies), root supplies REA. cooked_decoder near mesh-phase finish then4041 surfaces/raw closure. Root builder now includes FaceSelection/MaterialSolver checkpoint manifests, original localization resources+430labelresolution, Native helpers and pinned Capstone/Unicorn runtime packages. New full bundle still unbuilt and must pass completeindices/relocation/archive validation.
